@@ -347,17 +347,19 @@ void setStatus() {
 
 const char* modeName(Mode m) {
   switch (m) {
-    case Chip: return "chip-ID";
-    case Code: return "kode";
-    case Efuse: return "eFuse";
-    default: return "fra";
+    case Chip: return "chip-id";
+    case Code: return "passphrase";
+    case Efuse: return "efuse";
+    default: return "off";
   }
 }
 
 bool modeFromName(const char* s, Mode& out) {
   if (!s || !*s) return false;
+  // The Danish names from before 0.1.8 ("fra", "kode") are still understood.
+  static const char* const kOld[] = {"fra", "chip-ID", "kode", "eFuse"};
   for (int i = 0; i <= 3; ++i)
-    if (strcasecmp(s, modeName(Mode(i))) == 0) {
+    if (strcasecmp(s, modeName(Mode(i))) == 0 || strcasecmp(s, kOld[i]) == 0) {
       out = Mode(i);
       return true;
     }

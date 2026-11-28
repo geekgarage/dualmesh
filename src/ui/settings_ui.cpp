@@ -26,11 +26,11 @@ namespace {
 enum : uint8_t { kOptMtRegion, kOptMtPreset, kOptMcPreset, kOptPosShare, kOptTelemReq, kOptTelemData, kOptMtRelay, kOptBleApp, kOptLang };
 // Telemetri (som MeshCore-appen): svar til nej/alle/kontakter med tilladelse; position og
 // miljø med i svaret: nej/ja/kontakter med tilladelse.
-const char* const kTelemReq[] = {"nej", "alle", "kontakter"};
-const char* const kTelemData[] = {"nej", "ja", "kontakter"};
+const char* const kTelemReq[] = {"no", "all", "contacts"};
+const char* const kTelemData[] = {"no", "yes", "contacts"};
 // Deling af egen position: fra (standard), præcis eller omtrent (ca. 1 km).
-const char* const kPosShare[] = {"fra", "præcis", "omtrent"};
-const char* const kMtRelay[] = {"fra", "egne kanaler", "alle"};
+const char* const kPosShare[] = {"off", "exact", "approx."};
+const char* const kMtRelay[] = {"off", "own channels", "all"};
 const char* const kBleApp[] = {"MeshCore", "Meshtastic"};
 
 // Kopierer højst `cols` tegn (UTF-8-tegn, ikke bytes) og fylder op med mellemrum.

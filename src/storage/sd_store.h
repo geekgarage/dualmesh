@@ -54,7 +54,8 @@ class SdStore {
   // eksporterede profiler (/dualmesh/eksport/) bevares.
   bool resetDualMesh();
 
-  bool load();  // læser settings.ini (eller .bak hvis den mangler)
+  bool load();  // reads settings.ini (or .bak if it is missing); old Danish values are converted
+  void migrateValues();
   bool save();  // skriver kun hvis noget er ændret
 
   const char* get(const char* key) const;

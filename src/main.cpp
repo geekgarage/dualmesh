@@ -1050,13 +1050,13 @@ static bool positionFor(const char* share_key, double& lat, double& lon) {
   int32_t la, lo, alt;
   uint32_t age;
   if (!g_gps.lastPosition(la, lo, alt, age)) return false;
-  const char* mode = g_sos ? "præcis" : setting(share_key, "fra");
-  if (strcmp(mode, "præcis") == 0) {
+  const char* mode = g_sos ? "exact" : setting(share_key, "off");
+  if (strcmp(mode, "exact") == 0) {
     lat = la / 1e7;
     lon = lo / 1e7;
     return true;
   }
-  if (strcmp(mode, "omtrent") == 0) {
+  if (strcmp(mode, "approx.") == 0) {
     lat = double(int32_t(la / 100000)) / 100.0;
     lon = double(int32_t(lo / 100000)) / 100.0;
     return true;
@@ -1099,9 +1099,9 @@ static void advertsTick() {
 // --- Telemetri til andre noder (brugerens ønske 16. nov 2026; som MeshCore-appen) ---
 // Tilstand 0 = nej, 1 = kun kontakter med tilladelse (flag-bit), 2 = alle/ja.
 static uint8_t telemMode(const char* key) {
-  const char* v = setting(key, "nej");
-  if (!strcmp(v, "alle") || !strcmp(v, "ja")) return 2;
-  if (!strcmp(v, "kontakter")) return 1;
+  const char* v = setting(key, "no");
+  if (!strcmp(v, "all") || !strcmp(v, "yes")) return 2;
+  if (!strcmp(v, "contacts")) return 1;
   return 0;
 }
 static uint8_t telemModesByte() {
@@ -1109,8 +1109,8 @@ static uint8_t telemModesByte() {
                  (telemMode("meshcore_telemetry_env") << 4));
 }
 static void setTelemModesByte(uint8_t m) {
-  static const char* req[] = {"nej", "kontakter", "alle"};
-  static const char* dat[] = {"nej", "kontakter", "ja"};
+  static const char* req[] = {"no", "contacts", "all"};
+  static const char* dat[] = {"no", "contacts", "yes"};
   const uint8_t b = m & 3, l = (m >> 2) & 3, e = (m >> 4) & 3;
   g_store.set("meshcore_telemetry", req[b > 2 ? 0 : b]);
   g_store.set("meshcore_telemetry_pos", dat[l > 2 ? 0 : l]);
@@ -1145,7 +1145,7 @@ static uint8_t mcTelemetry(const ContactInfo& c, uint8_t inv_mask, uint8_t* out,
   int32_t la, lo, al;
   uint32_t age;
   if ((perm & 2) && g_gps.state() == Gps::State::Fix && g_gps.lastPosition(la, lo, al, age)) {
-    const bool rough = !strcmp(setting("meshcore_share_position", "fra"), "omtrent");
+    const bool rough = !strcmp(setting("meshcore_share_position", "off"), "approx.");
     int32_t lat4 = la / 1000, lon4 = lo / 1000;  // 0,0001 grad
     if (rough) {
       lat4 = lat4 / 100 * 100;  // 0,01 grad ≈ 1 km
@@ -1171,11 +1171,11 @@ static void bleSetName(const char* name) {
   dm::DLOG.printf("[BLE] navn sat af appen: %s\n", name);
 }
 static void bleSetShare(bool on) {
-  g_store.set("meshcore_share_position", on ? "præcis" : "fra");
+  g_store.set("meshcore_share_position", on ? "exact" : "off");
   g_store.save();
   dm::DLOG.printf("[BLE] appen satte Del position (MeshCore): %s\n", on ? "præcis" : "fra");
 }
-static bool bleShareOn() { return strcmp(setting("meshcore_share_position", "fra"), "fra") != 0; }
+static bool bleShareOn() { return strcmp(setting("meshcore_share_position", "off"), "off") != 0; }
 static void bleRadio(uint32_t& freq_khz, uint32_t& bw_hz, uint8_t& sf, uint8_t& cr, int8_t& dbm) {
   const LoRaProfile p = meshcoreFromSettings();
   freq_khz = p.freq_hz / 1000;
@@ -1402,7 +1402,7 @@ static void mtAppInfo(dm::MtPhone::Info& in) {
   in.hop_limit = 3;
   in.tx_power = g_store.getInt("meshtastic_tx_power", 22);
   in.tx_enabled = g_store.getInt("meshtastic_tx", 1) != 0;
-  in.relay = strcmp(setting("meshtastic_relay", "fra"), "fra") != 0;
+  in.relay = strcmp(setting("meshtastic_relay", "off"), "off") != 0;
   in.position_secs = uint32_t(g_store.getInt("meshtastic_position_min", 30)) * 60u;
   in.nodeinfo_secs = uint32_t(g_store.getInt("meshtastic_nodeinfo_h", 3)) * 3600u;
   in.ble_pin = blePin();
@@ -2221,9 +2221,9 @@ static bool mqttTx(const char* net, bool dm, const char* target, const char* tex
 static bool mtPosition(int32_t& la, int32_t& lo, int32_t& alt, uint32_t& prec) {
   uint32_t age;
   if (!g_gps.lastPosition(la, lo, alt, age)) return false;
-  const char* mode = g_sos ? "præcis" : setting("meshtastic_share_position", "fra");
-  if (!strcmp(mode, "præcis")) prec = 32;
-  else if (!strcmp(mode, "omtrent")) prec = 15;
+  const char* mode = g_sos ? "exact" : setting("meshtastic_share_position", "off");
+  if (!strcmp(mode, "exact")) prec = 32;
+  else if (!strcmp(mode, "approx.")) prec = 15;
   else return false;
   return true;
 }
@@ -2248,8 +2248,8 @@ static void mtConfigure() {
   snprintf(c.short_name, sizeof(c.short_name), "%s", setting("meshtastic_short_name", ""));
   c.nodeinfo_h = uint16_t(g_store.getInt("meshtastic_nodeinfo_h", 3));
   c.position_min = uint16_t(g_store.getInt("meshtastic_position_min", 30));
-  const char* rl = setting("meshtastic_relay", "fra");
-  c.relay = !strcmp(rl, "alle") ? 2 : !strcmp(rl, "egne kanaler") ? 1 : 0;
+  const char* rl = setting("meshtastic_relay", "off");
+  c.relay = !strcmp(rl, "all") ? 2 : !strcmp(rl, "own channels") ? 1 : 0;
   c.telemetry_min = uint16_t(g_store.getInt("meshtastic_telemetry_min", 0));
   snprintf(c.data_channel, sizeof(c.data_channel), "%s", setting("meshtastic_data_channel", ""));
   // Slot = (2 + 0,5) symboler CAD + 7,6 ms udbredelse/omstilling (docs/meshtastic_protokol.md 9).
@@ -2635,12 +2635,12 @@ void setup() {
       defaultSetting("ntp_server", "");
       defaultSetting("gps_enabled", "1");
       defaultSetting("gps_time", "1");
-      defaultSetting("meshcore_share_position", "fra");
-      defaultSetting("meshtastic_share_position", "fra");
+      defaultSetting("meshcore_share_position", "off");
+      defaultSetting("meshtastic_share_position", "off");
       defaultSetting("meshtastic_tx", "1");
       defaultSetting("meshtastic_position_min", "30");
       defaultSetting("meshtastic_nodeinfo_h", "3");
-      defaultSetting("meshtastic_relay", "fra");
+      defaultSetting("meshtastic_relay", "off");
       defaultSetting("meshtastic_tx_power", "22");
       defaultSetting("meshcore_tx_power", "22");
       defaultSetting("meshtastic_telemetry_min", "0");
@@ -2652,12 +2652,12 @@ void setup() {
       defaultSetting("gps_eco", "1");
       defaultSetting("track_min_m", "10");
       defaultSetting("ble_enabled", "0");
-      defaultSetting("sd_crypto", "chip-ID");
+      defaultSetting("sd_crypto", "chip-id");
       defaultSetting("meshcore_advert_local_min", "0");
       defaultSetting("meshcore_enabled", "1");
-      defaultSetting("meshcore_telemetry", "nej");
-      defaultSetting("meshcore_telemetry_pos", "nej");
-      defaultSetting("meshcore_telemetry_env", "nej");
+      defaultSetting("meshcore_telemetry", "no");
+      defaultSetting("meshcore_telemetry_pos", "no");
+      defaultSetting("meshcore_telemetry_env", "no");
       defaultSetting("meshtastic_enabled", "1");
       defaultSetting("meshcore_advert_flood_h", "12");
       defaultSetting("msgs_days_channel", "0");
@@ -2707,7 +2707,7 @@ void setup() {
   printPlan();
   {
     sdcrypt::Mode cm = sdcrypt::Chip;  // standard: chip-ID (intet uomvendeligt, ingen kode)
-    sdcrypt::modeFromName(setting("sd_crypto", "chip-ID"), cm);
+    sdcrypt::modeFromName(setting("sd_crypto", "chip-id"), cm);
     if (g_store.mounted()) sdcrypt::init(cm);
   }
   if (g_store.mounted()) loadMcPresetsFromSd();  // før radioen og menuen slår presets op
@@ -2859,7 +2859,7 @@ void loop() {
     if (g_sos && g_gps.sleeping()) g_gps.setSleep(false);
     if (now - gps_ms >= 1000 && g_gps.enabled()) {
       gps_ms = now;
-      auto shared = [](const char* k) { return strcmp(setting(k, "fra"), "fra") != 0; };
+      auto shared = [](const char* k) { return strcmp(setting(k, "off"), "off") != 0; };
       const bool wanted = g_sos || !g_store.getInt("gps_eco", 1) || !g_ui.screenIsOff() || g_track.recording() ||
                           shared("meshcore_share_position") || shared("meshtastic_share_position") ||
                           shared("mqtt_share_position") || (g_store.getInt("gps_time", 1) && !dm::wallclock::valid());

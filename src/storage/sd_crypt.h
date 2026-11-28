@@ -30,7 +30,7 @@ namespace sdcrypt {
 
 enum Mode : uint8_t { Off = 0, Chip = 1, Code = 2, Efuse = 3 };
 
-const char* modeName(Mode m);  // "fra", "chip-ID", "kode", "eFuse"
+const char* modeName(Mode m);  // "off", "chip-id", "passphrase", "efuse" (stored in settings.ini)
 bool modeFromName(const char* s, Mode& out);
 
 // Opstart (efter SD er monteret). Kode-tilstand: låst, indtil unlock() lykkes.

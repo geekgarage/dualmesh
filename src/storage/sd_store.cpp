@@ -299,12 +299,64 @@ bool SdStore::parse(const char* path) {
   return true;
 }
 
+// Setting values were Danish words before 0.1.8 (e.g. "præcis"); they are English now. Old values
+// are converted when settings.ini is read, so nobody loses their settings on update.
+namespace {
+struct ValueMigration {
+  const char* key_suffix;  // matched against the end of the key (e.g. "_share_position")
+  const char* old_value;
+  const char* new_value;
+};
+const ValueMigration kValueMigrations[] = {
+    {"_share_position", "fra", "off"},
+    {"_share_position", "præcis", "exact"},
+    {"_share_position", "omtrent", "approx."},
+    {"meshcore_telemetry", "nej", "no"},
+    {"meshcore_telemetry", "alle", "all"},
+    {"meshcore_telemetry", "kontakter", "contacts"},
+    {"_telemetry_pos", "nej", "no"},
+    {"_telemetry_pos", "ja", "yes"},
+    {"_telemetry_pos", "kontakter", "contacts"},
+    {"_telemetry_env", "nej", "no"},
+    {"_telemetry_env", "ja", "yes"},
+    {"_telemetry_env", "kontakter", "contacts"},
+    {"meshtastic_relay", "fra", "off"},
+    {"meshtastic_relay", "egne kanaler", "own channels"},
+    {"meshtastic_relay", "alle", "all"},
+    {"sd_crypto", "fra", "off"},
+    {"sd_crypto", "chip-ID", "chip-id"},
+    {"sd_crypto", "kode", "passphrase"},
+    {"sd_crypto", "eFuse", "efuse"},
+};
+
+bool keyEndsWith(const char* s, const char* suffix) {
+  const size_t a = std::strlen(s), b = std::strlen(suffix);
+  return a >= b && std::strcmp(s + a - b, suffix) == 0;
+}
+}  // namespace
+
+void SdStore::migrateValues() {
+  for (size_t i = 0; i < n_; ++i)
+    for (const ValueMigration& m : kValueMigrations)
+      if (keyEndsWith(e_[i].key, m.key_suffix) && std::strcmp(e_[i].val, m.old_value) == 0) {
+        std::strncpy(e_[i].val, m.new_value, kVal - 1);
+        e_[i].val[kVal - 1] = '\0';
+        dirty_ = true;
+        DLOG.printf("[SD] setting %s: '%s' -> '%s'\n", e_[i].key, m.old_value, m.new_value);
+        break;
+      }
+}
+
 bool SdStore::load() {
   if (!mounted()) return false;
   dirty_ = false;
-  if (parse(kFile)) return true;
-  if (parse(kBak)) {  // strømsvigt midt i en gemning: brug sidste gode kopi
+  if (parse(kFile)) {
+    migrateValues();
+    return true;
+  }
+  if (parse(kBak)) {  // power loss in the middle of a save: use the last good copy
     dirty_ = true;
+    migrateValues();
     return true;
   }
   n_ = 0;
