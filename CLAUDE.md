@@ -1105,6 +1105,10 @@ klik-forsinkelse 150 ms, vend akser; gemmes og virker med det samme. Se spec.
   `### Added/Changed/Fixed`) for hver ændring, brugeren kan mærke; ved udgivelse sættes datoen.
   `tools/release.py check` afviser et tag uden afsnit (eller med "unreleased"), og `package`
   sætter afsnittet ind i release-noterne. Gælder ikke kortpakke-releases (kort-N).
+- **Fejlrapporter (28. nov 2026):** når et issue er rettet i koden, får det labelen
+  `fixed in next release` (og issue-nummeret i CHANGELOG); release-workflowet lukker det med et
+  link til releasen og fjerner labelen. Svar på issues er på engelsk og lægges først op efter
+  brugerens godkendelse.
 - **Offentlige sider er på engelsk med dansk som valg (krav 23. nov 2026):** `README.md` (engelsk)
   og `README.da.md` (dansk) holdes ens; fejlrapport-siden (`docs/rapport/index.html`) har begge
   sprog i `TEXT` (standard engelsk, `?lang=da` eller sprogknappen). Nye tekster skal med i begge.
