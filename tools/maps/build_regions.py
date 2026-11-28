@@ -54,7 +54,11 @@ def main():
     z12 = os.path.join(a.out, a.prefix + "-z12.pmtiles")
     if not os.path.exists(z12):
         log(a.out, "zoom 12 af hele området ...")
-        make(bbox, "0-12", a.prefix + " z12", z12, a.cache, a.out)
+        if not make(bbox, "0-12", a.prefix + " z12", z12, a.cache, a.out):
+            # Fx intet netværk: uden zoom 12 kan intet planlægges. Afslut med fejl, så køen ikke
+            # tror, at landet er lavet (det gav 198 tomme lande under et DNS-udfald, nov 2026).
+            log(a.out, "FEJL: zoom 12 kunne ikke laves - stopper med fejl")
+            sys.exit(1)
     r = subprocess.run([PY, os.path.join(HERE, "plan_regions.py"), z12, "--max-mb", str(a.max_mb),
                         "--factor", str(a.factor), "--max-tiles", str(a.max_tiles)],
                        capture_output=True, text=True, encoding="utf-8")
@@ -79,6 +83,7 @@ def main():
                     pass
     n = 0
     done = []
+    failed = 0  # dele, der ikke kunne laves (de andre gemmes; en ny kørsel laver kun de manglende)
     while queue:
         b = queue.pop(0)
         n += 1
@@ -107,9 +112,14 @@ def main():
             with open(done_path, "a", encoding="utf-8") as f:
                 f.write(json.dumps({"file": name + ".pmtiles", "size": size, "bbox": key, "zoom": "0-15",
                                     "name": name}, ensure_ascii=False) + "\n")
+        else:
+            failed += 1
     with open(os.path.join(a.out, "summary.txt"), "a", encoding="utf-8") as f:  # flere kørsler i samme mappe
         for fn, size, b in done:
             f.write(f"{fn} {size} {b[0]:.4f},{b[1]:.4f},{b[2]:.4f},{b[3]:.4f}\n")
+    if failed:
+        log(a.out, f"FEJL: {failed} dele kunne ikke laves ({len(done)} pakker klar) - stopper med fejl")
+        sys.exit(1)
     log(a.out, f"FÆRDIG: {len(done)} pakker, {sum(s for _, s, _ in done) / 1e9:.1f} GB")
 
 
