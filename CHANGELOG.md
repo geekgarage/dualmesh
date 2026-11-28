@@ -3,7 +3,7 @@
 What is added, changed and fixed in each DualMesh firmware release. The newest version is at the
 top. A release is only built when its version has a section here (`tools/release.py check`).
 
-## [0.1.7] - unreleased
+## [0.1.7] - 2026-11-28
 
 ### Fixed
 - Keyboard typed garbage on some T-Deck Plus units: one key press gave a string of wrong
