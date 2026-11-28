@@ -14,7 +14,7 @@ namespace dm {
 namespace {
 // Bekræftelsesordet i det valgte sprog (SLET ALT / ERASE ALL). Det danske ord virker altid også.
 bool confirmed(const char* typed) {
-  static const char* const kWord = "SLET ALT";  // oversættes i lang/*.txt (en: ERASE ALL)
+  static const char* const kWord = "ERASE ALL";  // oversættes i lang/*.txt (en: ERASE ALL)
   char w[24];
   const char* t = i18n::tr(kWord, w, sizeof(w));
   return strcmp(typed, kWord) == 0 || strcmp(typed, t) == 0;
@@ -43,10 +43,10 @@ void NvsUi::note(const char* t) {
 void NvsUi::view(PanelView& v, int rows) {
   v.clear();
   const nvstool::Launcher& l = nvstool::launcher();
-  snprintf(v.status, sizeof(v.status), "NVS: %lu af %lu poster brugt, %lu fri", (unsigned long)st_.used,
+  snprintf(v.status, sizeof(v.status), "NVS: %lu of %lu entries used, %lu free", (unsigned long)st_.used,
            (unsigned long)st_.total, (unsigned long)st_.free);
-  if (l.found) snprintf(v.status2, sizeof(v.status2), "Startet fra launcher: %.30s", l.name);
-  else snprintf(v.status2, sizeof(v.status2), "Ingen launcher (kører fra %.8s). DualMesh bruger SD.", l.running);
+  if (l.found) snprintf(v.status2, sizeof(v.status2), "Started from launcher: %.30s", l.name);
+  else snprintf(v.status2, sizeof(v.status2), "No launcher (running from %.8s). DualMesh uses SD.", l.running);
   if (rows > PanelView::kMaxRows) rows = PanelView::kMaxRows;
   if (sel_ < top_) top_ = sel_;
   if (sel_ >= top_ + rows) top_ = sel_ - rows + 1;
@@ -56,15 +56,15 @@ void NvsUi::view(PanelView& v, int rows) {
     const int i = top_ + r;
     PanelRow* w = nullptr;
     if (i == 0) {
-      w = v.add(PanelRow::Item, color::Gold, "Ryd Bluetooth-parringer");
+      w = v.add(PanelRow::Item, color::Gold, "Clear Bluetooth pairings");
     } else if (i == 1) {
-      w = v.add(PanelRow::Item, color::Gold, "Ryd WiFi- og radiodata (ESP-IDF)");
+      w = v.add(PanelRow::Item, color::Gold, "Clear WiFi and radio data (ESP-IDF)");
     } else if (i == 2) {
-      w = v.add(PanelRow::Item, color::Red, "Ryd HELE NVS ...");
+      w = v.add(PanelRow::Item, color::Red, "Clear ALL of NVS ...");
     } else {
       const nvstool::Ns& n = ns_[i - kActions];
       w = v.add(PanelRow::Item, n.kind == nvstool::Other ? color::Gray : color::White, n.name, color::Gray,
-                "%u poster, %s", unsigned(n.entries), nvstool::kindText(n.kind));
+                "%u entries, %s", unsigned(n.entries), nvstool::kindText(n.kind));
     }
     if (w && i == sel_ && !typing_) {
       w->sel = true;
@@ -76,18 +76,18 @@ void NvsUi::view(PanelView& v, int rows) {
     snprintf(v.note, sizeof(v.note), "%s", note_);
     v.note_fg = color::Green;
   } else if (armed_ >= 0 && millis() - armed_ms_ < 4000) {
-    snprintf(v.note, sizeof(v.note), "Klik igen for at rydde");
+    snprintf(v.note, sizeof(v.note), "Click again to clear");
     v.note_fg = color::Yellow;
   } else if (typing_) {
-    snprintf(v.note, sizeof(v.note), "Skriv SLET ALT og tryk Enter:");
+    snprintf(v.note, sizeof(v.note), "Type ERASE ALL and press Enter:");
     v.note_fg = color::Red;
   } else {
-    const char* why = sel_ == 0   ? "Telefoner skal parres igen. Genstarter."
-                      : sel_ == 1 ? "WiFi-kalibrering laves igen. Genstarter."
-                      : sel_ == 2 ? (l.found ? "Sletter OGSÅ launcherens indstillinger!"
-                                             : "Sletter alle firmwares' NVS-data.")
-                      : other     ? (l.found ? "Tilhører launcher eller anden firmware!" : "Tilhører en anden firmware.")
-                                  : "Data fra ESP-IDF (Bluetooth/WiFi).";
+    const char* why = sel_ == 0   ? "Phones must pair again. Restarting."
+                      : sel_ == 1 ? "WiFi calibration is redone. Restarting."
+                      : sel_ == 2 ? (l.found ? "ALSO deletes the launcher's settings!"
+                                             : "Deletes all firmwares' NVS data.")
+                      : other     ? (l.found ? "Belongs to the launcher or another firmware!" : "Belongs to another firmware.")
+                                  : "Data from ESP-IDF (Bluetooth/WiFi).";
     snprintf(v.note, sizeof(v.note), "%s", why);
     v.note_fg = sel_ == 2 || other ? color::Yellow : color::Gray;
   }
@@ -95,7 +95,7 @@ void NvsUi::view(PanelView& v, int rows) {
     v.input = true;
     snprintf(v.input_text, sizeof(v.input_text), "%s_", buf_);
   } else {
-    snprintf(v.hint, sizeof(v.hint), "Klik 2 gange: ryd   Backspace: tilbage");
+    snprintf(v.hint, sizeof(v.hint), "Click twice: clear   Backspace: back");
   }
   return;
 }
@@ -125,7 +125,7 @@ bool NvsUi::eraseKind(nvstool::Kind a, nvstool::Kind b) {
       ok = nvstool::eraseNamespace(ns_[i].name) && ok;
       ++n;
     }
-  if (!n) note("Intet at rydde");
+  if (!n) note("Nothing to clear");
   return n > 0 && ok;
 }
 
@@ -146,18 +146,18 @@ void NvsUi::click() {
   }
   armed_ = -1;
   if (sel_ == 0) {
-    if (eraseKind(nvstool::Bluetooth, nvstool::Bluetooth) && restart_) restart_("Bluetooth-parringer ryddet");
+    if (eraseKind(nvstool::Bluetooth, nvstool::Bluetooth) && restart_) restart_("Bluetooth pairings cleared");
   } else if (sel_ == 1) {
-    if (eraseKind(nvstool::Wifi, nvstool::Phy) && restart_) restart_("WiFi-/radiodata ryddet");
+    if (eraseKind(nvstool::Wifi, nvstool::Phy) && restart_) restart_("WiFi/radio data cleared");
   } else if (sel_ < count()) {
     const nvstool::Ns n = ns_[sel_ - kActions];
     if (nvstool::eraseNamespace(n.name)) {
       char t[48];
-      snprintf(t, sizeof(t), "Ryddet: %s", n.name);
+      snprintf(t, sizeof(t), "Cleared: %s", n.name);
       note(t);
       if (n.kind != nvstool::Other && restart_) restart_(t);
     } else {
-      note("Kunne ikke rydde");
+      note("Could not clear");
     }
   }
   refresh();
@@ -178,10 +178,10 @@ void NvsUi::key(char c) {
   } else if (enter) {
     typing_ = false;
     if (confirmed(buf_)) {
-      if (nvstool::eraseAll() && restart_) restart_("hele NVS ryddet");
-      else note("Rydning fejlede");
+      if (nvstool::eraseAll() && restart_) restart_("all of NVS cleared");
+      else note("Clearing failed");
     } else {
-      note("Fortrudt (ikke SLET ALT)");
+      note("Cancelled (not ERASE ALL)");
     }
     buf_[0] = 0;
   } else if (uint8_t(c) >= 0x20 && n + 1 < sizeof(buf_)) {

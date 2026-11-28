@@ -24,7 +24,7 @@ class CryptoUi : public Panel {
     on_unlocked_ = on_unlocked;
     on_mode_ = on_mode;
   }
-  const char* title() const override { return "SD-kryptering"; }
+  const char* title() const override { return "SD encryption"; }
   void onOpen() override;
   void view(PanelView& v, int rows) override;
   void tapRow(int i) override;

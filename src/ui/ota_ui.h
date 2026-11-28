@@ -29,13 +29,13 @@ class OtaUi : public Panel {
     restart_ = restart;
     to_launcher_ = to_launcher;
   }
-  const char* title() const override { return "Opdatér firmware"; }
+  const char* title() const override { return "Update firmware"; }
   void onOpen() override {
     armed_ = false;
     sel_ = 0;
     if (saved_) return;  // vejledningen bliver stående, til T-Deck'en genstarter
     if (dl::busy()) {
-      if (!mine_) snprintf(msg_, sizeof(msg_), "En anden hentning kører; prøv igen bagefter");
+      if (!mine_) snprintf(msg_, sizeof(msg_), "Another download is running; try again later");
       return;
     }
     check();
@@ -49,7 +49,7 @@ class OtaUi : public Panel {
     if (phase_ == Phase::Check) {
       phase_ = Phase::Ready;
       if (s == dl::State::Done && parse(dl::text())) msg_[0] = 0;
-      else snprintf(msg_, sizeof(msg_), "Ingen udgivelse fundet: %.50s", s == dl::State::Done ? "version.txt er ugyldig" : m);
+      else snprintf(msg_, sizeof(msg_), "No release found: %.50s", s == dl::State::Done ? "version.txt is invalid" : m);
       return;
     }
     phase_ = Phase::Ready;
@@ -65,67 +65,67 @@ class OtaUi : public Panel {
 
   void view(PanelView& v, int) override {
     v.clear();
-    snprintf(v.status, sizeof(v.status), "Denne: %s (%s)", DM_FW_VERSION, DM_GIT_REV);
+    snprintf(v.status, sizeof(v.status), "This one: %s (%s)", DM_FW_VERSION, DM_GIT_REV);
     if (phase_ == Phase::Check) {
-      snprintf(v.status2, sizeof(v.status2), "Søger efter den nyeste udgivelse ...");
-      snprintf(v.hint, sizeof(v.hint), "Backspace: tilbage");
+      snprintf(v.status2, sizeof(v.status2), "Looking for the newest release ...");
+      snprintf(v.hint, sizeof(v.hint), "Backspace: back");
       return;
     }
     if (busy()) {
       uint64_t done, total;
       uint32_t bps;
       dl::progress(done, total, bps);
-      snprintf(v.status2, sizeof(v.status2), "%s %s: %u %%  %lu KB/s", launcher_ ? "Henter" : "Installerer", ver_,
+      snprintf(v.status2, sizeof(v.status2), "%s %s: %u %%  %lu KB/s", launcher_ ? "Downloading" : "Installing", ver_,
                total ? unsigned(done * 100 / total) : 0u, (unsigned long)(bps / 1024));
-      PanelRow* r = v.add(PanelRow::Item, color::Red, "Afbryd");
+      PanelRow* r = v.add(PanelRow::Item, color::Red, "Abort");
       if (r) r->sel = true;
-      snprintf(v.note, sizeof(v.note), "Sluk ikke T-Deck'en under opdateringen");
+      snprintf(v.note, sizeof(v.note), "Do not switch off the T-Deck during the update");
       v.note_fg = color::Yellow;
-      snprintf(v.hint, sizeof(v.hint), "Klik: afbryd");
+      snprintf(v.hint, sizeof(v.hint), "Click: cancel");
       return;
     }
     if (installed_) {
-      snprintf(v.status2, sizeof(v.status2), "Version %s er installeret. Genstarter ...", ver_);
+      snprintf(v.status2, sizeof(v.status2), "Version %s is installed. Restarting ...", ver_);
       return;
     }
     if (saved_) {  // under en launcher: filen ligger på SD-kortet, launcheren installerer den
-      snprintf(v.status2, sizeof(v.status2), "Version %s er gemt på SD-kortet", ver_);
+      snprintf(v.status2, sizeof(v.status2), "Version %s is saved on the SD card", ver_);
       v.status_fg = color::Green;
-      v.add(PanelRow::Info, color::White, "Installér den sådan i launcheren:");
-      v.add(PanelRow::Info, color::Gray, "1. Klik Genstart nu: launcheren starter");
-      v.add(PanelRow::Info, color::Gray, "2. Vælg SD > dualmesh > firmware");
-      v.add(PanelRow::Info, color::Gray, "3. Vælg filen, og installér den:");
+      v.add(PanelRow::Info, color::White, "Install it from the launcher like this:");
+      v.add(PanelRow::Info, color::Gray, "1. Click Restart now: Launcher starts");
+      v.add(PanelRow::Info, color::Gray, "2. Choose SD > dualmesh > firmware");
+      v.add(PanelRow::Info, color::Gray, "3. Choose this file and install it:");
       v.add(PanelRow::Info, color::Yellow, file_);
-      PanelRow* r = v.add(PanelRow::Item, color::White, "Genstart nu");
+      PanelRow* r = v.add(PanelRow::Item, color::White, "Restart now");
       if (r) r->sel = true;
-      snprintf(v.note, sizeof(v.note), "Åbn launcheren, som da du installerede DualMesh");
-      snprintf(v.hint, sizeof(v.hint), "Klik: genstart   Backspace: tilbage");
+      snprintf(v.note, sizeof(v.note), "Open the launcher the way you did to install DualMesh");
+      snprintf(v.hint, sizeof(v.hint), "Click: restart   Backspace: back");
       return;
     }
     if (ver_[0]) {
-      snprintf(v.status2, sizeof(v.status2), "På GitHub: %s (%s), %lu KB", ver_, rev_, (unsigned long)(size_ / 1024));
+      snprintf(v.status2, sizeof(v.status2), "On GitHub: %s (%s), %lu KB", ver_, rev_, (unsigned long)(size_ / 1024));
       const int c = cmp(ver_, DM_FW_VERSION);
       char lab[48];
-      if (launcher_) snprintf(lab, sizeof(lab), "Hent %s til SD-kortet", ver_);
-      else if (c > 0) snprintf(lab, sizeof(lab), "Opdatér til %s", ver_);
-      else if (c == 0) snprintf(lab, sizeof(lab), "Installér %s igen", ver_);
-      else snprintf(lab, sizeof(lab), "Installér ældre %s", ver_);
-      PanelRow* a = v.add(PanelRow::Item, c > 0 ? color::Green : color::White, armed_ ? "Klik igen for at starte" : lab);
+      if (launcher_) snprintf(lab, sizeof(lab), "Save %s to the SD card", ver_);
+      else if (c > 0) snprintf(lab, sizeof(lab), "Update to %s", ver_);
+      else if (c == 0) snprintf(lab, sizeof(lab), "Install %s again", ver_);
+      else snprintf(lab, sizeof(lab), "Install older %s", ver_);
+      PanelRow* a = v.add(PanelRow::Item, c > 0 ? color::Green : color::White, armed_ ? "Click again to start" : lab);
       if (a) {
         a->sel = sel_ == 0;
         a->confirm = armed_;
       }
     }
-    PanelRow* b = v.add(PanelRow::Item, color::White, "Søg igen");
+    PanelRow* b = v.add(PanelRow::Item, color::White, "Check again");
     if (b) b->sel = ver_[0] ? sel_ == 1 : true;
     if (msg_[0]) {
       snprintf(v.note, sizeof(v.note), "%s", msg_);
     } else if (launcher_) {
-      snprintf(v.note, sizeof(v.note), "Launcher fundet: firmwaren gemmes på SD-kortet");
+      snprintf(v.note, sizeof(v.note), "Launcher found: the firmware is saved to the SD card");
     } else if (ver_[0] && cmp(ver_, DM_FW_VERSION) <= 0) {
-      snprintf(v.note, sizeof(v.note), "Du har den nyeste version");
+      snprintf(v.note, sizeof(v.note), "You have the newest version");
     }
-    snprintf(v.hint, sizeof(v.hint), "Klik: vælg   Backspace: tilbage");
+    snprintf(v.hint, sizeof(v.hint), "Click: choose   Backspace: back");
   }
 
   void tapRow(int i) override {

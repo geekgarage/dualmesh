@@ -120,7 +120,7 @@ void WifiMgr::load() {
 bool WifiMgr::save() {
   FILE* f = sdcrypt::openWrite();
   if (!f) return false;
-  std::fprintf(f, "; DualMesh WiFi-netvaerk (HEMMELIG): ssid<TAB>kode<TAB>skjult\n");
+  std::fprintf(f, "; DualMesh WiFi networks (SECRET): ssid<TAB>password<TAB>hidden\n");
   for (int i = 0; i < n_known_; ++i)
     std::fprintf(f, "%s\t%s\t%d\n", known_[i].ssid, known_[i].pass, known_[i].hidden ? 1 : 0);
   return sdcrypt::commit(f, kFile);
@@ -259,19 +259,19 @@ void WifiMgr::failReason(char* out, size_t n) const {
   const uint16_t r = g_reason;
   const char* t = nullptr;
   switch (r) {
-    case 2: case 15: case 202: case 204: t = "Forkert kode (godkendelse fejlede)"; break;
-    case 201: t = "Netværket blev ikke fundet"; break;
-    case 203: t = "Routeren afviste tilknytning"; break;
-    case 205: t = "Forbindelsen mislykkedes"; break;
-    case 17: t = "Routeren afviste (sikkerhedsindst.)"; break;
-    case 23: t = "Kræver 802.1X-login (ikke understøttet)"; break;
-    case 5: t = "Routeren er fuld (for mange enheder)"; break;
-    case 4: case 200: t = "Intet svar fra routeren"; break;
-    case 0: t = g_associated ? "Ingen IP-adresse fra routeren (DHCP)" : "Intet svar (tidsgrænse)"; break;
+    case 2: case 15: case 202: case 204: t = "Wrong password (authentication failed)"; break;
+    case 201: t = "The network was not found"; break;
+    case 203: t = "The router refused association"; break;
+    case 205: t = "The connection failed"; break;
+    case 17: t = "The router refused (security settings)"; break;
+    case 23: t = "Needs 802.1X login (not supported)"; break;
+    case 5: t = "The router is full (too many devices)"; break;
+    case 4: case 200: t = "No reply from the router"; break;
+    case 0: t = g_associated ? "No IP address from the router (DHCP)" : "No reply (timeout)"; break;
     default: break;
   }
   if (t) snprintf(out, n, "%s", t);
-  else snprintf(out, n, "Afvist af routeren (kode %u)", unsigned(r));
+  else snprintf(out, n, "Refused by the router (code %u)", unsigned(r));
 }
 
 void WifiMgr::startNtp() {
@@ -320,9 +320,9 @@ void WifiMgr::tick() {
                   (unsigned long)(millis() - scan_start_ms_));
       if (scan_for_auto_) {
         scan_for_auto_ = false;
-        if (n == WIFI_SCAN_FAILED) autoFailed("scan fejlede");
+        if (n == WIFI_SCAN_FAILED) autoFailed("scan failed");
         else if ((state_ == State::Idle || state_ == State::Failed) && !autoConnect())
-          autoFailed("intet gemt netvaerk i naerheden");
+          autoFailed("no saved network nearby");
       }
     }
   }
@@ -350,7 +350,7 @@ void WifiMgr::tick() {
       WiFi.disconnect(false);
       state_ = State::Failed;
       ++version_;
-      if (auto_conn_) autoFailed("kunne ikke forbinde");
+      if (auto_conn_) autoFailed("could not connect");
     }
   } else if (state_ == State::Connected && st != WL_CONNECTED) {
     DLOG.printf("[WIFI] forbindelsen til \"%s\" er tabt (aarsag %u)\n", cur_ssid_, unsigned(g_reason));
@@ -381,7 +381,7 @@ void WifiMgr::tick() {
     startScan();
     if (!scanning_) {
       scan_for_auto_ = false;
-      autoFailed("scan kunne ikke starte");
+      autoFailed("scan could not start");
     }
   }
   if (g_ntp_synced) {
@@ -395,11 +395,11 @@ void WifiMgr::tick() {
 
 const char* WifiMgr::stateText() const {
   switch (state_) {
-    case State::Off: return "slået fra";
-    case State::Idle: return "ikke forbundet";
-    case State::Connecting: return "forbinder";
-    case State::Connected: return "forbundet";
-    case State::Failed: return "kunne ikke forbinde";
+    case State::Off: return "turned off";
+    case State::Idle: return "not connected";
+    case State::Connecting: return "connecting";
+    case State::Connected: return "connected";
+    case State::Failed: return "could not connect";
   }
   return "";
 }

@@ -37,7 +37,7 @@ class DownloadsUi : public Panel {
     builtin_ = builtin;
   }
   const char* title() const override {
-    return kind_ == Kind::Keyboards ? "Hent tastaturlayouts" : kind_ == Kind::Languages ? "Hent sprog" : "Hent kortpakker";
+    return kind_ == Kind::Keyboards ? "Get keyboard layouts" : kind_ == Kind::Languages ? "Get languages" : "Get map packs";
   }
 
   void onOpen() override {
@@ -46,7 +46,7 @@ class DownloadsUi : public Panel {
     act_ = -1;
     armed_ = false;
     if (dl::busy()) {  // en hentning kører stadig (vores vises i listen)
-      if (owner() != this) snprintf(msg_, sizeof(msg_), "En anden hentning kører; prøv igen bagefter");
+      if (owner() != this) snprintf(msg_, sizeof(msg_), "Another download is running; try again later");
       return;
     }
     loadIndex();
@@ -61,7 +61,7 @@ class DownloadsUi : public Panel {
     owner() = nullptr;
     if (phase_ == Phase::Index) {
       if (s == dl::State::Done) parse(dl::text());
-      else snprintf(msg_, sizeof(msg_), "Kataloget kunne ikke hentes: %.40s", msg);
+      else snprintf(msg_, sizeof(msg_), "Could not get the catalogue: %.40s", msg);
       phase_ = Phase::List;
       return;
     }
@@ -77,8 +77,8 @@ class DownloadsUi : public Panel {
   void view(PanelView& v, int rows) override {
     v.clear();
     if (phase_ == Phase::Index) {
-      snprintf(v.status, sizeof(v.status), "Henter kataloget fra GitHub ...");
-      snprintf(v.hint, sizeof(v.hint), "Backspace: tilbage");
+      snprintf(v.status, sizeof(v.status), "Getting the catalogue from GitHub ...");
+      snprintf(v.hint, sizeof(v.hint), "Backspace: back");
       return;
     }
     // Igangværende hentning.
@@ -87,45 +87,45 @@ class DownloadsUi : public Panel {
       uint64_t done, total;
       uint32_t bps;
       dl::progress(done, total, bps);
-      snprintf(v.status, sizeof(v.status), "Henter %.40s", job_name_);
+      snprintf(v.status, sizeof(v.status), "Downloading %.40s", job_name_);
       if (total) {
         const unsigned pct = unsigned(done * 100 / total);
         const unsigned long left = bps ? (unsigned long)((total - done) / bps) : 0;
         if (left >= 120)
-          snprintf(v.status2, sizeof(v.status2), "%u %%  %lu KB/s  ca. %lu min tilbage", pct, (unsigned long)(bps / 1024), left / 60);
+          snprintf(v.status2, sizeof(v.status2), "%u %%  %lu KB/s  about %lu min left", pct, (unsigned long)(bps / 1024), left / 60);
         else
           snprintf(v.status2, sizeof(v.status2), "%u %%  %lu KB/s", pct, (unsigned long)(bps / 1024));
       } else {
         snprintf(v.status2, sizeof(v.status2), "%lu KB", (unsigned long)(done / 1024));
       }
-      PanelRow* r = v.add(PanelRow::Item, color::Red, "Afbryd hentningen");
+      PanelRow* r = v.add(PanelRow::Item, color::Red, "Cancel the download");
       if (r) r->sel = true;
-      snprintf(v.hint, sizeof(v.hint), "Klik: afbryd   Backspace: tilbage (hentningen fortsætter)");
+      snprintf(v.hint, sizeof(v.hint), "Click: cancel   Backspace: back (keeps downloading)");
       return;
     }
     if (act_ >= 0 && act_ < n_ && !items_[act_].group) {  // valg for en installeret
       const Item& it = items_[act_];
       snprintf(v.status, sizeof(v.status), "%.60s", it.name);
       snprintf(v.status2, sizeof(v.status2), "%s", stateText(act_));
-      PanelRow* a = v.add(PanelRow::Item, color::White, onSd(act_) == 1 ? "Fortsæt hentningen" : "Hent igen");
+      PanelRow* a = v.add(PanelRow::Item, color::White, onSd(act_) == 1 ? "Resume download" : "Download again");
       if (a) a->sel = asel_ == 0;
-      PanelRow* b = v.add(PanelRow::Item, color::Red, armed_ ? "Bekræft: slet" : "Slet fra SD-kortet");
+      PanelRow* b = v.add(PanelRow::Item, color::Red, armed_ ? "Confirm: delete" : "Delete from SD card");
       if (b) {
         b->sel = asel_ == 1;
         b->confirm = armed_;
       }
-      snprintf(v.hint, sizeof(v.hint), "Klik: vælg   Backspace: tilbage");
+      snprintf(v.hint, sizeof(v.hint), "Click: choose   Backspace: back");
       return;
     }
     if (msg_[0]) snprintf(v.status, sizeof(v.status), "%s", msg_);
     else if (depth_ > 0) snprintf(v.status, sizeof(v.status), "%s", pname_[depth_ - 1]);
-    else snprintf(v.status, sizeof(v.status), "%d i kataloget på GitHub", n_);
+    else snprintf(v.status, sizeof(v.status), "%d in the catalogue on GitHub", n_);
     if (kind_ == Kind::Maps) {
       const uint64_t fri = dl::sdFree();
-      if (fri) snprintf(v.status2, sizeof(v.status2), "%lu MB fri på SD-kortet", (unsigned long)(fri >> 20));
+      if (fri) snprintf(v.status2, sizeof(v.status2), "%lu MB free on the SD card", (unsigned long)(fri >> 20));
     }
     if (!n_) {
-      v.add(PanelRow::Info, color::Gray, "Kataloget er tomt.");
+      v.add(PanelRow::Info, color::Gray, "The catalogue is empty.");
     }
     if (rows > PanelView::kMaxRows) rows = PanelView::kMaxRows;
     if (sel_ < top_) top_ = sel_;
@@ -140,11 +140,11 @@ class DownloadsUi : public Panel {
         w->confirm = armed_ && i == sel_;
       }
     }
-    if (kind_ == Kind::Maps) snprintf(v.note, sizeof(v.note), "© OpenStreetMap-bidragydere (ODbL)");
+    if (kind_ == Kind::Maps) snprintf(v.note, sizeof(v.note), "© OpenStreetMap contributors (ODbL)");
     if (armed_ && sel_ < n_ && !items_[sel_].group)
-      snprintf(v.note, sizeof(v.note), "Klik igen: hent %lu MB (brug WiFi, ikke mobildata)",
+      snprintf(v.note, sizeof(v.note), "Click again: get %lu MB (use WiFi, not mobile data)",
                (unsigned long)((items_[sel_].bytes + 524288u) >> 20));
-    snprintf(v.hint, sizeof(v.hint), "Klik: hent   Backspace: tilbage");
+    snprintf(v.hint, sizeof(v.hint), "Click: download   Backspace: back");
   }
 
   void tapRow(int i) override {
@@ -194,7 +194,7 @@ class DownloadsUi : public Panel {
   void click() override {
     if (dl::busy()) {
       if (owner() == this) dl::cancel();
-      else snprintf(msg_, sizeof(msg_), "En anden hentning kører allerede");
+      else snprintf(msg_, sizeof(msg_), "Another download is already running");
       return;
     }
     if (phase_ != Phase::List || !n_) return;
@@ -276,7 +276,7 @@ class DownloadsUi : public Panel {
     } else {
       char m[80] = "";
       dl::poll(m, sizeof(m));
-      snprintf(msg_, sizeof(msg_), "%s", m[0] ? m : "Kataloget kunne ikke hentes");
+      snprintf(msg_, sizeof(msg_), "%s", m[0] ? m : "Could not get the catalogue");
       phase_ = Phase::List;
     }
   }
@@ -341,9 +341,9 @@ class DownloadsUi : public Panel {
     const int sd = onSd(i);
     if (kind_ == Kind::Maps) {
       const unsigned long mb = (unsigned long)((items_[i].bytes + 524288u) >> 20);
-      if (sd == 2) snprintf(s, sizeof(s), "installeret, %lu MB", mb);
+      if (sd == 2) snprintf(s, sizeof(s), "installed, %lu MB", mb);
       else if (sd == 1 && items_[i].bytes)
-        snprintf(s, sizeof(s), "%u %% hentet", unsigned(partBytes(i) * 100 / items_[i].bytes));
+        snprintf(s, sizeof(s), "%u %% downloaded", unsigned(partBytes(i) * 100 / items_[i].bytes));
       else snprintf(s, sizeof(s), "z%s  %lu MB", items_[i].zoom, mb);
       return s;
     }
@@ -351,11 +351,11 @@ class DownloadsUi : public Panel {
     if (sd == 2) {
       installedVer(items_[i].id, have, sizeof(have));
       if (have[0] && std::strcmp(have, items_[i].ver) != 0) snprintf(s, sizeof(s), "ny version");
-      else snprintf(s, sizeof(s), "installeret");
+      else snprintf(s, sizeof(s), "installed");
     } else if (builtin_ && builtin_(items_[i].id)) {
-      snprintf(s, sizeof(s), "indbygget");
+      snprintf(s, sizeof(s), "built-in");
     } else {
-      snprintf(s, sizeof(s), "kan hentes");
+      snprintf(s, sizeof(s), "available");
     }
     return s;
   }
@@ -379,7 +379,7 @@ class DownloadsUi : public Panel {
     } else {
       char m[80] = "";
       dl::poll(m, sizeof(m));
-      snprintf(msg_, sizeof(msg_), "%s", m[0] ? m : "Kunne ikke starte hentningen");
+      snprintf(msg_, sizeof(msg_), "%s", m[0] ? m : "Could not start the fetch");
     }
   }
 
@@ -390,7 +390,7 @@ class DownloadsUi : public Panel {
     std::strcat(p, ".part");
     ::remove(p);
     setInstalled(items_[i].id, nullptr);
-    snprintf(msg_, sizeof(msg_), "%.40s er slettet", items_[i].name);
+    snprintf(msg_, sizeof(msg_), "%.40s is deleted", items_[i].name);
     if (changed_) changed_(kind_, items_[i].id, false);
   }
 

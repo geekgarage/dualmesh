@@ -46,7 +46,7 @@ constexpr const char* kEfuseMsg = "DualMesh-SD-efuse-v1";
 Mode g_mode = Off;
 bool g_have_key = false;  // nøglen er klar (ellers låst)
 uint8_t g_key[32];
-char g_status[48] = "fra";
+char g_status[48] = "off";
 // Filer, der ikke kunne dekrypteres i denne opstart (overskrives ikke).
 char g_bad[kNumSecret][48];
 int g_n_bad = 0;
@@ -220,7 +220,7 @@ bool writeCryptoFile(const uint8_t salt[16], const uint8_t check[16]) {
   toHex(check, 16, hc);
   FILE* f = fopen(kCryptoTmp, "w");
   if (!f) return false;
-  fprintf(f, "; DualMesh SD-kryptering (kode-tilstand): salt og kontroltal, INGEN noegle\nsalt=%s\ncheck=%s\nkdf=%d\n",
+  fprintf(f, "; DualMesh SD encryption (passphrase mode): salt and check value, NO key\nsalt=%s\ncheck=%s\nkdf=%d\n",
           hs, hc, kKdfPbkdf2);
   const bool ok = fflush(f) == 0 && !ferror(f);
   fclose(f);
@@ -339,8 +339,8 @@ void migratePlain() {
 }
 
 void setStatus() {
-  if (g_mode == Off) snprintf(g_status, sizeof(g_status), "fra");
-  else if (!g_have_key) snprintf(g_status, sizeof(g_status), "%s, LÅST", modeName(g_mode));
+  if (g_mode == Off) snprintf(g_status, sizeof(g_status), "off");
+  else if (!g_have_key) snprintf(g_status, sizeof(g_status), "%s, LOCKED", modeName(g_mode));
   else snprintf(g_status, sizeof(g_status), "%s", modeName(g_mode));
 }
 }  // namespace
@@ -357,7 +357,7 @@ const char* modeName(Mode m) {
 bool modeFromName(const char* s, Mode& out) {
   if (!s || !*s) return false;
   // The Danish names from before 0.1.8 ("fra", "kode") are still understood.
-  static const char* const kOld[] = {"fra", "chip-ID", "kode", "eFuse"};
+  static const char* const kOld[] = {"off", "chip-ID", "kode", "eFuse"};
   for (int i = 0; i <= 3; ++i)
     if (strcasecmp(s, modeName(Mode(i))) == 0 || strcasecmp(s, kOld[i]) == 0) {
       out = Mode(i);
@@ -442,7 +442,7 @@ bool unlock(const char* code) {
 
 bool change(Mode m, const char* code, char* err, size_t err_n) {
   if (!g_have_key) {
-    snprintf(err, err_n, "Lås op først");
+    snprintf(err, err_n, "Unlock first");
     return false;
   }
   // 1) Læs alt med den nuværende nøgle.
@@ -452,7 +452,7 @@ bool change(Mode m, const char* code, char* err, size_t err_n) {
   for (int i = 0; i < kNumSecret && ok; ++i) {
     data[i] = slurp(kSecretFiles[i], &len[i]);
     if (data[i] && !decode(data[i], &len[i], g_key, true)) {
-      snprintf(err, err_n, "Kan ikke læse %s", strrchr(kSecretFiles[i], '/') + 1);
+      snprintf(err, err_n, "Cannot read %s", strrchr(kSecretFiles[i], '/') + 1);
       ok = false;
     }
   }
@@ -463,19 +463,19 @@ bool change(Mode m, const char* code, char* err, size_t err_n) {
       chipKey(key);
     } else if (m == Efuse) {
       if (!efuseKey(key)) {
-        snprintf(err, err_n, "Ingen eFuse-nøgle");
+        snprintf(err, err_n, "No eFuse key");
         ok = false;
       }
     } else if (m == Code) {
       if (!code || strlen(code) < 4) {
-        snprintf(err, err_n, "Koden skal have mindst 4 tegn");
+        snprintf(err, err_n, "The password must have at least 4 characters");
         ok = false;
       } else {
         esp_fill_random(salt, sizeof(salt));
         codeKey(code, salt, key, kKdfPbkdf2);
         checkOf(key, check);
         if (!writeCryptoFile(salt, check)) {
-          snprintf(err, err_n, "Kan ikke skrive crypto.txt");
+          snprintf(err, err_n, "Cannot write crypto.txt");
           ok = false;
         }
       }
@@ -484,7 +484,7 @@ bool change(Mode m, const char* code, char* err, size_t err_n) {
   // 3) Skriv alt med den nye nøgle.
   for (int i = 0; i < kNumSecret && ok; ++i)
     if (data[i] && !writeFile(kSecretFiles[i], data[i], len[i], m, key)) {
-      snprintf(err, err_n, "Kan ikke skrive %s", strrchr(kSecretFiles[i], '/') + 1);
+      snprintf(err, err_n, "Cannot write %s", strrchr(kSecretFiles[i], '/') + 1);
       ok = false;  // (filer før denne er allerede skiftet; de øvrige er uændrede)
     }
   for (int i = 0; i < kNumSecret; ++i)

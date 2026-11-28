@@ -59,7 +59,7 @@ const char* kindText(Kind k) {
     case Bluetooth: return "Bluetooth";
     case Wifi: return "WiFi";
     case Phy: return "radio-kal.";
-    default: return "anden fw";
+    default: return "other fw";
   }
 }
 

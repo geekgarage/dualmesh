@@ -24,17 +24,17 @@ class MqttUi : public Panel {
     last_ms_ = millis();
     v.clear();
     const bool con = b_ && b_->connected();
-    snprintf(v.status, sizeof(v.status), "MQTT-bro: %s", b_ ? b_->stateText() : "-");
+    snprintf(v.status, sizeof(v.status), "MQTT bridge: %s", b_ ? b_->stateText() : "-");
     v.status_fg = con ? color::Green : color::Yellow;
-    snprintf(v.status2, sizeof(v.status2), "Rod: %.55s", b_ ? b_->root() : "");
-    v.info("Sendt til broker", "%lu", (unsigned long)(b_ ? b_->published() : 0));
-    v.add(PanelRow::Header, color::Gold, "Emner (<net> = meshcore/meshtastic)");
-    v.info("Modtaget", "<rod>/rx/<net>/chan|dm/..");
+    snprintf(v.status2, sizeof(v.status2), "Root: %.55s", b_ ? b_->root() : "");
+    v.info("Sent to broker", "%lu", (unsigned long)(b_ ? b_->published() : 0));
+    v.add(PanelRow::Header, color::Gold, "Topics (<net> = meshcore/meshtastic)");
+    v.info("Received", "<rod>/rx/<net>/chan|dm/..");
     v.info("Send", "<rod>/tx/<net>/chan|dm/..");
-    v.info("Svar", "<rod>/result");
+    v.info("Reply", "<rod>/result");
     v.info("Status", "<rod>/status");
-    snprintf(v.note, sizeof(v.note), "Kanalnavne URL-kodes: #test = %%23test");
-    snprintf(v.hint, sizeof(v.hint), "Egen CA: /dualmesh/mqtt_ca.pem    Backspace: tilbage");
+    snprintf(v.note, sizeof(v.note), "Channel names are URL-encoded: #test = %%23test");
+    snprintf(v.hint, sizeof(v.hint), "Own CA: /dualmesh/mqtt_ca.pem    Backspace: back");
     return;
   }
 

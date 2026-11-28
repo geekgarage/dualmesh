@@ -1,2 +1,2 @@
-# DualMesh sprog til Indst. > System > Hent sprog. Hver linje: <id> <version> <navn>. Filen er <id>.txt i samme mappe (lavet af tools/gen_lang.py).
-en 54fa94d1 English
+# DualMesh languages for Settings > System > Get languages. Each line: <id> <version> <name>. The file is <id>.txt in the same folder (made by tools/gen_lang.py).
+da e32e1212 Dansk

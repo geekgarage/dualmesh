@@ -17,7 +17,7 @@ class NvsUi : public Panel {
  public:
   using RestartFn = void (*)(const char* why);
   void begin(RestartFn restart) { restart_ = restart; }
-  const char* title() const override { return "Intern NVS"; }
+  const char* title() const override { return "Internal NVS"; }
   void onOpen() override;
   void view(PanelView& v, int rows) override;
   void tapRow(int i) override;

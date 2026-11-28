@@ -16,7 +16,7 @@ class McNode;
 class ColorsUi : public Panel {
  public:
   void begin(McNode* node) { node_ = node; }
-  const char* title() const override { return "Kontaktfarver"; }
+  const char* title() const override { return "Contact colors"; }
   void onOpen() override;
   void view(PanelView& v, int rows) override;
   void tapRow(int i) override;

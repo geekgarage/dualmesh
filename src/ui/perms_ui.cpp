@@ -38,9 +38,9 @@ void PermsUi::onOpen() {
 void PermsUi::view(PanelView& v, int rows) {
   last_ms_ = millis();
   v.clear();
-  snprintf(v.status, sizeof(v.status), "Telemetri-tilladelser pr. kontakt");
-  snprintf(v.status2, sizeof(v.status2), "Bruges, når et valg i MeshCore står på \"kontakter\".");
-  if (!n_) v.add(PanelRow::Info, color::Gray, "Ingen kontakter endnu.");
+  snprintf(v.status, sizeof(v.status), "Telemetry permissions per contact");
+  snprintf(v.status2, sizeof(v.status2), "Used when a MeshCore choice is set to \"contacts\".");
+  if (!n_) v.add(PanelRow::Info, color::Gray, "No contacts yet.");
   if (rows > PanelView::kMaxRows) rows = PanelView::kMaxRows;
   if (sel_ < top_) top_ = sel_;
   if (sel_ >= top_ + rows) top_ = sel_ - rows + 1;
@@ -54,8 +54,8 @@ void PermsUi::view(PanelView& v, int rows) {
                         l ? color::White : color::Gray, i == sel_ ? "< %s >" : "%s", levelText(l));
     if (w) w->sel = i == sel_;
   }
-  snprintf(v.note, sizeof(v.note), "T = telemetri (batteri, temp.)   P = position   M = miljø");
-  snprintf(v.hint, sizeof(v.hint), "Venstre/højre: skift   Klik: tilbage");
+  snprintf(v.note, sizeof(v.note), "T = telemetry (battery, temp.)   P = position   M = environment");
+  snprintf(v.hint, sizeof(v.hint), "Left/right: change   Click: back");
   return;
 }
 

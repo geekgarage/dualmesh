@@ -69,11 +69,11 @@ int KeyMap::begin(const char* active_csv, bool sd_ok) {
       for (int i = 0; i < kbd::kBuiltinCount; ++i)
         if (!strcmp(kbd::kBuiltin[i].id, id)) {
           ok = loadText(kbd::kBuiltin[i].text);
-          src = "indbygget";
+          src = "built-in";
         }
     }
     const size_t n = strlen(summary_);
-    snprintf(summary_ + n, sizeof(summary_) - n, "%s%s(%s)", n ? " " : "", id, ok ? src : "MANGLER");
+    snprintf(summary_ + n, sizeof(summary_) - n, "%s%s(%s)", n ? " " : "", id, ok ? src : "MISSING");
     found += ok;
   }
   return found;

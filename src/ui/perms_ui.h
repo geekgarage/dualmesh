@@ -19,7 +19,7 @@ class McNode;
 class PermsUi : public Panel {
  public:
   void begin(McNode* node) { node_ = node; }
-  const char* title() const override { return "Telemetri-kontakter"; }
+  const char* title() const override { return "Telemetry contacts"; }
   void onOpen() override;
   void view(PanelView& v, int rows) override;
   void tapRow(int i) override;

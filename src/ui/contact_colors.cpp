@@ -23,10 +23,10 @@ struct C {
   const char* name;
 };
 const C kPal[kCount] = {
-    {0xFFE0, "gul"},      {0xFD20, "orange"},    {0xFB2C, "laks"},    {0xF81F, "magenta"},
-    {0xA45F, "violet"},   {0x5D9F, "lyseblå"},   {0xAFE5, "lime"},    {0xFEA0, "guld"},
-    {0xFC9F, "pink"},     {0x9FF3, "mint"},      {0xFDB8, "fersken"}, {0x867F, "himmelblå"},
-    {0xFFFF, "hvid"},
+    {0xFFE0, "yellow"},      {0xFD20, "orange"},    {0xFB2C, "salmon"},    {0xF81F, "magenta"},
+    {0xA45F, "violet"},   {0x5D9F, "light blue"},   {0xAFE5, "lime"},    {0xFEA0, "gold"},
+    {0xFC9F, "pink"},     {0x9FF3, "mint"},      {0xFDB8, "peach"}, {0x867F, "sky blue"},
+    {0xFFFF, "white"},
 };
 constexpr const char* kFile = "/sd/dualmesh/meshcore/colors.txt";
 constexpr const char* kTmp = "/sd/dualmesh/meshcore/colors.tmp";
@@ -54,7 +54,7 @@ void save() {
   mkdir("/sd/dualmesh/meshcore", 0775);
   FILE* f = fopen(kTmp, "w");
   if (!f) return;
-  fprintf(f, "; DualMesh kontaktfarver: noegle (6 byte hex)<TAB>farvenummer 0-%d\n", kCount - 1);
+  fprintf(f, "; DualMesh contact colors: key (6 byte hex)<TAB>color number 0-%d\n", kCount - 1);
   for (int i = 0; i < g_n_custom; ++i) {
     const uint8_t* k = g_custom[i].key;
     fprintf(f, "%02x%02x%02x%02x%02x%02x\t%d\n", k[0], k[1], k[2], k[3], k[4], k[5], g_custom[i].idx);

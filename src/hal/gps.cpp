@@ -151,9 +151,9 @@ Gps::State Gps::state() const {
 
 const char* Gps::stateText() const {
   switch (state()) {
-    case State::Off: return sleep_ ? "dvale (strømspar)" : "slået fra";
-    case State::Searching: return "ingen data fra modulet";
-    case State::NoFix: return "søger satellitter";
+    case State::Off: return sleep_ ? "asleep (power save)" : "turned off";
+    case State::Searching: return "no data from the module";
+    case State::NoFix: return "searching for satellites";
     case State::Fix: return "fix";
   }
   return "";

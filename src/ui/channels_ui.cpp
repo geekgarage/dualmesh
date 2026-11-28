@@ -17,7 +17,7 @@ namespace dm {
 namespace {
 
 const char* filterName(ChannelsUi::Filter f) {
-  return f == ChannelsUi::OnlyMc ? "MeshCore" : f == ChannelsUi::OnlyMt ? "Meshtastic" : "Alle";
+  return f == ChannelsUi::OnlyMc ? "MeshCore" : f == ChannelsUi::OnlyMt ? "Meshtastic" : "All";
 }
 }  // namespace
 
@@ -78,10 +78,10 @@ void ChannelsUi::view(View& v, int rows) {
 
   v.single_net = !bothNets();
   if (v.single_net)  // kun ét net slået til: intet filter
-    snprintf(v.filter, sizeof(v.filter), "Kun %s (%s er slået fra)", mc_on_ ? "MeshCore" : "Meshtastic",
+    snprintf(v.filter, sizeof(v.filter), "Only %s (%s is turned off)", mc_on_ ? "MeshCore" : "Meshtastic",
              mc_on_ ? "Meshtastic" : "MeshCore");
-  else if (filter_edit_) snprintf(v.filter, sizeof(v.filter), "Vis: < %s >", filterName(filter_));
-  else snprintf(v.filter, sizeof(v.filter), "Vis: %s  (Enter for filter)", filterName(filter_));
+  else if (filter_edit_) snprintf(v.filter, sizeof(v.filter), "Show: < %s >", filterName(filter_));
+  else snprintf(v.filter, sizeof(v.filter), "Show: %s  (Enter for filter)", filterName(filter_));
   v.filter_sel = sel_ < 0;
   v.filter_edit = filter_edit_;
 
@@ -111,7 +111,7 @@ void ChannelsUi::view(View& v, int rows) {
     } else if (it.type == MtJoined) {
       const MtChannel& mc = scan_->mtChannel(it.idx);
       snprintf(w.net, sizeof(w.net), "MT");
-      snprintf(w.name, sizeof(w.name), "%s%s", mc.name, it.idx == 0 ? " (primær)" : "");
+      snprintf(w.name, sizeof(w.name), "%s%s", mc.name, it.idx == 0 ? " (primary)" : "");
       const uint32_t u = store_ ? store_->unread(mc.conv) : 0;
       if (u) {
         snprintf(w.unread, sizeof(w.unread), "%lu", (unsigned long)(u > 999 ? 999 : u));
@@ -120,7 +120,7 @@ void ChannelsUi::view(View& v, int rows) {
     } else {
       w.add = true;
       w.net[0] = 0;
-      snprintf(w.name, sizeof(w.name), "+ Tilføj %s-kanal", it.type == AddMc ? "MeshCore" : "Meshtastic");
+      snprintf(w.name, sizeof(w.name), "+ Add %s channel", it.type == AddMc ? "MeshCore" : "Meshtastic");
       w.fg = color::Gold;
       continue;
     }
@@ -132,25 +132,25 @@ void ChannelsUi::view(View& v, int rows) {
     v.detail_fg = color::White;
     if (input_step_ == 1)
       snprintf(v.detail, sizeof(v.detail), "%s",
-               input_net_ == 0 ? "MC-kanal: #navn (hashtag) eller navn" : "MT-kanalnavn (1-11 tegn):");
+               input_net_ == 0 ? "MC channel: #name (hashtag) or name" : "MT channel name (1-11 chars):");
     else
       snprintf(v.detail, sizeof(v.detail), "%s",
-               input_net_ == 0 ? "Nøgle base64 (tom = ny tilfældig):" : "PSK base64 (tom = standard AQ==):");
+               input_net_ == 0 ? "Key base64 (empty = new random):" : "PSK base64 (empty = default AQ==):");
   } else if (note_[0] && now - note_ms_ < 6000) {
     v.detail_fg = color::Green;
     snprintf(v.detail, sizeof(v.detail), "%s", note_);
   } else if (sel_ >= 0 && sel_ < n && confirm_ == sel_) {
     v.detail_fg = color::Red;
-    snprintf(v.detail, sizeof(v.detail), "Slet kanalen? Backspace igen = ja");
+    snprintf(v.detail, sizeof(v.detail), "Delete the channel? Backspace again = yes");
   } else if (sel_ >= 0 && sel_ < n && (items[sel_].type == McJoined || items[sel_].type == MtJoined)) {
     if (items[sel_].idx == 0)
       snprintf(v.detail, sizeof(v.detail), "%s",
-               items[sel_].type == McJoined ? "Klik/Enter: åbn (Public kan ikke slettes)"
-                                            : "Klik/Enter: åbn (primær: se Indst.)");
+               items[sel_].type == McJoined ? "Click/Enter: open (Public cannot be deleted)"
+                                            : "Click/Enter: open (primary: see Settings)");
     else
-      snprintf(v.detail, sizeof(v.detail), "Klik/Enter: åbn  Backspace 2x: slet");
+      snprintf(v.detail, sizeof(v.detail), "Click/Enter: open  Backspace 2x: delete");
   } else {
-    snprintf(v.detail, sizeof(v.detail), "Grøn = vores, [n] = nye beskeder");
+    snprintf(v.detail, sizeof(v.detail), "Green = ours, [n] = new messages");
   }
 
   // Indtastning eller hjælp.
@@ -162,9 +162,9 @@ void ChannelsUi::view(View& v, int rows) {
     while (tail > s && (uint8_t(*tail) & 0xC0) == 0x80) ++tail;
     snprintf(v.input_text, sizeof(v.input_text), "%s", tail);
   } else if (filter_edit_) {
-    snprintf(v.input_text, sizeof(v.input_text), "Venstre/højre: vælg  Klik/Enter: færdig");
+    snprintf(v.input_text, sizeof(v.input_text), "Left/right: choose  Click/Enter: done");
   } else {
-    snprintf(v.input_text, sizeof(v.input_text), "Op/ned: vælg  Enter: åbn  Bksp 2x: slet");
+    snprintf(v.input_text, sizeof(v.input_text), "Up/down: choose  Enter: open  Bksp 2x: delete");
   }
 }
 
@@ -185,16 +185,16 @@ void ChannelsUi::finishInput() {
       if (!in_key_[0] && cd.name[0] != '#') {
         char b64[48];
         McNode::channelKeyB64(cd.channel, b64, sizeof(b64));
-        note("Nøgle: %s", b64);
+        note("Key: %s", b64);
       } else {
         note("%s", res);
       }
     } else {
-      note("%s", res ? res : "Fejl");
+      note("%s", res ? res : "Error");
     }
   } else {
     scan_->addMtChannel(in_name_, in_key_, &res);
-    note("%s", res ? res : "Fejl");
+    note("%s", res ? res : "Error");
   }
   input_step_ = 0;
   dirty_ = true;
@@ -239,9 +239,9 @@ void ChannelsUi::removeSelected() {
   if (sel_ < 0 || sel_ >= n) return;
   const Item it = items[sel_];
   if ((it.type != McJoined && it.type != MtJoined) || it.idx == 0) {
-    note("%s", it.idx == 0 && it.type == McJoined   ? "Public kan ikke slettes"
-               : it.idx == 0 && it.type == MtJoined ? "Primær kanal: skift i Indst."
-                                                    : "Vælg en kanal");
+    note("%s", it.idx == 0 && it.type == McJoined   ? "Public cannot be deleted"
+               : it.idx == 0 && it.type == MtJoined ? "Primary channel: change in Settings"
+                                                    : "Choose a channel");
     return;
   }
   if (confirm_ != sel_) {
@@ -260,7 +260,7 @@ void ChannelsUi::removeSelected() {
     ok = scan_->removeMtChannel(it.idx);
   }
   if (ok && removed_) removed_(ctx_, it.type == McJoined ? 0 : 1, it.idx);
-  note(ok ? "Slettet: %s" : "Kunne ikke slette %s", name);
+  note(ok ? "Deleted: %s" : "Could not delete %s", name);
   if (sel_ > 0) --sel_;
 }
 

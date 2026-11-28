@@ -31,7 +31,7 @@ const char* contactTypeName(uint8_t t) {
   switch (t) {
     case ADV_TYPE_CHAT: return "chat";
     case ADV_TYPE_REPEATER: return "repeat";
-    case ADV_TYPE_ROOM: return "rum";
+    case ADV_TYPE_ROOM: return "room";
     case ADV_TYPE_SENSOR: return "sensor";
     default: return "?";
   }
@@ -197,7 +197,7 @@ void AppUi::tick() {
       in_len_ = uint16_t(in_len_ + n);
     }
     typing_ = true;
-    snprintf(note_, sizeof(note_), share_save_ ? "Enter sender (prikken gemmes)" : "Enter sender lokationen");
+    snprintf(note_, sizeof(note_), share_save_ ? "Enter sends (the point is saved)" : "Enter sends the location");
     note_ms_ = millis();
     dirty_ = true;
   } else if (share_pending_ && (scr_ == ScrMap || scr_ == ScrSettings)) {
@@ -213,7 +213,7 @@ void AppUi::tick() {
     store_->setViewActive(scr_ == ScrChat && !screen_off_);
     // Ny besked fra en anden node (kanal eller DM, begge net) vækker skærmen.
     const uint32_t u = store_->totalUnread();
-    if (u > last_unread_) screenWake("ny besked");
+    if (u > last_unread_) screenWake("new message");
     if (u != last_unread_) dirty_ = true;
     last_unread_ = u;
   }
@@ -306,9 +306,9 @@ void AppUi::handleKey(char c) {
     const bool on = sos_active_ && sos_active_();
     if ((c == '\r' || c == '\n') && sos_set_) {
       sos_set_(!on);
-      snprintf(note_, sizeof(note_), on ? "SOS stoppet" : "SOS AKTIVERET");
+      snprintf(note_, sizeof(note_), on ? "SOS stopped" : "SOS ACTIVATED");
     } else {
-      snprintf(note_, sizeof(note_), "SOS fortrudt");
+      snprintf(note_, sizeof(note_), "SOS cancelled");
     }
     note_ms_ = millis();
     return;
@@ -479,7 +479,7 @@ void AppUi::openMapMenu() {
   menu_info_[0] = 0;
   double lat, lon;
   if (!mapTarget(lat, lon)) {
-    snprintf(note_, sizeof(note_), "Ingen position: flyt kortet eller vent på GPS");
+    snprintf(note_, sizeof(note_), "No position: move the map or wait for GPS");
     note_ms_ = millis();
     dirty_ = true;
     return;
@@ -487,34 +487,34 @@ void AppUi::openMapMenu() {
   share_lat_ = lat;
   share_lon_ = lon;
   geo::formatLoc(menu_title_, sizeof(menu_title_), lat, lon);
-  menuAdd("Del i en samtale", MaLocShare);
+  menuAdd("Share in a conversation", MaLocShare);
   if (mt_ && scan_ && mt_->dataChannelIndex() >= 0 && mt_->dataChannelIndex() < scan_->mtChannelCount()) {
     char t[44];  // waypoint på "Kanal for data" (som position/telemetri)
-    snprintf(t, sizeof(t), "Send som waypoint (%.20s)", scan_->mtChannel(mt_->dataChannelIndex()).name);
+    snprintf(t, sizeof(t), "Send as waypoint (%.20s)", scan_->mtChannel(mt_->dataChannelIndex()).name);
     menuAdd(t, MaWaypoint);
   }
   if (points_) {
-    menuAdd("Del og gem på kortet", MaLocShareSave);
-    menuAdd("Gem på kortet", MaLocSave);
+    menuAdd("Share and save on map", MaLocShareSave);
+    menuAdd("Save on map", MaLocSave);
     const int p = pointNearCenter();
     if (p >= 0) {
       char t[44];
-      snprintf(t, sizeof(t), "Fjern prik (%.24s)", points_->at(p).label);
+      snprintf(t, sizeof(t), "Remove point (%.24s)", points_->at(p).label);
       menuAdd(t, MaLocRemove);
     }
     if (points_->count() > 0) {
       char t[44];
-      snprintf(t, sizeof(t), "Ryd alle gemte prikker (%d)", points_->count());
+      snprintf(t, sizeof(t), "Clear all saved points (%d)", points_->count());
       menuAdd(t, MaLocClearAll);
     }
   }
   if (track_) {
-    if (track_->recording()) menuAdd("Stop og gem spor", MaTrackStop);
-    else menuAdd("Start spor", MaTrackStart);
-    if (tracks_panel_) menuAdd("Gemte spor", MaTrackList);
+    if (track_->recording()) menuAdd("Stop and save track", MaTrackStop);
+    else menuAdd("Start track", MaTrackStart);
+    if (tracks_panel_) menuAdd("Saved tracks", MaTrackList);
     if (caches_panel_) menuAdd("Geocaches", MaCaches);
-    if (maps_panel_) menuAdd("Kortpakker", MaMaps);
-    if (track_->shownName()[0]) menuAdd("Skjul vist spor", MaTrackHide);
+    if (maps_panel_) menuAdd("Map packs", MaMaps);
+    if (track_->shownName()[0]) menuAdd("Hide shown track", MaTrackHide);
   }
   menu_open_ = true;
   dirty_ = true;
@@ -526,8 +526,8 @@ void AppUi::openLocMenu(double lat, double lon) {
   loc_lat_ = lat;
   loc_lon_ = lon;
   geo::formatLoc(menu_title_, sizeof(menu_title_), lat, lon);
-  menuAdd("Vis på kortet", MaLocView);
-  if (points_) menuAdd("Gem på kortet", MaLocKeep);
+  menuAdd("Show on map", MaLocView);
+  if (points_) menuAdd("Save on map", MaLocKeep);
   menu_open_ = true;
   dirty_ = true;
 }
@@ -539,7 +539,7 @@ void AppUi::mapCenterSelf() {
     map_->setCenter(m[0].lat, m[0].lon);
   } else if (map_follow_) {
     map_follow_ = false;
-    snprintf(note_, sizeof(note_), "Ingen GPS-position endnu");
+    snprintf(note_, sizeof(note_), "No GPS position yet");
     note_ms_ = millis();
   }
   dirty_ = true;
@@ -630,7 +630,7 @@ void AppUi::deleteContact(int i) {
     char name[40] = "";
     if (i < n_contacts_) snprintf(name, sizeof(name), "%s", contacts_[i].name);
     else if (mt_ && i - n_contacts_ < mt_->count()) mt_->nameOf(mt_->at(i - n_contacts_).num, name, sizeof(name));
-    snprintf(note_, sizeof(note_), "Slet %.24s? Backspace igen = ja", name);
+    snprintf(note_, sizeof(note_), "Delete %.24s? Backspace again = yes", name);
     note_ms_ = now;
     dirty_ = true;
     return;
@@ -656,7 +656,7 @@ void AppUi::deleteContact(int i) {
   }
   if (ok) DLOG.printf("[UI] kontakt slettet: %s\n", name);
   if (ok && was_open) contactRemoved();
-  snprintf(note_, sizeof(note_), ok ? "Slettet: %.30s" : "Kunne ikke slette %.20s", name);
+  snprintf(note_, sizeof(note_), ok ? "Deleted: %.30s" : "Could not delete %.20s", name);
   note_ms_ = now;
   refreshContacts();
   if (sel_ >= contactRows()) sel_ = contactRows() ? contactRows() - 1 : 0;
@@ -837,29 +837,29 @@ void AppUi::send() {
   bool drop = false;  // teksten kan ikke sendes her: ryd den alligevel
   if (tgt_ == TgtMtChannel) {
     ok = mt_ && mt_->sendText(tgt_idx_, in_);
-    snprintf(note_, sizeof(note_), ok ? "Sendt til %.30s" : "Ikke sendt (Må sende er fra?)", tgt_name_);
+    snprintf(note_, sizeof(note_), ok ? "Sent to %.30s" : "Not sent (Allow send is off?)", tgt_name_);
     drop = !ok;
   } else if (tgt_ == TgtMtDm && (!std::strcmp(in_, "/trace") || !std::strcmp(in_, "/traceroute"))) {
     // Kommando i en Meshtastic-DM: traceroute til noden (resultatet kommer i samtalen).
     ok = mt_ && mt_->sendTraceroute(tgt_mt_);
-    snprintf(note_, sizeof(note_), ok ? "Traceroute sendt, venter på svar" : "Traceroute ikke sendt");
+    snprintf(note_, sizeof(note_), ok ? "Traceroute sent, waiting for reply" : "Traceroute not sent");
     drop = true;
   } else if (tgt_ == TgtMtDm) {
     const int r = mt_ ? mt_->sendDm(tgt_mt_, in_) : 0;
     ok = r > 0;
-    if (r < 0) snprintf(note_, sizeof(note_), "Nøgle ukendt - spurgt efter NodeInfo");
-    else snprintf(note_, sizeof(note_), ok ? "DM sendt til %.26s" : "DM fejlede (%.24s)", tgt_name_);
+    if (r < 0) snprintf(note_, sizeof(note_), "Key unknown - asked for NodeInfo");
+    else snprintf(note_, sizeof(note_), ok ? "DM sent to %.26s" : "DM failed (%.24s)", tgt_name_);
     drop = r == 0;
   } else if (!radio_ || !radio_->txEnabled()) {
-    snprintf(note_, sizeof(note_), "\"Må sende\" er fra (Indst. > MeshCore)");
+    snprintf(note_, sizeof(note_), "\"Allow send\" is off (Settings > MeshCore)");
     drop = true;
   } else if (tgt_ == TgtMcDm) {
     ContactInfo* c = node_->lookupContactByPubKey(tgt_pub_, PUB_KEY_SIZE);
     ok = c && node_->sendDirect(*c, in_);
-    snprintf(note_, sizeof(note_), ok ? "DM sendt til %.26s" : "DM fejlede (%.24s)", tgt_name_);
+    snprintf(note_, sizeof(note_), ok ? "DM sent to %.26s" : "DM failed (%.24s)", tgt_name_);
   } else if (tgt_ == TgtMcChannel) {
     ok = node_->sendChannel(tgt_idx_, in_);
-    snprintf(note_, sizeof(note_), ok ? "Sendt til %.30s" : "Kunne ikke sende", tgt_name_);
+    snprintf(note_, sizeof(note_), ok ? "Sent to %.30s" : "Could not send", tgt_name_);
   }
   if (tgt_ == TgtMcDm || tgt_ == TgtMcChannel || tgt_ == TgtMtChannel || tgt_ == TgtMtDm)  // feltloggen
     DLOG.printf("[UI] %s til %s: %s (%s)\n",
@@ -1146,8 +1146,8 @@ void AppUi::takeUiStats(uint32_t& draw_us, uint32_t& lv_us, const char*& screen)
   draw_us = max_draw_us_;
   lv_us = max_lv_us_;
   max_draw_us_ = max_lv_us_ = 0;
-  static const char* names[ScrCount] = {"Status", "Chat", "Kanal", "Kontakt", "Kort", "Indst."};  // som Screen
-  screen = sos_confirm_ ? "SOS-bekræftelse" : (panel_ ? panel_->title() : names[scr_]);
+  static const char* names[ScrCount] = {"Status", "Chat", "Channel", "Contact", "Map", "Settings"};  // som Screen
+  screen = sos_confirm_ ? "SOS confirmation" : (panel_ ? panel_->title() : names[scr_]);
 }
 
 // SOS: klikket holdt i 5 s (også med slukket skærm) -> bekræftelsesskærm.
@@ -1192,15 +1192,15 @@ void AppUi::updNoticeChoose(int sel) {
 
 void AppUi::updNoticeView(PanelView& v) {
   v.clear();
-  snprintf(v.title, sizeof(v.title), "Ny firmware");
-  snprintf(v.status, sizeof(v.status), "DualMesh %s er klar på GitHub", upd_ver_);
+  snprintf(v.title, sizeof(v.title), "New firmware");
+  snprintf(v.status, sizeof(v.status), "DualMesh %s is available on GitHub", upd_ver_);
   v.status_fg = color::Green;
-  snprintf(v.status2, sizeof(v.status2), "Du har %s", DM_FW_VERSION);
-  PanelRow* a = v.add(PanelRow::Item, color::Green, "Opdatér nu");
+  snprintf(v.status2, sizeof(v.status2), "You have %s", DM_FW_VERSION);
+  PanelRow* a = v.add(PanelRow::Item, color::Green, "Update now");
   if (a) a->sel = upd_sel_ == 0;
-  PanelRow* b = v.add(PanelRow::Item, color::White, "Senere");
+  PanelRow* b = v.add(PanelRow::Item, color::White, "Later");
   if (b) b->sel = upd_sel_ == 1;
-  snprintf(v.hint, sizeof(v.hint), "Klik: vælg   Backspace: senere");
+  snprintf(v.hint, sizeof(v.hint), "Click: choose   Backspace: later");
 }
 
 void AppUi::sosConfirmView(PanelView& v) {
@@ -1209,20 +1209,20 @@ void AppUi::sosConfirmView(PanelView& v) {
   snprintf(v.title, sizeof(v.title), "SOS");
   if (on) {
     v.add(PanelRow::Header, color::Red, "STOP SOS?");
-    v.add(PanelRow::Info, color::White, "SOS sendes nu hvert 5. minut.");
+    v.add(PanelRow::Info, color::White, "SOS is now sent every 5 minutes.");
     v.add(PanelRow::Blank, color::Gray, "");
     v.add(PanelRow::Info, color::Yellow, "Enter = stop SOS");
-    v.add(PanelRow::Info, color::Gray, "Anden tast = fortsæt SOS");
+    v.add(PanelRow::Info, color::Gray, "Other key = continue SOS");
   } else {
     v.add(PanelRow::Header, color::Red, "SEND SOS?");
-    v.add(PanelRow::Info, color::White, "Sender SOS med din position på MeshCore");
-    v.add(PanelRow::Info, color::White, "Public og Meshtastics primære kanal");
-    v.add(PanelRow::Info, color::White, "hvert 5. min, til du stopper den (hold");
-    v.add(PanelRow::Info, color::White, "trackball 5 s igen). Position sendes,");
-    v.add(PanelRow::Info, color::White, "også hvis deling er slået fra.");
-    snprintf(v.hint, sizeof(v.hint), "Enter = SEND SOS     Anden tast = fortryd");
+    v.add(PanelRow::Info, color::White, "Sends SOS with your position on MeshCore");
+    v.add(PanelRow::Info, color::White, "Public and Meshtastic's primary channel");
+    v.add(PanelRow::Info, color::White, "every 5 min until you stop it (hold the");
+    v.add(PanelRow::Info, color::White, "trackball 5 s again). Position is sent");
+    v.add(PanelRow::Info, color::White, "even if sharing is turned off.");
+    snprintf(v.hint, sizeof(v.hint), "Enter = SEND SOS     Other key = cancel");
   }
-  snprintf(v.note, sizeof(v.note), "Ikke en erstatning for 112: ring 112!");
+  snprintf(v.note, sizeof(v.note), "Not a replacement for 112/911: call them!");
   v.note_fg = color::Salmon;
 }
 
@@ -1246,11 +1246,11 @@ int chatDayKey(uint32_t ts) {
 // Datolinje: "I dag, 15. november", "I går, 14. november", "lørdag 8. november"
 // (årstal med, hvis det ikke er i år), eller "Ukendt dato".
 void chatDayText(uint32_t ts, uint32_t now_ts, char* out, size_t n) {
-  static const char* kDays[] = {"søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"};
-  static const char* kMonths[] = {"januar", "februar", "marts", "april", "maj", "juni", "juli",
-                                  "august", "september", "oktober", "november", "december"};
+  static const char* kDays[] = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
+  static const char* kMonths[] = {"January", "February", "March", "April", "May", "June", "July",
+                                  "August", "September", "October", "November", "December"};
   if (!ts) {
-    snprintf(out, n, "Ukendt dato");
+    snprintf(out, n, "Unknown date");
     return;
   }
   const time_t t = ts;
@@ -1259,9 +1259,9 @@ void chatDayText(uint32_t ts, uint32_t now_ts, char* out, size_t n) {
   const int d = chatDayKey(ts), today = chatDayKey(now_ts);
   const int yesterday = now_ts ? chatDayKey(now_ts - 86400) : -1;
   if (now_ts && d == today)
-    snprintf(out, n, "I dag, %d. %s", tm.tm_mday, kMonths[tm.tm_mon]);
+    snprintf(out, n, "Today, %d %s", tm.tm_mday, kMonths[tm.tm_mon]);
   else if (now_ts && d == yesterday)
-    snprintf(out, n, "I går, %d. %s", tm.tm_mday, kMonths[tm.tm_mon]);
+    snprintf(out, n, "Yesterday, %d %s", tm.tm_mday, kMonths[tm.tm_mon]);
   else if (now_ts && d / 1000 == today / 1000)
     snprintf(out, n, "%s %d. %s", kDays[tm.tm_wday], tm.tm_mday, kMonths[tm.tm_mon]);
   else
@@ -1320,21 +1320,21 @@ void AppUi::openUserMenu(const char* name, bool in_channel) {
   snprintf(menu_title_, sizeof(menu_title_), LV_SYMBOL_SETTINGS " %.30s", menu_name_);
   if (in_channel) {
     char t[44];
-    snprintf(t, sizeof(t), "Nævn @%.30s", menu_name_);
+    snprintf(t, sizeof(t), "Mention @%.30s", menu_name_);
     menuAdd(t, MaMention);
-    if (menu_mt_ || menu_mc_ok_) menuAdd("Skriv DM", MaDm);
+    if (menu_mt_ || menu_mc_ok_) menuAdd("Write DM", MaDm);
   }
   if (menu_net_ == 2 && menu_mt_ && mt_) {
     menuAdd("Traceroute", MaTrace);
-    menuAdd("Bed om position", MaReqPos);
-    menuAdd("Bed om telemetri", MaReqTelem);
-    menuAdd("Bed om NodeInfo (navn, nøgle)", MaReqNode);
+    menuAdd("Request position", MaReqPos);
+    menuAdd("Request telemetry", MaReqTelem);
+    menuAdd("Request NodeInfo (name, key)", MaReqNode);
   }
   if (!in_channel) {
-    menuAdd("Del min position", MaLocMyPos);
+    menuAdd("Share my position", MaLocMyPos);
     if (test_.toggle && test_.priv && test_.priv(conv))
-      menuAdd(test_.on && test_.on(conv) ? "Testbesked: slå fra" : "Testbesked: slå til", MaTest);
-    menuAdd("Ryd samtalen", MaClear);
+      menuAdd(test_.on && test_.on(conv) ? "Test message: turn off" : "Test message: turn on", MaTest);
+    menuAdd("Clear conversation", MaClear);
   }
   menu_open_ = menu_n_ > 0;
   dirty_ = true;
@@ -1349,11 +1349,11 @@ void AppUi::openChanMenu() {
   menu_net_ = tgt_ == TgtMtChannel ? 2 : 1;
   snprintf(menu_title_, sizeof(menu_title_), LV_SYMBOL_SETTINGS " %.30s", tgt_name_);
   const char* conv = store_ ? store_->openId() : "";
-  menuAdd("Vis nøgle (til at dele kanalen)", MaKey);
-  menuAdd("Del min position", MaLocMyPos);
+  menuAdd("Show key (to share the channel)", MaKey);
+  menuAdd("Share my position", MaLocMyPos);
   if (test_.toggle && test_.priv && test_.priv(conv))
-    menuAdd(test_.on && test_.on(conv) ? "Testbesked: slå fra" : "Testbesked: slå til", MaTest);
-  menuAdd("Ryd chatten", MaClear);
+    menuAdd(test_.on && test_.on(conv) ? "Test message: turn off" : "Test message: turn on", MaTest);
+  menuAdd("Clear chat", MaClear);
   menu_open_ = true;
   dirty_ = true;
 }
@@ -1396,18 +1396,18 @@ void AppUi::menuRun() {
       } else {
         const uint32_t port = a == MaReqPos ? 3 : a == MaReqTelem ? 67 : 4;
         ok = mt_->requestInfo(menu_mt_, port);
-        what = a == MaReqPos ? "Position" : a == MaReqTelem ? "Telemetri" : "NodeInfo";
+        what = a == MaReqPos ? "Position" : a == MaReqTelem ? "Telemetry" : "NodeInfo";
       }
       if (!menu_in_dm_) openMtDm(menu_mt_);  // svaret står i DM'en
-      snprintf(note_, sizeof(note_), ok ? "%s: spurgt, svaret kommer her" : "%s: ikke sendt", what);
+      snprintf(note_, sizeof(note_), ok ? "%s: requested, the reply appears here" : "%s: not sent", what);
       note_ms_ = millis();
       return;
     }
     case MaTest: {
       menuClose();
       const int r = test_.toggle ? test_.toggle(conv) : -1;
-      snprintf(note_, sizeof(note_), r > 0 ? "Testbesked slået til her" : r == 0 ? "Testbesked slået fra"
-                                                                               : "Testbesked: kun DM/privat kanal");
+      snprintf(note_, sizeof(note_), r > 0 ? "Test message turned on here" : r == 0 ? "Test message turned off"
+                                                                               : "Test message: DM/private channel only");
       return;
     }
     case MaKey: {
@@ -1419,7 +1419,7 @@ void AppUi::menuRun() {
           char hex[65];
           const int nb = long_key ? 32 : 16;
           for (int i = 0; i < nb; ++i) snprintf(hex + 2 * i, 3, "%02x", d.channel.secret[i]);
-          snprintf(menu_info_, sizeof(menu_info_), "Nøgle (hex): %s", hex);
+          snprintf(menu_info_, sizeof(menu_info_), "Key (hex): %s", hex);
         }
       } else if (tgt_ == TgtMtChannel && scan_ && tgt_idx_ < scan_->mtChannelCount()) {
         snprintf(menu_info_, sizeof(menu_info_), "PSK (base64): %s", scan_->mtChannel(tgt_idx_).psk_b64);
@@ -1428,7 +1428,7 @@ void AppUi::menuRun() {
       return;  // menuen bliver åben, så nøglen kan læses
     }
     case MaClear:
-      snprintf(menu_items_[menu_sel_].label, sizeof(menu_items_[0].label), "Bekræft: ryd (kan ikke fortrydes)");
+      snprintf(menu_items_[menu_sel_].label, sizeof(menu_items_[0].label), "Confirm: clear (cannot be undone)");
       menu_items_[menu_sel_].act = MaClearYes;
       dirty_ = true;
       return;
@@ -1436,7 +1436,7 @@ void AppUi::menuRun() {
       menuClose();
       if (store_) store_->clear(conv);
       chat_scroll_ = 0;
-      snprintf(note_, sizeof(note_), "Samtalen er ryddet");
+      snprintf(note_, sizeof(note_), "Conversation cleared");
       return;
     case MaLocShare:
     case MaLocShareSave:
@@ -1445,40 +1445,40 @@ void AppUi::menuRun() {
       share_pending_ = true;
       share_save_ = a == MaLocShareSave;
       switchTo(ScrChannels);
-      snprintf(note_, sizeof(note_), "Vælg kanal eller kontakt at dele i");
+      snprintf(note_, sizeof(note_), "Choose a channel or contact to share in");
       note_ms_ = millis();
       return;
     case MaLocSave:
       menuClose();
-      if (points_) points_->add(share_lat_, share_lon_, "Gemt");
-      snprintf(note_, sizeof(note_), "Gemt på kortet");
+      if (points_) points_->add(share_lat_, share_lon_, "Saved");
+      snprintf(note_, sizeof(note_), "Saved on map");
       return;
     case MaLocRemove: {
       menuClose();
       const int p = pointNearCenter();
       if (p >= 0 && points_) points_->remove(p);
-      snprintf(note_, sizeof(note_), "Prikken er fjernet");
+      snprintf(note_, sizeof(note_), "Point removed");
       return;
     }
     case MaLocClearAll:  // to klik, som "Ryd samtalen"
-      snprintf(menu_items_[menu_sel_].label, sizeof(menu_items_[0].label), "Bekræft: ryd alle prikker");
+      snprintf(menu_items_[menu_sel_].label, sizeof(menu_items_[0].label), "Confirm: clear all points");
       menu_items_[menu_sel_].act = MaLocClearAllYes;
       dirty_ = true;
       return;
     case MaLocClearAllYes:
       menuClose();
       if (points_) points_->clear();
-      snprintf(note_, sizeof(note_), "Alle gemte prikker er ryddet");
+      snprintf(note_, sizeof(note_), "All saved points cleared");
       return;
     case MaTrackStart:
       menuClose();
-      if (track_ && track_->start()) snprintf(note_, sizeof(note_), "Spor optages");
-      else snprintf(note_, sizeof(note_), "Spor kræver SD-kort");
+      if (track_ && track_->start()) snprintf(note_, sizeof(note_), "Recording track");
+      else snprintf(note_, sizeof(note_), "Tracks need an SD card");
       return;
     case MaTrackStop:
       menuClose();
       if (track_) track_->stop();
-      snprintf(note_, sizeof(note_), "Spor gemt (se Gemte spor)");
+      snprintf(note_, sizeof(note_), "Track saved (see Saved tracks)");
       return;
     case MaTrackHide:
       menuClose();
@@ -1511,14 +1511,14 @@ void AppUi::menuRun() {
       uint32_t id = 0;
       const bool ok = mt_->sendWaypoint(mt_->dataChannelIndex(), share_lat_, share_lon_, name, "", id);
       if (ok && points_) points_->upsertWaypoint(id, share_lat_, share_lon_, name);
-      snprintf(note_, sizeof(note_), ok ? "Waypoint sendt: %.30s" : "Waypoint ikke sendt", name);
+      snprintf(note_, sizeof(note_), ok ? "Waypoint sent: %.30s" : "Waypoint not sent", name);
       return;
     }
     case MaLocMyPos: {  // chattens menu: egen GPS-position i indtastningen
       menuClose();
       MapMarker m[1];
       if (!markers_ || markers_(m, 1) < 1 || m[0].kind != 0) {
-        snprintf(note_, sizeof(note_), "Ingen GPS-position endnu");
+        snprintf(note_, sizeof(note_), "No GPS position yet");
         return;
       }
       share_lat_ = m[0].lat;
@@ -1536,7 +1536,7 @@ void AppUi::menuRun() {
       const char* t = store_ && store_->openTitle()[0] ? store_->openTitle() : tgt_name_;
       if (!std::strncmp(t, "DM ", 3)) t += 3;
       if (points_) points_->add(loc_lat_, loc_lon_, t);
-      snprintf(note_, sizeof(note_), "Gemt på kortet (%.24s)", t);
+      snprintf(note_, sizeof(note_), "Saved on map (%.24s)", t);
       return;
     }
   }

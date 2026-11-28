@@ -13,7 +13,7 @@ namespace dm {
 namespace {
 // Bekræftelsesordet i det valgte sprog (NULSTIL / RESET). Det danske ord virker altid også.
 bool confirmed(const char* typed) {
-  static const char* const kWord = "NULSTIL";  // oversættes i lang/*.txt (en: RESET)
+  static const char* const kWord = "RESET";  // oversættes i lang/*.txt (en: RESET)
   char w[24];
   const char* t = i18n::tr(kWord, w, sizeof(w));
   return strcmp(typed, kWord) == 0 || strcmp(typed, t) == 0;
@@ -45,40 +45,40 @@ void ResetUi::note(const char* t) {
 void ResetUi::view(PanelView& v, int) {
   last_draw_ms_ = millis();
   v.clear();
-  snprintf(v.status, sizeof(v.status), "Nulstil DualMesh");
+  snprintf(v.status, sizeof(v.status), "Reset DualMesh");
   v.status_fg = color::Red;
-  snprintf(v.status2, sizeof(v.status2), "Bevares: eksporterede profiler, kortpakker, launcher og NVS");
-  v.add(PanelRow::Info, color::White, "Sletter indstillinger, identitet,");
-  v.add(PanelRow::Info, color::White, "kontakter, kanaler, beskeder, WiFi-net,");
-  v.add(PanelRow::Info, color::White, "logs og lærte radioværdier.");
+  snprintf(v.status2, sizeof(v.status2), "Kept: exported profiles, map packs, launcher and NVS");
+  v.add(PanelRow::Info, color::White, "Deletes settings, identity,");
+  v.add(PanelRow::Info, color::White, "contacts, channels, messages, WiFi networks,");
+  v.add(PanelRow::Info, color::White, "logs and learned radio values.");
   v.add(PanelRow::Blank, color::Gray, "");
   if (step_ == Choose) {
-    PanelRow* a = v.add(PanelRow::Item, color::Gold, "Eksportér profil og nulstil");
-    PanelRow* b = v.add(PanelRow::Item, color::White, "Nulstil uden eksport");
+    PanelRow* a = v.add(PanelRow::Item, color::Gold, "Export profile and reset");
+    PanelRow* b = v.add(PanelRow::Item, color::White, "Reset without export");
     if (a) a->sel = sel_ == 0;
     if (b) b->sel = sel_ == 1;
   } else if (step_ == Confirm) {
-    if (exported_) v.add(PanelRow::Info, color::Gray, "Eksporteret", color::Green, "%.30s", baseName(file_));
-    else v.add(PanelRow::Info, color::Yellow, "Ingen eksport: identiteten forsvinder.");
-    v.add(PanelRow::Header, color::Red, "Skriv NULSTIL og tryk Enter");
+    if (exported_) v.add(PanelRow::Info, color::Gray, "Exported", color::Green, "%.30s", baseName(file_));
+    else v.add(PanelRow::Info, color::Yellow, "No export: the identity disappears.");
+    v.add(PanelRow::Header, color::Red, "Type RESET and press Enter");
   } else {
-    v.add(PanelRow::Info, color::White, "Adgangskode til profil-filen");
-    v.add(PanelRow::Info, color::Gray, "(mindst 6 tegn; bruges ved import).");
+    v.add(PanelRow::Info, color::White, "Password for the profile file");
+    v.add(PanelRow::Info, color::Gray, "(at least 6 chars; used for import).");
   }
   if (note_[0] && millis() - note_ms_ < 5000) {
     snprintf(v.note, sizeof(v.note), "%s", note_);
     v.note_fg = color::Green;
   } else if (step_ == Choose) {
     snprintf(v.note, sizeof(v.note), "%s",
-             sel_ == 0 ? "Profilen kan importeres igen bagefter." : "Identiteten kan IKKE gendannes!");
+             sel_ == 0 ? "The profile can be imported again afterwards." : "The identity can NOT be restored!");
     v.note_fg = sel_ == 0 ? color::Gray : color::Yellow;
   } else {
     snprintf(v.note, sizeof(v.note), "%s",
-             step_ == Pass ? "Ny adgangskode:" : step_ == Pass2 ? "Gentag adgangskoden:" : "Bekræft:");
+             step_ == Pass ? "New password:" : step_ == Pass2 ? "Repeat the password:" : "Confirm:");
     v.note_fg = color::Yellow;
   }
   if (step_ == Choose) {
-    snprintf(v.hint, sizeof(v.hint), "Op/ned: vælg   Klik: OK   Backspace: tilbage");
+    snprintf(v.hint, sizeof(v.hint), "Up/down: choose   Click: OK   Backspace: back");
   } else {
     v.input = true;
     size_t k = 0;
@@ -113,7 +113,7 @@ void ResetUi::enter() {
       break;
     case Pass:
       if (strlen(buf_) < 6) {
-        note("Mindst 6 tegn");
+        note("At least 6 characters");
         return;
       }
       snprintf(pass_, sizeof(pass_), "%s", buf_);
@@ -121,7 +121,7 @@ void ResetUi::enter() {
       break;
     case Pass2:
       if (strcmp(pass_, buf_) != 0) {
-        note("Adgangskoderne er forskellige");
+        note("The passwords differ");
         step_ = Pass;
       } else {
         profile_io::Info chk;
@@ -130,7 +130,7 @@ void ResetUi::enter() {
           exported_ = true;
           step_ = Confirm;
         } else {
-          note(err[0] ? err : "Eksport fejlede - intet slettet");
+          note(err[0] ? err : "Export failed - nothing deleted");
           step_ = Choose;
         }
       }
@@ -138,12 +138,12 @@ void ResetUi::enter() {
       break;
     case Confirm:
       if (!confirmed(buf_)) {
-        note("Fortrudt (ikke NULSTIL)");
+        note("Cancelled (not RESET)");
         step_ = Choose;
       } else {
         DLOG.printf("[SD] Nulstil DualMesh fra menuen (eksport: %s)\n", exported_ ? file_ : "nej");
         const bool ok = reset_ && reset_();
-        note(ok ? "Nulstillet - genstarter" : "Nulstilling fejlede delvist");
+        note(ok ? "Reset - restarting" : "Reset partly failed");
         if (restart_) restart_(0);  // straks: intet i RAM må skrive filerne igen
       }
       break;

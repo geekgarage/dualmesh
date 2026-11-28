@@ -16,7 +16,7 @@ namespace dm {
 namespace {
 // Bekræftelsesordet i det valgte sprog (BRUG EFUSE / USE EFUSE). Det danske ord virker altid også.
 bool confirmed(const char* typed) {
-  static const char* const kWord = "BRUG EFUSE";  // oversættes i lang/*.txt (en: USE EFUSE)
+  static const char* const kWord = "USE EFUSE";  // oversættes i lang/*.txt (en: USE EFUSE)
   char w[24];
   const char* t = i18n::tr(kWord, w, sizeof(w));
   return strcmp(typed, kWord) == 0 || strcmp(typed, t) == 0;
@@ -28,10 +28,10 @@ struct Opt {
   const char* d2;
 };
 const Opt kOpts[4] = {
-    {"fra      almindelig tekst", "Filerne gemmes ukrypteret.", "Alle med SD-kortet kan læse koderne."},
-    {"chip-ID  låst til denne T-Deck", "Beskytter et tabt SD-kort. Svag: ID'et", "kan læses af den, der har T-Deck'en."},
-    {"kode     kode ved hver opstart", "Stærk. Skriv koden ved opstart. Glemt", "kode = WiFi-koder/nøgler/identitet tabt."},
-    {"eFuse    nøgle i chippen", "Stærkest: nøglen kan ikke læses ud.", "Kun denne T-Deck kan læse filerne."},
+    {"off      plain text", "The files are stored unencrypted.", "Anyone with the SD card can read the passwords."},
+    {"chip ID  locked to this T-Deck", "Protects a lost SD card. Weak: the ID", "can be read by whoever has the T-Deck."},
+    {"password password at every start", "Strong. Enter the password at start. Forgotten", "password = WiFi passwords/keys/identity lost."},
+    {"eFuse    key in the chip", "Strongest: the key cannot be read out.", "Only this T-Deck can read the files."},
 };
 }  // namespace
 
@@ -50,28 +50,28 @@ void CryptoUi::note(const char* t) {
 void CryptoUi::view(PanelView& v, int) {
   last_draw_ms_ = millis();
   v.clear();
-  snprintf(v.status, sizeof(v.status), "SD-kryptering: %s", sdcrypt::status());
+  snprintf(v.status, sizeof(v.status), "SD encryption: %s", sdcrypt::status());
   v.status_fg = sdcrypt::locked() ? color::Red : color::White;
   if (sdcrypt::locked() && sdcrypt::mode() == sdcrypt::Code) {
-    v.add(PanelRow::Info, color::White, "WiFi-koder, kanalnøgler og MeshCore-");
-    v.add(PanelRow::Info, color::White, "identiteten er krypteret med en kode.");
-    v.add(PanelRow::Info, color::Yellow, "Skriv koden og tryk Enter.");
+    v.add(PanelRow::Info, color::White, "WiFi passwords, channel keys and the MeshCore");
+    v.add(PanelRow::Info, color::White, "identity are encrypted with a password.");
+    v.add(PanelRow::Info, color::Yellow, "Type the password and press Enter.");
     v.add(PanelRow::Blank, color::Gray, "");
-    v.add(PanelRow::Info, color::Gray, "Radioen kører imens; MeshCore og WiFi");
-    v.add(PanelRow::Info, color::Gray, "starter, når koden er skrevet.");
+    v.add(PanelRow::Info, color::Gray, "The radio runs meanwhile; MeshCore and WiFi");
+    v.add(PanelRow::Info, color::Gray, "start when the password is entered.");
   } else if (sdcrypt::locked()) {
-    v.add(PanelRow::Info, color::Red, "Ingen eFuse-nøgle i denne chip:");
-    v.add(PanelRow::Info, color::White, "de hemmelige filer kan ikke læses her.");
+    v.add(PanelRow::Info, color::Red, "No eFuse key in this chip:");
+    v.add(PanelRow::Info, color::White, "the secret files cannot be read here.");
     v.add(PanelRow::Blank, color::Gray, "");
-    v.add(PanelRow::Info, color::Gray, "Brug SD-kortet i den rigtige T-Deck,");
-    v.add(PanelRow::Info, color::Gray, "eller nulstil DualMesh (R + JA, USB).");
+    v.add(PanelRow::Info, color::Gray, "Use the SD card in the right T-Deck,");
+    v.add(PanelRow::Info, color::Gray, "or reset DualMesh (R + JA, USB).");
   } else {
     const int kb = sdcrypt::efuseKeyBlock();
-    if (kb >= 0) snprintf(v.status2, sizeof(v.status2), "eFuse: nøgle findes (blok %d) og kan bruges", kb);
-    else snprintf(v.status2, sizeof(v.status2), "eFuse: ingen nøgle, %d frie pladser", sdcrypt::efuseFreeBlocks());
-    static const char* const kNames[4] = {"Fra", "Chip-ID", "Kode", "eFuse"};
-    static const char* const kWhat[4] = {"almindelig tekst", "låst til denne T-Deck", "kode ved hver opstart",
-                                         "nøgle i chippen"};
+    if (kb >= 0) snprintf(v.status2, sizeof(v.status2), "eFuse: key exists (block %d) and can be used", kb);
+    else snprintf(v.status2, sizeof(v.status2), "eFuse: no key, %d free slots", sdcrypt::efuseFreeBlocks());
+    static const char* const kNames[4] = {"Off", "Chip ID", "Password", "eFuse"};
+    static const char* const kWhat[4] = {"plain text", "locked to this T-Deck", "password at every start",
+                                         "key in the chip"};
     for (int i = 0; i < 4; ++i) {
       const bool cur = i == int(sdcrypt::mode());
       char lab[32];
@@ -91,15 +91,15 @@ void CryptoUi::view(PanelView& v, int) {
     v.note_fg = color::Green;
   } else if (armed_ >= 0 && millis() - armed_ms_ < 4000) {
     snprintf(v.note, sizeof(v.note), "%s",
-             armed_ == int(sdcrypt::Efuse) ? "Klik igen: brug eFuse-nøglen" : "Klik igen for at skifte");
+             armed_ == int(sdcrypt::Efuse) ? "Click again: use the eFuse key" : "Click again to switch");
     v.note_fg = color::Yellow;
   } else if (input_ != None) {
-    const char* q = input_ == Unlock ? "Kode:" : input_ == NewCode ? "Ny kode (mindst 4 tegn):"
-                  : input_ == RepeatCode ? "Gentag koden:" : "UOMVENDELIGT! Skriv BRUG EFUSE og tryk Enter:";
+    const char* q = input_ == Unlock ? "Password:" : input_ == NewCode ? "New password (at least 4 chars):"
+                  : input_ == RepeatCode ? "Repeat the password:" : "IRREVERSIBLE! Type USE EFUSE and press Enter:";
     snprintf(v.note, sizeof(v.note), "%s", q);
     v.note_fg = input_ == Burn ? color::Red : color::Yellow;
   } else if (!sdcrypt::locked()) {
-    snprintf(v.note, sizeof(v.note), LV_SYMBOL_OK " = nuværende");
+    snprintf(v.note, sizeof(v.note), LV_SYMBOL_OK " = current");
   }
   if (input_ != None) {
     v.input = true;
@@ -113,7 +113,7 @@ void CryptoUi::view(PanelView& v, int) {
       v.input_text[k] = 0;
     }
   } else {
-    snprintf(v.hint, sizeof(v.hint), "Op/ned: vælg   Klik: skift   Backspace: tilbage");
+    snprintf(v.hint, sizeof(v.hint), "Up/down: choose   Click: switch   Backspace: back");
   }
   return;
 }
@@ -138,7 +138,7 @@ void CryptoUi::finish(sdcrypt::Mode m, const char* code) {
   if (sdcrypt::change(m, code, err, sizeof(err))) {
     if (on_mode_) on_mode_(m);
     char t[48];
-    snprintf(t, sizeof(t), "Skiftet til %s", sdcrypt::modeName(m));
+    snprintf(t, sizeof(t), "Switched to %s", sdcrypt::modeName(m));
     note(t);
   } else {
     note(err);
@@ -148,7 +148,7 @@ void CryptoUi::finish(sdcrypt::Mode m, const char* code) {
 void CryptoUi::choose() {
   const sdcrypt::Mode m = sdcrypt::Mode(sel_);
   if (m == sdcrypt::mode()) {
-    note("Er allerede valgt");
+    note("Already chosen");
     return;
   }
   if (m == sdcrypt::Code) {
@@ -158,7 +158,7 @@ void CryptoUi::choose() {
   }
   if (m == sdcrypt::Efuse && sdcrypt::efuseKeyBlock() < 0) {
     if (sdcrypt::efuseFreeBlocks() <= 0) {
-      note("Ingen fri eFuse-plads");
+      note("No free eFuse slot");
       return;
     }
     input_ = Burn;
@@ -217,16 +217,16 @@ void CryptoUi::key(char c) {
     case Unlock:
       if (sdcrypt::unlock(buf_)) {
         input_ = None;
-        note("Låst op");
+        note("Unlocked");
         if (on_unlocked_) on_unlocked_();
         requestClose();
       } else {
-        note("Forkert kode");
+        note("Wrong password");
       }
       break;
     case NewCode:
       if (n < 4) {
-        note("Mindst 4 tegn");
+        note("At least 4 characters");
         return;
       }
       snprintf(first_, sizeof(first_), "%s", buf_);
@@ -241,9 +241,9 @@ void CryptoUi::key(char c) {
     case Burn:
       input_ = None;
       if (!confirmed(buf_)) {
-        note("Fortrudt (ikke BRUG EFUSE)");
+        note("Cancelled (not USE EFUSE)");
       } else if (sdcrypt::efuseBurnNew() < 0) {
-        note("eFuse-brænding fejlede");
+        note("eFuse burning failed");
       } else {
         finish(sdcrypt::Efuse, nullptr);
       }

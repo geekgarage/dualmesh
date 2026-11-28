@@ -19,9 +19,9 @@ void ColorsUi::onOpen() {
 
 void ColorsUi::view(PanelView& v, int rows) {
   v.clear();
-  snprintf(v.status, sizeof(v.status), "Kontaktfarver");
-  snprintf(v.status2, sizeof(v.status2), "Nyeste kontakter først. Farven følger nøglen.");
-  if (!n_) v.add(PanelRow::Info, color::Gray, "Ingen kontakter endnu.");
+  snprintf(v.status, sizeof(v.status), "Contact colors");
+  snprintf(v.status2, sizeof(v.status2), "Newest contacts first. The color follows the key.");
+  if (!n_) v.add(PanelRow::Info, color::Gray, "No contacts yet.");
   if (rows > PanelView::kMaxRows) rows = PanelView::kMaxRows;
   if (sel_ < top_) top_ = sel_;
   if (sel_ >= top_ + rows) top_ = sel_ - rows + 1;
@@ -35,12 +35,12 @@ void ColorsUi::view(PanelView& v, int rows) {
                         i == sel_ ? "< " : "", ccolor::name(idx));
     if (!w) break;
     if (ccolor::custom(c.id.pub_key)) snprintf(w->value + strlen(w->value), sizeof(w->value) - strlen(w->value), "%s",
-                                               i == sel_ ? " >  valgt" : "  valgt");
+                                               i == sel_ ? " >  chosen" : "  chosen");
     else if (i == sel_) snprintf(w->value + strlen(w->value), sizeof(w->value) - strlen(w->value), " >");
     w->sel = i == sel_;
   }
-  snprintf(v.note, sizeof(v.note), "Ny identitet = ny farve. '!' i Chat = samme navn 2 gange.");
-  snprintf(v.hint, sizeof(v.hint), "Venstre/højre: farve   Backspace: auto   Klik: tilbage");
+  snprintf(v.note, sizeof(v.note), "New identity = new color. '!' in Chat = same name twice.");
+  snprintf(v.hint, sizeof(v.hint), "Left/right: color   Backspace: auto   Click: back");
   return;
 }
 

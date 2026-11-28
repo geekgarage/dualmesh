@@ -168,7 +168,7 @@ static uint32_t g_next_test_ms = 0;
 static char g_test_conv[20] = "";             // samtale-id (mcc_/mcd_/mtc_/mtd_)
 static volatile bool g_test_reply = false;    // besked fra en anden i testsamtalen
 static constexpr const char* kTestText =
-    "Test afsendelse fra DualMesh firmware, er der hul igennem?";
+    "Test message from DualMesh firmware, is anyone receiving?";
 static char g_test_text[128] = "";        // meshcore_test_text (tom = kTestText)
 static uint32_t g_test_period_ms = 15 * 60 * 1000;  // meshcore_test_interval_min
 static volatile int g_mc_profile = -1;     // MeshCores profilindeks i scheduleren
@@ -259,7 +259,7 @@ static LoRaProfile meshcoreFromSettings() {
   unsigned sf = 0, cr = 0;
   if (*custom && sscanf(custom, "%lu,%lu,%u,%u", &f, &bw, &sf, &cr) == 4 && f >= 150000000 &&
       f <= 960000000 && sf >= 5 && sf <= 12 && cr >= 5 && cr <= 8) {
-    snprintf(g_radio_desc[1], sizeof(g_radio_desc[1]), "egen %.3f MHz SF%u", f / 1e6, sf);
+    snprintf(g_radio_desc[1], sizeof(g_radio_desc[1]), "custom %.3f MHz SF%u", f / 1e6, sf);
     return mc::makeProfile(f, bw, uint8_t(sf), uint8_t(cr));
   }
   if (*custom) dm::DLOG.printf("[RADIO] meshcore_custom '%s' er ugyldig - ignoreres\n", custom);
@@ -576,12 +576,12 @@ static void printStats() {
       char line[200];
       int n = snprintf(line, sizeof(line), "[TRAEG]");
       for (size_t g = 0; g < g_sched->groupCount(); ++g)
-        n += snprintf(line + n, sizeof(line) - n, " %s-hul %.0f ms kl. %s,", g_sched->plan(g).rx.name,
+        n += snprintf(line + n, sizeof(line) - n, " %s gap %.0f ms at %s,", g_sched->plan(g).rx.name,
                       s.g[g].win_max_gap_us / 1000.0,
                       upTime(uint32_t(s.g[g].win_max_gap_at_us / 1000), tbuf, sizeof(tbuf)));
-      n += snprintf(line + n, sizeof(line) - n, " skift %.1f ms kl. %s,", sw_us / 1000.0,
+      n += snprintf(line + n, sizeof(line) - n, " switch %.1f ms at %s,", sw_us / 1000.0,
                     upTime(sw_at, tbuf, sizeof(tbuf)));
-      snprintf(line + n, sizeof(line) - n, " SD-log %.1f ms kl. %s", sd_us / 1000.0,
+      snprintf(line + n, sizeof(line) - n, " SD log %.1f ms at %s", sd_us / 1000.0,
                upTime(sd_us ? sd_at : 0, tbuf, sizeof(tbuf)));
       dm::DLOG.println(line);
     } else if (sd_us > 20000) {
@@ -608,7 +608,7 @@ static void printStats() {
                   (unsigned long)(d.xosc_errs - pd.xosc_errs), d.err_bits);
     if (d.hdr_errs != pd.hdr_errs || d.crc_errs != pd.crc_errs) {
       char fe[48] = "";
-      if (d.fe_err_valid) snprintf(fe, sizeof(fe), " frekvensfejl=%+ld Hz", (long)d.fe_err_hz);
+      if (d.fe_err_valid) snprintf(fe, sizeof(fe), " freq_error=%+ld Hz", (long)d.fe_err_hz);
       dm::DLOG.printf("[RXFEJL] header=%lu crc=%lu (vinduet) | seneste: %.3f MHz rssi=%d snr=%.1f%s\n",
                       (unsigned long)(d.hdr_errs - pd.hdr_errs), (unsigned long)(d.crc_errs - pd.crc_errs),
                       d.err_freq_hz / 1e6, int(d.err_rssi), d.err_snr_q4 / 4.0, fe);
@@ -700,19 +700,19 @@ static void startSdLog();
 // Hvorfor enheden startede (står i logfilen: viser fx nedbrud eller brownout).
 static const char* resetReasonText() {
   switch (esp_reset_reason()) {
-    case ESP_RST_POWERON: return "strøm tilsluttet";
-    case ESP_RST_UNKNOWN: return "ukendt (fx USB-porten åbnet)";
-    case ESP_RST_SW: return "software-genstart";
-    case ESP_RST_PANIC: return "NEDBRUD (panic)";
+    case ESP_RST_POWERON: return "power connected";
+    case ESP_RST_UNKNOWN: return "unknown (e.g. USB port opened)";
+    case ESP_RST_SW: return "software restart";
+    case ESP_RST_PANIC: return "CRASH (panic)";
     case ESP_RST_INT_WDT:
     case ESP_RST_TASK_WDT:
     case ESP_RST_WDT: return "WATCHDOG";
-    case ESP_RST_BROWNOUT: return "BROWNOUT (lav spænding - normalt efter sluk/tænd med afbryderen)";
-    case ESP_RST_DEEPSLEEP: return "vågnet fra dyb søvn";
-    case ESP_RST_EXT: return "reset-knap";
+    case ESP_RST_BROWNOUT: return "BROWNOUT (low voltage - normal after off/on with the switch)";
+    case ESP_RST_DEEPSLEEP: return "woke from deep sleep";
+    case ESP_RST_EXT: return "reset button";
     default: {
       static char b[24];  // fx USB-seriel reset ved åbning af porten
-      snprintf(b, sizeof(b), "kode %d", int(esp_reset_reason()));
+      snprintf(b, sizeof(b), "code %d", int(esp_reset_reason()));
       return b;
     }
   }
@@ -793,7 +793,7 @@ static bool handleConfirm(int c) {
     int idx = -1;
     if (!strcmp(net, "mc") && g_mc_started) idx = g_mc_node.addUserChannel(name, key ? key : "", &note);
     else if (!strcmp(net, "mt")) idx = g_chan_scan.addMtChannel(name, key ? key : "", &note);
-    else note = "net skal vaere mc eller mt (og MeshCore skal koere)";
+    else note = "net must be mc or mt (and MeshCore must be running)";
     dm::DLOG.printf("[KANAL] %s-kanal \"%s\": %s (indeks %d)\n", net, name, note ? note : "?", idx);
     return true;
   }
@@ -821,7 +821,7 @@ static bool handleConfirm(int c) {
     dm::DLOG.printf("[MC] #Public: \"%s\" %s\n", g_confirm_buf, ok ? "sat i koe" : "FEJL");
     return true;
   }
-  const char* need = what == Confirm::ResetDualMesh ? "JA" : what == Confirm::UsbDisk ? "LAGER" : "FORMATER";
+  const char* need = what == Confirm::ResetDualMesh ? "YES" : what == Confirm::UsbDisk ? "STORAGE" : "FORMAT";
   dm::DLOG.flush(true);
   if (strcmp(g_confirm_buf, need) != 0) {
     dm::DLOG.println("[SD] annulleret");
@@ -862,9 +862,9 @@ static void printMeshCore() {
 
 static const char* settleText(Settle st) {
   switch (st) {
-    case Settle::Calibrating: return "kalibrerer";
-    case Settle::AdaptingCad: return "tilpasser CAD";
-    default: return "stabil";
+    case Settle::Calibrating: return "calibrating";
+    case Settle::AdaptingCad: return "adapting CAD";
+    default: return "stable";
   }
 }
 
@@ -1002,7 +1002,7 @@ static float batteryVolts() {
 // ladekredsen, et fuldt batteri giver ~4,2 V). Er batteriet fuldt og ladningen
 // stoppet, ses en ren oplader som batteri.
 static const char* usbText(int src) {
-  return src == 1 ? "USB" : (src == 2 ? "lader" : "batteri");
+  return src == 1 ? "USB" : (src == 2 ? "charging" : "battery");
 }
 // Lige efter opladning er batteriet over 4,35 V et stykke tid: derfor kræves to
 // målinger i træk (5 s imellem), og de første 60 s efter at en PC er koblet fra,
@@ -1483,22 +1483,22 @@ static void sosSend(bool cancel) {
     fmtDeg(la, a, sizeof(a));
     fmtDeg(lo, b, sizeof(b));
     if (age > 120)
-      snprintf(pos, sizeof(pos), "Sidst kendte pos %s,%s (%lu min gammel)", a, b, (unsigned long)(age / 60));
+      snprintf(pos, sizeof(pos), "Last known pos %s,%s (%lu min old)", a, b, (unsigned long)(age / 60));
     else
       snprintf(pos, sizeof(pos), "Pos %s,%s", a, b);
   } else {
-    snprintf(pos, sizeof(pos), "Position ukendt (ingen GPS-fix)");
+    snprintf(pos, sizeof(pos), "Position unknown (no GPS fix)");
   }
   char hm[8];
   wallclock::formatHm(wallclock::now(), hm, sizeof(hm));
   char mc_text[150], mt_text[180];
   if (cancel) {
-    snprintf(mc_text, sizeof(mc_text), "SOS er stoppet.");
-    snprintf(mt_text, sizeof(mt_text), "SOS fra %s er stoppet.", g_mc_node.nodeName());
+    snprintf(mc_text, sizeof(mc_text), "SOS stopped.");
+    snprintf(mt_text, sizeof(mt_text), "SOS from %s stopped.", g_mc_node.nodeName());
   } else {
-    snprintf(mc_text, sizeof(mc_text), "SOS! Har brug for hjælp. %s kl %s", pos, hm);
+    snprintf(mc_text, sizeof(mc_text), "SOS! Need help. %s at %s", pos, hm);
     // \a (BEL) får Meshtastic-apps/-noder med alarm-notifikation til at give lyd.
-    snprintf(mt_text, sizeof(mt_text), "\aSOS fra %s! Har brug for hjælp. %s kl %s",
+    snprintf(mt_text, sizeof(mt_text), "\aSOS from %s! Need help. %s at %s",
              g_mc_node.nodeName(), pos, hm);
   }
   // MeshCore: Public + advert med position.
@@ -1610,12 +1610,12 @@ static const char* sosStatusText() {
   if (!g_sos) return nullptr;
   if (g_sos_wait_fix) {
     const uint32_t s = (millis() - g_sos_start_ms) / 1000;
-    snprintf(t, sizeof(t), "SOS: venter på GPS-fix (%lu:%02lu)", (unsigned long)(s / 60),
+    snprintf(t, sizeof(t), "SOS: waiting for GPS fix (%lu:%02lu)", (unsigned long)(s / 60),
              (unsigned long)(s % 60));
     return t;
   }
   const int32_t left = int32_t(g_sos_next_ms - millis()) / 1000;
-  snprintf(t, sizeof(t), "SOS AKTIV: %lu runder, næste om %ld:%02ld", (unsigned long)g_sos_rounds,
+  snprintf(t, sizeof(t), "SOS ACTIVE: %lu rounds, next in %ld:%02ld", (unsigned long)g_sos_rounds,
            long(left > 0 ? left / 60 : 0), long(left > 0 ? left % 60 : 0));
   return t;
 }
@@ -1629,9 +1629,9 @@ static void statusView(dm::PanelView& v) {
   const uint32_t up = now / 1000;
   char logtxt[16];
   if (dm::DLOG.active()) snprintf(logtxt, sizeof(logtxt), "log %04d", dm::DLOG.fileNo());
-  else snprintf(logtxt, sizeof(logtxt), "SD %.8s", g_spi_ok ? g_store.status() : "SPI-FEJL");
+  else snprintf(logtxt, sizeof(logtxt), "SD %.8s", g_spi_ok ? g_store.status() : "SPI ERROR");
   const float bat = batteryVolts();
-  snprintf(v.status, sizeof(v.status), "Oppe %lu:%02lu:%02lu   %s   %.2f V %s", (unsigned long)(up / 3600),
+  snprintf(v.status, sizeof(v.status), "Up %lu:%02lu:%02lu   %s   %.2f V %s", (unsigned long)(up / 3600),
            (unsigned long)(up / 60 % 60), (unsigned long)(up % 60), logtxt, bat, usbText(usbSource()));
   v.status_fg = (g_spi_ok && dm::DLOG.active() && bat >= 3.5f) ? color::White : color::Yellow;
   char hm[8];
@@ -1641,32 +1641,32 @@ static void statusView(dm::PanelView& v) {
   const int st = g_boot.stage;
   if (st == 0 || st == 2) {
     snprintf(v.status2, sizeof(v.status2), "Radio: %s",
-             st == 2 ? "FEJL ved start" : (now > 8000 ? "svarer ikke" : "starter ..."));
+             st == 2 ? "ERROR at start" : (now > 8000 ? "not responding" : "starting ..."));
     return;
   }
   const bool sync_ok = g_boot.sync_mc == expectedSyncReg(mc::kSyncWord) &&
                        g_boot.sync_mt == expectedSyncReg(mt::kSyncWord);
-  snprintf(v.status2, sizeof(v.status2), "Radio %s   sync %s   skift %lu us   %d dBm",
-           g_boot.errors_after ? "FEJL" : "OK", sync_ok ? "OK" : "FEJL", (unsigned long)g_boot.retune_us,
+  snprintf(v.status2, sizeof(v.status2), "Radio %s   sync %s   switch %lu us   %d dBm",
+           g_boot.errors_after ? "ERROR" : "OK", sync_ok ? "OK" : "ERROR", (unsigned long)g_boot.retune_us,
            g_hal ? g_hal->txPower() : 0);
 
-  if (g_sos) v.add(PanelRow::Header, color::Red, g_sos_wait_fix ? "SOS: venter på GPS-fix, sender derefter"
-                                                                 : "SOS AKTIV: hold trackball 5 s for stop");
+  if (g_sos) v.add(PanelRow::Header, color::Red, g_sos_wait_fix ? "SOS: waiting for GPS fix, then sending"
+                                                                 : "SOS ACTIVE: hold trackball 5 s to stop");
   const Settle settle = (g_sched && st == 3) ? g_sched->settleState() : Settle::Calibrating;
   {
     char t[40];
-    snprintf(t, sizeof(t), "%s%s%s", st == 3 ? "kører" : (st == 4 ? "FEJL" : "starter ..."),
+    snprintf(t, sizeof(t), "%s%s%s", st == 3 ? "running" : (st == 4 ? "ERROR" : "starting ..."),
              st == 3 && settle != Settle::Stable ? ", " : "", st == 3 && settle != Settle::Stable ? settleText(settle) : "");
     v.add(PanelRow::Info, color::Gray, "Scheduler",
           st == 3 ? (settle == Settle::Stable ? color::Green : color::Yellow) : (st == 4 ? color::Red : color::Yellow),
           "%s", t);
   }
   if (g_wifi.state() == WifiMgr::State::Connected) v.info("WiFi", "%.30s", g_wifi.ssid());
-  else v.add(PanelRow::Info, color::Gray, "WiFi", color::Gray, "%s", g_wifi.enabled() ? "ikke forbundet" : "fra");
+  else v.add(PanelRow::Info, color::Gray, "WiFi", color::Gray, "%s", g_wifi.enabled() ? "not connected" : "off");
   const Gps::State gs = g_gps.state();
-  if (gs == Gps::State::Fix) v.info("GPS", "%u satellitter", g_gps.fix().sats);
+  if (gs == Gps::State::Fix) v.info("GPS", "%u satellites", g_gps.fix().sats);
   else v.add(PanelRow::Info, color::Gray, "GPS", color::Gray, "%s",
-             gs == Gps::State::Off ? "fra" : (gs == Gps::State::NoFix ? "søger" : "?"));
+             gs == Gps::State::Off ? "off" : (gs == Gps::State::NoFix ? "searching" : "?"));
   if (!g_sched || st != 3) return;
 
   const SchedulerStats s = g_sched->stats();
@@ -1674,7 +1674,7 @@ static void statusView(dm::PanelView& v) {
     const char* name = n ? "MeshCore" : "Meshtastic";
     if (!(n ? g_mc_on : g_mt_on)) {
       char t[48];
-      snprintf(t, sizeof(t), "%s: slået fra (Indst.)", name);
+      snprintf(t, sizeof(t), "%s: turned off (Settings)", name);
       v.add(PanelRow::Header, color::Dim, t);
       continue;
     }
@@ -1688,30 +1688,30 @@ static void statusView(dm::PanelView& v) {
       v.add(PanelRow::Header, n ? color::LightBlue : color::Green, t);
       v.info("Radio", "%.3f MHz, BW %.1f, SF%u, CR4/%u", r.freq_hz / 1e6, r.bw_hz / 1000.0, r.sf, r.cr);
       const double noise = a.cads ? 100.0 * a.noise / a.cads : 0.0;
-      v.add(PanelRow::Info, color::Gray, "Aktivitet", noise > 0.5 ? color::Yellow : color::White,
-            "CAD %lu, pakker %lu, støj %.1f%%", (unsigned long)a.cads, (unsigned long)a.rx_ok, noise);
+      v.add(PanelRow::Info, color::Gray, "Activity", noise > 0.5 ? color::Yellow : color::White,
+            "CAD %lu, packets %lu, noise %.1f%%", (unsigned long)a.cads, (unsigned long)a.rx_ok, noise);
       if (g_last[n].t_ms) {
         const uint32_t ago = (now - g_last[n].t_ms) / 1000;
         char ta[12];
         if (ago < 120) snprintf(ta, sizeof(ta), "%lu s", (unsigned long)ago);
         else if (ago < 7200) snprintf(ta, sizeof(ta), "%lu min", (unsigned long)(ago / 60));
         else snprintf(ta, sizeof(ta), "%lu t", (unsigned long)(ago / 3600));
-        v.info("Sidst hørt", "%d dBm, %.1f dB, for %s", g_last[n].rssi, g_last[n].snr_q4 / 4.0, ta);
+        v.info("Last heard", "%d dBm, %.1f dB, %s ago", g_last[n].rssi, g_last[n].snr_q4 / 4.0, ta);
       } else {
-        v.add(PanelRow::Info, color::Gray, "Sidst hørt", color::Gray, "ingen pakker endnu");
+        v.add(PanelRow::Info, color::Gray, "Last heard", color::Gray, "no packets yet");
       }
     }
   }
-  v.add(PanelRow::Header, color::Gold, "Node og afsendelse");
+  v.add(PanelRow::Header, color::Gold, "Node and sending");
   if (g_mc_started) {
     const McNodeStats& ms = g_mc_node.nodeStats();
     v.info("MeshCore-node", "%.20s", g_mc_node.nodeName());
-    v.info("Kontakter / beskeder", "%d / kanal %lu, DM %lu", g_mc_node.contactCount(),
+    v.info("Contacts / messages", "%d / channel %lu, DM %lu", g_mc_node.contactCount(),
            (unsigned long)ms.channel_msgs, (unsigned long)ms.direct_msgs);
   }
-  v.add(PanelRow::Info, color::Gray, "Sendt / watchdog", s.watchdog ? color::Yellow : color::White, "%lu / %lu%s",
-        (unsigned long)s.tx_ok, (unsigned long)s.watchdog, g_hourly_test ? " (testbesked til)" : "");
-  v.add(PanelRow::Info, color::Gray, "Største hul MT/MC", s.early_abort_active ? color::White : color::Yellow,
+  v.add(PanelRow::Info, color::Gray, "Sent / watchdog", s.watchdog ? color::Yellow : color::White, "%lu / %lu%s",
+        (unsigned long)s.tx_ok, (unsigned long)s.watchdog, g_hourly_test ? " (test message on)" : "");
+  v.add(PanelRow::Info, color::Gray, "Largest gap MT/MC", s.early_abort_active ? color::White : color::Yellow,
         "%.0f / %.0f ms", s.g[0].max_gap_us / 1000.0, s.g[1].max_gap_us / 1000.0);
 }
 
@@ -1897,7 +1897,7 @@ static const char* onMenuCheck(const SettingsUi& ui) {
   const long min = strtol(ui.edited("meshcore_test_interval_min"), nullptr, 10);
   const uint32_t need_s = (10 * air + 999) / 1000;  // 10 % => periode >= 10 x sendetid
   if (min * 60 < long(need_s)) {
-    snprintf(note, sizeof(note), "Test: mindst %lu min (10%% airtime)",
+    snprintf(note, sizeof(note), "Test: at least %lu min (10%% airtime)",
              (unsigned long)((need_s + 59) / 60));
     return note;
   }
@@ -1905,7 +1905,7 @@ static const char* onMenuCheck(const SettingsUi& ui) {
   if (!strcmp(ui.edited("meshcore_enabled"), "0") && !strcmp(ui.edited("meshtastic_enabled"), "0"))
     return "Mindst ét net skal være slået til";
   const long fh = strtol(ui.edited("meshcore_advert_flood_h"), nullptr, 10);
-  if (fh > 0 && fh < 3) return "Flood-advert: fra eller mindst 3 t";
+  if (fh > 0 && fh < 3) return "Flood advert: off or at least 3 h";
   return nullptr;
 }
 
@@ -1913,25 +1913,25 @@ static const char* onMenuCheck(const SettingsUi& ui) {
 static const char* onMenuAction(const char* key) {
   static char note[48];
   if (strcmp(key, ">advert_local") == 0 || strcmp(key, ">advert_flood") == 0) {
-    if (!g_mc_started) return "MeshCore kører ikke";
-    if (!g_mc_radio.txEnabled()) return "\"Må sende\" er fra (MeshCore)";
+    if (!g_mc_started) return "MeshCore is not running";
+    if (!g_mc_radio.txEnabled()) return "\"Allow send\" is off (MeshCore)";
     const bool flood = key[8] == 'f';
     double la, lo;
     const bool pos = mcAdvertPosition(la, lo);
-    if (!g_mc_node.sendAdvertMode(flood)) return "Advert kunne ikke sendes";
-    snprintf(note, sizeof(note), "%s advert sendt (%s position)", flood ? "Flood-" : "Lokal",
-             pos ? "med" : "uden");
+    if (!g_mc_node.sendAdvertMode(flood)) return "Advert could not be sent";
+    snprintf(note, sizeof(note), "%s advert sent (%s position)", flood ? "Flood" : "Local",
+             pos ? "with" : "without");
     return note;
   }
   if (strcmp(key, "!clear_chat") == 0) {
-    if (!g_msgs.openId()[0]) return "Ingen åben chat";
+    if (!g_msgs.openId()[0]) return "No open chat";
     g_msgs.clear(g_msgs.openId());
-    snprintf(note, sizeof(note), "Ryddet: %.30s", g_msgs.openTitle());
+    snprintf(note, sizeof(note), "Cleared: %.30s", g_msgs.openTitle());
     return note;
   }
   if (strcmp(key, "!clear_channels") == 0) {
     const int n = g_msgs.clearPrefix("mcc_") + g_msgs.clearPrefix("mtc_");
-    snprintf(note, sizeof(note), "Alle kanal-chats ryddet (%d filer)", n);
+    snprintf(note, sizeof(note), "All channel chats cleared (%d files)", n);
     return note;
   }
   if (strcmp(key, ">status") == 0) {
@@ -1993,7 +1993,7 @@ static const char* onMenuAction(const char* key) {
   }
   if (strcmp(key, ">dl_keyboards") == 0 || strcmp(key, ">dl_lang") == 0 || strcmp(key, ">dl_maps") == 0 ||
       strcmp(key, ">ota") == 0) {
-    if (WiFi.status() != WL_CONNECTED) return "Kræver WiFi (Indst. > WiFi)";
+    if (WiFi.status() != WL_CONNECTED) return "Needs WiFi (Settings > WiFi)";
     if (key[1] == 'o') g_ui.openPanel(&g_ota_ui);
     else if (key[4] == 'k') g_ui.openPanel(&g_dl_kbd);
     else if (key[4] == 'l') g_ui.openPanel(&g_dl_lang);
@@ -2005,8 +2005,8 @@ static const char* onMenuAction(const char* key) {
     return nullptr;
   }
   if (strcmp(key, "!usb_disk") == 0) {
-    if (g_store.state() == SdState::NoCard) return "Intet SD-kort";
-    enterUsbDisk("menuen");  // vender ikke tilbage
+    if (g_store.state() == SdState::NoCard) return "No SD card";
+    enterUsbDisk("the menu");  // vender ikke tilbage
   }
   if (strcmp(key, "!okapi_fetch") == 0) {  // geocaches fra Opencaching omkring os
     double lat = g_map.centerLat(), lon = g_map.centerLon();
@@ -2015,20 +2015,20 @@ static const char* onMenuAction(const char* key) {
     if (g_gps.lastPosition(la, lo, al, age) && age < 600) lat = la / 1e7, lon = lo / 1e7;
     const int radius = int(g_store.getInt("okapi_radius_km", 10));
     if (dm::okapi::start(setting("okapi_site", "www.opencaching.de"), setting("okapi_key", ""), lat, lon, radius)) {
-      return "Henter caches fra Opencaching ...";
+      return "Fetching caches from Opencaching ...";
     }
     dm::okapi::poll(note, sizeof(note));  // fejlen (mangler nøgle/WiFi)
     return note;
   }
   if (strcmp(key, "!clear_log") == 0) {
     const int n = dm::DLOG.clearAll();
-    if (n < 0) return "Intet SD-kort: ingen log at rydde";
+    if (n < 0) return "No SD card: no log to clear";
     dm::DLOG.printf("[LOG] loggen er ryddet fra menuen (%d filer slettet), ny fil %s\n", n,
                     dm::DLOG.fileName());
-    snprintf(note, sizeof(note), "Log ryddet: %d filer slettet", n);
+    snprintf(note, sizeof(note), "Log cleared: %d files deleted", n);
     return note;
   }
-  return "Ukendt handling";
+  return "Unknown action";
 }
 
 // ---------- MQTT-bro (fase 6) ----------
@@ -2070,7 +2070,7 @@ static void bleSavePin(const char* v) {
   }
   FILE* f = dm::sdcrypt::openWrite();
   if (!f) return;
-  fprintf(f, "; DualMesh Bluetooth (HEMMELIG)\n");
+  fprintf(f, "; DualMesh Bluetooth (SECRET)\n");
   if (!del) fprintf(f, "pin=%s\n", v);
   const bool ok = dm::sdcrypt::commit(f, kBleFile);
   dm::DLOG.printf("[BLE] PIN %s (%s, gaelder efter genstart)\n", del ? "nulstillet" : "gemt krypteret",
@@ -2105,7 +2105,7 @@ static void mqttSecret(const char* key, const char* value) {
   const bool del = !strcmp(value, "-");
   FILE* f = dm::sdcrypt::openWrite();
   if (!f) return;
-  fprintf(f, "; DualMesh MQTT (HEMMELIG)\n");
+  fprintf(f, "; DualMesh MQTT (SECRET)\n");
   if (!del) fprintf(f, "pass=%s\n", value);
   const bool ok = dm::sdcrypt::commit(f, kMqttFile);
   dm::DLOG.printf("[MQTT] adgangskode %s (%s)\n", del ? "slettet" : "gemt krypteret", ok ? "OK" : "FEJL");
@@ -2154,17 +2154,17 @@ static bool mqttTx(const char* net, bool dm, const char* target, const char* tex
     return false;
   };
   if (!strcmp(net, "meshcore")) {
-    if (!g_mc_started) return fail("MeshCore er slået fra");
-    if (!g_mc_radio.txEnabled()) return fail("MeshCore: Må sende er fra");
+    if (!g_mc_started) return fail("MeshCore is turned off");
+    if (!g_mc_radio.txEnabled()) return fail("MeshCore: sending is off");
     if (!dm) {
       const int n = g_mc_node.channelCount();
       for (int i = 0; i < n; ++i) {
         ChannelDetails cd;
         if (!g_mc_node.channelAt(i, cd) || !cd.name[0]) continue;
         if (!strcasecmp(cd.name, target) || (cd.name[0] == '#' && !strcasecmp(cd.name + 1, target)))
-          return g_mc_node.sendChannel(i, text) ? true : fail("kunne ikke sættes i kø");
+          return g_mc_node.sendChannel(i, text) ? true : fail("could not be queued");
       }
-      return fail("ukendt MeshCore-kanal");
+      return fail("unknown MeshCore channel");
     }
     // Modtager: hex-præfiks af den offentlige nøgle (mindst 4 hex) eller kontaktens navn.
     ContactInfo* c = nullptr;
@@ -2186,10 +2186,10 @@ static bool mqttTx(const char* net, bool dm, const char* target, const char* tex
           break;
         }
     }
-    if (!c) return fail("ukendt MeshCore-kontakt");
-    return g_mc_node.sendDirect(*c, text) ? true : fail("kunne ikke sættes i kø");
+    if (!c) return fail("unknown MeshCore contact");
+    return g_mc_node.sendDirect(*c, text) ? true : fail("could not be queued");
   }
-  if (!g_mt_on) return fail("Meshtastic er slået fra");
+  if (!g_mt_on) return fail("Meshtastic is turned off");
   if (dm) {  // Meshtastic-DM: !nodeid (hex) eller nodens navn (langt/kort)
     uint32_t num = 0;
     const char* t = target[0] == '!' ? target + 1 : target;
@@ -2202,18 +2202,18 @@ static bool mqttTx(const char* net, bool dm, const char* target, const char* tex
         if (!strcasecmp(n.long_name, target) || !strcasecmp(n.short_name, target)) num = n.num;
       }
     }
-    if (!num) return fail("ukendt Meshtastic-node");
+    if (!num) return fail("unknown Meshtastic node");
     const int r = g_mt_node.sendDm(num, text);
-    if (r < 0) return fail("nodens noegle kendes ikke endnu (har bedt om NodeInfo)");
-    return r > 0 ? true : fail("kunne ikke sættes i kø (eller Må sende er fra)");
+    if (r < 0) return fail("the node's key is not known yet (NodeInfo requested)");
+    return r > 0 ? true : fail("could not be queued (or sending is off)");
   }
   for (int i = 0; i < g_chan_scan.mtChannelCount(); ++i) {
     const MtChannel& ch = g_chan_scan.mtChannel(i);
     if (strcasecmp(ch.name, target) != 0) continue;
     (void)ch;
-    return g_mt_node.sendText(i, text) ? true : fail("kunne ikke sættes i kø (eller Må sende er fra)");
+    return g_mt_node.sendText(i, text) ? true : fail("could not be queued (or sending is off)");
   }
-  return fail("ukendt Meshtastic-kanal");
+  return fail("unknown Meshtastic channel");
 }
 
 // Meshtastic: egen position efter "Del position" (SOS = præcis). precision 32 = præcis,
@@ -2432,7 +2432,7 @@ static void startNets() {
         }
       }
       g_km.begin(setting("keyboard_layouts", "da,latin"), g_store.mounted());
-      dm::DLOG.printf("[HENT] tastaturlayout %s %s; aktive: %s\n", id, installed ? "installeret" : "slettet",
+      dm::DLOG.printf("[HENT] tastaturlayout %s %s; aktive: %s\n", id, installed ? "installed" : "deleted",
                       g_km.loadedSummary());
     } else if (k == dm::DownloadsUi::Kind::Languages) {
       dm::lang::begin(g_store.mounted());  // vælges under Indst. > System > Sprog
@@ -2729,7 +2729,7 @@ void setup() {
   dm::lang::apply(setting("language", "English"));
   const bool touch = g_touch.begin(touchFromStore());
   dm::DLOG.printf("[UI] tastaturlayouts: %s; touch %s\n", g_km.loadedSummary(),
-                touch ? "fundet (GT911)" : "IKKE fundet");
+                touch ? "found (GT911)" : "NOT found");
   if (g_disp_ok)
     g_ui.begin(&g_disp, &g_mc_node, &g_mc_radio, &g_msgs, &g_kb, &g_tb, statusView, us, &g_km,
                touch ? &g_touch : nullptr);
@@ -2760,7 +2760,7 @@ void setup() {
   g_profile_ui.begin(&g_store, restartAfterImport);
   {
     const dm::nvstool::Launcher& l = dm::nvstool::launcher();
-    dm::DLOG.printf("[NVS] koerer fra partition %s; launcher: %s\n", l.running, l.found ? l.name : "ingen");
+    dm::DLOG.printf("[NVS] koerer fra partition %s; launcher: %s\n", l.running, l.found ? l.name : "none");
   }
   if (g_store.mounted() && sdcrypt::locked() && sdcrypt::mode() == sdcrypt::Code) {
     dm::DLOG.println("[KRYPTO] SD-data er laast med kode - MeshCore og WiFi starter efter oplaasning");
@@ -2909,7 +2909,7 @@ void loop() {
         if (!strcasecmp(g_chan_scan.mtChannel(i).name, "DMtest")) ch = i;
       if (c == 'w' && !last_id) ch = -1;  // intet at slette
       uint32_t id = c == 'w' ? last_id : 0;
-      const bool ok = ch >= 0 && g_mt_node.sendWaypoint(ch, 55.67567, 12.56756, "DualMesh test-wp", "test fra monitoren",
+      const bool ok = ch >= 0 && g_mt_node.sendWaypoint(ch, 55.67567, 12.56756, "DualMesh test-wp", "test from the monitor",
                                                         id, c == 'w' ? 1u : 0u);
       if (ok && c == 'W') last_id = id;
       if (ok && c == 'w') last_id = 0;
@@ -2953,12 +2953,12 @@ void loop() {
       dm::profile_io::Info info;
       const bool e = dm::profile_io::exportTo(&g_store, "selvtest123", path, sizeof(path), err, sizeof(err));
       const bool r = e && dm::profile_io::peek(path, "selvtest123", info, err, sizeof(err));
-      const bool w = e && !dm::profile_io::peek(path, "forkert-kode", info, err, sizeof(err));
+      const bool w = e && !dm::profile_io::peek(path, "wrong-password", info, err, sizeof(err));
       if (e && r) dm::profile_io::peek(path, "selvtest123", info, err, sizeof(err));
       dm::sdcrypt::pbkdfSelfTest();
       dm::DLOG.printf("[PROFIL] selvtest: eksport %s, laes %s, forkert kode afvist %s; navn \"%s\", "
-                      "identitet %s, %d filer, %d WiFi\n", e ? "OK" : "FEJL", r ? "OK" : "FEJL",
-                      w ? "OK" : "FEJL", info.name, info.identity ? "ja" : "nej", info.files, info.wifi);
+                      "identitet %s, %d filer, %d WiFi\n", e ? "OK" : "ERROR", r ? "OK" : "ERROR",
+                      w ? "OK" : "ERROR", info.name, info.identity ? "yes" : "no", info.files, info.wifi);
       if (e) remove(path);
     }
     else if (c == 'N' && g_mc_started) askConfirm(Confirm::NodeName);

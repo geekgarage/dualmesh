@@ -38,21 +38,21 @@ class CachesUi : public Panel {
       detail(v);
       return;
     }
-    static const char* const kFilter[3] = {"alle", "ikke fundet", "slettede"};
-    snprintf(v.status, sizeof(v.status), "Vis: < %s >   (%d i alt)", kFilter[filter_], c_ ? c_->count() : 0);
+    static const char* const kFilter[3] = {"all", "not found", "removed"};
+    snprintf(v.status, sizeof(v.status), "Show: < %s >   (%d in total)", kFilter[filter_], c_ ? c_->count() : 0);
     if (fetch_msg_[0] && millis() - fetch_ms_ < 6000) {
       snprintf(v.note, sizeof(v.note), "%s", fetch_msg_);
       v.note_fg = color::Yellow;
     }
     if (!c_ || !c_->count()) {
-      v.add(PanelRow::Info, color::Gray, "Ingen caches indlæst.");
-      v.add(PanelRow::Info, color::Gray, "GPX-filer: /dualmesh/caches/ på SD");
-      v.add(PanelRow::Info, color::Gray, "Eller o: hent fra Opencaching");
-      snprintf(v.hint, sizeof(v.hint), "o: hent fra Opencaching   Backspace: tilbage");
+      v.add(PanelRow::Info, color::Gray, "No caches loaded.");
+      v.add(PanelRow::Info, color::Gray, "GPX files: /dualmesh/caches/ on SD");
+      v.add(PanelRow::Info, color::Gray, "Or o: fetch from Opencaching");
+      snprintf(v.hint, sizeof(v.hint), "o: fetch from Opencaching   Backspace: back");
       return;
     }
-    if (!have_pos_) snprintf(v.status2, sizeof(v.status2), "Ingen position: afstand fra kortets midte");
-    if (!n_) v.add(PanelRow::Info, color::Gray, filter_ == 2 ? "Ingen slettede caches." : "Ingen caches her.");
+    if (!have_pos_) snprintf(v.status2, sizeof(v.status2), "No position: distance from the map centre");
+    if (!n_) v.add(PanelRow::Info, color::Gray, filter_ == 2 ? "No deleted caches." : "No caches here.");
     if (rows > PanelView::kMaxRows) rows = PanelView::kMaxRows;
     if (sel_ < top_) top_ = sel_;
     if (sel_ >= top_ + rows) top_ = sel_ - rows + 1;
@@ -68,8 +68,8 @@ class CachesUi : public Panel {
       if (w) w->sel = top_ + r == sel_;
     }
     if (c_->target() >= 0 && !v.note[0])
-      snprintf(v.note, sizeof(v.note), "Navigerer til %s", c_->at(c_->target()).code);
-    snprintf(v.hint, sizeof(v.hint), "Klik: detaljer  V/H: filter  o: hent  e: field notes");
+      snprintf(v.note, sizeof(v.note), "Navigating to %s", c_->at(c_->target()).code);
+    snprintf(v.hint, sizeof(v.hint), "Click: details  L/R: filter  o: fetch  e: field notes");
   }
   void tapRow(int i) override {
     if (det_ >= 0) {
@@ -98,8 +98,8 @@ class CachesUi : public Panel {
       fetch_ms_ = millis();
     } else if ((c == 'e' || c == 'E') && det_ < 0 && c_) {  // field notes til geocaching.com/Opencaching
       const int n = c_->exportFieldNotes();
-      if (n < 0) snprintf(fetch_msg_, sizeof(fetch_msg_), "Field notes: kan ikke skrive på SD");
-      else snprintf(fetch_msg_, sizeof(fetch_msg_), "%d field notes i caches/geocache_visits.txt", n);
+      if (n < 0) snprintf(fetch_msg_, sizeof(fetch_msg_), "Field notes: cannot write to SD");
+      else snprintf(fetch_msg_, sizeof(fetch_msg_), "%d field notes in caches/geocache_visits.txt", n);
       fetch_ms_ = millis();
     }
   }
@@ -186,18 +186,18 @@ class CachesUi : public Panel {
     char dist[24];
     fmtDist(geoDistance(lat_, lon_, g.lat, g.lon), dist, sizeof(dist));
     snprintf(v.status2, sizeof(v.status2), "%s %s (%.0f°)%s", dist, compass(geoBearing(lat_, lon_, g.lat, g.lon)),
-             geoBearing(lat_, lon_, g.lat, g.lon), have_pos_ ? "" : " fra kortets midte");
+             geoBearing(lat_, lon_, g.lat, g.lon), have_pos_ ? "" : " from the map centre");
     char tl[32];
     snprintf(tl, sizeof(tl), "%s", Caches::typeName(g.type));
     v.info(tl, "%s  D%d%s/T%d%s", Caches::sizeName(g.size), g.diff2 / 2, g.diff2 % 2 ? ".5" : "", g.terr2 / 2,
            g.terr2 % 2 ? ".5" : "");
     const char* h = c_->hint(g);
-    v.info("Hint", "%s", !*h ? "intet" : show_hint_ ? "" : "(klik/h for at se)");
-    const char* acts[kActs] = {c_->target() == det_ ? "Stop navigation" : "Navigér hertil", "Vis på kortet",
-                               g.found == 1 ? "Fortryd fundet" : "Fundet",
-                               g.found == 2 ? "Fortryd ikke fundet" : "Ikke fundet",
-                               g.found == 3 ? "Gendan i listen" : del_armed_ ? "Bekræft: slet fra listen"
-                                                                            : "Slet fra listen"};
+    v.info("Hint", "%s", !*h ? "nothing" : show_hint_ ? "" : "(click/h to show)");
+    const char* acts[kActs] = {c_->target() == det_ ? "Stop navigation" : "Navigate here", "Show on map",
+                               g.found == 1 ? "Undo found" : "Found",
+                               g.found == 2 ? "Undo not found" : "Not found",
+                               g.found == 3 ? "Restore to list" : del_armed_ ? "Confirm: delete from list"
+                                                                            : "Delete from list"};
     for (int i = 0; i < kActs; ++i) {
       PanelRow* w = v.add(PanelRow::Item, i == 4 && g.found != 3 ? color::Red : color::White, acts[i]);
       if (w) {
@@ -209,7 +209,7 @@ class CachesUi : public Panel {
       snprintf(v.note, sizeof(v.note), "%.63s", h);
       v.note_fg = color::Yellow;
     }
-    snprintf(v.hint, sizeof(v.hint), "Klik: vælg   h: hint   Backspace: tilbage");
+    snprintf(v.hint, sizeof(v.hint), "Click: choose   h: hint   Backspace: back");
   }
   Caches* c_ = nullptr;
   HereFn here_ = nullptr;

@@ -60,104 +60,104 @@ struct HelpText {
   const char* text;
 };
 const HelpText kHelp[] = {
-    {">status", "Viser radio, net, tid, WiFi, GPS, batteri og modtagne pakker. Klik for at åbne; klik igen for at gå tilbage."},
-    {"meshcore_name", "Dit navn på nettet: MeshCores navn og Meshtastics lange navn. Eksempel: DualMesh_Anna. Tom = DualMesh-XXXX."},
-    {"meshtastic_short_name", "Meshtastics korte navn, højst 4 tegn, vises i lister og på kort. Eksempel: GEEK. Tom = automatisk."},
-    {">profile_export", "Gemmer identitet, navne, kanaler, kontakter og WiFi i én fil med adgangskode. Bagefter får denne T-Deck en ny profil."},
-    {">profile_import", "Henter en eksporteret profil (.dmp) fra /dualmesh/eksport/ eller SD-kortets rod og erstatter den nuværende."},
-    {"meshcore_enabled", "Lyt og send på MeshCore. Fra: radioen bruger kun Meshtastic, og MeshCores indstillinger låses. Kræver genstart."},
-    {"meshcore_preset", "MeshCores radio (frekvens, båndbredde, SF), som i MeshCore-appen. Rul for at vælge. Danmark: EU/UK (Narrow)."},
-    {"meshcore_custom", "Egne radioværdier i stedet for preset: frekvens Hz, båndbredde Hz, SF, CR adskilt af komma. Eksempel: 869618000,62500,8,8. Tom = preset."},
-    {"meshcore_tx", "Må T-Deck'en sende på MeshCore? Fra = kun lytte, fx hvis antennen er taget af. SOS respekterer også dette."},
-    {"meshcore_share_position", "Din position i adverts: fra, præcis eller omtrent (afrundet til ca. 1 km). Rul for at vælge. SOS sender altid præcis position."},
-    {"meshcore_advert_local_min", "Advert til direkte naboer (nul hop, sendes ikke videre) hvert N. minut. Eksempel: 30. 0 = fra."},
-    {"meshcore_advert_flood_h", "Advert til hele nettet via repeatere hver N. time. Eksempel: 12. 0 = fra, ellers mindst 3 for ikke at belaste nettet."},
-    {"meshcore_telemetry", "Må andre hente din telemetri (batteri, temperatur)? nej, alle, eller kun kontakter med tilladelse (Telem.-kontakter). Rul for at vælge."},
-    {"meshcore_telemetry_pos", "Din GPS-position med i telemetrien: nej, ja eller kun kontakter med tilladelse. Præcision som Del position (omtrent = ca. 1 km)."},
-    {"meshcore_telemetry_env", "Miljødata med i telemetrien: nej, ja eller kun kontakter med tilladelse. T-Deck'en har ingen miljøsensorer endnu."},
-    {">telem_contacts", "Giv enkelte kontakter lov til telemetri (T), position (P) og miljø (M). Bruges ved valget \"kontakter\" ovenfor."},
-    {">advert_local", "Send en advert til direkte naboer nu, så de kan se dig som kontakt. Belaster ikke nettet."},
-    {">advert_flood", "Send en advert til hele nettet nu. Den sendes videre af alle repeatere, så brug den sjældent."},
-    {"meshcore_tx_power", "Sendeeffekt på MeshCore i dBm, 1-22 (aldrig over regionens grænse). Eksempel: 22. Lavere = kortere rækkevidde, men mindre strøm."},
-    {"meshcore_test_text", "Testbeskeden slås til med tandhjulet i en DM eller privat kanal. Højst 120 tegn. Tom = standardtekst."},
-    {"meshcore_test_interval_min", "Minutter mellem testbeskeder, 2-1440. Eksempel: 15. Aldrig under 10 x sendetiden (højst 10 % airtime)."},
-    {"meshtastic_enabled", "Lyt og send på Meshtastic. Fra: radioen bruger kun MeshCore, og Meshtastics indstillinger låses. Kræver genstart."},
-    {"meshtastic_region", "Dit lands båndplan (frekvenser og max effekt). Rul for at vælge. Danmark: EU_868."},
-    {"meshtastic_preset", "Modem-preset, skal være det samme som nettet omkring dig. Rul for at vælge. Mest brugt: LONG_FAST."},
-    {"meshtastic_channel", "Navnet på den primære kanal, højst 11 tegn. Eksempel: LongFast. Tom = presetnavnet."},
-    {"meshtastic_slot", "Frekvens-slot i båndet. 0 = beregnes ud fra kanalnavnet, som Meshtastic selv gør. Kun ændres, hvis nettet bruger et fast slot."},
-    {"meshtastic_share_position", "Din position til Meshtastic: fra, præcis eller omtrent (ca. 1 km). Rul for at vælge."},
-    {"meshtastic_tx", "Send på Meshtastic: tekst, NodeInfo og (hvis delt) position. Fra: der lyttes kun."},
-    {"meshtastic_tx_power", "Sendeeffekt på Meshtastic i dBm, 1-22 (aldrig over regionens grænse). Eksempel: 22. Lavere = kortere rækkevidde, men mindre strøm."},
-    {"meshtastic_position_min", "Hvor tit din position sendes, når Del position er slået til. Eksempel: 30. 0 = aldrig."},
-    {"meshtastic_nodeinfo_h", "Hvor tit dit navn (NodeInfo) sendes, så andre kan se dig. Eksempel: 3. 0 = kun ved start og når nogen spørger."},
-    {"meshtastic_relay", "Send andres pakker videre (rolle CLIENT). egne kanaler: kun dem, du kan læse. alle: også fremmede kanaler. Fra = CLIENT_MUTE."},
-    {"meshtastic_telemetry_min", "Send batteri, spænding og oppetid (ingen position) hvert N. minut, og svar når nogen spørger. Eksempel: 30. 0 = fra."},
-    {"meshtastic_data_channel", "Kanal for position og telemetri (navn, fx DMtest). Tom = primær. Findes den ikke, sendes intet. NodeInfo og SOS bruger altid den primære."},
-    {"msgs_per_channel", "Hvor mange beskeder pr. kanal der gemmes på SD og vises i Chat, 10-1000. Eksempel: 200."},
-    {"msgs_per_dm", "Hvor mange beskeder pr. DM der gemmes på SD og vises i Chat, 10-1000. Eksempel: 200."},
-    {"msgs_days_channel", "Vis kun kanalbeskeder fra de sidste N dage. Eksempel: 7. 0 = alle. Antal eller dage: det, der rammer først."},
-    {"msgs_days_dm", "Vis kun DM'er fra de sidste N dage. Eksempel: 30. 0 = alle. Antal eller dage: det, der rammer først."},
-    {">colors", "Vælg farve for hver kontakt i Chat. Farven følger kontaktens nøgle, så en ny identitet får en ny farve."},
-    {">about", "Firmwareversion, hvem der står bag, licenser og en QR-kode til projektet på GitHub."},
-    {">report", "Seneste nedbrud og en QR-kode til et udfyldt GitHub-issue. Fuld log: sæt i USB og åbn siden, der vises."},
-    {"!clear_chat", "Sletter den samtale, der er åben i Chat: fil på SD, hukommelse og ulæste. Klik 2 gange."},
-    {"!clear_channels", "Sletter alle kanal-chats for begge net. DM'er bevares. Klik 2 gange."},
-    {"sos_interval_min", "Minutter mellem SOS-udsendelser, mens SOS er aktiv, 2-60. Eksempel: 5. SOS startes ved at holde trackballen i 5 s."},
-    {"track_interval_s", "Sekunder mellem punkter, mens et spor optages. Eksempel: 5. Kortere = mere præcist spor, større fil."},
-    {"track_min_m", "Et punkt gemmes kun, når du har flyttet dig så mange meter. Eksempel: 10. Sparer plads, når du står stille."},
-    {"map_sensitivity", "Hvor langt kortet flytter sig pr. ryk på trackballen, 1-10. Højere = hurtigere panorering. Eksempel: 5."},
-    {"okapi_site", "Opencaching-sidens adresse. Eksempel: www.opencaching.de (også .pl, .nl, .ro, .us, opencache.uk). Tom = www.opencaching.de."},
-    {"okapi_key", "Din gratis API-nøgle (consumer key) fra sidens /okapi/signup.html. Hver Opencaching-side har sin egen nøgle."},
-    {"okapi_radius_km", "Caches inden for så mange km fra din position (eller kortets midte) hentes. Eksempel: 10. Højst 500 caches."},
-    {"!okapi_fetch", "Henter caches fra Opencaching over WiFi og gemmer dem på SD (opencaching.gpx), så de også virker uden net."},
-    {"gps_eco", "GPS'en går i dvale, når intet har brugt den i 1 min (skærm slukket, intet spor, ingen deling eller SOS). Nyt fix på få sekunder."},
-    {"cpu_eco", "CPU'en kører langsommere (80 MHz), mens skærmen er slukket. Sparer strøm; radioen og net virker som før."},
-    {"language", "Brugerfladens sprog. Rul for at vælge. Flere sprog: /dualmesh/lang/<id>.txt på SD. Kræver genstart."},
-    {"screen_brightness", "Skærmens lysstyrke fra 1 (svag) til 16 (fuld). Lavere sparer strøm."},
-    {"screen_timeout_s", "Skærmen dæmpes og slukker efter så mange sekunder uden input. Eksempel: 20. 0 = aldrig."},
-    {"screen_timeout_usb", "Sluk også skærmen, når T-Deck'en er sluttet til USB. Fra: skærmen er tændt på USB."},
-    {"touch_swap_xy", "Touch: byt X og Y, hvis et tryk rammer et helt andet sted end fingeren."},
-    {"touch_invert_x", "Touch: spejl vandret, hvis tryk i venstre side rammer højre side."},
-    {"touch_invert_y", "Touch: spejl lodret, hvis tryk øverst rammer nederst."},
-    {"keyboard_backlight", "Tastaturlysets styrke ved tastetryk, 0-255. Eksempel: 127. 0 = aldrig tændt."},
-    {"keyboard_backlight_timeout_s", "Sekunder før tastaturlyset slukker efter sidste tryk. Eksempel: 10."},
-    {"keyboard_layouts", "Layouts for specialtegn (fx a -> å æ á), adskilt af komma. Eksempel: da,latin."},
-    {">dl_keyboards", "Henter nye tastaturlayouts fra GitHub over WiFi. Et hentet layout tages i brug med det samme."},
-    {">dl_maps", "Henter kortpakker fra GitHub over WiFi (store filer: brug WiFi, ikke mobildata). En afbrudt hentning genoptages."},
-    {">dl_lang", "Henter flere sprog fra GitHub over WiFi. Vælg dem bagefter under Sprog."},
-    {">ota", "Finder den nyeste firmware på GitHub og installerer den over WiFi. Med en launcher gemmes den på SD-kortet."},
-    {"keyboard_raw_mode", "Læs tastaturet direkte, så alle taster virker. Slå kun fra ved gammel tastaturfirmware. Kræver genstart."},
-    {"trackball_sensitivity", "Hvor følsom trackballen er, 1-10. 10 = et lille ryk flytter, 1 = skal rulles meget. Eksempel: 5."},
-    {"trackball_invert_x", "Vend trackballens vandrette retning."},
-    {"trackball_invert_y", "Vend trackballens lodrette retning."},
-    {"trackball_deadzone", "Hvor tydeligt et sideryk skal være for at skifte fane, 1-10. Højere = ingen hop til siden ved scroll. Eksempel: 3."},
-    {"trackball_click_delay_ms", "Pause før et nyt klik tæller, så ét tryk ikke bliver til to. Eksempel: 150."},
-    {">wifi", "Status, scan, forbind (også skjulte net) og glem gemte netværk. Koder gemmes krypteret på SD."},
-    {"wifi_enabled", "WiFi til/fra. Til: forbinder selv til det stærkeste gemte net (højst 6 forsøg med 10 s imellem)."},
-    {"wifi_ntp", "Hent tiden fra internettet (NTP), når WiFi er forbundet. GPS-tiden har forrang."},
-    {">mqtt", "Viser broens tilstand, emne-rod og emnerne. MQTT sender modtagne beskeder til din broker og kan sende fra den."},
-    {"mqtt_enabled", "Sender modtagne beskeder til en MQTT-broker, når WiFi er forbundet, og kan sende fra den. Kræver Broker."},
-    {"mqtt_broker", "Broker-adresse. Eksempel: mqtt://min-pc.lan:1883 eller mqtts://host:8883 (TLS; egen CA i /dualmesh/mqtt_ca.pem)."},
-    {"mqtt_user", "Brugernavn til brokeren. Tom = intet login. Eksempel: dualmesh"},
-    {"mqtt_pass", "Kode til brokeren; gemmes krypteret, ikke i settings.ini. Tom = behold den gemte. Skriv - for at slette den."},
-    {"mqtt_root", "Starten af alle emner. Eksempel: dualmesh/tdeck giver dualmesh/tdeck/rx/meshcore/chan/Public. Tom = dualmesh/<id>."},
-    {"mqtt_tx", "Tillad at sende ud på LoRa fra MQTT (<rod>/tx/...). Højst én pr. 10 s og inden for 10 %-grænsen. Standard fra."},
-    {"mqtt_status_min", "Hvor tit status (batteri, GPS-fix, net) sendes til <rod>/status. 0 = kun ved forbindelse. Eksempel: 5"},
-    {"mqtt_share_position", "Egen position i MQTT-status: fra, præcis eller omtrent (ca. 1 km). Kræver GPS-fix. Standard fra."},
-    {"ntp_server", "Tidsserver til NTP. Eksempel: dk.pool.ntp.org. Tom = pool.ntp.org."},
-    {">ble", "Viser Bluetooth-navnet, PIN-koden og om MeshCore-appen er forbundet."},
-    {"ble_enabled", "Lad en app på telefonen bruge T-Deck'en over Bluetooth (se App). Kræver genstart."},
-    {"ble_app", "Hvilken app Bluetooth taler med: MeshCore-appen eller Meshtastic-appen (én ad gangen). Kræver genstart."},
-    {"ble_pin", "Seks cifre til parring, fx 482913. Gemmes krypteret; vises under Bluetooth-status. Tom = behold, - = standard 123456. Kræver genstart."},
-    {">gps", "Viser fix, satellitter, position, højde, fart og ur fra GPS'en. Klik i skærmen slår GPS til/fra."},
-    {"gps_enabled", "GPS til/fra. Fra sparer strøm. SOS tænder den selv ved behov."},
-    {"gps_time", "Sæt uret fra GPS. Det er den mest præcise kilde og går forud for NTP og mesh."},
-    {">nvs", "Chippens interne lager, som deles med launcher og andre firmwares. Se forbrug og ryd Bluetooth/WiFi-data."},
-    {">crypto", "Kryptering af koder og nøgler på SD: fra, chip-ID, kode ved opstart eller eFuse (nøgle i chippen)."},
-    {">reset", "Sletter alle DualMesh-data på SD. Eksporterede profiler og kortpakker bevares; du kan eksportere først."},
-    {"!clear_log", "Sletter alle logfiler på SD-kortet og starter en ny log. Klik 2 gange."},
-    {"!usb_disk", "Genstarter, så SD-kortet vises som et drev på PC'en (radioen er slukket imens). Skub drevet ud for at vende tilbage."},
+    {">status", "Shows radio, networks, time, WiFi, GPS, battery and received packets. Click to open; click again to go back."},
+    {"meshcore_name", "Your name on the network: MeshCore's name and Meshtastic's long name. Example: DualMesh_Anna. Empty = DualMesh-XXXX."},
+    {"meshtastic_short_name", "Meshtastic's short name, at most 4 chars, shown in lists and on maps. Example: GEEK. Empty = automatic."},
+    {">profile_export", "Saves identity, names, channels, contacts and WiFi in one password-protected file. Afterwards this T-Deck gets a new profile."},
+    {">profile_import", "Loads an exported profile (.dmp) from /dualmesh/eksport/ or the SD card root and replaces the current one."},
+    {"meshcore_enabled", "Listen and send on MeshCore. Off: the radio only uses Meshtastic, and MeshCore's settings are locked. Needs restart."},
+    {"meshcore_preset", "MeshCore's radio (frequency, bandwidth, SF), as in the MeshCore app. Scroll to choose. Denmark: EU/UK (Narrow)."},
+    {"meshcore_custom", "Own radio values instead of a preset: frequency Hz, bandwidth Hz, SF, CR separated by commas. Example: 869618000,62500,8,8. Empty = preset."},
+    {"meshcore_tx", "May the T-Deck send on MeshCore? Off = listen only, e.g. if the antenna is removed. SOS respects this too."},
+    {"meshcore_share_position", "Your position in adverts: off, exact or approx. (rounded to about 1 km). Scroll to choose. SOS always sends the exact position."},
+    {"meshcore_advert_local_min", "Advert to direct neighbours (zero hop, not forwarded) every N minutes. Example: 30. 0 = off."},
+    {"meshcore_advert_flood_h", "Advert to the whole network via repeaters every N hours. Example: 12. 0 = off, otherwise at least 3 to spare the network."},
+    {"meshcore_telemetry", "May others fetch your telemetry (battery, temperature)? no, all, or only contacts with permission (Telem. contacts). Scroll to choose."},
+    {"meshcore_telemetry_pos", "Your GPS position in telemetry: no, yes or only contacts with permission. Precision as Share position (approx. = about 1 km)."},
+    {"meshcore_telemetry_env", "Environment data in telemetry: no, yes or only contacts with permission. The T-Deck has no environment sensors yet."},
+    {">telem_contacts", "Allow individual contacts telemetry (T), position (P) and environment (M). Used with the choice \"contacts\" above."},
+    {">advert_local", "Send an advert to direct neighbours now so they can see you as a contact. Does not load the network."},
+    {">advert_flood", "Send an advert to the whole network now. All repeaters forward it, so use it rarely."},
+    {"meshcore_tx_power", "Transmit power on MeshCore in dBm, 1-22 (never above the region's limit). Example: 22. Lower = shorter range but less power."},
+    {"meshcore_test_text", "The test message is turned on with the gear in a DM or private channel. At most 120 chars. Empty = default text."},
+    {"meshcore_test_interval_min", "Minutes between test messages, 2-1440. Example: 15. Never below 10 x the airtime (at most 10 % airtime)."},
+    {"meshtastic_enabled", "Listen and send on Meshtastic. Off: the radio only uses MeshCore, and Meshtastic's settings are locked. Needs restart."},
+    {"meshtastic_region", "Your country's band plan (frequencies and max power). Scroll to choose. Denmark: EU_868."},
+    {"meshtastic_preset", "Modem preset, must match the network around you. Scroll to choose. Most used: LONG_FAST."},
+    {"meshtastic_channel", "Name of the primary channel, at most 11 chars. Example: LongFast. Empty = the preset name."},
+    {"meshtastic_slot", "Frequency slot in the band. 0 = computed from the channel name, as Meshtastic does. Only change it if the network uses a fixed slot."},
+    {"meshtastic_share_position", "Your position for Meshtastic: off, exact or approx. (about 1 km). Scroll to choose."},
+    {"meshtastic_tx", "Send on Meshtastic: text, NodeInfo and (if shared) position. Off: listen only."},
+    {"meshtastic_tx_power", "Transmit power on Meshtastic in dBm, 1-22 (never above the region's limit). Example: 22. Lower = shorter range but less power."},
+    {"meshtastic_position_min", "How often your position is sent when Share position is on. Example: 30. 0 = never."},
+    {"meshtastic_nodeinfo_h", "How often your name (NodeInfo) is sent so others can see you. Example: 3. 0 = only at start and when someone asks."},
+    {"meshtastic_relay", "Forward other nodes' packets (role CLIENT). own channels: only those you can read. all: also foreign channels. Off = CLIENT_MUTE."},
+    {"meshtastic_telemetry_min", "Send battery, voltage and uptime (no position) every N minutes, and reply when someone asks. Example: 30. 0 = off."},
+    {"meshtastic_data_channel", "Channel for position and telemetry (name, e.g. DMtest). Empty = primary. If it does not exist, nothing is sent. NodeInfo and SOS always use the primary."},
+    {"msgs_per_channel", "How many messages per channel are kept on SD and shown in Chat, 10-1000. Example: 200."},
+    {"msgs_per_dm", "How many messages per DM are kept on SD and shown in Chat, 10-1000. Example: 200."},
+    {"msgs_days_channel", "Only show channel messages from the last N days. Example: 7. 0 = all. Count or days: whichever comes first."},
+    {"msgs_days_dm", "Only show DMs from the last N days. Example: 30. 0 = all. Count or days: whichever comes first."},
+    {">colors", "Choose a color for each contact in Chat. The color follows the contact's key, so a new identity gets a new color."},
+    {">about", "Firmware version, who is behind it, licenses and a QR code to the project on GitHub."},
+    {">report", "Latest crash and a QR code for a filled-in GitHub issue. Full log: connect USB and open the page shown."},
+    {"!clear_chat", "Deletes the conversation open in Chat: file on SD, memory and unread. Click twice."},
+    {"!clear_channels", "Deletes all channel chats for both networks. DMs are kept. Click twice."},
+    {"sos_interval_min", "Minutes between SOS broadcasts while SOS is active, 2-60. Example: 5. SOS is started by holding the trackball for 5 s."},
+    {"track_interval_s", "Seconds between points while a track is recorded. Example: 5. Shorter = more precise track, bigger file."},
+    {"track_min_m", "A point is only saved when you have moved this many metres. Example: 10. Saves space when standing still."},
+    {"map_sensitivity", "How far the map moves per trackball nudge, 1-10. Higher = faster panning. Example: 5."},
+    {"okapi_site", "Address of the Opencaching site. Example: www.opencaching.de (also .pl, .nl, .ro, .us, opencache.uk). Empty = www.opencaching.de."},
+    {"okapi_key", "Your free API key (consumer key) from the site's /okapi/signup.html. Each Opencaching site has its own key."},
+    {"okapi_radius_km", "Caches within this many km of your position (or the map centre) are fetched. Example: 10. At most 500 caches."},
+    {"!okapi_fetch", "Fetches caches from Opencaching over WiFi and saves them on SD (opencaching.gpx), so they also work offline."},
+    {"gps_eco", "The GPS sleeps when nothing has used it for 1 min (screen off, no track, no sharing or SOS). New fix within seconds."},
+    {"cpu_eco", "The CPU runs slower (80 MHz) while the screen is off. Saves power; radio and networks work as before."},
+    {"language", "Language of the user interface. Scroll to choose. More languages: /dualmesh/lang/<id>.txt on SD. Needs restart."},
+    {"screen_brightness", "Screen brightness from 1 (dim) to 16 (full). Lower saves power."},
+    {"screen_timeout_s", "The screen dims and turns off after this many seconds without input. Example: 20. 0 = never."},
+    {"screen_timeout_usb", "Also turn off the screen when the T-Deck is on USB. Off: the screen stays on with USB."},
+    {"touch_swap_xy", "Touch: swap X and Y if a tap lands somewhere else entirely than your finger."},
+    {"touch_invert_x", "Touch: mirror horizontally if taps on the left land on the right."},
+    {"touch_invert_y", "Touch: mirror vertically if taps at the top land at the bottom."},
+    {"keyboard_backlight", "Keyboard light strength on key press, 0-255. Example: 127. 0 = never on."},
+    {"keyboard_backlight_timeout_s", "Seconds before the keyboard light turns off after the last press. Example: 10."},
+    {"keyboard_layouts", "Layouts for special characters (e.g. a -> å æ á), separated by commas. Example: da,latin."},
+    {">dl_keyboards", "Gets new keyboard layouts from GitHub over WiFi. A downloaded layout is used right away."},
+    {">dl_maps", "Gets map packs from GitHub over WiFi (large files: use WiFi, not mobile data). An interrupted download resumes."},
+    {">dl_lang", "Gets more languages from GitHub over WiFi. Choose them afterwards under Language."},
+    {">ota", "Finds the newest firmware on GitHub and installs it over WiFi. With a launcher it is saved to the SD card."},
+    {"keyboard_raw_mode", "Read the keyboard directly so all keys work. Only turn off with old keyboard firmware. Needs restart."},
+    {"trackball_sensitivity", "How sensitive the trackball is, 1-10. 10 = a small nudge moves, 1 = needs a lot of rolling. Example: 5."},
+    {"trackball_invert_x", "Reverse the trackball's horizontal direction."},
+    {"trackball_invert_y", "Reverse the trackball's vertical direction."},
+    {"trackball_deadzone", "How clear a sideways nudge must be to switch tab, 1-10. Higher = no sideways jumps when scrolling. Example: 3."},
+    {"trackball_click_delay_ms", "Pause before a new click counts, so one press does not become two. Example: 150."},
+    {">wifi", "Status, scan, connect (also hidden networks) and forget saved networks. Passwords are stored encrypted on SD."},
+    {"wifi_enabled", "WiFi on/off. On: connects by itself to the strongest saved network (at most 6 tries 10 s apart)."},
+    {"wifi_ntp", "Get the time from the internet (NTP) when WiFi is connected. GPS time takes precedence."},
+    {">mqtt", "Shows the bridge state, topic root and the topics. MQTT sends received messages to your broker and can send from it."},
+    {"mqtt_enabled", "Sends received messages to an MQTT broker when WiFi is connected, and can send from it. Needs Broker."},
+    {"mqtt_broker", "Broker address. Example: mqtt://my-pc.lan:1883 or mqtts://host:8883 (TLS; own CA in /dualmesh/mqtt_ca.pem)."},
+    {"mqtt_user", "User name for the broker. Empty = no login. Example: dualmesh"},
+    {"mqtt_pass", "Password for the broker; stored encrypted, not in settings.ini. Empty = keep the saved one. Type - to delete it."},
+    {"mqtt_root", "The start of all topics. Example: dualmesh/tdeck gives dualmesh/tdeck/rx/meshcore/chan/Public. Empty = dualmesh/<id>."},
+    {"mqtt_tx", "Allow sending on LoRa from MQTT (<root>/tx/...). At most one per 10 s and within the 10 % limit. Default off."},
+    {"mqtt_status_min", "How often status (battery, GPS fix, networks) is sent to <root>/status. 0 = only on connect. Example: 5"},
+    {"mqtt_share_position", "Own position in MQTT status: off, exact or approx. (about 1 km). Needs a GPS fix. Default off."},
+    {"ntp_server", "Time server for NTP. Example: dk.pool.ntp.org. Empty = pool.ntp.org."},
+    {">ble", "Shows the Bluetooth name, the PIN and whether the MeshCore app is connected."},
+    {"ble_enabled", "Let an app on the phone use the T-Deck over Bluetooth (see App). Needs restart."},
+    {"ble_app", "Which app Bluetooth talks to: the MeshCore app or the Meshtastic app (one at a time). Needs restart."},
+    {"ble_pin", "Six digits for pairing, e.g. 482913. Stored encrypted; shown under Bluetooth status. Empty = keep, - = default 123456. Needs restart."},
+    {">gps", "Shows fix, satellites, position, altitude, speed and clock from the GPS. Click in the screen turns GPS on/off."},
+    {"gps_enabled", "GPS on/off. Off saves power. SOS turns it on when needed."},
+    {"gps_time", "Set the clock from GPS. It is the most precise source and takes precedence over NTP and mesh."},
+    {">nvs", "The chip's internal storage, shared with the launcher and other firmwares. See usage and clear Bluetooth/WiFi data."},
+    {">crypto", "Encryption of passwords and keys on SD: off, chip ID, password at start or eFuse (key in the chip)."},
+    {">reset", "Deletes all DualMesh data on SD. Exported profiles and map packs are kept; you can export first."},
+    {"!clear_log", "Deletes all log files on the SD card and starts a new log. Click twice."},
+    {"!usb_disk", "Restarts so the SD card shows up as a drive on the PC (the radio is off meanwhile). Eject the drive to return."},
 };
 
 const char* helpFor(const char* key) {
@@ -177,14 +177,14 @@ const GroupInfo kGroups[] = {  // samme rækkefølge som Group (MeshCore før Me
     {"WiFi", color::Salmon},  // (Cyan er forbeholdt fane- og valgbjælken)
     {"Bluetooth", color::Violet},
     {"GPS", color::Lime},
-    {"Kort", color::Peach},
-    {"Profil", color::Yellow},
-    {"Beskeder", color::White},
+    {"Map", color::Peach},
+    {"Profile", color::Yellow},
+    {"Messages", color::White},
     {"MeshCore", color::LightBlue},
     {"Meshtastic", color::Green},
     {"MQTT", color::Pink},
-    {"Skærm", color::Magenta},
-    {"Tastatur og trackball", color::Orange},
+    {"Screen", color::Magenta},
+    {"Keyboard and trackball", color::Orange},
     {"System", color::Gray},
 };
 
@@ -194,104 +194,104 @@ const GroupInfo kGroups[] = {  // samme rækkefølge som Group (MeshCore før Me
 const SettingsUi::Def SettingsUi::kDefs[] = {
     // Profil: fælles for begge net. Navn = MeshCores navn og Meshtastics lange navn
     // (nøglen hedder meshcore_name af hensyn til eksisterende settings.ini).
-    {">status", "Status", Type::Action, 0, 0, 0, 0, false, "(radio, net, strøm)", GStatus},
-    {"meshcore_name", "Navn/Langt Navn", Type::Text, 0, 31, 0, 0, false, "(DualMesh-XXXX)", GProfile},
-    {"meshtastic_short_name", "Kort Navn", Type::Text, 0, 4, 0, 0, false, "(auto)", GProfile},
-    {">profile_export", "Eksportér profil", Type::Action, 0, 0, 0, 0, false, "(til fil på SD)", GProfile},
-    {">profile_import", "Importér profil", Type::Action, 0, 0, 0, 0, false, "(fra fil på SD)", GProfile},
-    {"meshcore_enabled", "Brug MeshCore", Type::Bool, 0, 1, 1, 0, true, nullptr, GMeshCore},
+    {">status", "Status", Type::Action, 0, 0, 0, 0, false, "(radio, nets, power)", GStatus},
+    {"meshcore_name", "Name/Long Name", Type::Text, 0, 31, 0, 0, false, "(DualMesh-XXXX)", GProfile},
+    {"meshtastic_short_name", "Short Name", Type::Text, 0, 4, 0, 0, false, "(auto)", GProfile},
+    {">profile_export", "Export profile", Type::Action, 0, 0, 0, 0, false, "(to file on SD)", GProfile},
+    {">profile_import", "Import profile", Type::Action, 0, 0, 0, 0, false, "(from file on SD)", GProfile},
+    {"meshcore_enabled", "Use MeshCore", Type::Bool, 0, 1, 1, 0, true, nullptr, GMeshCore},
     {"meshcore_preset", "Radio-preset", Type::Enum, 0, 0, 0, kOptMcPreset, true, nullptr, GMeshCore},
-    {"meshcore_custom", "Egne radioværdier", Type::Text, 0, 40, 0, 0, true, "(fra)", GMeshCore},
-    {"meshcore_tx", "Må sende", Type::Bool, 0, 1, 1, 0, false, nullptr, GMeshCore},
-    {"meshcore_share_position", "Del position", Type::Enum, 0, 0, 0, kOptPosShare, false, nullptr, GMeshCore},
-    {"meshcore_telemetry", "Telemetri-svar", Type::Enum, 0, 0, 0, kOptTelemReq, false, nullptr, GMeshCore},
-    {"meshcore_telemetry_pos", "Position i telem.", Type::Enum, 0, 0, 0, kOptTelemData, false, nullptr, GMeshCore},
-    {"meshcore_telemetry_env", "Miljø i telem.", Type::Enum, 0, 0, 0, kOptTelemData, false, nullptr, GMeshCore},
-    {">telem_contacts", "Telem.-kontakter", Type::Action, 0, 0, 0, 0, false, "(klik for at vælge)", GMeshCore},
-    {"meshcore_advert_local_min", "Lokal advert, min", Type::Int, 0, 1440, 10, 0, false, "fra", GMeshCore},
-    {"meshcore_advert_flood_h", "Flood-advert, t", Type::Int, 0, 168, 1, 0, false, "fra", GMeshCore},
-    {">advert_local", "Send lokal advert", Type::Action, 0, 0, 0, 0, false, "(klik: send nu)", GMeshCore},
-    {">advert_flood", "Send flood-advert", Type::Action, 0, 0, 0, 0, false, "(klik: send nu)", GMeshCore},
-    {"meshcore_tx_power", "Sendeeffekt, dBm", Type::Int, 1, 22, 1, 0, true, nullptr, GMeshCore},
-    {"meshtastic_enabled", "Brug Meshtastic", Type::Bool, 0, 1, 1, 0, true, nullptr, GMeshtastic},
+    {"meshcore_custom", "Own radio values", Type::Text, 0, 40, 0, 0, true, "(off)", GMeshCore},
+    {"meshcore_tx", "Allow send", Type::Bool, 0, 1, 1, 0, false, nullptr, GMeshCore},
+    {"meshcore_share_position", "Share position", Type::Enum, 0, 0, 0, kOptPosShare, false, nullptr, GMeshCore},
+    {"meshcore_telemetry", "Telemetry replies", Type::Enum, 0, 0, 0, kOptTelemReq, false, nullptr, GMeshCore},
+    {"meshcore_telemetry_pos", "Pos. in telem.", Type::Enum, 0, 0, 0, kOptTelemData, false, nullptr, GMeshCore},
+    {"meshcore_telemetry_env", "Env. in telem.", Type::Enum, 0, 0, 0, kOptTelemData, false, nullptr, GMeshCore},
+    {">telem_contacts", "Telem. contacts", Type::Action, 0, 0, 0, 0, false, "(click to choose)", GMeshCore},
+    {"meshcore_advert_local_min", "Local advert, min", Type::Int, 0, 1440, 10, 0, false, "off", GMeshCore},
+    {"meshcore_advert_flood_h", "Flood advert, h", Type::Int, 0, 168, 1, 0, false, "off", GMeshCore},
+    {">advert_local", "Send local advert", Type::Action, 0, 0, 0, 0, false, "(click: send now)", GMeshCore},
+    {">advert_flood", "Send flood advert", Type::Action, 0, 0, 0, 0, false, "(click: send now)", GMeshCore},
+    {"meshcore_tx_power", "TX power, dBm", Type::Int, 1, 22, 1, 0, true, nullptr, GMeshCore},
+    {"meshtastic_enabled", "Use Meshtastic", Type::Bool, 0, 1, 1, 0, true, nullptr, GMeshtastic},
     {"meshtastic_region", "Region", Type::Enum, 0, 0, 0, kOptMtRegion, true, nullptr, GMeshtastic},
     {"meshtastic_preset", "Preset", Type::Enum, 0, 0, 0, kOptMtPreset, true, nullptr, GMeshtastic},
-    {"meshtastic_channel", "Primær kanal", Type::Text, 0, 11, 0, 0, true, "(presetnavn)", GMeshtastic},
-    {"meshtastic_slot", "Frekvens-slot", Type::Int, 0, 200, 1, 0, true, "auto", GMeshtastic},
-    {"meshtastic_tx", "Må sende", Type::Bool, 0, 1, 1, 0, false, nullptr, GMeshtastic},
-    {"meshtastic_tx_power", "Sendeeffekt, dBm", Type::Int, 1, 22, 1, 0, true, nullptr, GMeshtastic},
-    {"meshtastic_share_position", "Del position", Type::Enum, 0, 0, 0, kOptPosShare, false, nullptr, GMeshtastic},
-    {"meshtastic_position_min", "Position, min", Type::Int, 0, 1440, 5, 0, false, "aldrig", GMeshtastic},
-    {"meshtastic_nodeinfo_h", "NodeInfo, t", Type::Int, 0, 24, 1, 0, false, "kun ved start", GMeshtastic},
-    {"meshtastic_relay", "Videresend", Type::Enum, 0, 0, 0, kOptMtRelay, false, nullptr, GMeshtastic},
-    {"meshtastic_telemetry_min", "Telemetri, min", Type::Int, 0, 1440, 5, 0, false, "fra", GMeshtastic},
-    {"meshtastic_data_channel", "Kanal for data", Type::Text, 0, 11, 0, 0, false, "(primær)", GMeshtastic},
-    {"msgs_per_channel", "Antal pr. kanal", Type::Int, 10, 1000, 10, 0, false, nullptr, GMessages},
-    {"msgs_per_dm", "Antal pr. DM", Type::Int, 10, 1000, 10, 0, false, nullptr, GMessages},
-    {"msgs_days_channel", "Dage pr. kanal", Type::Int, 0, 365, 1, 0, false, "alle", GMessages},
-    {"msgs_days_dm", "Dage pr. DM", Type::Int, 0, 365, 1, 0, false, "alle", GMessages},
-    {">colors", "Kontaktfarver", Type::Action, 0, 0, 0, 0, false, "(klik for at vælge)", GMessages},
-    {"meshcore_test_text", "Testbesked tekst", Type::Text, 0, 120, 0, 0, false, "(standardtekst)", GMessages},
-    {"meshcore_test_interval_min", "Testbesked, min", Type::Int, 2, 1440, 1, 0, false, nullptr, GMessages},
-    {"!clear_chat", "Ryd åben chat", Type::Action, 0, 0, 0, 0, false, "(klik 2 gange)", GMessages},
-    {"!clear_channels", "Ryd kanal-chats", Type::Action, 0, 0, 0, 0, false, "(klik 2 gange)", GMessages},
-    {"sos_interval_min", "SOS-interval, min", Type::Int, 2, 60, 1, 0, false, nullptr, GMessages},
-    {"screen_brightness", "Lysstyrke", Type::Int, 1, 16, 1, 0, false, nullptr, GScreen},
-    {"screen_timeout_s", "Sluk efter, sek", Type::Int, 0, 600, 5, 0, false, "aldrig", GScreen},
-    {"screen_timeout_usb", "Sluk også på USB", Type::Bool, 0, 1, 1, 0, false, nullptr, GScreen},
-    {"touch_swap_xy", "Touch byt X/Y", Type::Bool, 0, 1, 1, 0, false, nullptr, GScreen},
-    {"touch_invert_x", "Touch vend X", Type::Bool, 0, 1, 1, 0, false, nullptr, GScreen},
-    {"touch_invert_y", "Touch vend Y", Type::Bool, 0, 1, 1, 0, false, nullptr, GScreen},
-    {"keyboard_backlight", "Tastaturlysstyrke", Type::Int, 0, 255, 16, 0, false, "fra", GInput},
-    {"keyboard_backlight_timeout_s", "Tastaturlys, sek", Type::Int, 1, 120, 1, 0, false, nullptr, GInput},
-    {"keyboard_layouts", "Tastaturlayouts", Type::Text, 0, 40, 0, 0, false, "(da,latin)", GInput},
-    {">dl_keyboards", "Hent layouts", Type::Action, 0, 0, 0, 0, false, "(fra GitHub)", GInput},
-    {"keyboard_raw_mode", "Rå tastatur", Type::Bool, 0, 1, 1, 0, true, nullptr, GInput},
-    {"trackball_sensitivity", "Trackball følsom", Type::Int, 1, 10, 1, 0, false, nullptr, GInput},
-    {"trackball_invert_x", "Trackball vend X", Type::Bool, 0, 1, 1, 0, false, nullptr, GInput},
-    {"trackball_invert_y", "Trackball vend Y", Type::Bool, 0, 1, 1, 0, false, nullptr, GInput},
-    {"trackball_deadzone", "Trackball dødzone", Type::Int, 1, 10, 1, 0, false, nullptr, GInput},
-    {"trackball_click_delay_ms", "Klik-pause, ms", Type::Int, 50, 1000, 50, 0, false, nullptr, GInput},
-    {">wifi", "WiFi-netværk", Type::Action, 0, 0, 0, 0, false, "(klik: status/scan)", GWifi},
-    {"wifi_enabled", "Brug WiFi", Type::Bool, 0, 1, 1, 0, false, nullptr, GWifi},
-    {"wifi_ntp", "Tid fra NTP", Type::Bool, 0, 1, 1, 0, false, nullptr, GWifi},
+    {"meshtastic_channel", "Primary channel", Type::Text, 0, 11, 0, 0, true, "(preset name)", GMeshtastic},
+    {"meshtastic_slot", "Frequency slot", Type::Int, 0, 200, 1, 0, true, "auto", GMeshtastic},
+    {"meshtastic_tx", "Allow send", Type::Bool, 0, 1, 1, 0, false, nullptr, GMeshtastic},
+    {"meshtastic_tx_power", "TX power, dBm", Type::Int, 1, 22, 1, 0, true, nullptr, GMeshtastic},
+    {"meshtastic_share_position", "Share position", Type::Enum, 0, 0, 0, kOptPosShare, false, nullptr, GMeshtastic},
+    {"meshtastic_position_min", "Position, min", Type::Int, 0, 1440, 5, 0, false, "never", GMeshtastic},
+    {"meshtastic_nodeinfo_h", "NodeInfo, h", Type::Int, 0, 24, 1, 0, false, "only at start", GMeshtastic},
+    {"meshtastic_relay", "Forward", Type::Enum, 0, 0, 0, kOptMtRelay, false, nullptr, GMeshtastic},
+    {"meshtastic_telemetry_min", "Telemetry, min", Type::Int, 0, 1440, 5, 0, false, "off", GMeshtastic},
+    {"meshtastic_data_channel", "Channel for data", Type::Text, 0, 11, 0, 0, false, "(primary)", GMeshtastic},
+    {"msgs_per_channel", "Count per channel", Type::Int, 10, 1000, 10, 0, false, nullptr, GMessages},
+    {"msgs_per_dm", "Count per DM", Type::Int, 10, 1000, 10, 0, false, nullptr, GMessages},
+    {"msgs_days_channel", "Days per channel", Type::Int, 0, 365, 1, 0, false, "all", GMessages},
+    {"msgs_days_dm", "Days per DM", Type::Int, 0, 365, 1, 0, false, "all", GMessages},
+    {">colors", "Contact colors", Type::Action, 0, 0, 0, 0, false, "(click to choose)", GMessages},
+    {"meshcore_test_text", "Test message text", Type::Text, 0, 120, 0, 0, false, "(default text)", GMessages},
+    {"meshcore_test_interval_min", "Test message, min", Type::Int, 2, 1440, 1, 0, false, nullptr, GMessages},
+    {"!clear_chat", "Clear open chat", Type::Action, 0, 0, 0, 0, false, "(click twice)", GMessages},
+    {"!clear_channels", "Clear chan. chats", Type::Action, 0, 0, 0, 0, false, "(click twice)", GMessages},
+    {"sos_interval_min", "SOS interval, min", Type::Int, 2, 60, 1, 0, false, nullptr, GMessages},
+    {"screen_brightness", "Brightness", Type::Int, 1, 16, 1, 0, false, nullptr, GScreen},
+    {"screen_timeout_s", "Off after, sec", Type::Int, 0, 600, 5, 0, false, "never", GScreen},
+    {"screen_timeout_usb", "Off on USB too", Type::Bool, 0, 1, 1, 0, false, nullptr, GScreen},
+    {"touch_swap_xy", "Touch swap X/Y", Type::Bool, 0, 1, 1, 0, false, nullptr, GScreen},
+    {"touch_invert_x", "Touch flip X", Type::Bool, 0, 1, 1, 0, false, nullptr, GScreen},
+    {"touch_invert_y", "Touch flip Y", Type::Bool, 0, 1, 1, 0, false, nullptr, GScreen},
+    {"keyboard_backlight", "Keyboard light", Type::Int, 0, 255, 16, 0, false, "off", GInput},
+    {"keyboard_backlight_timeout_s", "Kbd light, sec", Type::Int, 1, 120, 1, 0, false, nullptr, GInput},
+    {"keyboard_layouts", "Keyboard layouts", Type::Text, 0, 40, 0, 0, false, "(da,latin)", GInput},
+    {">dl_keyboards", "Get layouts", Type::Action, 0, 0, 0, 0, false, "(from GitHub)", GInput},
+    {"keyboard_raw_mode", "Raw keyboard", Type::Bool, 0, 1, 1, 0, true, nullptr, GInput},
+    {"trackball_sensitivity", "Trackball sens.", Type::Int, 1, 10, 1, 0, false, nullptr, GInput},
+    {"trackball_invert_x", "Trackball flip X", Type::Bool, 0, 1, 1, 0, false, nullptr, GInput},
+    {"trackball_invert_y", "Trackball flip Y", Type::Bool, 0, 1, 1, 0, false, nullptr, GInput},
+    {"trackball_deadzone", "Ball deadzone", Type::Int, 1, 10, 1, 0, false, nullptr, GInput},
+    {"trackball_click_delay_ms", "Click pause, ms", Type::Int, 50, 1000, 50, 0, false, nullptr, GInput},
+    {">wifi", "WiFi networks", Type::Action, 0, 0, 0, 0, false, "(click: status/scan)", GWifi},
+    {"wifi_enabled", "Use WiFi", Type::Bool, 0, 1, 1, 0, false, nullptr, GWifi},
+    {"wifi_ntp", "Time from NTP", Type::Bool, 0, 1, 1, 0, false, nullptr, GWifi},
     {"ntp_server", "NTP-server", Type::Text, 0, 40, 0, 0, false, "(pool.ntp.org)", GWifi},
-    {">mqtt", "MQTT-status", Type::Action, 0, 0, 0, 0, false, "(klik for at se)", GMqtt},
-    {"mqtt_enabled", "Brug MQTT-bro", Type::Bool, 0, 1, 1, 0, false, nullptr, GMqtt},
-    {"mqtt_broker", "Broker", Type::Text, 0, 100, 0, 0, false, "(ingen)", GMqtt},
-    {"mqtt_user", "Brugernavn", Type::Text, 0, 60, 0, 0, false, "(intet login)", GMqtt},
-    {"mqtt_pass", "Adgangskode", Type::Text, 0, 100, 0, 0, false, "(skjult)", GMqtt},
-    {"mqtt_root", "Emne-rod", Type::Text, 0, 60, 0, 0, false, "(dualmesh/<id>)", GMqtt},
-    {"mqtt_tx", "Må sende fra MQTT", Type::Bool, 0, 1, 1, 0, false, nullptr, GMqtt},
-    {"mqtt_status_min", "Status, min", Type::Int, 0, 1440, 1, 0, false, "kun ved start", GMqtt},
-    {"mqtt_share_position", "Position i status", Type::Enum, 0, 0, 0, kOptPosShare, false, nullptr, GMqtt},
-    {">ble", "Bluetooth-status", Type::Action, 0, 0, 0, 0, false, "(klik for at se)", GBluetooth},
-    {"ble_enabled", "Bluetooth til app", Type::Bool, 0, 1, 1, 0, true, nullptr, GBluetooth},
+    {">mqtt", "MQTT-status", Type::Action, 0, 0, 0, 0, false, "(click to view)", GMqtt},
+    {"mqtt_enabled", "Use MQTT bridge", Type::Bool, 0, 1, 1, 0, false, nullptr, GMqtt},
+    {"mqtt_broker", "Broker", Type::Text, 0, 100, 0, 0, false, "(none)", GMqtt},
+    {"mqtt_user", "User name", Type::Text, 0, 60, 0, 0, false, "(no login)", GMqtt},
+    {"mqtt_pass", "Password", Type::Text, 0, 100, 0, 0, false, "(hidden)", GMqtt},
+    {"mqtt_root", "Topic root", Type::Text, 0, 60, 0, 0, false, "(dualmesh/<id>)", GMqtt},
+    {"mqtt_tx", "Send from MQTT", Type::Bool, 0, 1, 1, 0, false, nullptr, GMqtt},
+    {"mqtt_status_min", "Status, min", Type::Int, 0, 1440, 1, 0, false, "only at start", GMqtt},
+    {"mqtt_share_position", "Pos. in status", Type::Enum, 0, 0, 0, kOptPosShare, false, nullptr, GMqtt},
+    {">ble", "Bluetooth-status", Type::Action, 0, 0, 0, 0, false, "(click to view)", GBluetooth},
+    {"ble_enabled", "Bluetooth for app", Type::Bool, 0, 1, 1, 0, true, nullptr, GBluetooth},
     {"ble_app", "App", Type::Enum, 0, 0, 0, kOptBleApp, true, nullptr, GBluetooth},
-    {"ble_pin", "Bluetooth PIN", Type::Text, 0, 6, 0, 0, true, "(skjult)", GBluetooth},
-    {">gps", "GPS-status", Type::Action, 0, 0, 0, 0, false, "(klik for at se)", GGps},
-    {"gps_enabled", "Brug GPS", Type::Bool, 0, 1, 1, 0, false, nullptr, GGps},
-    {"gps_time", "Tid fra GPS", Type::Bool, 0, 1, 1, 0, false, nullptr, GGps},
-    {"gps_eco", "GPS-strømspar", Type::Bool, 0, 1, 1, 0, false, nullptr, GGps},
-    {"map_sensitivity", "Kortfølsomhed", Type::Int, 1, 10, 1, 0, false, nullptr, GMap},
-    {"track_interval_s", "Spor-interval, s", Type::Int, 1, 60, 1, 0, false, nullptr, GMap},
-    {"track_min_m", "Spor-afstand, m", Type::Int, 1, 100, 1, 0, false, nullptr, GMap},
-    {"okapi_site", "Opencaching-side", Type::Text, 0, 40, 0, 0, false, "(opencaching.de)", GMap},
-    {"okapi_key", "Opencaching-nøgle", Type::Text, 0, 40, 0, 0, false, "(ingen)", GMap},
-    {"okapi_radius_km", "Hent radius, km", Type::Int, 1, 50, 1, 0, false, nullptr, GMap},
-    {"!okapi_fetch", "Hent caches nu", Type::Action, 0, 0, 0, 0, false, "(kræver WiFi)", GMap},
-    {">dl_maps", "Hent kortpakker", Type::Action, 0, 0, 0, 0, false, "(fra GitHub)", GMap},
-    {"language", "Sprog", Type::Enum, 0, 0, 0, kOptLang, true, nullptr, GSystem},
-    {">dl_lang", "Hent sprog", Type::Action, 0, 0, 0, 0, false, "(fra GitHub)", GSystem},
-    {">ota", "Opdatér firmware", Type::Action, 0, 0, 0, 0, false, "(fra GitHub)", GSystem},
-    {"cpu_eco", "Strømspar (CPU)", Type::Bool, 0, 1, 1, 0, false, nullptr, GSystem},
-    {">nvs", "Intern NVS", Type::Action, 0, 0, 0, 0, false, "(se / ryd)", GSystem},
-    {">crypto", "SD-kryptering", Type::Action, 0, 0, 0, 0, false, "(klik for at se)", GSystem},
-    {">reset", "Nulstil DualMesh", Type::Action, 0, 0, 0, 0, false, "(Nulstil alt)", GSystem},
-    {"!clear_log", "Ryd log", Type::Action, 0, 0, 0, 0, false, "(klik 2 gange)", GSystem},
-    {"!usb_disk", "SD som USB-drev", Type::Action, 0, 0, 0, 0, false, "(klik 2 gange)", GSystem},
-    {">report", "Fejlrapport", Type::Action, 0, 0, 0, 0, false, "(nedbrud, QR)", GSystem},
-    {">about", "Omkring DualMesh", Type::Action, 0, 0, 0, 0, false, "(version, licens)", GSystem},
+    {"ble_pin", "Bluetooth PIN", Type::Text, 0, 6, 0, 0, true, "(hidden)", GBluetooth},
+    {">gps", "GPS-status", Type::Action, 0, 0, 0, 0, false, "(click to view)", GGps},
+    {"gps_enabled", "Use GPS", Type::Bool, 0, 1, 1, 0, false, nullptr, GGps},
+    {"gps_time", "Time from GPS", Type::Bool, 0, 1, 1, 0, false, nullptr, GGps},
+    {"gps_eco", "GPS power save", Type::Bool, 0, 1, 1, 0, false, nullptr, GGps},
+    {"map_sensitivity", "Map sensitivity", Type::Int, 1, 10, 1, 0, false, nullptr, GMap},
+    {"track_interval_s", "Track interval, s", Type::Int, 1, 60, 1, 0, false, nullptr, GMap},
+    {"track_min_m", "Track distance, m", Type::Int, 1, 100, 1, 0, false, nullptr, GMap},
+    {"okapi_site", "Opencaching site", Type::Text, 0, 40, 0, 0, false, "(opencaching.de)", GMap},
+    {"okapi_key", "Opencaching key", Type::Text, 0, 40, 0, 0, false, "(none)", GMap},
+    {"okapi_radius_km", "Fetch radius, km", Type::Int, 1, 50, 1, 0, false, nullptr, GMap},
+    {"!okapi_fetch", "Fetch caches now", Type::Action, 0, 0, 0, 0, false, "(needs WiFi)", GMap},
+    {">dl_maps", "Get map packs", Type::Action, 0, 0, 0, 0, false, "(from GitHub)", GMap},
+    {"language", "Language", Type::Enum, 0, 0, 0, kOptLang, true, nullptr, GSystem},
+    {">dl_lang", "Get languages", Type::Action, 0, 0, 0, 0, false, "(from GitHub)", GSystem},
+    {">ota", "Update firmware", Type::Action, 0, 0, 0, 0, false, "(from GitHub)", GSystem},
+    {"cpu_eco", "Power save (CPU)", Type::Bool, 0, 1, 1, 0, false, nullptr, GSystem},
+    {">nvs", "Internal NVS", Type::Action, 0, 0, 0, 0, false, "(view / clear)", GSystem},
+    {">crypto", "SD encryption", Type::Action, 0, 0, 0, 0, false, "(click to view)", GSystem},
+    {">reset", "Reset DualMesh", Type::Action, 0, 0, 0, 0, false, "(Reset all)", GSystem},
+    {"!clear_log", "Clear log", Type::Action, 0, 0, 0, 0, false, "(click twice)", GSystem},
+    {"!usb_disk", "SD as USB drive", Type::Action, 0, 0, 0, 0, false, "(click twice)", GSystem},
+    {">report", "Error report", Type::Action, 0, 0, 0, 0, false, "(crash, QR)", GSystem},
+    {">about", "About DualMesh", Type::Action, 0, 0, 0, 0, false, "(version, license)", GSystem},
 };
 const int SettingsUi::kCount = int(sizeof(kDefs) / sizeof(kDefs[0]));
 
@@ -386,7 +386,7 @@ const char* SettingsUi::lockedBy(int i) const {
   if (!dep) return nullptr;
   const char* v = edited(dep);
   if (!v || !*v || std::atoi(v) != 0) return nullptr;
-  return dep[5] == 'o' ? "MeshCore er slået fra" : "Meshtastic er slået fra";
+  return dep[5] == 'o' ? "MeshCore is turned off" : "Meshtastic is turned off";
 }
 
 bool SettingsUi::isChanged(int i) const { return std::strcmp(val_[i], orig_[i]) != 0; }
@@ -474,7 +474,7 @@ void SettingsUi::note(const char* text) {
 void SettingsUi::save() {
   editing_ = false;
   if (!changed()) {
-    note("Ingen ændringer at gemme");
+    note("No changes to save");
     return;
   }
   // Tjek Meshtastic-kombinationen, før noget gemmes.
@@ -487,18 +487,18 @@ void SettingsUi::save() {
   const mt::RegionInfo* r = mt::regionByName(val_[ir][0] ? val_[ir] : "EU_868");
   const mt::PresetInfo* p = val_[ip][0] ? mt::presetByName(val_[ip]) : nullptr;
   if (!r || !r->listed) {
-    note("MT-regionen findes ikke");
+    note("The MT region does not exist");
     return;
   }
   if (p && (!mt::regionAllowsPreset(r->id, p->id) || !mt::sx1262Supports(r->id, p->id))) {
-    note("MT-preset virker ikke i regionen");
+    note("The MT preset does not work in the region");
     return;
   }
   if (val_[ic][0]) {
     unsigned long f, bw;
     unsigned sf, cr;
     if (sscanf(val_[ic], "%lu,%lu,%u,%u", &f, &bw, &sf, &cr) != 4) {
-      note("MC egen radio: Hz,bw,sf,cr");
+      note("MC own radio: Hz,bw,sf,cr");
       return;
     }
   }
@@ -526,15 +526,15 @@ void SettingsUi::save() {
   }
   const bool sd = store_->mounted() && store_->save();
   for (int i = 0; i < kCount; ++i) std::memcpy(orig_[i], val_[i], kVal);
-  if (!sd) note(restart ? "IKKE gemt (intet SD) - radio uændret" : "Gælder til genstart (intet SD)");
-  else note(restart ? "Gemt - genstarter radioen..." : "Gemt");
+  if (!sd) note(restart ? "NOT saved (no SD) - radio unchanged" : "Applies until restart (no SD)");
+  else note(restart ? "Saved - restarting the radio..." : "Saved");
   if (on_saved_) on_saved_(restart && sd);
 }
 
 void SettingsUi::cancel() {
   const bool had = changed();
   load();
-  note(had ? "Ændringer annulleret" : "Ingen ændringer");
+  note(had ? "Changes cancelled" : "No changes");
 }
 
 // Fritekst, hvor specialtegn giver mening (navne og beskeder). Tekniske værdier
@@ -661,18 +661,18 @@ void SettingsUi::click() {
     return;
   }
   if (kDefs[sel_].type == Type::Action && kDefs[sel_].key[0] == '>') {  // åbn underskærm
-    const char* r = on_action_ ? on_action_(kDefs[sel_].key) : "Ikke muligt";
+    const char* r = on_action_ ? on_action_(kDefs[sel_].key) : "Not possible";
     if (r && *r) note(r);
     return;
   }
   if (kDefs[sel_].type == Type::Action) {
     if (armed_ == sel_ && millis() - armed_ms_ < 4000) {
       armed_ = -1;
-      note(on_action_ ? on_action_(kDefs[sel_].key) : "Ikke muligt");
+      note(on_action_ ? on_action_(kDefs[sel_].key) : "Not possible");
     } else {
       armed_ = sel_;
       armed_ms_ = millis();
-      note("Klik igen inden 4 s for at udføre");
+      note("Click again within 4 s to run");
     }
     return;
   }
@@ -733,22 +733,22 @@ void SettingsUi::view(View& v, int rows) {
       continue;
     }
     if (rows_[ri].kind != Row::Item) {
-      if (rows_[ri].kind == Row::Empty) snprintf(w.label, sizeof(w.label), "(ingen indstillinger endnu)");
+      if (rows_[ri].kind == Row::Empty) snprintf(w.label, sizeof(w.label), "(no settings yet)");
       continue;
     }
     const int i = rows_[ri].def;
     const Def& df = kDefs[i];
     const char* val = val_[i];
     if (df.type == Type::Action) {
-      val = (armed_ == i && millis() - armed_ms_ < 4000) ? "klik igen = udfør" : df.zero;
+      val = (armed_ == i && millis() - armed_ms_ < 4000) ? "click again = run" : df.zero;
     } else if (df.type == Type::Bool) {
-      val = std::atoi(val) ? "til" : "fra";
+      val = std::atoi(val) ? "on" : "off";
     } else if (df.type == Type::Int && df.zero && std::atoi(val) == 0) {
       val = df.zero;
     } else if (df.type == Type::Text && !*val && !(editing_ && i == sel_)) {
       val = df.zero ? df.zero : "";
     } else if (df.type == Type::Enum && !*val) {
-      val = "(standard)";
+      val = "(default)";
     }
     char mask[40];
     if (isSecretKey(df.key) && *val && val != df.zero) {  // vis kun stjerner
@@ -783,18 +783,18 @@ void SettingsUi::view(View& v, int rows) {
     v.hint_fg = color::Green;
     snprintf(v.hint, sizeof(v.hint), "%s", note_);
   } else if (onHeader()) {
-    snprintf(v.hint, sizeof(v.hint), "%s", open_[headerGroup()] ? "Klik: luk gruppen" : "Klik: åbn gruppen");
+    snprintf(v.hint, sizeof(v.hint), "%s", open_[headerGroup()] ? "Click: close the group" : "Click: open the group");
   } else if (sel_ >= kCount) {
     v.hint_fg = changed() ? color::Yellow : color::Gray;
-    snprintf(v.hint, sizeof(v.hint), "%s", changed() ? "Ændringer er ikke gemt" : "Ingen ændringer");
+    snprintf(v.hint, sizeof(v.hint), "%s", changed() ? "Changes are not saved" : "No changes");
   } else {
     const Def& df = kDefs[sel_];
-    const char* h = "Klik for at ændre";
-    if (editing_) h = df.type == Type::Text ? "Skriv. Enter/klik = færdig" : "Rul for at ændre, klik = færdig";
-    else if (df.type == Type::Bool) h = "Klik skifter til/fra";
-    else if (df.type == Type::Action && df.key[0] == '>') h = "Klik for at åbne";
-    else if (df.type == Type::Action) h = "Klik 2 gange: udføres med det samme";
-    snprintf(v.hint, sizeof(v.hint), "%s%s", h, df.restart && !editing_ ? " (genstart)" : "");
+    const char* h = "Click to change";
+    if (editing_) h = df.type == Type::Text ? "Type. Enter/click = done" : "Scroll to change, click = done";
+    else if (df.type == Type::Bool) h = "Click toggles on/off";
+    else if (df.type == Type::Action && df.key[0] == '>') h = "Click to open";
+    else if (df.type == Type::Action) h = "Click twice: runs immediately";
+    snprintf(v.hint, sizeof(v.hint), "%s%s", h, df.restart && !editing_ ? " (restart)" : "");
   }
 }
 

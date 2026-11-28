@@ -25,42 +25,42 @@ void GpsUi::view(PanelView& v, int) {
   snprintf(v.status, sizeof(v.status), "GPS: %s", gps_->stateText());
   v.status_fg = st == Gps::State::Fix ? color::Green : st == Gps::State::Off ? color::Gray : color::Yellow;
   if (gps_->baud())
-    snprintf(v.status2, sizeof(v.status2), "Modul: %lu baud, %lu sætninger", (unsigned long)gps_->baud(),
+    snprintf(v.status2, sizeof(v.status2), "Module: %lu baud, %lu sentences", (unsigned long)gps_->baud(),
              (unsigned long)gps_->sentences());
   else if (gps_->enabled())
-    snprintf(v.status2, sizeof(v.status2), "Modul: leder efter baud og pinde ...");
+    snprintf(v.status2, sizeof(v.status2), "Module: searching for baud and pins ...");
   char hm[8];
   wallclock::formatHm(wallclock::now(), hm, sizeof(hm));
-  if (wallclock::valid()) snprintf(v.status3, sizeof(v.status3), "%s fra %s", hm, wallclock::sourceName(wallclock::source()));
+  if (wallclock::valid()) snprintf(v.status3, sizeof(v.status3), "%s from %s", hm, wallclock::sourceName(wallclock::source()));
 
   PanelRow* r = v.add(PanelRow::Item, color::White, "GPS", gps_->enabled() ? color::Green : color::Gray, "%s",
-                      gps_->enabled() ? "TIL" : "FRA");
+                      gps_->enabled() ? "ON" : "OFF");
   if (r) r->sel = true;  // eneste valgbare række: klik slår GPS til/fra
-  v.info("Satellitter", "%u brugt, %u set, HDOP %u.%u", f.sats, gps_->satsInView(), f.hdop_x10 / 10,
+  v.info("Satellites", "%u used, %u seen, HDOP %u.%u", f.sats, gps_->satsInView(), f.hdop_x10 / 10,
          f.hdop_x10 % 10);
   int32_t lat, lon, alt;
   uint32_t age;
   if (gps_->lastPosition(lat, lon, alt, age)) {
-    v.info("Bredde", "%c %ld.%07ld", lat < 0 ? 'S' : 'N', long(std::labs(lat) / 10000000),
+    v.info("Latitude", "%c %ld.%07ld", lat < 0 ? 'S' : 'N', long(std::labs(lat) / 10000000),
            long(std::labs(lat) % 10000000));
-    v.info("Længde", "%s %ld.%07ld", lon < 0 ? "V" : "Ø", long(std::labs(lon) / 10000000),
+    v.info("Longitude", "%s %ld.%07ld", lon < 0 ? "W" : "E", long(std::labs(lon) / 10000000),
            long(std::labs(lon) % 10000000));
-    v.info("Højde og fart", "%ld m, %u.%u km/t", long(alt), f.speed_kmh_x10 / 10, f.speed_kmh_x10 % 10);
-    if (age < 5) v.add(PanelRow::Info, color::Gray, "Position", color::Green, "aktuel");
-    else v.add(PanelRow::Info, color::Gray, "Position", color::Yellow, "%lu s gammel", (unsigned long)age);
+    v.info("Altitude and speed", "%ld m, %u.%u km/h", long(alt), f.speed_kmh_x10 / 10, f.speed_kmh_x10 % 10);
+    if (age < 5) v.add(PanelRow::Info, color::Gray, "Position", color::Green, "current");
+    else v.add(PanelRow::Info, color::Gray, "Position", color::Yellow, "%lu s old", (unsigned long)age);
   } else {
-    v.add(PanelRow::Info, color::Gray, "Ingen position endnu.");
-    v.add(PanelRow::Info, color::Gray, "Første fix: 30 s til flere minutter");
-    v.add(PanelRow::Info, color::Gray, "under åben himmel.");
+    v.add(PanelRow::Info, color::Gray, "No position yet.");
+    v.add(PanelRow::Info, color::Gray, "First fix: 30 s to several minutes");
+    v.add(PanelRow::Info, color::Gray, "under open sky.");
   }
   const char* sos = sos_ ? sos_() : nullptr;
   if (sos && *sos) {
     snprintf(v.note, sizeof(v.note), "%s", sos);
     v.note_fg = color::Red;
   } else {
-    snprintf(v.note, sizeof(v.note), "SOS: hold trackball-klik i 5 s");
+    snprintf(v.note, sizeof(v.note), "SOS: hold trackball click for 5 s");
   }
-  snprintf(v.hint, sizeof(v.hint), "Klik: GPS %s   Backspace: tilbage", gps_->enabled() ? "fra" : "til");
+  snprintf(v.hint, sizeof(v.hint), "Click: GPS %s   Backspace: back", gps_->enabled() ? "off" : "on");
   return;
 }
 

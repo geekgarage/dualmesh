@@ -27,7 +27,7 @@ class ReportUi : public Panel {
     board_ = board;
     reset_text_ = reset_text;
   }
-  const char* title() const override { return "Fejlrapport"; }
+  const char* title() const override { return "Error report"; }
   void onOpen() override {
     page_ = 0;
     confirm_ms_ = 0;
@@ -42,40 +42,40 @@ class ReportUi : public Panel {
     v.clear();
     if (page_ == 1) {
       // Ved siden af den store kode: forklaring (hvid), advarsel (note, gul) og hjælp (grå).
-      snprintf(v.side, sizeof(v.side), "Scan med telefonen. Åbner et udfyldt GitHub-issue.");
-      snprintf(v.note, sizeof(v.note), "Åbner GitHub-appen: tryk på Bug report");  // appen viser skabelonvalget først
+      snprintf(v.side, sizeof(v.side), "Scan with your phone. Opens a filled-in GitHub issue.");
+      snprintf(v.note, sizeof(v.note), "Opens the GitHub app: tap Bug report");  // appen viser skabelonvalget først
       v.note_fg = color::Yellow;
-      snprintf(v.hint, sizeof(v.hint), "Backspace: tilbage");
+      snprintf(v.hint, sizeof(v.hint), "Backspace: back");
       return;
     }
     snprintf(v.status, sizeof(v.status), "DualMesh %s (%.16s)", DM_FW_VERSION, DM_GIT_REV);
-    snprintf(v.status2, sizeof(v.status2), "Denne opstart: %.45s", reset_text_ ? reset_text_ : "?");
-    v.add(PanelRow::Header, color::Gold, "Seneste gemte nedbrud");
+    snprintf(v.status2, sizeof(v.status2), "This start: %.45s", reset_text_ ? reset_text_ : "?");
+    v.add(PanelRow::Header, color::Gold, "Latest saved crash");
     if (crash_.present) {
       char t[40];
       snprintf(t, sizeof(t), "%s i %.15s", diag::causeName(crash_.cause), crash_.task);
       v.add(PanelRow::Info, color::Yellow, t);
-      v.info("PC / adresse", "0x%08lx / 0x%08lx", (unsigned long)crash_.pc, (unsigned long)crash_.vaddr);
+      v.info("PC / address", "0x%08lx / 0x%08lx", (unsigned long)crash_.pc, (unsigned long)crash_.vaddr);
       v.add(PanelRow::Info, color::Gray, "Build", other_build_ ? color::Yellow : color::White, "%s",
-            other_build_ ? "et ANDET build end dette" : "dette build");
+            other_build_ ? "a DIFFERENT build than this" : "this build");
     } else {
-      v.add(PanelRow::Info, color::Gray, "Intet gemt.");
+      v.add(PanelRow::Info, color::Gray, "Nothing saved.");
     }
-    PanelRow* q = v.add(PanelRow::Item, color::Green, "Vis QR-kode til GitHub-issue");
+    PanelRow* q = v.add(PanelRow::Item, color::Green, "Show QR code for GitHub issue");
     if (q) q->sel = true;
-    v.add(PanelRow::Info, color::Gray, "Fuld log: T-Deck i USB, åbn", color::LightBlue, "");
+    v.add(PanelRow::Info, color::Gray, "Full log: T-Deck on USB, open", color::LightBlue, "");
     v.add(PanelRow::Info, color::LightBlue, DM_REPORT_URL_SHORT);
     if (note_) {
       snprintf(v.note, sizeof(v.note), "%s", note_);
       v.note_fg = color::Green;
     } else if (confirming()) {
-      snprintf(v.note, sizeof(v.note), "Tryk x igen for at slette nedbruddet");
+      snprintf(v.note, sizeof(v.note), "Press x again to delete the crash");
       v.note_fg = color::Yellow;
     } else {
-      snprintf(v.note, sizeof(v.note), "Loggen renses på din PC, før noget sendes.");
+      snprintf(v.note, sizeof(v.note), "The log is cleaned on your PC before anything is sent.");
     }
-    snprintf(v.hint, sizeof(v.hint), "%s", crash_.present ? "x x: slet gemt nedbrud   Backspace: tilbage"
-                                                         : "Backspace: tilbage");
+    snprintf(v.hint, sizeof(v.hint), "%s", crash_.present ? "x x: delete saved crash   Backspace: back"
+                                                         : "Backspace: back");
     return;
   }
   void tapRow(int i) override {
@@ -95,7 +95,7 @@ class ReportUi : public Panel {
     if ((c == 'x' || c == 'X') && page_ == 0 && crash_.present) {
       if (confirming()) {
         confirm_ms_ = 0;
-        note_ = crashinfo::erase() ? "Gemt nedbrud slettet" : "Kunne ikke slette nedbruddet";
+        note_ = crashinfo::erase() ? "Saved crash deleted" : "Could not delete the crash";
         refresh();
       } else {
         confirm_ms_ = millis() | 1;

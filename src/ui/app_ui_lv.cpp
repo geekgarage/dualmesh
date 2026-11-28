@@ -247,7 +247,7 @@ void AppUi::lvBuildChat() {
   lv_obj_set_style_text_color(c->cempty, c565(color::Gray), 0);
   lv_obj_set_style_text_align(c->cempty, LV_TEXT_ALIGN_CENTER, 0);
   lv_obj_set_style_pad_top(c->cempty, 30, 0);
-  setText(c->cempty, "Ingen kontakter endnu.\nVenter på adverts fra andre noder.");
+  setText(c->cempty, "No contacts yet.\nWaiting for adverts from other nodes.");
   lv_obj_add_flag(c->clist, LV_OBJ_FLAG_HIDDEN);
 
   // Kanaler (skjult, når Chat/Kontakt vises).
@@ -351,7 +351,7 @@ void AppUi::lvBuildChat() {
     lv_obj_set_style_border_width(l, 1, 0);
     lv_obj_set_style_pad_ver(l, 1, 0);  // knappen (ca. 20 px) skal kunne være i rækken
     lv_obj_set_style_bg_color(l, c565(color::Select), 0);
-    setText(l, b == 0 ? "Gem" : "Annuller");
+    setText(l, b == 0 ? "Save" : "Cancel");
     c->sbtn[b] = l;
   }
   lv_obj_add_flag(c->sp, LV_OBJ_FLAG_HIDDEN);
@@ -543,7 +543,7 @@ void AppUi::lvBuildChat() {
   };
   c->mapinfo = bar(LV_ALIGN_TOP_LEFT);
   c->mattr = bar(LV_ALIGN_BOTTOM_RIGHT);
-  setText(c->mattr, "© OpenStreetMap-bidragydere");  // ODbL-kildeangivelse
+  setText(c->mattr, "© OpenStreetMap contributors");  // ODbL-kildeangivelse
   {
     static const char* const kBtn[4] = {"+", "-", LV_SYMBOL_GPS, LV_SYMBOL_LIST};
     for (int i = 0; i < 4; ++i) {
@@ -589,8 +589,7 @@ void AppUi::lvBuildChat() {
   lv_obj_set_style_text_color(c->mempty, lv_color_black(), 0);
   lv_label_set_long_mode(c->mempty, LV_LABEL_LONG_WRAP);
   setText(c->mempty,
-                    "Ingen kort på SD-kortet.\n\nLæg en .pmtiles-fil i /dualmesh/maps/ (fx med Indst. > System > "
-                    "SD som USB-drev). Kortpakker laves med tools/maps/make_map.py.");
+                    "No maps on the SD card.\n\nPut a .pmtiles file in /dualmesh/maps/ (e.g. with Settings > System > SD as USB drive). Map packs are made with tools/maps/make_map.py.");
   lv_obj_add_flag(c->mp, LV_OBJ_FLAG_HIDDEN);
 
   // Specialtegn: bjælke med varianterne; det valgte tegn er forstørret.
@@ -847,7 +846,7 @@ void AppUi::lvRebuildMsgs() {
     lv_obj_set_style_text_color(l, c565(color::Gray), 0);
     lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_set_style_pad_top(l, 40, 0);
-    setText(l, "Ingen beskeder endnu i denne samtale");
+    setText(l, "No messages in this conversation yet");
     return;
   }
   int last_day = -1;
@@ -876,9 +875,9 @@ void AppUi::lvRebuildMsgs() {
     const char* body = m.text;
     uint16_t scol = color::White;
     char stb[24];
-    const char* st = i18n::tr(m.status == Msg::Delivered ? "  leveret"
-                              : m.status == Msg::Failed  ? "  FEJL"
-                              : m.status == Msg::Queued  ? "  sendt"
+    const char* st = i18n::tr(m.status == Msg::Delivered ? "  delivered"
+                              : m.status == Msg::Failed  ? "  FAILED"
+                              : m.status == Msg::Queued  ? "  sent"
                                                          : "",
                               stb, sizeof(stb));
     switch (m.kind) {
@@ -926,7 +925,7 @@ void AppUi::lvRebuildMsgs() {
         const size_t ml = std::strlen(me);
         if (ml && std::strncmp(body, me, ml) == 0 && body[ml] == ':' && body[ml + 1] == ' ')
           body += ml + 2;
-        snprintf(sender, sizeof(sender), "Mig");
+        snprintf(sender, sizeof(sender), "Me");
         scol = color::Green;  // egne beskeder er grønne
         break;
       }
@@ -1058,7 +1057,7 @@ void AppUi::lvDrawChat(bool force) {
   if (lv_scr_act() != c->scr) lv_scr_load(c->scr);
 
   // Faner med '*' for ulæste. Chatten er en underside: dens fane er den, den blev åbnet fra.
-  static const char* names[kTabs] = {"Kanal", "Kontakt", "Kort", "Indst."};  // som Screen fra kFirstTab
+  static const char* names[kTabs] = {"Channel", "Contact", "Map", "Settings"};  // som Screen fra kFirstTab
   bool mark[kTabs] = {};
   if (store_) {
     mark[ScrChannels - kFirstTab] = store_->unreadPrefix("mcc_") + store_->unreadPrefix("mtc_") > 0;
@@ -1099,13 +1098,13 @@ void AppUi::lvDrawChat(bool force) {
   } else if (contacts) {
     char t[40];
     if (mt_ && mt_->count())
-      snprintf(t, sizeof(t), "Kontakter (%d MeshCore, %d Meshtastic)", n_contacts_, mt_->count());
+      snprintf(t, sizeof(t), "Contacts (%d MeshCore, %d Meshtastic)", n_contacts_, mt_->count());
     else
-      snprintf(t, sizeof(t), "Kontakter (%d)", n_contacts_);
+      snprintf(t, sizeof(t), "Contacts (%d)", n_contacts_);
     setText(c->title, t);
     lv_obj_set_style_text_color(c->title, lv_color_white(), 0);
   } else {
-    const char* t = store_ && store_->openTitle()[0] ? store_->openTitle() : "Ingen samtale valgt";
+    const char* t = store_ && store_->openTitle()[0] ? store_->openTitle() : "No conversation selected";
     if (std::strncmp(t, "DM ", 3) == 0) t += 3;  // DM: kun navnet på den, man skriver med
     char tt[64];
     if (gearAllowed())  // tandhjulet foran titlen: kanalens/DM-partnerens funktioner
@@ -1672,7 +1671,7 @@ void AppUi::lvDrawMap() {
       else snprintf(t, sizeof(t), "-> %s  %.1f km %s (%.0f°)", g.code, d / 1000, compass(b), b);
     } else {
       snprintf(t, sizeof(t), "Zoom %d  %.5f, %.5f%s", map_->zoom(), map_->centerLat(), map_->centerLon(),
-               map_follow_ ? "  (følger)" : "");
+               map_follow_ ? "  (following)" : "");
     }
     setText(c->mapinfo, t);
     lv_obj_clear_flag(c->mapinfo, LV_OBJ_FLAG_HIDDEN);
@@ -1758,10 +1757,10 @@ void AppUi::lvDrawBottom() {
     snprintf(in, sizeof(in), "%s%s: %s_", tgt_ == TgtMcDm ? "DM " : "", tgt_name_, in_);
     lv_obj_set_style_text_color(c->input, lv_color_white(), 0);
   } else if (scr_ == ScrContacts) {
-    snprintf(in, sizeof(in), "Klik/Enter på en kontakt: skriv DM");
+    snprintf(in, sizeof(in), "Click/Enter on a contact: write DM");
     lv_obj_set_style_text_color(c->input, c565(color::Gray), 0);
   } else {
-    snprintf(in, sizeof(in), "Skriv for at sende til %s", tgt_name_[0] ? tgt_name_ : "...");
+    snprintf(in, sizeof(in), "Type to send to %s", tgt_name_[0] ? tgt_name_ : "...");
     lv_obj_set_style_text_color(c->input, c565(color::Gray), 0);
   }
   setText(c->input, in);

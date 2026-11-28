@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: MIT
-"""DualMesh - sprogfiler (lang/<id>.txt) til brugerfladen.
+"""DualMesh - language files (lang/<id>.txt) for the user interface.
 
-Dansk er kildesproget: de danske tekster i koden er nøglerne. Scriptet
-  1. finder UI-teksterne (strengkonstanter i src/ui/ og de UI-dele af src/, der tegner tekst;
-     log-linjer (DLOG/Serial) og tekniske strenge springes over),
-  2. fletter dem ind i hver lang/<id>.txt (eksisterende oversættelser bevares; nye nøgler får en
-     tom oversættelse, så de er lette at finde; forældede flyttes til sidst som kommentarer),
-  3. bygger src/ui/lang_builtin.h med de indbyggede sprog.
+English is the source language: the English texts in the code are the keys. The script
+  1. finds the UI texts (string literals in src/ui/ and the UI parts of src/ that draw text;
+     log lines (DLOG/Serial) and technical strings are skipped),
+  2. merges them into each lang/<id>.txt (existing translations are kept; new keys get an
+     empty translation so they are easy to find; obsolete ones move to the end as comments),
+  3. builds src/ui/lang_builtin.h with the built-in languages.
 
-Brug:  python tools/gen_lang.py           (alle sprog i lang/)
-       python tools/gen_lang.py --check   (fejl, hvis en nøgle mangler en oversættelse)
-Formatet: "dansk<TAB>oversættelse" pr. linje, \\n = linjeskift, # = kommentar, se lib/dualmesh/src/i18n.h.
+Usage: python tools/gen_lang.py           (all languages in lang/)
+       python tools/gen_lang.py --check   (fails if a key is missing a translation)
+Format: "English<TAB>translation" per line, \\n = newline, # = comment, see lib/dualmesh/src/i18n.h.
 """
 import hashlib
 import os
@@ -20,7 +20,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANG = os.path.join(ROOT, "lang")
 OUT = os.path.join(ROOT, "src", "ui", "lang_builtin.h")
-# Filer med tekst, der vises på skærmen.
+# Files with text shown on the screen.
 SOURCES = ["src/ui", "src/main.cpp", "src/net/wifi_mgr.cpp", "src/storage/profile_io.cpp",
            "src/storage/sd_crypt.cpp", "src/storage/nvs_tool.cpp", "src/storage/usb_disk.cpp",
            "src/map/caches.cpp", "src/net/okapi.cpp", "src/hal/gps.cpp", "src/net/dl.cpp",
@@ -32,7 +32,7 @@ LOG_CALL = re.compile(r"(DLOG\s*\.|Serial\s*\.|ESP_LOG|log_[ewidv]\s*\(|#\s*incl
 
 
 def literals(src):
-    """(start, tekst) for hver strengkonstant; sammenhængende "a" "b" lægges sammen."""
+    """(start, text) for each string literal; adjacent "a" "b" are joined."""
     out = []
     i, n = 0, len(src)
     while i < n:
@@ -51,7 +51,7 @@ def literals(src):
                 j += 2 if src[j] == "\\" else 1
             i = j + 1
             continue
-        if c == "R" and src.startswith('R"', i):  # rå streng: spring over
+        if c == "R" and src.startswith('R"', i):  # raw string: skip
             m = re.match(r'R"([^(]*)\(', src[i:])
             if m:
                 end = src.find(")" + m.group(1) + '"', i)
@@ -72,7 +72,7 @@ def literals(src):
                         j += 1
                 parts.append("".join(buf))
                 i = j + 1
-                # Næste ikke-blanke tegn (spring kommentarer over): en ny streng = sammenhæng.
+                # Next non-blank character (skipping comments): a new string = continuation.
                 k = i
                 while k < n:
                     if src[k] in " \t\r\n":
@@ -95,14 +95,14 @@ def literals(src):
 def c_unescape(s):
     s = re.sub(r"\\x([0-9a-fA-F]{2})", lambda m: chr(int(m.group(1), 16)), s)
     s = s.replace('\\"', '"').replace("\\'", "'").replace("\\t", "\t").replace("\\n", "\n").replace("\\\\", "\\")
-    try:  # \xF0\x9F... er UTF-8-byte
+    try:  # \xF0\x9F... are UTF-8 bytes
         s = s.encode("latin-1").decode("utf-8")
     except (UnicodeEncodeError, UnicodeDecodeError):
         pass
     return s
 
 
-ALWAYS = {"Ø", "V"}  # kompasretninger på ét bogstav (compass() i src/map/caches.cpp)
+ALWAYS = {"E", "W"}  # one-letter compass directions (compass() in src/map/caches.cpp)
 
 
 def is_ui_text(t):
@@ -110,10 +110,10 @@ def is_ui_text(t):
         return True
     if len(t) < 2 or not re.search(r"[A-Za-zÆØÅæøå]", t):
         return False
-    if re.fullmatch(r"[a-z0-9_./:#=+\-]+", t) and re.search(r"[0-9_./:#=]", t):  # nøgler, stier, id'er
+    if re.fullmatch(r"[a-z0-9_./:#=+\-]+", t) and re.search(r"[0-9_./:#=]", t):  # keys, paths, ids
         return False
     if re.fullmatch(r"[%0-9a-zA-Z.\-+ ]*%[0-9.\-]*l?[sduxXfc][%0-9a-zA-Z.\-+ ]*", t) and not re.search(r"[a-zæøå]{3,}", t):
-        return False  # rene formater som "%s %d"
+        return False  # pure formats like "%s %d"
     if t.startswith(("/sd/", "/dualmesh", "http", "mqtt", "[", "=== ")):
         return False
     if re.match(r"(GET|POST) ", t) or "LV_SYMBOL" in t:
@@ -172,8 +172,8 @@ def read_lang(path):
     head, tr = [], {}
     for line in open(path, encoding="utf-8-sig").read().splitlines():
         if line.startswith("#"):
-            # Hovedet er kommentarerne før første oversættelse, men ikke afsnitslinjerne
-            # ("# --- <fil>"): dem skriver write_lang selv (før kom der én mere for hver kørsel).
+            # The header is the comments before the first translation, but not the section lines
+            # ("# --- <file>"): write_lang writes those itself (one more was added on every run before).
             if (line.startswith(("#name:", "# DualMesh")) or not tr) and not line.startswith("# --- "):
                 head.append(line)
             continue
@@ -186,7 +186,7 @@ def read_lang(path):
 
 
 def write_lang(path, head, tr, keys, where):
-    lines = [h for h in head if not h.startswith("# forældet")]
+    lines = [h for h in head if not h.startswith(("# obsolete", "# forældet"))]
     last = None
     for k in keys:
         if where[k] != last:
@@ -195,7 +195,7 @@ def write_lang(path, head, tr, keys, where):
         lines.append(f"{esc(k)}\t{esc(tr.get(k, ''))}")
     old = [k for k in tr if k not in where and tr[k]]
     if old:
-        lines.append("# forældet (ikke længere i koden):")
+        lines.append("# obsolete (no longer in the code):")
         lines += [f"#{esc(k)}\t{esc(tr[k])}" for k in old]
     open(path, "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
 
@@ -212,7 +212,7 @@ def main():
         write_lang(path, head, tr, keys, where)
         miss = [k for k in keys if not tr.get(k)]
         missing += len(miss)
-        print(f"{lid}: {len(keys) - len(miss)}/{len(keys)} oversat")
+        print(f"{lid}: {len(keys) - len(miss)}/{len(keys)} translated")
         out = []
         for l in open(path, encoding="utf-8").read().splitlines():
             if l.startswith("#name:"):
@@ -222,13 +222,13 @@ def main():
                 if v:
                     out.append(l)
                 elif re.search(r"%[-+ #0]*[0-9.*]*[hlLzjt]*[diouxXeEfgGcsp]", k):
-                    # Uoversat mønster: som sig selv, så felter, der selv er nøgler, oversættes
-                    # ("Zoom %d ...%s" + "  (følger)").
+                    # Untranslated pattern: as itself, so fields that are keys themselves are translated
+                    # ("Zoom %d ...%s" + "  (following)").
                     out.append(f"{k}\t{k}")
         text = "".join(l + "\n" for l in out)
         blobs.append((lid, text))
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
-        f.write("// SPDX-License-Identifier: MIT\n// GENERERET af tools/gen_lang.py ud fra lang/*.txt - ret ikke her.\n")
+        f.write("// SPDX-License-Identifier: MIT\n// GENERATED by tools/gen_lang.py from lang/*.txt - do not edit here.\n")
         f.write("#pragma once\n\nnamespace dm {\nnamespace lang {\n")
         f.write("struct Builtin {\n  const char* id;\n  const char* text;\n};\n")
         for lid, text in blobs:
@@ -238,10 +238,10 @@ def main():
             f.write(f'    {{"{lid}", kText_{lid}}},\n')
         f.write("};\n")
         f.write(f"constexpr int kBuiltinCount = {len(blobs)};\n}}  // namespace lang\n}}  // namespace dm\n")
-    # Katalog til "Hent sprog" på T-Deck'en: <id> <version> <navn>, version = de første 8 hex af
-    # SHA-1 over filen (skifter, når oversættelsen ændres).
-    idx = ["# DualMesh sprog til Indst. > System > Hent sprog. Hver linje: <id> <version> <navn>. "
-           "Filen er <id>.txt i samme mappe (lavet af tools/gen_lang.py)."]
+    # Catalog for "Get languages" on the T-Deck: <id> <version> <name>, version = the first 8 hex of
+    # the SHA-1 of the file (changes when the translation changes).
+    idx = ["# DualMesh languages for Settings > System > Get languages. Each line: <id> <version> <name>. "
+           "The file is <id>.txt in the same folder (made by tools/gen_lang.py)."]
     for lid in langs:
         raw = open(os.path.join(LANG, f"{lid}.txt"), "rb").read()
         name = lid
@@ -252,9 +252,9 @@ def main():
         idx.append(f"{lid} {hashlib.sha1(raw).hexdigest()[:8]} {name}")
     with open(os.path.join(LANG, "index.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(idx) + "\n")
-    print(f"{len(keys)} UI-tekster; {OUT}")
+    print(f"{len(keys)} UI texts; {OUT}")
     if "--check" in sys.argv and missing:
-        sys.exit(f"{missing} mangler oversættelse")
+        sys.exit(f"{missing} missing a translation")
 
 
 if __name__ == "__main__":

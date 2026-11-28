@@ -156,7 +156,7 @@ int toGpx(const char* buf, size_t len, char* err, size_t errn) {
   mkdir("/sd/dualmesh/caches", 0775);
   FILE* f = fopen(kTmp, "w");
   if (!f) {
-    snprintf(err, errn, "Kan ikke skrive på SD");
+    snprintf(err, errn, "Cannot write to SD");
     return -1;
   }
   fputs("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
@@ -243,19 +243,19 @@ void task(void*) {
   char msg[64] = "";
   State st = State::Failed;
   if (!buf) {
-    snprintf(msg, sizeof(msg), "Ikke nok hukommelse");
+    snprintf(msg, sizeof(msg), "Not enough memory");
   } else if (err != ESP_OK) {
-    snprintf(msg, sizeof(msg), "Ingen forbindelse til Opencaching");
+    snprintf(msg, sizeof(msg), "No connection to Opencaching");
     DLOG.printf("[OKAPI] forbindelse fejlede: %s\n", esp_err_to_name(err));
   } else {
     buf[len] = 0;
     const int n = toGpx(buf, len, msg, sizeof(msg));
     DLOG.printf("[OKAPI] HTTP %d, %u byte, %d caches\n", status, unsigned(len), n);
     if (n >= 0) {
-      snprintf(msg, sizeof(msg), "%d caches hentet fra Opencaching", n);
+      snprintf(msg, sizeof(msg), "%d caches fetched from Opencaching", n);
       st = State::Done;
     } else if (!msg[0]) {
-      snprintf(msg, sizeof(msg), "Fejl fra Opencaching (HTTP %d)", status);
+      snprintf(msg, sizeof(msg), "Error from Opencaching (HTTP %d)", status);
     }
   }
   heap_caps_free(buf);
@@ -268,12 +268,12 @@ void task(void*) {
 bool start(const char* site, const char* key, double lat, double lon, int radius_km) {
   if (g_state == State::Busy) return false;
   if (!key || !*key) {
-    snprintf(g_msg, sizeof(g_msg), "Mangler Opencaching-nøgle (Indst. > Kort)");
+    snprintf(g_msg, sizeof(g_msg), "Missing Opencaching key (Settings > Map)");
     g_state = State::Failed;
     return false;
   }
   if (WiFi.status() != WL_CONNECTED) {
-    snprintf(g_msg, sizeof(g_msg), "WiFi er ikke forbundet");
+    snprintf(g_msg, sizeof(g_msg), "WiFi is not connected");
     g_state = State::Failed;
     return false;
   }
@@ -294,7 +294,7 @@ bool start(const char* site, const char* key, double lat, double lon, int radius
   g_state = State::Busy;
   DLOG.printf("[OKAPI] henter caches inden for %d km fra %s\n", radius_km, site);  // (nøglen logges ikke)
   if (xTaskCreatePinnedToCore(task, "okapi", 12288, nullptr, 2, nullptr, 0) != pdPASS) {
-    snprintf(g_msg, sizeof(g_msg), "Kunne ikke starte hentningen");
+    snprintf(g_msg, sizeof(g_msg), "Could not start the fetch");
     g_state = State::Failed;
     return false;
   }

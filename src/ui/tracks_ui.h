@@ -20,7 +20,7 @@ class TracksUi : public Panel {
     t_ = t;
     show_ = show;
   }
-  const char* title() const override { return "Gemte spor"; }
+  const char* title() const override { return "Saved tracks"; }
   void onOpen() override {
     n_ = t_ ? t_->list(names_, kMax) : 0;
     sel_ = top_ = 0;
@@ -34,22 +34,22 @@ class TracksUi : public Panel {
       char lab[40];
       pretty(names_[act_], lab, sizeof(lab));
       snprintf(v.status, sizeof(v.status), "%s", lab);
-      PanelRow* a = v.add(PanelRow::Item, color::White, "Vis på kortet");
+      PanelRow* a = v.add(PanelRow::Item, color::White, "Show on map");
       if (a) a->sel = asel_ == 0;
-      PanelRow* b = v.add(PanelRow::Item, color::Red, del_armed_ ? "Bekræft: slet sporet" : "Slet sporet");
+      PanelRow* b = v.add(PanelRow::Item, color::Red, del_armed_ ? "Confirm: delete the track" : "Delete the track");
       if (b) {
         b->sel = asel_ == 1;
         b->confirm = del_armed_;
       }
-      snprintf(v.hint, sizeof(v.hint), "Klik: vælg   Backspace: tilbage");
+      snprintf(v.hint, sizeof(v.hint), "Click: choose   Backspace: back");
       return;
     }
     if (t_ && t_->recording())
-      snprintf(v.status, sizeof(v.status), "Optager: %s (%d punkter)", t_->name(), t_->live().count());
+      snprintf(v.status, sizeof(v.status), "Recording: %s (%d points)", t_->name(), t_->live().count());
     else
-      snprintf(v.status, sizeof(v.status), "Ingen optagelse i gang");
-    if (t_ && t_->shownName()[0]) snprintf(v.status2, sizeof(v.status2), "Vises: %s", t_->shownName());
-    if (!n_) v.add(PanelRow::Info, color::Gray, "Ingen gemte spor endnu.");
+      snprintf(v.status, sizeof(v.status), "No recording in progress");
+    if (t_ && t_->shownName()[0]) snprintf(v.status2, sizeof(v.status2), "Shown: %s", t_->shownName());
+    if (!n_) v.add(PanelRow::Info, color::Gray, "No saved tracks yet.");
     if (rows > PanelView::kMaxRows) rows = PanelView::kMaxRows;
     if (sel_ < top_) top_ = sel_;
     if (sel_ >= top_ + rows) top_ = sel_ - rows + 1;
@@ -60,11 +60,11 @@ class TracksUi : public Panel {
       char lab[40];
       pretty(names_[i], lab, sizeof(lab));
       const bool shown = t_ && !std::strcmp(t_->shownName(), names_[i]);
-      PanelRow* w = v.add(PanelRow::Item, color::White, lab, color::Gray, "%s", shown ? "vises" : "");
+      PanelRow* w = v.add(PanelRow::Item, color::White, lab, color::Gray, "%s", shown ? "shown" : "");
       if (w) w->sel = i == sel_;
     }
-    snprintf(v.note, sizeof(v.note), "Filerne: /dualmesh/tracks/ (csv og gpx)");
-    snprintf(v.hint, sizeof(v.hint), "Klik: vis eller slet   Backspace: tilbage");
+    snprintf(v.note, sizeof(v.note), "Files: /dualmesh/tracks/ (csv and gpx)");
+    snprintf(v.hint, sizeof(v.hint), "Click: show or delete   Backspace: back");
   }
   void tapRow(int i) override {
     if (act_ >= 0) {

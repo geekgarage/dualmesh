@@ -133,14 +133,14 @@ void run(spi_host_device_t host, int sd_cs, int max_khz, StatusDisplay* disp, in
 
   if (g_ok) {
     g_msc.vendorID("DualMesh");
-    g_msc.productID("T-Deck SD-kort");
+    g_msc.productID("T-Deck SD card");
     g_msc.productRevision("1.0");
     g_msc.onRead(onRead);
     g_msc.onWrite(onWrite);
     g_msc.onStartStop(onStartStop);
     g_msc.mediaPresent(true);
     g_msc.begin(uint32_t(g_card.csd.capacity), 512);
-    USB.productName("DualMesh SD-kort");
+    USB.productName("DualMesh SD card");
     USB.begin();  // skifter USB fra Serial-JTAG til TinyUSB (den serielle port forsvinder)
   }
 
@@ -156,18 +156,17 @@ void run(spi_host_device_t host, int sd_cs, int max_khz, StatusDisplay* disp, in
     lv_obj_set_style_pad_row(scr, 8, 0);
     lv_obj_set_flex_flow(scr, LV_FLEX_FLOW_COLUMN);
     lv_obj_clear_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
-    label(scr, &dm_font_20, 0xFFE000, T("SD-kort som USB-drev"));
+    label(scr, &dm_font_20, 0xFFE000, T("SD card as USB drive"));
     // Tallene sættes ind først og teksten oversættes bagefter (oversættelsen genkender "%lu" som tal).
     char t[240];
     if (g_ok)
-      snprintf(t, sizeof(t), "Kortet (%lu MB) vises som et drev på PC'en. Radio og net er slukket imens.",
+      snprintf(t, sizeof(t), "The card (%lu MB) shows up as a drive on the PC. Radio and networks are off meanwhile.",
                (unsigned long)mb);
     else
-      snprintf(t, sizeof(t), "SD-kortet svarer ikke. Klik på trackballen for at genstarte.");
+      snprintf(t, sizeof(t), "The SD card does not respond. Click the trackball to restart.");
     label(scr, &dm_font_14, 0xFFFFFF, T(t));
     label(scr, &dm_font_14, 0x40FF40,
-          T("Afslut: skub drevet ud på PC'en, så genstarter T-Deck'en selv. Eller klik på trackballen "
-            "(skub ud først, ellers kan filer gå tabt)."));
+          T("Finish: eject the drive on the PC, and the T-Deck restarts by itself. Or click the trackball (eject first, or files may be lost)."));
     st = label(scr, &dm_font_12, 0xA0A0A0, "");
     lv_scr_load(scr);
   }
@@ -181,10 +180,10 @@ void run(spi_host_device_t host, int sd_cs, int max_khz, StatusDisplay* disp, in
       last = now;
       char t[96];
       // To dele hver for sig (oversættelsen kan ikke matche et tomt %s til sidst).
-      snprintf(t, sizeof(t), "Læst %lu KB, skrevet %lu KB", (unsigned long)(g_reads / 2),
+      snprintf(t, sizeof(t), "Read %lu KB, written %lu KB", (unsigned long)(g_reads / 2),
                (unsigned long)(g_writes / 2));
       char line[160];
-      snprintf(line, sizeof(line), "%s%s", T(t), g_errors ? T(", FEJL ved læsning/skrivning") : "");
+      snprintf(line, sizeof(line), "%s%s", T(t), g_errors ? T(", ERROR reading/writing") : "");
       lv_label_set_text(st, line);
     }
     // Klik: kræv 100 ms nede (mod prel), og genstart først, når det slippes.

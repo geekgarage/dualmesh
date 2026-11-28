@@ -1,0 +1,1230 @@
+#name: Dansk
+# DualMesh - Danish. Format: English<TAB>Dansk per line; \n = newline. Keys: tools/gen_lang.py
+# --- src/ui/about_ui.h
+About DualMesh	Omkring DualMesh
+DualMesh %s	
+MeshCore v1.18.0 + Meshtastic 2.x (compat.)	MeshCore v1.18.0 + Meshtastic 2.x (komp.)
+LilyGo T-Deck Plus	
+Build	
+Built	Bygget
+Made by	Lavet af
+License	Licens
+%s, open source	
+MeshCore	
+Meshtastic	
+Built on MeshCore, LVGL and more (see README)	Bygger på MeshCore, LVGL m.fl. (se README)
+# --- src/ui/app_ui.cpp
+chat	
+repeat	
+room	rum
+sensor	
+%lus	
+%lum	
+%lut	
+%lud	
+input	
+Enter sends (the point is saved)	Enter sender (prikken gemmes)
+Enter sends the location	Enter sender lokationen
+new message	ny besked
+USB	
+SOS stopped	SOS stoppet
+SOS ACTIVATED	SOS AKTIVERET
+SOS cancelled	SOS fortrudt
+No position: move the map or wait for GPS	Ingen position: flyt kortet eller vent på GPS
+Share in a conversation	Del i en samtale
+Send as waypoint (%.20s)	Send som waypoint (%.20s)
+Share and save on map	Del og gem på kortet
+Save on map	Gem på kortet
+Remove point (%.24s)	Fjern prik (%.24s)
+Clear all saved points (%d)	Ryd alle gemte prikker (%d)
+Stop and save track	Stop og gem spor
+Start track	Start spor
+Saved tracks	Gemte spor
+Geocaches	
+Map packs	Kortpakker
+Hide shown track	Skjul vist spor
+Show on map	Vis på kortet
+No GPS position yet	Ingen GPS-position endnu
+Delete %.24s? Backspace again = yes	Slet %.24s? Backspace igen = ja
+Deleted: %.30s	Slettet: %.30s
+Could not delete %.20s	Kunne ikke slette %.20s
+%s (MC)	
+%s (MT)	
+DM %s (MT)	
+Sent to %.30s	Sendt til %.30s
+Not sent (Allow send is off?)	Ikke sendt (Må sende er fra?)
+Traceroute sent, waiting for reply	Traceroute sendt, venter på svar
+Traceroute not sent	Traceroute ikke sendt
+Key unknown - asked for NodeInfo	Nøgle ukendt - spurgt efter NodeInfo
+DM sent to %.26s	DM sendt til %.26s
+DM failed (%.24s)	DM fejlede (%.24s)
+"Allow send" is off (Settings > MeshCore)	"Må sende" er fra (Indst. > MeshCore)
+Could not send	Kunne ikke sende
+Status	
+Chat	
+Channel	Kanal
+Contact	Kontakt
+Map	Kort
+Settings	Indst.
+SOS confirmation	SOS-bekræftelse
+SOS	
+New firmware	Ny firmware
+DualMesh %s is available on GitHub	DualMesh %s er klar på GitHub
+You have %s	Du har %s
+Update now	Opdatér nu
+Later	Senere
+Click: choose   Backspace: later	Klik: vælg   Backspace: senere
+STOP SOS?	
+SOS is now sent every 5 minutes.	SOS sendes nu hvert 5. minut.
+Enter = stop SOS	
+Other key = continue SOS	Anden tast = fortsæt SOS
+SEND SOS?	
+Sends SOS with your position on MeshCore	Sender SOS med din position på MeshCore
+Public and Meshtastic's primary channel	Public og Meshtastics primære kanal
+every 5 min until you stop it (hold the	hvert 5. min, til du stopper den (hold
+trackball 5 s again). Position is sent	trackball 5 s igen). Position sendes,
+even if sharing is turned off.	også hvis deling er slået fra.
+Enter = SEND SOS     Other key = cancel	Enter = SEND SOS     Anden tast = fortryd
+Not a replacement for 112/911: call them!	Ikke en erstatning for 112: ring 112!
+Sunday	søndag
+Monday	mandag
+Tuesday	tirsdag
+Wednesday	onsdag
+Thursday	torsdag
+Friday	fredag
+Saturday	lørdag
+January	januar
+February	februar
+March	marts
+April	april
+May	maj
+June	juni
+July	juli
+August	august
+September	september
+October	oktober
+November	november
+December	december
+Unknown date	Ukendt dato
+Today, %d %s	I dag, %d. %s
+Yesterday, %d %s	I går, %d. %s
+Mention @%.30s	Nævn @%.30s
+Write DM	Skriv DM
+Traceroute	
+Request position	Bed om position
+Request telemetry	Bed om telemetri
+Request NodeInfo (name, key)	Bed om NodeInfo (navn, nøgle)
+Share my position	Del min position
+Test message: turn off	Testbesked: slå fra
+Test message: turn on	Testbesked: slå til
+Clear conversation	Ryd samtalen
+Show key (to share the channel)	Vis nøgle (til at dele kanalen)
+Clear chat	Ryd chatten
+Position	
+Telemetry	Telemetri
+NodeInfo	
+%s: requested, the reply appears here	%s: spurgt, svaret kommer her
+%s: not sent	%s: ikke sendt
+Test message turned on here	Testbesked slået til her
+Test message turned off	Testbesked slået fra
+Test message: DM/private channel only	Testbesked: kun DM/privat kanal
+Key (hex): %s	Nøgle (hex): %s
+PSK (base64): %s	
+Confirm: clear (cannot be undone)	Bekræft: ryd (kan ikke fortrydes)
+Conversation cleared	Samtalen er ryddet
+Choose a channel or contact to share in	Vælg kanal eller kontakt at dele i
+Saved	Gemt
+Saved on map	Gemt på kortet
+Point removed	Prikken er fjernet
+Confirm: clear all points	Bekræft: ryd alle prikker
+All saved points cleared	Alle gemte prikker er ryddet
+Recording track	Spor optages
+Tracks need an SD card	Spor kræver SD-kort
+Track saved (see Saved tracks)	Spor gemt (se Gemte spor)
+Waypoint sent: %.30s	Waypoint sendt: %.30s
+Waypoint not sent	Waypoint ikke sendt
+Saved on map (%.24s)	Gemt på kortet (%.24s)
+# --- src/ui/app_ui_lv.cpp
+No contacts yet.\nWaiting for adverts from other nodes.	Ingen kontakter endnu.\nVenter på adverts fra andre noder.
+Save	Gem
+Cancel	Annuller
+© OpenStreetMap contributors	© OpenStreetMap-bidragydere
+No maps on the SD card.\n\nPut a .pmtiles file in /dualmesh/maps/ (e.g. with Settings > System > SD as USB drive). Map packs are made with tools/maps/make_map.py.	Ingen kort på SD-kortet.\n\nLæg en .pmtiles-fil i /dualmesh/maps/ (fx med Indst. > System > SD som USB-drev). Kortpakker laves med tools/maps/make_map.py.
+@[%s] 	
+No messages in this conversation yet	Ingen beskeder endnu i denne samtale
+  delivered	  leveret
+  FAILED	  FEJL
+  sent	  sendt
+%.*s	
+!%s	
+Me	Mig
+%s%.*s	
+Contacts (%d MeshCore, %d Meshtastic)	Kontakter (%d MeshCore, %d Meshtastic)
+Contacts (%d)	Kontakter (%d)
+No conversation selected	Ingen samtale valgt
+> %s_	
+MC %s  flood  %s	
+MC %s  %u hop  %s	
+MT %s  %u hop  %s	
+> %s	
+-> %s  %d m %s (%.0f°)	
+-> %s  %.1f km %s (%.0f°)	
+Zoom %d  %.5f, %.5f%s	
+  (following)	  (følger)
+%s%s: %s_	
+DM 	
+Click/Enter on a contact: write DM	Klik/Enter på en kontakt: skriv DM
+Type to send to %s	Skriv for at sende til %s
+# --- src/ui/ble_ui.h
+Bluetooth	
+Meshtastic app connected	Meshtastic-app forbundet
+Waiting for the Meshtastic app	Venter på Meshtastic-appen
+Name	Navn
+PIN	
+Pairing: choose the device in the Meshtastic	Parring: vælg enheden i Meshtastic-
+app and enter the PIN above.	appen og skriv PIN-koden ovenfor.
+Bluetooth: turned off	Bluetooth: slået fra
+Bluetooth for app is turned on, but	Bluetooth til app er slået til, men
+%s is turned off (or not started).	%s er slået fra (eller ikke startet).
+Turn on "Bluetooth for app" under	Slå "Bluetooth til app" til under
+Bluetooth in Settings, choose app and Save.	Bluetooth i Indst., vælg app og Gem.
+The T-Deck then restarts.	T-Deck'en genstarter derefter.
+MeshCore app connected	MeshCore-app forbundet
+Waiting for the MeshCore app	Venter på MeshCore-appen
+Queued for the app	I kø til appen
+%d messages	%d beskeder
+Pairing: choose the device in the MeshCore	Parring: vælg enheden i MeshCore-
+Backspace: back	Backspace: tilbage
+# --- src/ui/caches_ui.h
+all	alle
+not found	ikke fundet
+removed	slettede
+Show: < %s >   (%d in total)	Vis: < %s >   (%d i alt)
+No caches loaded.	Ingen caches indlæst.
+GPX files: /dualmesh/caches/ on SD	GPX-filer: /dualmesh/caches/ på SD
+Or o: fetch from Opencaching	Eller o: hent fra Opencaching
+o: fetch from Opencaching   Backspace: back	o: hent fra Opencaching   Backspace: tilbage
+No position: distance from the map centre	Ingen position: afstand fra kortets midte
+No deleted caches.	Ingen slettede caches.
+No caches here.	Ingen caches her.
+Navigating to %s	Navigerer til %s
+Click: details  L/R: filter  o: fetch  e: field notes	Klik: detaljer  V/H: filter  o: hent  e: field notes
+Field notes: cannot write to SD	Field notes: kan ikke skrive på SD
+%d field notes in caches/geocache_visits.txt	%d field notes i caches/geocache_visits.txt
+%s %s (%.0f°)%s	
+ from the map centre	 fra kortets midte
+%s  D%d%s/T%d%s	
+Hint	
+nothing	intet
+(click/h to show)	(klik/h for at se)
+Stop navigation	
+Navigate here	Navigér hertil
+Undo found	Fortryd fundet
+Found	Fundet
+Undo not found	Fortryd ikke fundet
+Not found	Ikke fundet
+Restore to list	Gendan i listen
+Confirm: delete from list	Bekræft: slet fra listen
+Delete from list	Slet fra listen
+Click: choose   h: hint   Backspace: back	Klik: vælg   h: hint   Backspace: tilbage
+# --- src/ui/channels_ui.cpp
+All	Alle
+Only %s (%s is turned off)	Kun %s (%s er slået fra)
+Show: < %s >	Vis: < %s >
+Show: %s  (Enter for filter)	Vis: %s  (Enter for filter)
+MC	
+MT	
+ (primary)	 (primær)
++ Add %s channel	+ Tilføj %s-kanal
+MC channel: #name (hashtag) or name	MC-kanal: #navn (hashtag) eller navn
+MT channel name (1-11 chars):	MT-kanalnavn (1-11 tegn):
+Key base64 (empty = new random):	Nøgle base64 (tom = ny tilfældig):
+PSK base64 (empty = default AQ==):	PSK base64 (tom = standard AQ==):
+Delete the channel? Backspace again = yes	Slet kanalen? Backspace igen = ja
+Click/Enter: open (Public cannot be deleted)	Klik/Enter: åbn (Public kan ikke slettes)
+Click/Enter: open (primary: see Settings)	Klik/Enter: åbn (primær: se Indst.)
+Click/Enter: open  Backspace 2x: delete	Klik/Enter: åbn  Backspace 2x: slet
+Green = ours, [n] = new messages	Grøn = vores, [n] = nye beskeder
+Left/right: choose  Click/Enter: done	Venstre/højre: vælg  Klik/Enter: færdig
+Up/down: choose  Enter: open  Bksp 2x: delete	Op/ned: vælg  Enter: åbn  Bksp 2x: slet
+Key: %s	Nøgle: %s
+Error	Fejl
+Public cannot be deleted	Public kan ikke slettes
+Primary channel: change in Settings	Primær kanal: skift i Indst.
+Choose a channel	Vælg en kanal
+Deleted: %s	Slettet: %s
+Could not delete %s	Kunne ikke slette %s
+# --- src/ui/colors_ui.cpp
+Contact colors	Kontaktfarver
+Newest contacts first. The color follows the key.	Nyeste kontakter først. Farven følger nøglen.
+No contacts yet.	Ingen kontakter endnu.
+ >  chosen	 >  valgt
+  chosen	  valgt
+New identity = new color. '!' in Chat = same name twice.	Ny identitet = ny farve. '!' i Chat = samme navn 2 gange.
+Left/right: color   Backspace: auto   Click: back	Venstre/højre: farve   Backspace: auto   Klik: tilbage
+# --- src/ui/contact_colors.cpp
+yellow	gul
+orange	
+salmon	laks
+magenta	
+violet	
+light blue	lyseblå
+lime	
+gold	guld
+pink	
+mint	
+peach	fersken
+sky blue	himmelblå
+white	hvid
+; DualMesh contact colors: key (6 byte hex)<TAB>color number 0-%d\n	; DualMesh kontaktfarver: noegle (6 byte hex)<TAB>farvenummer 0-%d\n
+%02x%02x%02x%02x%02x%02x\t%d\n	
+# --- src/ui/crypto_ui.cpp
+USE EFUSE	BRUG EFUSE
+off      plain text	fra      almindelig tekst
+The files are stored unencrypted.	Filerne gemmes ukrypteret.
+Anyone with the SD card can read the passwords.	Alle med SD-kortet kan læse koderne.
+chip ID  locked to this T-Deck	chip-ID  låst til denne T-Deck
+Protects a lost SD card. Weak: the ID	Beskytter et tabt SD-kort. Svag: ID'et
+can be read by whoever has the T-Deck.	kan læses af den, der har T-Deck'en.
+password password at every start	kode     kode ved hver opstart
+Strong. Enter the password at start. Forgotten	Stærk. Skriv koden ved opstart. Glemt
+password = WiFi passwords/keys/identity lost.	kode = WiFi-koder/nøgler/identitet tabt.
+eFuse    key in the chip	eFuse    nøgle i chippen
+Strongest: the key cannot be read out.	Stærkest: nøglen kan ikke læses ud.
+Only this T-Deck can read the files.	Kun denne T-Deck kan læse filerne.
+SD encryption: %s	SD-kryptering: %s
+WiFi passwords, channel keys and the MeshCore	WiFi-koder, kanalnøgler og MeshCore-
+identity are encrypted with a password.	identiteten er krypteret med en kode.
+Type the password and press Enter.	Skriv koden og tryk Enter.
+The radio runs meanwhile; MeshCore and WiFi	Radioen kører imens; MeshCore og WiFi
+start when the password is entered.	starter, når koden er skrevet.
+No eFuse key in this chip:	Ingen eFuse-nøgle i denne chip:
+the secret files cannot be read here.	de hemmelige filer kan ikke læses her.
+Use the SD card in the right T-Deck,	Brug SD-kortet i den rigtige T-Deck,
+or reset DualMesh (R + JA, USB).	eller nulstil DualMesh (R + JA, USB).
+eFuse: key exists (block %d) and can be used	eFuse: nøgle findes (blok %d) og kan bruges
+eFuse: no key, %d free slots	eFuse: ingen nøgle, %d frie pladser
+Off	Fra
+Chip ID	Chip-ID
+Password	Kode
+eFuse	
+plain text	almindelig tekst
+locked to this T-Deck	låst til denne T-Deck
+password at every start	kode ved hver opstart
+key in the chip	nøgle i chippen
+Click again: use the eFuse key	Klik igen: brug eFuse-nøglen
+Click again to switch	Klik igen for at skifte
+Password:	Kode:
+New password (at least 4 chars):	Ny kode (mindst 4 tegn):
+Repeat the password:	Gentag koden:
+IRREVERSIBLE! Type USE EFUSE and press Enter:	UOMVENDELIGT! Skriv BRUG EFUSE og tryk Enter:
+ = current	 = nuværende
+%s_	
+Up/down: choose   Click: switch   Backspace: back	Op/ned: vælg   Klik: skift   Backspace: tilbage
+Switched to %s	Skiftet til %s
+Already chosen	Er allerede valgt
+No free eFuse slot	Ingen fri eFuse-plads
+Unlocked	Låst op
+Wrong password	Forkert adgangskode
+At least 4 characters	Mindst 4 tegn
+Cancelled (not USE EFUSE)	Fortrudt (ikke BRUG EFUSE)
+eFuse burning failed	eFuse-brænding fejlede
+# --- src/ui/crypto_ui.h
+SD encryption	SD-kryptering
+# --- src/ui/downloads_ui.h
+Get keyboard layouts	Hent tastaturlayouts
+Get languages	Hent sprog
+Get map packs	Hent kortpakker
+Another download is running; try again later	En anden hentning kører; prøv igen bagefter
+Could not get the catalogue: %.40s	Kataloget kunne ikke hentes: %.40s
+%.30s: %.40s	
+Getting the catalogue from GitHub ...	Henter kataloget fra GitHub ...
+Downloading %.40s	Henter %.40s
+%u %%  %lu KB/s  about %lu min left	%u %%  %lu KB/s  ca. %lu min tilbage
+%u %%  %lu KB/s	
+Cancel the download	Afbryd hentningen
+Click: cancel   Backspace: back (keeps downloading)	Klik: afbryd   Backspace: tilbage (hentningen fortsætter)
+Resume download	Fortsæt hentningen
+Download again	Hent igen
+Confirm: delete	Bekræft: slet
+Delete from SD card	Slet fra SD-kortet
+Click: choose   Backspace: back	Klik: vælg   Backspace: tilbage
+%d in the catalogue on GitHub	%d i kataloget på GitHub
+%lu MB free on the SD card	%lu MB fri på SD-kortet
+The catalogue is empty.	Kataloget er tomt.
+© OpenStreetMap contributors (ODbL)	© OpenStreetMap-bidragydere (ODbL)
+Click again: get %lu MB (use WiFi, not mobile data)	Klik igen: hent %lu MB (brug WiFi, ikke mobildata)
+Click: download   Backspace: back	Klik: hent   Backspace: tilbage
+Another download is already running	En anden hentning kører allerede
+keyboards	
+lang	
+maps	
+%s%s/index.txt	
+%smaps/%s	
+Could not get the catalogue	Kataloget kunne ikke hentes
+> %63s %n	
+%63s %llu %7s %199s %n	
+%s%s/%s%s	
+%s.part	
+installed, %lu MB	installeret, %lu MB
+%u %% downloaded	%u %% hentet
+installed	installeret
+built-in	indbygget
+available	kan hentes
+Could not start the fetch	Kunne ikke starte hentningen
+%.40s is deleted	%.40s er slettet
+%s.tmp	
+%s %s\n	
+# --- src/ui/gps_ui.cpp
+GPS: %s	
+Module: %lu baud, %lu sentences	Modul: %lu baud, %lu sætninger
+Module: searching for baud and pins ...	Modul: leder efter baud og pinde ...
+%s from %s	%s fra %s
+GPS	
+ON	TIL
+OFF	FRA
+Satellites	Satellitter
+%u used, %u seen, HDOP %u.%u	%u brugt, %u set, HDOP %u.%u
+Latitude	Bredde
+Longitude	Længde
+W	V
+E	Ø
+Altitude and speed	Højde og fart
+%ld m, %u.%u km/h	%ld m, %u.%u km/t
+current	aktuel
+%lu s old	%lu s gammel
+No position yet.	Ingen position endnu.
+First fix: 30 s to several minutes	Første fix: 30 s til flere minutter
+under open sky.	under åben himmel.
+SOS: hold trackball click for 5 s	SOS: hold trackball-klik i 5 s
+Click: GPS %s   Backspace: back	Klik: GPS %s   Backspace: tilbage
+off	fra
+on	til
+# --- src/ui/keymap.cpp
+da,latin	
+SD	
+%s%s(%s)	
+MISSING	MANGLER
+# --- src/ui/lang.cpp
+en	
+English	
+%s/%s	
+%s/%s.txt	
+# --- src/ui/maps_ui.h
+partial, %lu MB	halvt hentet, %lu MB
+Stop the download first	Stop hentningen først
+Confirm: delete file	Bekræft: slet filen
+Delete partial file	Slet den halvt hentede fil
+zoom %u-%u, %lu MB	
+Go to	Gå til
+Confirm: delete the pack	Bekræft: slet pakken
+Delete the pack	Slet pakken
+%d map pack(s) in /dualmesh/maps/	%d kortpakke(r) i /dualmesh/maps/
+No map packs.	Ingen kortpakker.
+Add .pmtiles files via the USB drive	Læg .pmtiles-filer på via USB-drevet
+Click: go to or delete   Backspace: back	Klik: gå til eller slet   Backspace: tilbage
+# --- src/ui/mqtt_ui.h
+MQTT	
+MQTT bridge: %s	MQTT-bro: %s
+Root: %.55s	Rod: %.55s
+Sent to broker	Sendt til broker
+Topics (<net> = meshcore/meshtastic)	Emner (<net> = meshcore/meshtastic)
+Received	Modtaget
+<rod>/rx/<net>/chan|dm/..	
+Send	
+<rod>/tx/<net>/chan|dm/..	
+Reply	Svar
+<rod>/result	
+<rod>/status	
+Channel names are URL-encoded: #test = %%23test	Kanalnavne URL-kodes: #test = %%23test
+Own CA: /dualmesh/mqtt_ca.pem    Backspace: back	Egen CA: /dualmesh/mqtt_ca.pem    Backspace: tilbage
+# --- src/ui/nvs_ui.cpp
+ERASE ALL	SLET ALT
+NVS: %lu of %lu entries used, %lu free	NVS: %lu af %lu poster brugt, %lu fri
+Started from launcher: %.30s	Startet fra launcher: %.30s
+No launcher (running from %.8s). DualMesh uses SD.	Ingen launcher (kører fra %.8s). DualMesh bruger SD.
+Clear Bluetooth pairings	Ryd Bluetooth-parringer
+Clear WiFi and radio data (ESP-IDF)	Ryd WiFi- og radiodata (ESP-IDF)
+Clear ALL of NVS ...	Ryd HELE NVS ...
+%u entries, %s	%u poster, %s
+Click again to clear	Klik igen for at rydde
+Type ERASE ALL and press Enter:	Skriv SLET ALT og tryk Enter:
+Phones must pair again. Restarting.	Telefoner skal parres igen. Genstarter.
+WiFi calibration is redone. Restarting.	WiFi-kalibrering laves igen. Genstarter.
+ALSO deletes the launcher's settings!	Sletter OGSÅ launcherens indstillinger!
+Deletes all firmwares' NVS data.	Sletter alle firmwares' NVS-data.
+Belongs to the launcher or another firmware!	Tilhører launcher eller anden firmware!
+Belongs to another firmware.	Tilhører en anden firmware.
+Data from ESP-IDF (Bluetooth/WiFi).	Data fra ESP-IDF (Bluetooth/WiFi).
+Click twice: clear   Backspace: back	Klik 2 gange: ryd   Backspace: tilbage
+Nothing to clear	Intet at rydde
+Bluetooth pairings cleared	Bluetooth-parringer ryddet
+WiFi/radio data cleared	WiFi-/radiodata ryddet
+Cleared: %s	Ryddet: %s
+Could not clear	Kunne ikke rydde
+all of NVS cleared	hele NVS ryddet
+Clearing failed	Rydning fejlede
+Cancelled (not ERASE ALL)	Fortrudt (ikke SLET ALT)
+# --- src/ui/nvs_ui.h
+Internal NVS	Intern NVS
+# --- src/ui/ota_ui.h
+Update firmware	Opdatér firmware
+No release found: %.50s	Ingen udgivelse fundet: %.50s
+version.txt is invalid	version.txt er ugyldig
+This one: %s (%s)	Denne: %s (%s)
+Looking for the newest release ...	Søger efter den nyeste udgivelse ...
+%s %s: %u %%  %lu KB/s	
+Downloading	Henter
+Installing	Installerer
+Abort	Afbryd
+Do not switch off the T-Deck during the update	Sluk ikke T-Deck'en under opdateringen
+Click: cancel	Klik: afbryd
+Version %s is installed. Restarting ...	Version %s er installeret. Genstarter ...
+Version %s is saved on the SD card	Version %s er gemt på SD-kortet
+Install it from the launcher like this:	Installér den sådan i launcheren:
+1. Click Restart now: Launcher starts	1. Klik Genstart nu: launcheren starter
+2. Choose SD > dualmesh > firmware	2. Vælg SD > dualmesh > firmware
+3. Choose this file and install it:	3. Vælg filen, og installér den:
+Restart now	Genstart nu
+Open the launcher the way you did to install DualMesh	Åbn launcheren, som da du installerede DualMesh
+Click: restart   Backspace: back	Klik: genstart   Backspace: tilbage
+On GitHub: %s (%s), %lu KB	På GitHub: %s (%s), %lu KB
+Save %s to the SD card	Hent %s til SD-kortet
+Update to %s	Opdatér til %s
+Install %s again	Installér %s igen
+Install older %s	Installér ældre %s
+Click again to start	Klik igen for at starte
+Check again	Søg igen
+Launcher found: the firmware is saved to the SD card	Launcher fundet: firmwaren gemmes på SD-kortet
+You have the newest version	Du har den nyeste version
+%sversion.txt	
+# --- src/ui/perms_ui.cpp
+TP	
+TPM	
+Telemetry permissions per contact	Telemetri-tilladelser pr. kontakt
+Used when a MeshCore choice is set to "contacts".	Bruges, når et valg i MeshCore står på "kontakter".
+< %s >	
+T = telemetry (battery, temp.)   P = position   M = environment	T = telemetri (batteri, temp.)   P = position   M = miljø
+Left/right: change   Click: back	Venstre/højre: skift   Klik: tilbage
+# --- src/ui/perms_ui.h
+Telemetry contacts	Telemetri-kontakter
+# --- src/ui/profile_ui.cpp
+Export profile	Eksportér profil
+Identity, names, channels, contacts and WiFi networks	Identitet, navne, kanaler, kontakter og WiFi-net
+encrypted file	krypteret fil
+THIS T-DECK GETS A NEW PROFILE	DENNE T-DECK FÅR EN NY PROFIL
+After the export the identity and the	Efter eksporten slettes identiteten og
+name are deleted here; a new one is made at restart.	navnet her; en ny laves ved genstart.
+So the same profile never runs on two	Så kører samme profil aldrig på to
+devices. Channels, contacts and WiFi	enheder. Kanaler, kontakter og WiFi
+stay. Keep the file safe!	bliver. Gem filen godt!
+Move the file to the new device and choose Import there.	Flyt filen til den nye enhed og vælg Importér dér.
+Folder	Mappe
+This T-Deck has got a new profile	Denne T-Deck har fået en ny profil
+and restarts in a few seconds.	og genstarter om få sekunder.
+Copy the file away before you reset.	Kopiér filen væk, før du nulstiller.
+This T-Deck gets a new profile afterwards.	Denne T-Deck får en ny profil bagefter.
+Import profile: choose file	Importér profil: vælg fil
+From /dualmesh/eksport/ or the SD card root	Fra /dualmesh/eksport/ eller SD-kortets rod
+No .dmp files found.	Ingen .dmp-filer fundet.
+Put the file on the card from a PC.	Læg filen på kortet fra en PC.
+Import: %.50s	Importér: %.50s
+(default)	(standard)
+Short name	Kort navn
+(auto)	
+MeshCore identity	MeshCore-identitet
+yes	ja
+NO	NEJ
+Files / WiFi networks	Filer / WiFi-net
+%d / %d	
+The current profile is REPLACED	Den nuværende profil ERSTATTES
+Export it first if you want to keep	Eksportér den først, hvis du vil beholde
+it. The T-Deck restarts.	den. T-Deck'en genstarter.
+Enter the password for the file.	Skriv adgangskoden til filen.
+New password (at least 6 chars):	Ny adgangskode (mindst 6 tegn):
+Enter = replace the profile and restart	Enter = erstat profilen og genstart
+Enter = continue   Backspace = cancel	Enter = fortsæt   Backspace = fortryd
+At least 6 characters	Mindst 6 tegn
+The passwords differ	Adgangskoderne er forskellige
+Check failed - nothing deleted	Kontrol fejlede - intet slettet
+Exported and checked	Eksporteret og kontrolleret
+# --- src/ui/profile_ui.h
+Import profile	Importér profil
+# --- src/ui/report_ui.h
+Error report	Fejlrapport
+Scan with your phone. Opens a filled-in GitHub issue.	Scan med telefonen. Åbner et udfyldt GitHub-issue.
+Opens the GitHub app: tap Bug report	Åbner GitHub-appen: tryk på Bug report
+DualMesh %s (%.16s)	
+This start: %.45s	Denne opstart: %.45s
+Latest saved crash	Seneste gemte nedbrud
+PC / address	PC / adresse
+0x%08lx / 0x%08lx	
+a DIFFERENT build than this	et ANDET build end dette
+this build	dette build
+Nothing saved.	Intet gemt.
+Show QR code for GitHub issue	Vis QR-kode til GitHub-issue
+Full log: T-Deck on USB, open	Fuld log: T-Deck i USB, åbn
+Press x again to delete the crash	Tryk x igen for at slette nedbruddet
+The log is cleaned on your PC before anything is sent.	Loggen renses på din PC, før noget sendes.
+x x: delete saved crash   Backspace: back	x x: slet gemt nedbrud   Backspace: tilbage
+Saved crash deleted	Gemt nedbrud slettet
+Could not delete the crash	Kunne ikke slette nedbruddet
+T-Deck Plus	
+# --- src/ui/reset_ui.cpp
+RESET	NULSTIL
+Reset DualMesh	Nulstil DualMesh
+Kept: exported profiles, map packs, launcher and NVS	Bevares: eksporterede profiler, kortpakker, launcher og NVS
+Deletes settings, identity,	Sletter indstillinger, identitet,
+contacts, channels, messages, WiFi networks,	kontakter, kanaler, beskeder, WiFi-net,
+logs and learned radio values.	logs og lærte radioværdier.
+Export profile and reset	Eksportér profil og nulstil
+Reset without export	Nulstil uden eksport
+Exported	Eksporteret
+No export: the identity disappears.	Ingen eksport: identiteten forsvinder.
+Type RESET and press Enter	Skriv NULSTIL og tryk Enter
+Password for the profile file	Adgangskode til profil-filen
+(at least 6 chars; used for import).	(mindst 6 tegn; bruges ved import).
+The profile can be imported again afterwards.	Profilen kan importeres igen bagefter.
+The identity can NOT be restored!	Identiteten kan IKKE gendannes!
+New password:	Ny adgangskode:
+Confirm:	Bekræft:
+Up/down: choose   Click: OK   Backspace: back	Op/ned: vælg   Klik: OK   Backspace: tilbage
+Export failed - nothing deleted	Eksport fejlede - intet slettet
+Cancelled (not RESET)	Fortrudt (ikke NULSTIL)
+Reset - restarting	Nulstillet - genstarter
+Reset partly failed	Nulstilling fejlede delvist
+# --- src/ui/settings_ui.cpp
+no	nej
+contacts	
+exact	
+own channels	
+>status	
+Shows radio, networks, time, WiFi, GPS, battery and received packets. Click to open; click again to go back.	Viser radio, net, tid, WiFi, GPS, batteri og modtagne pakker. Klik for at åbne; klik igen for at gå tilbage.
+Your name on the network: MeshCore's name and Meshtastic's long name. Example: DualMesh_Anna. Empty = DualMesh-XXXX.	Dit navn på nettet: MeshCores navn og Meshtastics lange navn. Eksempel: DualMesh_Anna. Tom = DualMesh-XXXX.
+Meshtastic's short name, at most 4 chars, shown in lists and on maps. Example: GEEK. Empty = automatic.	Meshtastics korte navn, højst 4 tegn, vises i lister og på kort. Eksempel: GEEK. Tom = automatisk.
+>profile_export	
+Saves identity, names, channels, contacts and WiFi in one password-protected file. Afterwards this T-Deck gets a new profile.	Gemmer identitet, navne, kanaler, kontakter og WiFi i én fil med adgangskode. Bagefter får denne T-Deck en ny profil.
+>profile_import	
+Loads an exported profile (.dmp) from /dualmesh/eksport/ or the SD card root and replaces the current one.	Henter en eksporteret profil (.dmp) fra /dualmesh/eksport/ eller SD-kortets rod og erstatter den nuværende.
+Listen and send on MeshCore. Off: the radio only uses Meshtastic, and MeshCore's settings are locked. Needs restart.	Lyt og send på MeshCore. Fra: radioen bruger kun Meshtastic, og MeshCores indstillinger låses. Kræver genstart.
+MeshCore's radio (frequency, bandwidth, SF), as in the MeshCore app. Scroll to choose. Denmark: EU/UK (Narrow).	MeshCores radio (frekvens, båndbredde, SF), som i MeshCore-appen. Rul for at vælge. Danmark: EU/UK (Narrow).
+Own radio values instead of a preset: frequency Hz, bandwidth Hz, SF, CR separated by commas. Example: 869618000,62500,8,8. Empty = preset.	Egne radioværdier i stedet for preset: frekvens Hz, båndbredde Hz, SF, CR adskilt af komma. Eksempel: 869618000,62500,8,8. Tom = preset.
+May the T-Deck send on MeshCore? Off = listen only, e.g. if the antenna is removed. SOS respects this too.	Må T-Deck'en sende på MeshCore? Fra = kun lytte, fx hvis antennen er taget af. SOS respekterer også dette.
+Your position in adverts: off, exact or approx. (rounded to about 1 km). Scroll to choose. SOS always sends the exact position.	Din position i adverts: fra, præcis eller omtrent (afrundet til ca. 1 km). Rul for at vælge. SOS sender altid præcis position.
+Advert to direct neighbours (zero hop, not forwarded) every N minutes. Example: 30. 0 = off.	Advert til direkte naboer (nul hop, sendes ikke videre) hvert N. minut. Eksempel: 30. 0 = fra.
+Advert to the whole network via repeaters every N hours. Example: 12. 0 = off, otherwise at least 3 to spare the network.	Advert til hele nettet via repeatere hver N. time. Eksempel: 12. 0 = fra, ellers mindst 3 for ikke at belaste nettet.
+May others fetch your telemetry (battery, temperature)? no, all, or only contacts with permission (Telem. contacts). Scroll to choose.	Må andre hente din telemetri (batteri, temperatur)? nej, alle, eller kun kontakter med tilladelse (Telem.-kontakter). Rul for at vælge.
+Your GPS position in telemetry: no, yes or only contacts with permission. Precision as Share position (approx. = about 1 km).	Din GPS-position med i telemetrien: nej, ja eller kun kontakter med tilladelse. Præcision som Del position (omtrent = ca. 1 km).
+Environment data in telemetry: no, yes or only contacts with permission. The T-Deck has no environment sensors yet.	Miljødata med i telemetrien: nej, ja eller kun kontakter med tilladelse. T-Deck'en har ingen miljøsensorer endnu.
+>telem_contacts	
+Allow individual contacts telemetry (T), position (P) and environment (M). Used with the choice "contacts" above.	Giv enkelte kontakter lov til telemetri (T), position (P) og miljø (M). Bruges ved valget "kontakter" ovenfor.
+>advert_local	
+Send an advert to direct neighbours now so they can see you as a contact. Does not load the network.	Send en advert til direkte naboer nu, så de kan se dig som kontakt. Belaster ikke nettet.
+>advert_flood	
+Send an advert to the whole network now. All repeaters forward it, so use it rarely.	Send en advert til hele nettet nu. Den sendes videre af alle repeatere, så brug den sjældent.
+Transmit power on MeshCore in dBm, 1-22 (never above the region's limit). Example: 22. Lower = shorter range but less power.	Sendeeffekt på MeshCore i dBm, 1-22 (aldrig over regionens grænse). Eksempel: 22. Lavere = kortere rækkevidde, men mindre strøm.
+The test message is turned on with the gear in a DM or private channel. At most 120 chars. Empty = default text.	Testbeskeden slås til med tandhjulet i en DM eller privat kanal. Højst 120 tegn. Tom = standardtekst.
+Minutes between test messages, 2-1440. Example: 15. Never below 10 x the airtime (at most 10 % airtime).	Minutter mellem testbeskeder, 2-1440. Eksempel: 15. Aldrig under 10 x sendetiden (højst 10 % airtime).
+Listen and send on Meshtastic. Off: the radio only uses MeshCore, and Meshtastic's settings are locked. Needs restart.	Lyt og send på Meshtastic. Fra: radioen bruger kun MeshCore, og Meshtastics indstillinger låses. Kræver genstart.
+Your country's band plan (frequencies and max power). Scroll to choose. Denmark: EU_868.	Dit lands båndplan (frekvenser og max effekt). Rul for at vælge. Danmark: EU_868.
+Modem preset, must match the network around you. Scroll to choose. Most used: LONG_FAST.	Modem-preset, skal være det samme som nettet omkring dig. Rul for at vælge. Mest brugt: LONG_FAST.
+Name of the primary channel, at most 11 chars. Example: LongFast. Empty = the preset name.	Navnet på den primære kanal, højst 11 tegn. Eksempel: LongFast. Tom = presetnavnet.
+Frequency slot in the band. 0 = computed from the channel name, as Meshtastic does. Only change it if the network uses a fixed slot.	Frekvens-slot i båndet. 0 = beregnes ud fra kanalnavnet, som Meshtastic selv gør. Kun ændres, hvis nettet bruger et fast slot.
+Your position for Meshtastic: off, exact or approx. (about 1 km). Scroll to choose.	Din position til Meshtastic: fra, præcis eller omtrent (ca. 1 km). Rul for at vælge.
+Send on Meshtastic: text, NodeInfo and (if shared) position. Off: listen only.	Send på Meshtastic: tekst, NodeInfo og (hvis delt) position. Fra: der lyttes kun.
+Transmit power on Meshtastic in dBm, 1-22 (never above the region's limit). Example: 22. Lower = shorter range but less power.	Sendeeffekt på Meshtastic i dBm, 1-22 (aldrig over regionens grænse). Eksempel: 22. Lavere = kortere rækkevidde, men mindre strøm.
+How often your position is sent when Share position is on. Example: 30. 0 = never.	Hvor tit din position sendes, når Del position er slået til. Eksempel: 30. 0 = aldrig.
+How often your name (NodeInfo) is sent so others can see you. Example: 3. 0 = only at start and when someone asks.	Hvor tit dit navn (NodeInfo) sendes, så andre kan se dig. Eksempel: 3. 0 = kun ved start og når nogen spørger.
+Forward other nodes' packets (role CLIENT). own channels: only those you can read. all: also foreign channels. Off = CLIENT_MUTE.	Send andres pakker videre (rolle CLIENT). egne kanaler: kun dem, du kan læse. alle: også fremmede kanaler. Fra = CLIENT_MUTE.
+Send battery, voltage and uptime (no position) every N minutes, and reply when someone asks. Example: 30. 0 = off.	Send batteri, spænding og oppetid (ingen position) hvert N. minut, og svar når nogen spørger. Eksempel: 30. 0 = fra.
+Channel for position and telemetry (name, e.g. DMtest). Empty = primary. If it does not exist, nothing is sent. NodeInfo and SOS always use the primary.	Kanal for position og telemetri (navn, fx DMtest). Tom = primær. Findes den ikke, sendes intet. NodeInfo og SOS bruger altid den primære.
+How many messages per channel are kept on SD and shown in Chat, 10-1000. Example: 200.	Hvor mange beskeder pr. kanal der gemmes på SD og vises i Chat, 10-1000. Eksempel: 200.
+How many messages per DM are kept on SD and shown in Chat, 10-1000. Example: 200.	Hvor mange beskeder pr. DM der gemmes på SD og vises i Chat, 10-1000. Eksempel: 200.
+Only show channel messages from the last N days. Example: 7. 0 = all. Count or days: whichever comes first.	Vis kun kanalbeskeder fra de sidste N dage. Eksempel: 7. 0 = alle. Antal eller dage: det, der rammer først.
+Only show DMs from the last N days. Example: 30. 0 = all. Count or days: whichever comes first.	Vis kun DM'er fra de sidste N dage. Eksempel: 30. 0 = alle. Antal eller dage: det, der rammer først.
+>colors	
+Choose a color for each contact in Chat. The color follows the contact's key, so a new identity gets a new color.	Vælg farve for hver kontakt i Chat. Farven følger kontaktens nøgle, så en ny identitet får en ny farve.
+>about	
+Firmware version, who is behind it, licenses and a QR code to the project on GitHub.	Firmwareversion, hvem der står bag, licenser og en QR-kode til projektet på GitHub.
+>report	
+Latest crash and a QR code for a filled-in GitHub issue. Full log: connect USB and open the page shown.	Seneste nedbrud og en QR-kode til et udfyldt GitHub-issue. Fuld log: sæt i USB og åbn siden, der vises.
+!clear_chat	
+Deletes the conversation open in Chat: file on SD, memory and unread. Click twice.	Sletter den samtale, der er åben i Chat: fil på SD, hukommelse og ulæste. Klik 2 gange.
+!clear_channels	
+Deletes all channel chats for both networks. DMs are kept. Click twice.	Sletter alle kanal-chats for begge net. DM'er bevares. Klik 2 gange.
+Minutes between SOS broadcasts while SOS is active, 2-60. Example: 5. SOS is started by holding the trackball for 5 s.	Minutter mellem SOS-udsendelser, mens SOS er aktiv, 2-60. Eksempel: 5. SOS startes ved at holde trackballen i 5 s.
+Seconds between points while a track is recorded. Example: 5. Shorter = more precise track, bigger file.	Sekunder mellem punkter, mens et spor optages. Eksempel: 5. Kortere = mere præcist spor, større fil.
+A point is only saved when you have moved this many metres. Example: 10. Saves space when standing still.	Et punkt gemmes kun, når du har flyttet dig så mange meter. Eksempel: 10. Sparer plads, når du står stille.
+How far the map moves per trackball nudge, 1-10. Higher = faster panning. Example: 5.	Hvor langt kortet flytter sig pr. ryk på trackballen, 1-10. Højere = hurtigere panorering. Eksempel: 5.
+Address of the Opencaching site. Example: www.opencaching.de (also .pl, .nl, .ro, .us, opencache.uk). Empty = www.opencaching.de.	Opencaching-sidens adresse. Eksempel: www.opencaching.de (også .pl, .nl, .ro, .us, opencache.uk). Tom = www.opencaching.de.
+Your free API key (consumer key) from the site's /okapi/signup.html. Each Opencaching site has its own key.	Din gratis API-nøgle (consumer key) fra sidens /okapi/signup.html. Hver Opencaching-side har sin egen nøgle.
+Caches within this many km of your position (or the map centre) are fetched. Example: 10. At most 500 caches.	Caches inden for så mange km fra din position (eller kortets midte) hentes. Eksempel: 10. Højst 500 caches.
+!okapi_fetch	
+Fetches caches from Opencaching over WiFi and saves them on SD (opencaching.gpx), so they also work offline.	Henter caches fra Opencaching over WiFi og gemmer dem på SD (opencaching.gpx), så de også virker uden net.
+The GPS sleeps when nothing has used it for 1 min (screen off, no track, no sharing or SOS). New fix within seconds.	GPS'en går i dvale, når intet har brugt den i 1 min (skærm slukket, intet spor, ingen deling eller SOS). Nyt fix på få sekunder.
+The CPU runs slower (80 MHz) while the screen is off. Saves power; radio and networks work as before.	CPU'en kører langsommere (80 MHz), mens skærmen er slukket. Sparer strøm; radioen og net virker som før.
+language	
+Language of the user interface. Scroll to choose. More languages: /dualmesh/lang/<id>.txt on SD. Needs restart.	Brugerfladens sprog. Rul for at vælge. Flere sprog: /dualmesh/lang/<id>.txt på SD. Kræver genstart.
+Screen brightness from 1 (dim) to 16 (full). Lower saves power.	Skærmens lysstyrke fra 1 (svag) til 16 (fuld). Lavere sparer strøm.
+The screen dims and turns off after this many seconds without input. Example: 20. 0 = never.	Skærmen dæmpes og slukker efter så mange sekunder uden input. Eksempel: 20. 0 = aldrig.
+Also turn off the screen when the T-Deck is on USB. Off: the screen stays on with USB.	Sluk også skærmen, når T-Deck'en er sluttet til USB. Fra: skærmen er tændt på USB.
+Touch: swap X and Y if a tap lands somewhere else entirely than your finger.	Touch: byt X og Y, hvis et tryk rammer et helt andet sted end fingeren.
+Touch: mirror horizontally if taps on the left land on the right.	Touch: spejl vandret, hvis tryk i venstre side rammer højre side.
+Touch: mirror vertically if taps at the top land at the bottom.	Touch: spejl lodret, hvis tryk øverst rammer nederst.
+Keyboard light strength on key press, 0-255. Example: 127. 0 = never on.	Tastaturlysets styrke ved tastetryk, 0-255. Eksempel: 127. 0 = aldrig tændt.
+Seconds before the keyboard light turns off after the last press. Example: 10.	Sekunder før tastaturlyset slukker efter sidste tryk. Eksempel: 10.
+Layouts for special characters (e.g. a -> å æ á), separated by commas. Example: da,latin.	Layouts for specialtegn (fx a -> å æ á), adskilt af komma. Eksempel: da,latin.
+>dl_keyboards	
+Gets new keyboard layouts from GitHub over WiFi. A downloaded layout is used right away.	Henter nye tastaturlayouts fra GitHub over WiFi. Et hentet layout tages i brug med det samme.
+>dl_maps	
+Gets map packs from GitHub over WiFi (large files: use WiFi, not mobile data). An interrupted download resumes.	Henter kortpakker fra GitHub over WiFi (store filer: brug WiFi, ikke mobildata). En afbrudt hentning genoptages.
+>dl_lang	
+Gets more languages from GitHub over WiFi. Choose them afterwards under Language.	Henter flere sprog fra GitHub over WiFi. Vælg dem bagefter under Sprog.
+>ota	
+Finds the newest firmware on GitHub and installs it over WiFi. With a launcher it is saved to the SD card.	Finder den nyeste firmware på GitHub og installerer den over WiFi. Med en launcher gemmes den på SD-kortet.
+Read the keyboard directly so all keys work. Only turn off with old keyboard firmware. Needs restart.	Læs tastaturet direkte, så alle taster virker. Slå kun fra ved gammel tastaturfirmware. Kræver genstart.
+How sensitive the trackball is, 1-10. 10 = a small nudge moves, 1 = needs a lot of rolling. Example: 5.	Hvor følsom trackballen er, 1-10. 10 = et lille ryk flytter, 1 = skal rulles meget. Eksempel: 5.
+Reverse the trackball's horizontal direction.	Vend trackballens vandrette retning.
+Reverse the trackball's vertical direction.	Vend trackballens lodrette retning.
+How clear a sideways nudge must be to switch tab, 1-10. Higher = no sideways jumps when scrolling. Example: 3.	Hvor tydeligt et sideryk skal være for at skifte fane, 1-10. Højere = ingen hop til siden ved scroll. Eksempel: 3.
+Pause before a new click counts, so one press does not become two. Example: 150.	Pause før et nyt klik tæller, så ét tryk ikke bliver til to. Eksempel: 150.
+>wifi	
+Status, scan, connect (also hidden networks) and forget saved networks. Passwords are stored encrypted on SD.	Status, scan, forbind (også skjulte net) og glem gemte netværk. Koder gemmes krypteret på SD.
+WiFi on/off. On: connects by itself to the strongest saved network (at most 6 tries 10 s apart).	WiFi til/fra. Til: forbinder selv til det stærkeste gemte net (højst 6 forsøg med 10 s imellem).
+Get the time from the internet (NTP) when WiFi is connected. GPS time takes precedence.	Hent tiden fra internettet (NTP), når WiFi er forbundet. GPS-tiden har forrang.
+>mqtt	
+Shows the bridge state, topic root and the topics. MQTT sends received messages to your broker and can send from it.	Viser broens tilstand, emne-rod og emnerne. MQTT sender modtagne beskeder til din broker og kan sende fra den.
+Sends received messages to an MQTT broker when WiFi is connected, and can send from it. Needs Broker.	Sender modtagne beskeder til en MQTT-broker, når WiFi er forbundet, og kan sende fra den. Kræver Broker.
+Broker address. Example: mqtt://my-pc.lan:1883 or mqtts://host:8883 (TLS; own CA in /dualmesh/mqtt_ca.pem).	Broker-adresse. Eksempel: mqtt://min-pc.lan:1883 eller mqtts://host:8883 (TLS; egen CA i /dualmesh/mqtt_ca.pem).
+User name for the broker. Empty = no login. Example: dualmesh	Brugernavn til brokeren. Tom = intet login. Eksempel: dualmesh
+Password for the broker; stored encrypted, not in settings.ini. Empty = keep the saved one. Type - to delete it.	Kode til brokeren; gemmes krypteret, ikke i settings.ini. Tom = behold den gemte. Skriv - for at slette den.
+The start of all topics. Example: dualmesh/tdeck gives dualmesh/tdeck/rx/meshcore/chan/Public. Empty = dualmesh/<id>.	Starten af alle emner. Eksempel: dualmesh/tdeck giver dualmesh/tdeck/rx/meshcore/chan/Public. Tom = dualmesh/<id>.
+Allow sending on LoRa from MQTT (<root>/tx/...). At most one per 10 s and within the 10 % limit. Default off.	Tillad at sende ud på LoRa fra MQTT (<rod>/tx/...). Højst én pr. 10 s og inden for 10 %-grænsen. Standard fra.
+How often status (battery, GPS fix, networks) is sent to <root>/status. 0 = only on connect. Example: 5	Hvor tit status (batteri, GPS-fix, net) sendes til <rod>/status. 0 = kun ved forbindelse. Eksempel: 5
+Own position in MQTT status: off, exact or approx. (about 1 km). Needs a GPS fix. Default off.	Egen position i MQTT-status: fra, præcis eller omtrent (ca. 1 km). Kræver GPS-fix. Standard fra.
+Time server for NTP. Example: dk.pool.ntp.org. Empty = pool.ntp.org.	Tidsserver til NTP. Eksempel: dk.pool.ntp.org. Tom = pool.ntp.org.
+>ble	
+Shows the Bluetooth name, the PIN and whether the MeshCore app is connected.	Viser Bluetooth-navnet, PIN-koden og om MeshCore-appen er forbundet.
+Let an app on the phone use the T-Deck over Bluetooth (see App). Needs restart.	Lad en app på telefonen bruge T-Deck'en over Bluetooth (se App). Kræver genstart.
+Which app Bluetooth talks to: the MeshCore app or the Meshtastic app (one at a time). Needs restart.	Hvilken app Bluetooth taler med: MeshCore-appen eller Meshtastic-appen (én ad gangen). Kræver genstart.
+Six digits for pairing, e.g. 482913. Stored encrypted; shown under Bluetooth status. Empty = keep, - = default 123456. Needs restart.	Seks cifre til parring, fx 482913. Gemmes krypteret; vises under Bluetooth-status. Tom = behold, - = standard 123456. Kræver genstart.
+>gps	
+Shows fix, satellites, position, altitude, speed and clock from the GPS. Click in the screen turns GPS on/off.	Viser fix, satellitter, position, højde, fart og ur fra GPS'en. Klik i skærmen slår GPS til/fra.
+GPS on/off. Off saves power. SOS turns it on when needed.	GPS til/fra. Fra sparer strøm. SOS tænder den selv ved behov.
+Set the clock from GPS. It is the most precise source and takes precedence over NTP and mesh.	Sæt uret fra GPS. Det er den mest præcise kilde og går forud for NTP og mesh.
+>nvs	
+The chip's internal storage, shared with the launcher and other firmwares. See usage and clear Bluetooth/WiFi data.	Chippens interne lager, som deles med launcher og andre firmwares. Se forbrug og ryd Bluetooth/WiFi-data.
+>crypto	
+Encryption of passwords and keys on SD: off, chip ID, password at start or eFuse (key in the chip).	Kryptering af koder og nøgler på SD: fra, chip-ID, kode ved opstart eller eFuse (nøgle i chippen).
+>reset	
+Deletes all DualMesh data on SD. Exported profiles and map packs are kept; you can export first.	Sletter alle DualMesh-data på SD. Eksporterede profiler og kortpakker bevares; du kan eksportere først.
+!clear_log	
+Deletes all log files on the SD card and starts a new log. Click twice.	Sletter alle logfiler på SD-kortet og starter en ny log. Klik 2 gange.
+!usb_disk	
+Restarts so the SD card shows up as a drive on the PC (the radio is off meanwhile). Eject the drive to return.	Genstarter, så SD-kortet vises som et drev på PC'en (radioen er slukket imens). Skub drevet ud for at vende tilbage.
+WiFi	
+Profile	Profil
+Messages	Beskeder
+Screen	Skærm
+Keyboard and trackball	Tastatur og trackball
+System	
+(radio, nets, power)	(radio, net, strøm)
+Name/Long Name	Navn/Langt Navn
+(DualMesh-XXXX)	
+Short Name	Kort Navn
+(to file on SD)	(til fil på SD)
+(from file on SD)	(fra fil på SD)
+Use MeshCore	Brug MeshCore
+Radio-preset	
+Own radio values	Egne radioværdier
+(off)	(fra)
+Allow send	Må sende
+Share position	Del position
+Telemetry replies	Telemetri-svar
+Pos. in telem.	Position i telem.
+Env. in telem.	Miljø i telem.
+Telem. contacts	Telem.-kontakter
+(click to choose)	(klik for at vælge)
+Local advert, min	Lokal advert, min
+Flood advert, h	Flood-advert, t
+Send local advert	Send lokal advert
+(click: send now)	(klik: send nu)
+Send flood advert	Send flood-advert
+TX power, dBm	Sendeeffekt, dBm
+Use Meshtastic	Brug Meshtastic
+Region	
+Preset	
+Primary channel	Primær kanal
+(preset name)	(presetnavn)
+Frequency slot	Frekvens-slot
+auto	
+Position, min	
+never	aldrig
+NodeInfo, h	NodeInfo, t
+only at start	kun ved start
+Forward	Videresend
+Telemetry, min	Telemetri, min
+Channel for data	Kanal for data
+(primary)	(primær)
+Count per channel	Antal pr. kanal
+Count per DM	Antal pr. DM
+Days per channel	Dage pr. kanal
+Days per DM	Dage pr. DM
+Test message text	Testbesked tekst
+(default text)	(standardtekst)
+Test message, min	Testbesked, min
+Clear open chat	Ryd åben chat
+(click twice)	(klik 2 gange)
+Clear chan. chats	Ryd kanal-chats
+SOS interval, min	SOS-interval, min
+Brightness	Lysstyrke
+Off after, sec	Sluk efter, sek
+Off on USB too	Sluk også på USB
+Touch swap X/Y	Touch byt X/Y
+Touch flip X	Touch vend X
+Touch flip Y	Touch vend Y
+Keyboard light	Tastaturlysstyrke
+Kbd light, sec	Tastaturlys, sek
+Keyboard layouts	Tastaturlayouts
+(da,latin)	
+Get layouts	Hent layouts
+(from GitHub)	(fra GitHub)
+Raw keyboard	Rå tastatur
+Trackball sens.	Trackball følsom
+Trackball flip X	Trackball vend X
+Trackball flip Y	Trackball vend Y
+Ball deadzone	Trackball dødzone
+Click pause, ms	Klik-pause, ms
+WiFi networks	WiFi-netværk
+(click: status/scan)	(klik: status/scan)
+Use WiFi	Brug WiFi
+Time from NTP	Tid fra NTP
+NTP-server	
+(pool.ntp.org)	
+MQTT-status	
+(click to view)	(klik for at se)
+Use MQTT bridge	Brug MQTT-bro
+Broker	
+(none)	(ingen)
+User name	Brugernavn
+(no login)	(intet login)
+(hidden)	(skjult)
+Topic root	Emne-rod
+(dualmesh/<id>)	
+Send from MQTT	Må sende fra MQTT
+Status, min	
+Pos. in status	Position i status
+Bluetooth-status	
+Bluetooth for app	Bluetooth til app
+App	
+Bluetooth PIN	
+GPS-status	
+Use GPS	Brug GPS
+Time from GPS	Tid fra GPS
+GPS power save	GPS-strømspar
+Map sensitivity	Kortfølsomhed
+Track interval, s	Spor-interval, s
+Track distance, m	Spor-afstand, m
+Opencaching site	Opencaching-side
+(opencaching.de)	
+Opencaching key	Opencaching-nøgle
+Fetch radius, km	Hent radius, km
+Fetch caches now	Hent caches nu
+(needs WiFi)	(kræver WiFi)
+Language	Sprog
+Power save (CPU)	Strømspar (CPU)
+(view / clear)	(se / ryd)
+(Reset all)	(Nulstil alt)
+Clear log	Ryd log
+SD as USB drive	SD som USB-drev
+(crash, QR)	(nedbrud, QR)
+(version, license)	(version, licens)
+MeshCore is turned off	MeshCore er slået fra
+Meshtastic is turned off	Meshtastic er slået fra
+No changes to save	Ingen ændringer at gemme
+EU_868	
+The MT region does not exist	MT-regionen findes ikke
+The MT preset does not work in the region	MT-preset virker ikke i regionen
+%lu,%lu,%u,%u	
+MC own radio: Hz,bw,sf,cr	MC egen radio: Hz,bw,sf,cr
+NOT saved (no SD) - radio unchanged	IKKE gemt (intet SD) - radio uændret
+Applies until restart (no SD)	Gælder til genstart (intet SD)
+Saved - restarting the radio...	Gemt - genstarter radioen...
+Changes cancelled	Ændringer annulleret
+No changes	Ingen ændringer
+Not possible	Ikke muligt
+Click again within 4 s to run	Klik igen inden 4 s for at udføre
+(no settings yet)	(ingen indstillinger endnu)
+click again = run	klik igen = udfør
+Click: close the group	Klik: luk gruppen
+Click: open the group	Klik: åbn gruppen
+Changes are not saved	Ændringer er ikke gemt
+Click to change	Klik for at ændre
+Type. Enter/click = done	Skriv. Enter/klik = færdig
+Scroll to change, click = done	Rul for at ændre, klik = færdig
+Click toggles on/off	Klik skifter til/fra
+Click to open	Klik for at åbne
+Click twice: runs immediately	Klik 2 gange: udføres med det samme
+ (restart)	 (genstart)
+# --- src/ui/tracks_ui.h
+Confirm: delete the track	Bekræft: slet sporet
+Delete the track	Slet sporet
+Recording: %s (%d points)	Optager: %s (%d punkter)
+No recording in progress	Ingen optagelse i gang
+Shown: %s	Vises: %s
+No saved tracks yet.	Ingen gemte spor endnu.
+shown	vises
+Files: /dualmesh/tracks/ (csv and gpx)	Filerne: /dualmesh/tracks/ (csv og gpx)
+Click: show or delete   Backspace: back	Klik: vis eller slet   Backspace: tilbage
+%.2s-%.2s-%.4s %.2s:%.2s	
+# --- src/ui/wifi_ui.cpp
+Connected to %.40s	Forbundet til %.40s
+IP %s   signal %d dBm	
+Connecting to %.40s ...	Forbinder til %.40s ...
+Error: %.50s	Fejl: %.50s
+WiFi: %s	
+Scanning ...	Scanner ...
+Time: unknown (waiting for NTP, GPS or mesh)	Tid: ukendt (venter på NTP, GPS eller mesh)
+Time: %s from %s%s	Tid: %s fra %s%s
+   NTP ok	
+Scan for networks	Scan efter netværk
+scanning ...	scanner ...
+Connect to hidden network ...	Forbind til skjult netværk ...
+saved	gemt  
+locked	låst
+open	åben
+saved  %s	gemt  %s
+hidden	skjult
+not seen	ikke set
+Turn WiFi on to scan	Slå WiFi til for at scanne
+Click again to disconnect	Klik igen for at afbryde forbindelsen
+Backspace again to forget the network	Backspace igen for at glemme netværket
+Name (SSID) of the hidden network:	Navn (SSID) på det skjulte netværk:
+Password for %.40s:	Kode til %.40s:
+ = connected   yellow = saved	 = forbundet   gul = gemt
+Click: choose/connect   Backspace: forget or back	Klik: vælg/forbind   Backspace: glem eller tilbage
+WiFi turned on	WiFi slået til
+WiFi turned off	WiFi slået fra
+Disconnected	Afbrudt
+Connecting to %.28s	Forbinder til %.28s
+Forgotten: %.32s	Glemt: %.32s
+# --- src/main.cpp
+Test message from DualMesh firmware, is anyone receiving?	Test afsendelse fra DualMesh firmware, er der hul igennem?
+custom %.3f MHz SF%u	egen %.3f MHz SF%u
+EU/UK (Narrow)	
+REQ	
+RESPONSE	
+TXT_MSG	
+ACK	
+ADVERT	
+GRP_TXT	
+GRP_DATA	
+ANON_REQ	
+PATH	
+TRACE	
+MULTIPART	
+RAW_CUSTOM	
+TRANSPORT_FLOOD	
+FLOOD	
+DIRECT	
+TRANSPORT_DIRECT	
+%02lu:%02lu:%02lu.%03lu	
+ %s gap %.0f ms at %s,	 %s-hul %.0f ms kl. %s,
+ switch %.1f ms at %s,	 skift %.1f ms kl. %s,
+ SD log %.1f ms at %s	 SD-log %.1f ms kl. %s
+ freq_error=%+ld Hz	 frekvensfejl=%+ld Hz
+cad_peak_%lu_sf%u_bw%lu	
+power connected	strøm tilsluttet
+unknown (e.g. USB port opened)	ukendt (fx USB-porten åbnet)
+software restart	software-genstart
+CRASH (panic)	NEDBRUD (panic)
+WATCHDOG	
+BROWNOUT (low voltage - normal after off/on with the switch)	BROWNOUT (lav spænding - normalt efter sluk/tænd med afbryderen)
+woke from deep sleep	vågnet fra dyb søvn
+reset button	reset-knap
+code %d	kode %d
+net must be mc or mt (and MeshCore must be running)	net skal vaere mc eller mt (og MeshCore skal koere)
+YES	JA
+STORAGE	LAGER
+FORMAT	FORMATER
+monitor	
+calibrating	kalibrerer
+adapting CAD	tilpasser CAD
+stable	stabil
+charging	lader
+battery	batteri
+> wifi.ssid is now %s (set wifi.pwd too)	
+> set wifi.ssid first	
+> wifi.pwd updated	
+(not set)	
+> wifi config cleared	
+> wifi.enabled is now %d	
+> %d	
+> connected	
+> disconnected	
+> (not connected)	
+LilyGo T-Deck Plus (DualMesh)	
+MeshCore-%s	
+DualMesh_%04lx	
+Last known pos %s,%s (%lu min old)	Sidst kendte pos %s,%s (%lu min gammel)
+Pos %s,%s	
+Position unknown (no GPS fix)	Position ukendt (ingen GPS-fix)
+SOS stopped.	SOS er stoppet.
+SOS from %s stopped.	SOS fra %s er stoppet.
+SOS! Need help. %s at %s	SOS! Har brug for hjælp. %s kl %s
+\\aSOS from %s! Need help. %s at %s	
+SOS: waiting for GPS fix (%lu:%02lu)	SOS: venter på GPS-fix (%lu:%02lu)
+SOS ACTIVE: %lu rounds, next in %ld:%02ld	SOS AKTIV: %lu runder, næste om %ld:%02ld
+SPI ERROR	SPI-FEJL
+Up %lu:%02lu:%02lu   %s   %.2f V %s	Oppe %lu:%02lu:%02lu   %s   %.2f V %s
+Radio: %s	
+ERROR at start	FEJL ved start
+not responding	svarer ikke
+starting ...	starter ...
+Radio %s   sync %s   switch %lu us   %d dBm	Radio %s   sync %s   skift %lu us   %d dBm
+ERROR	FEJL
+OK	
+SOS: waiting for GPS fix, then sending	SOS: venter på GPS-fix, sender derefter
+SOS ACTIVE: hold trackball 5 s to stop	SOS AKTIV: hold trackball 5 s for stop
+running	kører
+Scheduler	
+not connected	ikke forbundet
+%u satellites	%u satellitter
+searching	søger
+%s: turned off (Settings)	%s: slået fra (Indst.)
+Radio	
+%.3f MHz, BW %.1f, SF%u, CR4/%u	
+Activity	Aktivitet
+CAD %lu, packets %lu, noise %.1f%%	CAD %lu, pakker %lu, støj %.1f%%
+%lu min	
+Last heard	Sidst hørt
+%d dBm, %.1f dB, %s ago	%d dBm, %.1f dB, for %s
+no packets yet	ingen pakker endnu
+Node and sending	Node og afsendelse
+MeshCore-node	
+Contacts / messages	Kontakter / beskeder
+%d / channel %lu, DM %lu	%d / kanal %lu, DM %lu
+Sent / watchdog	Sendt / watchdog
+%lu / %lu%s	
+ (test message on)	 (testbesked til)
+Largest gap MT/MC	Største hul MT/MC
+%.0f / %.0f ms	
+LONG_FAST	
+LongFast	
+Test: at least %lu min (10%% airtime)	Test: mindst %lu min (10%% airtime)
+Flood advert: off or at least 3 h	Flood-advert: fra eller mindst 3 t
+MeshCore is not running	MeshCore kører ikke
+"Allow send" is off (MeshCore)	"Må sende" er fra (MeshCore)
+Advert could not be sent	Advert kunne ikke sendes
+%s advert sent (%s position)	%s advert sendt (%s position)
+Flood	Flood-
+Local	Lokal
+with	med
+without	uden
+No open chat	Ingen åben chat
+Cleared: %.30s	Ryddet: %.30s
+All channel chats cleared (%d files)	Alle kanal-chats ryddet (%d filer)
+!%08lx	
+Needs WiFi (Settings > WiFi)	Kræver WiFi (Indst. > WiFi)
+No SD card	Intet SD-kort
+the menu	menuen
+Fetching caches from Opencaching ...	Henter caches fra Opencaching ...
+No SD card: no log to clear	Intet SD-kort: ingen log at rydde
+Log cleared: %d files deleted	Log ryddet: %d filer slettet
+Unknown action	Ukendt handling
+\\r\n	
+; DualMesh Bluetooth (SECRET)\n	; DualMesh Bluetooth (HEMMELIG)\n
+pin=%s\n	
+; DualMesh MQTT (SECRET)\n	; DualMesh MQTT (HEMMELIG)\n
+pass=%s\n	
+"name":"%s","batt_v":%.2f,"usb":%s,"gps_fix":%s,"meshcore":%s,"meshtastic":%s	
+true	
+false	
+,"lat":%.5f,"lon":%.5f	
+MeshCore: sending is off	MeshCore: Må sende er fra
+could not be queued	kunne ikke sættes i kø
+unknown MeshCore channel	ukendt MeshCore-kanal
+unknown MeshCore contact	ukendt MeshCore-kontakt
+unknown Meshtastic node	ukendt Meshtastic-node
+the node's key is not known yet (NodeInfo requested)	nodens noegle kendes ikke endnu (har bedt om NodeInfo)
+could not be queued (or sending is off)	kunne ikke sættes i kø (eller Må sende er fra)
+unknown Meshtastic channel	ukendt Meshtastic-kanal
+deleted	slettet
+timezone	
+CET-1CEST,M3.5.0,M10.5.0/3	
+chip-id	
+TZ	
+radio	
+found (GT911)	fundet (GT911)
+NOT found	IKKE fundet
+none	ingen
+DMtest	
+DualMesh test-wp	
+test from the monitor	test fra monitoren
+%skeyboards/index.txt	
+wrong-password	forkert-kode
+DualMesh	
+# --- src/net/wifi_mgr.cpp
+; DualMesh WiFi networks (SECRET): ssid<TAB>password<TAB>hidden\n	; DualMesh WiFi-netvaerk (HEMMELIG): ssid<TAB>kode<TAB>skjult\n
+%s\t%s\t%d\n	
+Wrong password (authentication failed)	Forkert kode (godkendelse fejlede)
+The network was not found	Netværket blev ikke fundet
+The router refused association	Routeren afviste tilknytning
+The connection failed	Forbindelsen mislykkedes
+The router refused (security settings)	Routeren afviste (sikkerhedsindst.)
+Needs 802.1X login (not supported)	Kræver 802.1X-login (ikke understøttet)
+The router is full (too many devices)	Routeren er fuld (for mange enheder)
+No reply from the router	Intet svar fra routeren
+No IP address from the router (DHCP)	Ingen IP-adresse fra routeren (DHCP)
+No reply (timeout)	Intet svar (tidsgrænse)
+Refused by the router (code %u)	Afvist af routeren (kode %u)
+scan failed	scan fejlede
+no saved network nearby	intet gemt netvaerk i naerheden
+could not connect	kunne ikke forbinde
+scan could not start	scan kunne ikke starte
+turned off	slået fra
+connecting	forbinder
+connected	forbundet
+# --- src/storage/profile_io.cpp
+Cannot open the file	Kan ikke åbne filen
+DMX1	
+DMX2	
+Not a DualMesh profile	Ikke en DualMesh-profil
+The profile is damaged	Profilen er beskadiget
+Some files could not be written	Nogle filer kunne ikke skrives
+The password must have at least 6 characters	Adgangskoden skal have mindst 6 tegn
+Not enough memory	Ikke nok hukommelse
+DUALMESH-PROFIL 1\nnavn=%s\nkortnavn=%s\n	
+The profile is too large	Profilen er for stor
+%s/%s%s.dmp	
+Cannot write the file	Kan ikke skrive filen
+# --- src/storage/sd_crypt.cpp
+DualMesh-SD-efuse-v1	
+DualMesh-SD-chip-v1	
+DualMesh-test	
+DualMesh-check	
+; DualMesh SD encryption (passphrase mode): salt and check value, NO key\nsalt=%s\ncheck=%s\nkdf=%d\n	; DualMesh SD-kryptering (kode-tilstand): salt og kontroltal, INGEN noegle\nsalt=%s\ncheck=%s\nkdf=%d\n
+DMC1	
+%s, LOCKED	%s, LÅST
+passphrase	
+efuse	
+chip-ID	
+kode	
+Unlock first	Lås op først
+Cannot read %s	Kan ikke læse %s
+No eFuse key	Ingen eFuse-nøgle
+The password must have at least 4 characters	Koden skal have mindst 4 tegn
+Cannot write crypto.txt	Kan ikke skrive crypto.txt
+Cannot write %s	Kan ikke skrive %s
+# --- src/storage/nvs_tool.cpp
+other fw	anden fw
+launcher	
+# --- src/storage/usb_disk.cpp
+T-Deck SD card	T-Deck SD-kort
+DualMesh SD card	DualMesh SD-kort
+SD card as USB drive	SD-kort som USB-drev
+The card (%lu MB) shows up as a drive on the PC. Radio and networks are off meanwhile.	Kortet (%lu MB) vises som et drev på PC'en. Radio og net er slukket imens.
+The SD card does not respond. Click the trackball to restart.	SD-kortet svarer ikke. Klik på trackballen for at genstarte.
+Finish: eject the drive on the PC, and the T-Deck restarts by itself. Or click the trackball (eject first, or files may be lost).	Afslut: skub drevet ud på PC'en, så genstarter T-Deck'en selv. Eller klik på trackballen (skub ud først, ellers kan filer gå tabt).
+Read %lu KB, written %lu KB	Læst %lu KB, skrevet %lu KB
+, ERROR reading/writing	, FEJL ved læsning/skrivning
+# --- src/map/caches.cpp
+%s=	
+Traditional	Traditionel
+Multi	
+Unknown	
+Mystery	
+Quiz	
+Letterbox	
+Wherigo	
+Event	
+CITO	
+Earth	
+Virtual	Virtuel
+Webcam	
+Micro	
+Nano	
+Small	
+Regular	
+Medium	
+Large	
+Very large	
+None	
+No container	
+Other	Anden
+NE	NØ
+SE	SØ
+SW	SV
+NW	NV
+EarthCache	
+unknown	ukendt
+micro	mikro
+small	lille
+regular	mellem
+large	stor
+other	anden
+lat	
+lon	
+%15[^\t]\t%lu\t%c	
+%s\t%lu\t%c\t\n	
+%Y-%m-%dT%H:%MZ	
+%s,%s,%s,""\\r\n	
+Found it	
+Didn't find it	
+# --- src/net/okapi.cpp
+&amp;	
+&lt;	
+&gt;	
+&quot;	
+Cannot write to SD	Kan ikke skrive på SD
+<?xml version="1.0" encoding="utf-8"?>\n<gpx version="1.0" creator="DualMesh (Opencaching OKAPI)">\n	
+<wpt lat="%.*s" lon="%s"><name>	
+</name><sym>Geocache</sym><groundspeak:cache><groundspeak:name>	
+</groundspeak:name><groundspeak:type>	
+</groundspeak:type><groundspeak:container>	
+</groundspeak:container><groundspeak:difficulty>%s</groundspeak:difficulty><groundspeak:terrain>%s</groundspeak:terrain><groundspeak:encoded_hints>	
+</groundspeak:encoded_hints></groundspeak:cache></wpt>\n	
+</gpx>\n	
+No connection to Opencaching	Ingen forbindelse til Opencaching
+%d caches fetched from Opencaching	%d caches hentet fra Opencaching
+Error from Opencaching (HTTP %d)	Fejl fra Opencaching (HTTP %d)
+Missing Opencaching key (Settings > Map)	Mangler Opencaching-nøgle (Indst. > Kort)
+WiFi is not connected	WiFi er ikke forbundet
+{"center":"%.6f|%.6f","radius":"%d","limit":"500"}	
+{"fields":"code|name|location|type|size2|difficulty|terrain|hint2"}	
+okapi	
+# --- src/hal/gps.cpp
+asleep (power save)	dvale (strømspar)
+no data from the module	ingen data fra modulet
+searching for satellites	søger satellitter
+fix	
+# --- src/net/dl.cpp
+DualMesh/	
+bytes=%llu-	
+Range	
+No connection	Ingen forbindelse
+Not found (HTTP 404)	Findes ikke (HTTP 404)
+Error from the server (HTTP %d)	Fejl fra serveren (HTTP %d)
+Not enough space on SD (%lu MB free, %lu MB needed)	For lidt plads på SD (%lu MB fri, %lu MB mangler)
+Cannot write to the SD card	Kan ikke skrive på SD-kortet
+The file is too large	Filen er for stor
+No free app partition for the update	Ingen ledig app-partition til opdateringen
+Wrong size (%lu instead of %lu)	Forkert størrelse (%lu i stedet for %lu)
+OTA could not start (%s)	OTA kunne ikke starte (%s)
+Error writing to flash	Fejl ved skrivning til flash
+Write error	Fejl ved skrivning
+Cancelled (can be resumed)	Afbrudt (kan genoptages)
+Connection lost (can be resumed)	Forbindelsen røg (kan genoptages)
+Connection lost	Forbindelsen røg
+Checksum mismatch: the file is deleted	Kontrolsummen passer ikke: filen er slettet
+Could not rename the file	Kunne ikke omdøbe filen
+Downloaded (%lu KB)	Hentet (%lu KB)
+Downloaded	Hentet
+Checksum mismatch: the update is not installed	Kontrolsummen passer ikke: opdateringen er ikke installeret
+The firmware is invalid (%s)	Firmwaren er ugyldig (%s)
+Could not select the new firmware (%s)	Kunne ikke vælge den nye firmware (%s)
+The firmware is installed; restarting	Firmwaren er installeret; genstarter
+Not enough memory right now; try again	For lidt hukommelse lige nu; prøv igen
+dl	
+Invalid version.txt (size/SHA-256)	Ugyldig version.txt (størrelse/SHA-256)
+%d:	

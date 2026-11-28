@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – brugerfladens sprog (indstillingen "language" under Skærm). Dansk er kildesproget;
-// de andre sprog er indbygget (lang/*.txt -> src/ui/lang_builtin.h, tools/gen_lang.py) eller lagt
-// på SD-kortet som /dualmesh/lang/<id>.txt (samme format; går forud for et indbygget af samme id).
+// DualMesh – the user interface language (the "language" setting under System). English is the
+// source language; the other languages are built in (lang/*.txt -> src/ui/lang_builtin.h,
+// tools/gen_lang.py) or put on the SD card as /dualmesh/lang/<id>.txt (same format; takes
+// precedence over a built-in one with the same id).
 #pragma once
 
 namespace dm {
 namespace lang {
 
-void begin(bool sd_mounted);     // finder sprogene (indbyggede + SD)
-int count();                     // 0 = Dansk
-const char* nameAt(int i);       // visningsnavn ("Dansk", "English", ...)
-// Vælger sproget ud fra navn eller id (tom/ukendt = dansk). Gælder for al tegning herefter.
+void begin(bool sd_mounted);     // finds the languages (built-in + SD)
+int count();                     // 0 = English
+const char* nameAt(int i);       // display name ("English", "Dansk", ...)
+// Selects the language by name or id (empty/unknown = English). Applies to all drawing from now on.
 void apply(const char* name_or_id);
-// Er sproget bygget ind i firmwaren (dansk eller lang/<id>.txt ved bygning)?
+// Is the language built into the firmware (English or lang/<id>.txt at build time)?
 bool hasBuiltin(const char* id);
 
 }  // namespace lang

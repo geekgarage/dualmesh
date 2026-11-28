@@ -93,14 +93,14 @@ char* alloc(size_t n) { return static_cast<char*>(heap_caps_calloc(1, n, MALLOC_
 char* decryptFile(const char* path, const char* password, size_t* out_n, char* err, size_t en) {
   FILE* f = fopen(path, "rb");
   if (!f) {
-    snprintf(err, en, "Kan ikke åbne filen");
+    snprintf(err, en, "Cannot open the file");
     return nullptr;
   }
   char* raw = alloc(kMax + 64);
   const size_t n = raw ? fread(raw, 1, kMax + 64, f) : 0;
   fclose(f);
   if (!raw || n < 4 + 16 + 12 + 16 || (memcmp(raw, "DMX1", 4) != 0 && memcmp(raw, "DMX2", 4) != 0)) {
-    snprintf(err, en, "Ikke en DualMesh-profil");
+    snprintf(err, en, "Not a DualMesh profile");
     heap_caps_free(raw);
     return nullptr;
   }
@@ -119,7 +119,7 @@ char* decryptFile(const char* path, const char* password, size_t* out_n, char* e
   wipe(key, sizeof(key));
   heap_caps_free(raw);
   if (!ok || strncmp(plain, "DUALMESH-PROFIL 1\n", 18) != 0) {
-    snprintf(err, en, "Forkert adgangskode");
+    snprintf(err, en, "Wrong password");
     wipe(plain, clen);
     heap_caps_free(plain);
     return nullptr;
@@ -147,7 +147,7 @@ bool parse(char* p, size_t n, Info& info, bool write, char* err, size_t en) {
       char rel[48];
       unsigned long len = 0;
       if (sscanf(line + 8, "%47s %lu", rel, &len) != 2 || nl + 1 + len > end) {
-        snprintf(err, en, "Profilen er beskadiget");
+        snprintf(err, en, "The profile is damaged");
         return false;
       }
       const char* data = nl + 1;
@@ -170,20 +170,20 @@ bool parse(char* p, size_t n, Info& info, bool write, char* err, size_t en) {
     }
     line = nl + 1;
   }
-  if (!all_ok) snprintf(err, en, "Nogle filer kunne ikke skrives");
+  if (!all_ok) snprintf(err, en, "Some files could not be written");
   return all_ok;
 }
 }  // namespace
 
 bool exportTo(SdStore* store, const char* password, char* out_path, size_t n, char* err, size_t en) {
   if (!password || strlen(password) < 6) {
-    snprintf(err, en, "Adgangskoden skal have mindst 6 tegn");
+    snprintf(err, en, "The password must have at least 6 characters");
     return false;
   }
   char* plain = alloc(kMax);
   char* part = alloc(kMax);
   if (!plain || !part) {
-    snprintf(err, en, "Ikke nok hukommelse");
+    snprintf(err, en, "Not enough memory");
     heap_caps_free(plain);
     heap_caps_free(part);
     return false;
@@ -211,7 +211,7 @@ bool exportTo(SdStore* store, const char* password, char* out_path, size_t n, ch
   wipe(part, kMax);
   heap_caps_free(part);
   if (!fits) {
-    snprintf(err, en, "Profilen er for stor");
+    snprintf(err, en, "The profile is too large");
     wipe(plain, kMax);
     heap_caps_free(plain);
     return false;
@@ -257,7 +257,7 @@ bool exportTo(SdStore* store, const char* password, char* out_path, size_t n, ch
     fclose(f);
   }
   heap_caps_free(ct);
-  if (!ok) snprintf(err, en, "Kan ikke skrive filen");
+  if (!ok) snprintf(err, en, "Cannot write the file");
   else DLOG.printf("[PROFIL] eksporteret til %s (%u byte)\n", out_path, unsigned(len));
   return ok;
 }

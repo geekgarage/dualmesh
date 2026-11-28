@@ -145,14 +145,14 @@ void task(void*) {
   }
 
   if (!buf || !c) {
-    snprintf(msg, sizeof(msg), "Ikke nok hukommelse");
+    snprintf(msg, sizeof(msg), "Not enough memory");
   } else if (err != ESP_OK) {
-    snprintf(msg, sizeof(msg), "Ingen forbindelse");
+    snprintf(msg, sizeof(msg), "No connection");
     DLOG.printf("[HENT] forbindelse fejlede: %s\n", esp_err_to_name(err));
   } else if (status == 416 && offset && g_expect && offset == g_expect) {
     ok = true;  // .part var allerede hentet helt
   } else if (status != 200 && status != 206) {
-    snprintf(msg, sizeof(msg), status == 404 ? "Findes ikke (HTTP 404)" : "Fejl fra serveren (HTTP %d)", status);
+    snprintf(msg, sizeof(msg), status == 404 ? "Not found (HTTP 404)" : "Error from the server (HTTP %d)", status);
   } else {
     if (status == 200 && offset) offset = 0;  // serveren genoptager ikke: forfra
     g_done = offset;
@@ -162,11 +162,11 @@ void task(void*) {
       const uint64_t need = g_total > offset ? g_total - offset : 0;
       const uint64_t fri = sdFree();
       if (need && fri && fri < need + 1024 * 1024) {
-        snprintf(msg, sizeof(msg), "For lidt plads på SD (%lu MB fri, %lu MB mangler)",
+        snprintf(msg, sizeof(msg), "Not enough space on SD (%lu MB free, %lu MB needed)",
                  (unsigned long)(fri >> 20), (unsigned long)(need >> 20));
         setup = false;
       } else if (!(f = fopen(part_path, offset ? "ab" : "wb"))) {
-        snprintf(msg, sizeof(msg), "Kan ikke skrive på SD-kortet");
+        snprintf(msg, sizeof(msg), "Cannot write to the SD card");
         setup = false;
       } else if (g_file_sha) {
         mbedtls_sha256_init(&sha);
@@ -177,20 +177,20 @@ void task(void*) {
       if (!g_text) g_text = static_cast<char*>(heap_caps_malloc(kTextMax, MALLOC_CAP_SPIRAM));
       g_text_len = 0;
       if (!g_text || g_total >= kTextMax) {
-        snprintf(msg, sizeof(msg), "Filen er for stor");
+        snprintf(msg, sizeof(msg), "The file is too large");
         setup = false;
       }
     } else {  // OTA
       part = esp_ota_get_next_update_partition(nullptr);
       if (!part || part == esp_ota_get_running_partition() || g_ota_size > part->size) {
-        snprintf(msg, sizeof(msg), "Ingen ledig app-partition til opdateringen");
+        snprintf(msg, sizeof(msg), "No free app partition for the update");
         setup = false;
       } else if (g_total && g_total != g_ota_size) {
-        snprintf(msg, sizeof(msg), "Forkert størrelse (%lu i stedet for %lu)", (unsigned long)g_total,
+        snprintf(msg, sizeof(msg), "Wrong size (%lu instead of %lu)", (unsigned long)g_total,
                  (unsigned long)g_ota_size);
         setup = false;
       } else if ((err = esp_ota_begin(part, OTA_WITH_SEQUENTIAL_WRITES, &oh)) != ESP_OK) {
-        snprintf(msg, sizeof(msg), "OTA kunne ikke starte (%s)", esp_err_to_name(err));
+        snprintf(msg, sizeof(msg), "OTA could not start (%s)", esp_err_to_name(err));
         setup = false;
       } else {
         mbedtls_sha256_init(&sha);
@@ -236,7 +236,7 @@ void task(void*) {
         if (wrote) mbedtls_sha256_update_ret(&sha, buf, size_t(r));
       }
       if (!wrote) {
-        snprintf(msg, sizeof(msg), g_sink == Sink::Ota ? "Fejl ved skrivning til flash" : "Fejl ved skrivning");
+        snprintf(msg, sizeof(msg), g_sink == Sink::Ota ? "Error writing to flash" : "Write error");
         setup = false;
         break;
       }
@@ -253,10 +253,10 @@ void task(void*) {
 
     if (setup) {
       if (g_cancel) {
-        snprintf(msg, sizeof(msg), g_sink == Sink::File && g_resume ? "Afbrudt (kan genoptages)" : "Afbrudt");
+        snprintf(msg, sizeof(msg), g_sink == Sink::File && g_resume ? "Cancelled (can be resumed)" : "Disconnected");
       } else if (io_err || (g_total && g_done != g_total)) {
-        snprintf(msg, sizeof(msg), g_sink == Sink::File && g_resume ? "Forbindelsen røg (kan genoptages)"
-                                                                     : "Forbindelsen røg");
+        snprintf(msg, sizeof(msg), g_sink == Sink::File && g_resume ? "Connection lost (can be resumed)"
+                                                                     : "Connection lost");
       } else {
         ok = true;
       }
@@ -271,7 +271,7 @@ void task(void*) {
       mbedtls_sha256_finish_ret(&sha, got);
       if (std::memcmp(got, g_sha, 32) != 0) {
         ok = false;
-        snprintf(msg, sizeof(msg), "Kontrolsummen passer ikke: filen er slettet");
+        snprintf(msg, sizeof(msg), "Checksum mismatch: the file is deleted");
       }
     }
     if (!ok && !g_resume) remove(part_path);
@@ -280,32 +280,32 @@ void task(void*) {
     remove(g_path);
     if (rename(part_path, g_path) != 0) {
       ok = false;
-      snprintf(msg, sizeof(msg), "Kunne ikke omdøbe filen");
+      snprintf(msg, sizeof(msg), "Could not rename the file");
     } else {
-      snprintf(msg, sizeof(msg), "Hentet (%lu KB)", (unsigned long)((g_done + 1023) / 1024));
+      snprintf(msg, sizeof(msg), "Downloaded (%lu KB)", (unsigned long)((g_done + 1023) / 1024));
     }
   }
   if (g_sink == Sink::Mem) {
     if (g_text) g_text[ok ? g_text_len : 0] = 0;
-    if (ok) snprintf(msg, sizeof(msg), "Hentet");
+    if (ok) snprintf(msg, sizeof(msg), "Downloaded");
   }
   if (g_sink == Sink::Ota && oh) {
     uint8_t got[32];
     if (sha_on) mbedtls_sha256_finish_ret(&sha, got);
     if (ok && (g_done != g_ota_size || std::memcmp(got, g_sha, 32) != 0)) {
       ok = false;
-      snprintf(msg, sizeof(msg), "Kontrolsummen passer ikke: opdateringen er ikke installeret");
+      snprintf(msg, sizeof(msg), "Checksum mismatch: the update is not installed");
     }
     if (!ok) {
       esp_ota_abort(oh);
     } else if ((err = esp_ota_end(oh)) != ESP_OK) {  // tjekker også billedets eget format
       ok = false;
-      snprintf(msg, sizeof(msg), "Firmwaren er ugyldig (%s)", esp_err_to_name(err));
+      snprintf(msg, sizeof(msg), "The firmware is invalid (%s)", esp_err_to_name(err));
     } else if ((err = esp_ota_set_boot_partition(part)) != ESP_OK) {
       ok = false;
-      snprintf(msg, sizeof(msg), "Kunne ikke vælge den nye firmware (%s)", esp_err_to_name(err));
+      snprintf(msg, sizeof(msg), "Could not select the new firmware (%s)", esp_err_to_name(err));
     } else {
-      snprintf(msg, sizeof(msg), "Firmwaren er installeret; genstarter");
+      snprintf(msg, sizeof(msg), "The firmware is installed; restarting");
     }
   }
   if (sha_on) mbedtls_sha256_free(&sha);
@@ -324,7 +324,7 @@ void task(void*) {
 bool launch(Sink s, const char* url) {
   if (g_state == State::Busy) return false;
   if (WiFi.status() != WL_CONNECTED) {
-    finish(State::Failed, "WiFi er ikke forbundet");
+    finish(State::Failed, "WiFi is not connected");
     return false;
   }
   g_sink = s;
@@ -337,14 +337,14 @@ bool launch(Sink s, const char* url) {
   const size_t fri = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
   if (fri < 24 * 1024) {
     DLOG.printf("[HENT] for lidt intern RAM (%u KB fri)\n", unsigned(fri / 1024));
-    finish(State::Failed, "For lidt hukommelse lige nu; prøv igen");
+    finish(State::Failed, "Not enough memory right now; try again");
     return false;
   }
   mbedtls_platform_set_calloc_free(tlsCalloc, tlsFree);
   g_state = State::Busy;
   DLOG.printf("[HENT] %s\n", url);
   if (xTaskCreatePinnedToCore(task, "dl", 10240, nullptr, 2, nullptr, 0) != pdPASS) {
-    finish(State::Failed, "Kunne ikke starte hentningen");
+    finish(State::Failed, "Could not start the fetch");
     return false;
   }
   return true;
@@ -365,7 +365,7 @@ bool startFile(const char* url, const char* path, bool resume, uint64_t expect, 
   g_file_sha = false;
   if (sha256_hex && !resume) {
     if (!hexToBytes(sha256_hex, g_sha, 32)) {
-      finish(State::Failed, "Ugyldig version.txt (størrelse/SHA-256)");
+      finish(State::Failed, "Invalid version.txt (size/SHA-256)");
       return false;
     }
     g_file_sha = true;
@@ -376,7 +376,7 @@ bool startFile(const char* url, const char* path, bool resume, uint64_t expect, 
 bool startOta(const char* url, uint32_t size, const char* sha256_hex) {
   if (g_state == State::Busy) return false;
   if (!hexToBytes(sha256_hex, g_sha, 32) || !size) {
-    finish(State::Failed, "Ugyldig version.txt (størrelse/SHA-256)");
+    finish(State::Failed, "Invalid version.txt (size/SHA-256)");
     return false;
   }
   g_ota_size = size;

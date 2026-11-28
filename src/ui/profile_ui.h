@@ -26,7 +26,7 @@ class ProfileUi : public Panel {
   }
   void openExport() { import_ = false; }
   void openImport() { import_ = true; }
-  const char* title() const override { return import_ ? "Importér profil" : "Eksportér profil"; }
+  const char* title() const override { return import_ ? "Import profile" : "Export profile"; }
   void onOpen() override;
   void view(PanelView& v, int rows) override;
   void tapRow(int i) override;

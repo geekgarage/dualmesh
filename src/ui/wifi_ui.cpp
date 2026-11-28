@@ -71,28 +71,28 @@ void WifiUi::view(PanelView& v, int rows) {
   const WS st = wifi_->state();
   char ip[20];
   if (st == WS::Connected) {
-    snprintf(v.status, sizeof(v.status), "Forbundet til %.40s", wifi_->ssid());
+    snprintf(v.status, sizeof(v.status), "Connected to %.40s", wifi_->ssid());
     v.status_fg = color::Green;
     wifi_->ipText(ip, sizeof(ip));
     snprintf(v.status2, sizeof(v.status2), "IP %s   signal %d dBm", ip, wifi_->rssi());
   } else if (st == WS::Connecting) {
-    snprintf(v.status, sizeof(v.status), "Forbinder til %.40s ...", wifi_->ssid());
+    snprintf(v.status, sizeof(v.status), "Connecting to %.40s ...", wifi_->ssid());
     v.status_fg = color::Yellow;
   } else if (st == WS::Failed && wifi_->lastError()[0]) {
-    snprintf(v.status, sizeof(v.status), "Fejl: %.50s", wifi_->ssid());
+    snprintf(v.status, sizeof(v.status), "Error: %.50s", wifi_->ssid());
     v.status_fg = color::Red;
     snprintf(v.status2, sizeof(v.status2), "%.60s", wifi_->lastError());
   } else {
     snprintf(v.status, sizeof(v.status), "WiFi: %s", wifi_->stateText());
     v.status_fg = st == WS::Off ? color::Gray : color::White;
-    if (wifi_->scanning()) snprintf(v.status2, sizeof(v.status2), "Scanner ...");
+    if (wifi_->scanning()) snprintf(v.status2, sizeof(v.status2), "Scanning ...");
   }
   char hm[8];
   wallclock::formatHm(wallclock::now(), hm, sizeof(hm));
   if (!wallclock::valid())
-    snprintf(v.status3, sizeof(v.status3), "Tid: ukendt (venter på NTP, GPS eller mesh)");
+    snprintf(v.status3, sizeof(v.status3), "Time: unknown (waiting for NTP, GPS or mesh)");
   else
-    snprintf(v.status3, sizeof(v.status3), "Tid: %s fra %s%s", hm, wallclock::sourceName(wallclock::source()),
+    snprintf(v.status3, sizeof(v.status3), "Time: %s from %s%s", hm, wallclock::sourceName(wallclock::source()),
              wifi_->lastNtpMs() ? "   NTP ok" : "");
 
   static Item items[kMaxItems];
@@ -114,29 +114,29 @@ void WifiUi::view(PanelView& v, int rows) {
     switch (it.type) {
       case Toggle:
         snprintf(w.label, sizeof(w.label), "WiFi");
-        snprintf(w.value, sizeof(w.value), "%s", wifi_->enabled() ? "TIL" : "FRA");
+        snprintf(w.value, sizeof(w.value), "%s", wifi_->enabled() ? "ON" : "OFF");
         w.vfg = wifi_->enabled() ? color::Green : color::Gray;
         break;
       case Scan:
-        snprintf(w.label, sizeof(w.label), "Scan efter netværk");
-        snprintf(w.value, sizeof(w.value), "%s", wifi_->scanning() ? "scanner ..." : "");
+        snprintf(w.label, sizeof(w.label), "Scan for networks");
+        snprintf(w.value, sizeof(w.value), "%s", wifi_->scanning() ? "scanning ..." : "");
         break;
       case Hidden:
-        snprintf(w.label, sizeof(w.label), "Forbind til skjult netværk ...");
+        snprintf(w.label, sizeof(w.label), "Connect to hidden network ...");
         break;
       case Seen: {
         const WifiMgr::Net& e = wifi_->net(it.idx);
         const bool cur = st == WS::Connected && std::strcmp(e.ssid, wifi_->ssid()) == 0;
         snprintf(w.label, sizeof(w.label), "%s%.32s", cur ? LV_SYMBOL_OK " " : "", e.ssid);
-        snprintf(w.value, sizeof(w.value), "%s%d dBm  %s", e.known ? "gemt  " : "", int(e.rssi),
-                 e.secure ? "låst" : "åben");
+        snprintf(w.value, sizeof(w.value), "%s%d dBm  %s", e.known ? "saved" : "", int(e.rssi),
+                 e.secure ? "locked" : "open");
         w.fg = cur ? color::Green : (e.known ? color::Yellow : color::White);
         break;
       }
       case KnownOnly: {
         const WifiMgr::Known& kk = wifi_->known(it.idx);
         snprintf(w.label, sizeof(w.label), "%.32s", kk.ssid);
-        snprintf(w.value, sizeof(w.value), "gemt  %s", kk.hidden ? "skjult" : "ikke set");
+        snprintf(w.value, sizeof(w.value), "saved  %s", kk.hidden ? "hidden" : "not seen");
         w.fg = color::Gray;
         break;
       }
@@ -145,7 +145,7 @@ void WifiUi::view(PanelView& v, int rows) {
   if (n == 1) {  // kun "WiFi: FRA"
     PanelRow& w = v.rows[v.nrows++];
     w.kind = PanelRow::Info;
-    snprintf(w.label, sizeof(w.label), "Slå WiFi til for at scanne");
+    snprintf(w.label, sizeof(w.label), "Turn WiFi on to scan");
     w.fg = color::Gray;
   }
 
@@ -154,23 +154,23 @@ void WifiUi::view(PanelView& v, int rows) {
     v.note_fg = color::Green;
   } else if (armed_ >= 0 && millis() - armed_ms_ < 4000) {
     snprintf(v.note, sizeof(v.note), "%s",
-             armed_kind_ == 1 ? "Klik igen for at afbryde forbindelsen" : "Backspace igen for at glemme netværket");
+             armed_kind_ == 1 ? "Click again to disconnect" : "Backspace again to forget the network");
     v.note_fg = color::Yellow;
   } else if (input_ == 1) {
-    snprintf(v.note, sizeof(v.note), "Navn (SSID) på det skjulte netværk:");
+    snprintf(v.note, sizeof(v.note), "Name (SSID) of the hidden network:");
     v.note_fg = color::Yellow;
   } else if (input_ == 2) {
-    snprintf(v.note, sizeof(v.note), "Kode til %.40s:", in_ssid_);
+    snprintf(v.note, sizeof(v.note), "Password for %.40s:", in_ssid_);
     v.note_fg = color::Yellow;
   } else {
-    snprintf(v.note, sizeof(v.note), LV_SYMBOL_OK " = forbundet   gul = gemt");
+    snprintf(v.note, sizeof(v.note), LV_SYMBOL_OK " = connected   yellow = saved");
   }
   if (input_) {
     v.input = true;
     const size_t len = std::strlen(in_buf_);
     snprintf(v.input_text, sizeof(v.input_text), "%s_", len > 60 ? in_buf_ + (len - 60) : in_buf_);
   } else {
-    snprintf(v.hint, sizeof(v.hint), "Klik: vælg/forbind   Backspace: glem eller tilbage");
+    snprintf(v.hint, sizeof(v.hint), "Click: choose/connect   Backspace: forget or back");
   }
   return;
 }
@@ -193,7 +193,7 @@ void WifiUi::activate(const Item& it) {
     case Toggle:
       wifi_->setEnabled(!wifi_->enabled(), true);
       if (wifi_->enabled()) wifi_->startScan();
-      note(wifi_->enabled() ? "WiFi slået til" : "WiFi slået fra");
+      note(wifi_->enabled() ? "WiFi turned on" : "WiFi turned off");
       return;
     case Scan:
       wifi_->startScan();
@@ -212,7 +212,7 @@ void WifiUi::activate(const Item& it) {
         if (armed_ == sel && armed_kind_ == 1 && millis() - armed_ms_ < 4000) {
           armed_ = -1;
           wifi_->disconnect();
-          note("Afbrudt");
+          note("Disconnected");
         } else {
           armed_ = sel;
           armed_kind_ = 1;
@@ -224,10 +224,10 @@ void WifiUi::activate(const Item& it) {
       if (k >= 0) {
         const WifiMgr::Known& kn = wifi_->known(k);
         wifi_->connect(kn.ssid, kn.pass, kn.hidden, false);
-        note("Forbinder til %.28s", ssid);
+        note("Connecting to %.28s", ssid);
       } else if (it.type == Seen && !wifi_->net(it.idx).secure) {
         wifi_->connect(ssid, "", false, true);
-        note("Forbinder til %.28s", ssid);
+        note("Connecting to %.28s", ssid);
       } else {
         snprintf(in_ssid_, sizeof(in_ssid_), "%s", ssid);
         input_ = 2;
@@ -264,7 +264,7 @@ void WifiUi::key(char c) {
         input_ = 2;  // åbent skjult netværk: tom kode + Enter
       } else {
         wifi_->connect(in_ssid_, in_buf_, input_hidden_, true);
-        note("Forbinder til %.28s", in_ssid_);
+        note("Connecting to %.28s", in_ssid_);
         input_ = 0;
         in_buf_[0] = 0;
       }
@@ -297,7 +297,7 @@ void WifiUi::key(char c) {
         if (armed_ == sel_ && armed_kind_ == 2 && millis() - armed_ms_ < 4000) {
           armed_ = -1;
           wifi_->forget(ssid);
-          note("Glemt: %.32s", ssid);
+          note("Forgotten: %.32s", ssid);
         } else {
           armed_ = sel_;
           armed_kind_ = 2;

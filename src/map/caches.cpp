@@ -135,18 +135,18 @@ double geoBearing(double la0, double lo0, double la1, double lo1) {
 }
 
 const char* compass(double d) {
-  static const char* const k[] = {"N", "NØ", "Ø", "SØ", "S", "SV", "V", "NV"};
+  static const char* const k[] = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
   return k[int((d + 22.5) / 45.0) & 7];
 }
 
 const char* Caches::typeName(uint8_t t) {
-  static const char* const k[] = {"Traditionel", "Multi", "Mystery", "Letterbox", "Wherigo",
-                                  "Event", "EarthCache", "Virtuel", "Webcam", "Anden"};
+  static const char* const k[] = {"Traditional", "Multi", "Mystery", "Letterbox", "Wherigo",
+                                  "Event", "EarthCache", "Virtual", "Webcam", "Other"};
   return t < 10 ? k[t] : k[9];
 }
 
 const char* Caches::sizeName(uint8_t s) {
-  static const char* const k[] = {"ukendt", "mikro", "lille", "mellem", "stor", "anden", "ingen"};
+  static const char* const k[] = {"unknown", "micro", "small", "regular", "large", "other", "none"};
   return s < 7 ? k[s] : k[0];
 }
 

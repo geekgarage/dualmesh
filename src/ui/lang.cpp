@@ -21,13 +21,13 @@ constexpr int kMax = 12;
 struct Lang {
   char id[12];
   char name[32];
-  const char* builtin;  // nullptr = fil på SD
+  const char* builtin;  // nullptr = file on the SD card
 };
 Lang g_langs[kMax];
 int g_n = 0;
 i18n::Catalog g_cat;
 
-// "#name: English" fra starten af en sprogtekst.
+// "#name: Dansk" at the start of a language text.
 void nameFrom(const char* text, char* out, size_t n, const char* fallback) {
   snprintf(out, n, "%s", fallback);
   if (std::strncmp(text, "\xEF\xBB\xBF", 3) == 0) text += 3;
@@ -52,10 +52,10 @@ Lang* add(const char* id) {
 
 void begin(bool sd) {
   g_n = 0;
-  Lang& da = g_langs[g_n++];
-  snprintf(da.id, sizeof(da.id), "da");
-  snprintf(da.name, sizeof(da.name), "Dansk");
-  da.builtin = "";
+  Lang& en = g_langs[g_n++];  // the source language: no translation
+  snprintf(en.id, sizeof(en.id), "en");
+  snprintf(en.name, sizeof(en.name), "English");
+  en.builtin = "";
   for (int i = 0; i < lang::kBuiltinCount; ++i) {
     Lang* l = add(lang::kBuiltin[i].id);
     if (!l) break;
@@ -68,12 +68,13 @@ void begin(bool sd) {
   while (struct dirent* e = readdir(d)) {
     const size_t n = std::strlen(e->d_name);
     if (n < 5 || n > 15 || strcasecmp(e->d_name + n - 4, ".txt") != 0) continue;
-    if (!strcasecmp(e->d_name, "installed.txt") || !strcasecmp(e->d_name, "index.txt")) continue;  // "Hent sprog"
+    if (!strcasecmp(e->d_name, "installed.txt") || !strcasecmp(e->d_name, "index.txt")) continue;  // "Get languages"
+    if (!strcasecmp(e->d_name, "en.txt")) continue;  // an old English file (English is now built in)
     char id[12];
     snprintf(id, sizeof(id), "%.*s", int(n - 4), e->d_name);
     Lang* l = add(id);
     if (!l) break;
-    l->builtin = nullptr;  // SD går forud for det indbyggede
+    l->builtin = nullptr;  // the SD card takes precedence over the built-in one
     char path[64], head[64] = "";
     snprintf(path, sizeof(path), "%s/%s", kDir, e->d_name);
     if (FILE* f = fopen(path, "r")) {
@@ -88,13 +89,13 @@ void begin(bool sd) {
 int count() { return g_n ? g_n : 1; }
 
 bool hasBuiltin(const char* id) {
-  if (!strcasecmp(id, "da")) return true;
+  if (!strcasecmp(id, "en")) return true;
   for (int i = 0; i < lang::kBuiltinCount; ++i)
     if (!strcasecmp(lang::kBuiltin[i].id, id)) return true;
   return false;
 }
 
-const char* nameAt(int i) { return (i >= 0 && i < g_n) ? g_langs[i].name : "Dansk"; }
+const char* nameAt(int i) { return (i >= 0 && i < g_n) ? g_langs[i].name : "English"; }
 
 void apply(const char* key) {
   i18n::setActive(nullptr);
@@ -103,7 +104,7 @@ void apply(const char* key) {
   const Lang* l = nullptr;
   for (int i = 0; i < g_n && !l; ++i)
     if (!strcasecmp(g_langs[i].id, key) || !strcasecmp(g_langs[i].name, key)) l = &g_langs[i];
-  if (!l || !std::strcmp(l->id, "da")) return;
+  if (!l || !std::strcmp(l->id, "en")) return;
   int n = 0;
   if (l->builtin) {
     n = g_cat.load(l->builtin, std::strlen(l->builtin));
@@ -121,7 +122,7 @@ void apply(const char* key) {
     }
   }
   if (n > 0) i18n::setActive(&g_cat);
-  DLOG.printf("[UI] sprog %s: %d tekster\n", l->name, n);
+  DLOG.printf("[UI] language %s: %d texts\n", l->name, n);
 }
 
 }  // namespace lang

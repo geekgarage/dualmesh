@@ -42,38 +42,38 @@ class BleUi : public Panel {
     v.clear();
     if (mt_) {  // Meshtastic-appen
       const bool con = mt_->connected();
-      snprintf(v.status, sizeof(v.status), "%s", con ? "Meshtastic-app forbundet" : "Venter på Meshtastic-appen");
+      snprintf(v.status, sizeof(v.status), "%s", con ? "Meshtastic app connected" : "Waiting for the Meshtastic app");
       v.status_fg = con ? color::Green : color::Yellow;
-      v.info("Navn", "%.36s", mt_name_);
+      v.info("Name", "%.36s", mt_name_);
       v.info("PIN", "%06lu", (unsigned long)mt_pin_);
       v.add(PanelRow::Blank, color::Gray, "");
-      v.add(PanelRow::Info, color::Gray, "Parring: vælg enheden i Meshtastic-");
-      v.add(PanelRow::Info, color::Gray, "appen og skriv PIN-koden ovenfor.");
+      v.add(PanelRow::Info, color::Gray, "Pairing: choose the device in the Meshtastic");
+      v.add(PanelRow::Info, color::Gray, "app and enter the PIN above.");
     } else if (!enabled_ || !ble_ || !ble_->started()) {
-      snprintf(v.status, sizeof(v.status), "Bluetooth: slået fra");
+      snprintf(v.status, sizeof(v.status), "Bluetooth: turned off");
       v.status_fg = color::Gray;
       if (wanted_) {  // slået til, men appens net kører ikke
-        v.add(PanelRow::Info, color::Yellow, "Bluetooth til app er slået til, men");
+        v.add(PanelRow::Info, color::Yellow, "Bluetooth for app is turned on, but");
         char t[48];
-        snprintf(t, sizeof(t), "%s er slået fra (eller ikke startet).", app_);
+        snprintf(t, sizeof(t), "%s is turned off (or not started).", app_);
         v.add(PanelRow::Info, color::Yellow, t);
       } else {
-        v.add(PanelRow::Info, color::White, "Slå \"Bluetooth til app\" til under");
-        v.add(PanelRow::Info, color::White, "Bluetooth i Indst., vælg app og Gem.");
-        v.add(PanelRow::Info, color::Gray, "T-Deck'en genstarter derefter.");
+        v.add(PanelRow::Info, color::White, "Turn on \"Bluetooth for app\" under");
+        v.add(PanelRow::Info, color::White, "Bluetooth in Settings, choose app and Save.");
+        v.add(PanelRow::Info, color::Gray, "The T-Deck then restarts.");
       }
     } else {
       const bool con = ble_->connected();
-      snprintf(v.status, sizeof(v.status), "%s", con ? "MeshCore-app forbundet" : "Venter på MeshCore-appen");
+      snprintf(v.status, sizeof(v.status), "%s", con ? "MeshCore app connected" : "Waiting for the MeshCore app");
       v.status_fg = con ? color::Green : color::Yellow;
-      v.info("Navn", "%.36s", ble_->name());
+      v.info("Name", "%.36s", ble_->name());
       v.info("PIN", "%06lu", (unsigned long)ble_->pin());
-      v.info("I kø til appen", "%d beskeder", comp_ ? comp_->queued() : 0);
+      v.info("Queued for the app", "%d messages", comp_ ? comp_->queued() : 0);
       v.add(PanelRow::Blank, color::Gray, "");
-      v.add(PanelRow::Info, color::Gray, "Parring: vælg enheden i MeshCore-");
-      v.add(PanelRow::Info, color::Gray, "appen og skriv PIN-koden ovenfor.");
+      v.add(PanelRow::Info, color::Gray, "Pairing: choose the device in the MeshCore");
+      v.add(PanelRow::Info, color::Gray, "app and enter the PIN above.");
     }
-    snprintf(v.hint, sizeof(v.hint), "Backspace: tilbage");
+    snprintf(v.hint, sizeof(v.hint), "Backspace: back");
     return;
   }
 
