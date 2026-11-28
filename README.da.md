@@ -153,7 +153,7 @@ Kortpakker ligger i egne udgivelser (`kort-N`, oprettet med `--latest=false`) og
   den stoppes igen. Ikke en erstatning for 112.
 - **Indstillinger:** alt i Indst., grupperet pr. ting (WiFi, Bluetooth, GPS, Kort, MeshCore,
   Meshtastic, MQTT, Skærm …). Ændringer gælder efter **Gem**.
-- **Sprog:** engelsk som standard; dansk vælges under Indst. > System > "Sprog / Language".
+- **Sprog:** engelsk som standard; dansk vælges under Settings > System > "Language" (hedder "Sprog" på dansk).
   Flere sprog kan lægges på SD-kortet som `/dualmesh/lang/<id>.txt` (samme format som
   `lang/en.txt`).
 - **Privatliv:** egen position deles aldrig, medmindre det er slået til (pr. net), og

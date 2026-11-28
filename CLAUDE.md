@@ -868,7 +868,7 @@ tegnes: `setText` i `app_ui_lv.cpp` kalder `i18n::tr` (`lib/dualmesh/src/i18n.*`
 Brugerindhold (beskedtekst, afsendernavne) sættes med `lv_label_set_text` og oversættes ikke; logs
 oversættes aldrig. **Nye UI-tekster:** kør `python tools/gen_lang.py` (finder strengene i src/ui m.fl.,
 fletter dem ind i lang/*.txt med tom oversættelse, bygger `src/ui/lang_builtin.h`), oversæt de tomme
-linjer og kør igen; `--check` fejler ved manglende. Indstillingen "Sprog / Language" (`language`,
+linjer og kør igen; `--check` fejler ved manglende. Indstillingen "Sprog" (en: "Language"; `language`,
 System, genstart, **standard English**) vælger sproget (`ui/lang.*`); ekstra sprog som
 `/dualmesh/lang/<id>.txt` på SD. Uoversatte mønstre indlæses som sig selv (så "(følger)" i
 "Zoom … %s" oversættes); engelske etiketter højst 17 tegn, værdier højst ~21 (ellers skæres de).

@@ -159,8 +159,8 @@ created with `--latest=false`) and are listed in `maps/index.txt`.
   networks until it is stopped again. Not a replacement for emergency services (112/911).
 - **Settings:** everything is under Settings, grouped by subject (WiFi, Bluetooth, GPS, Map,
   MeshCore, Meshtastic, MQTT, Screen …). Changes take effect after **Save**.
-- **Language:** English by default; Danish is chosen under Settings > System > "Sprog /
-  Language". More languages can be put on the SD card as `/dualmesh/lang/<id>.txt` (same
+- **Language:** English by default; Danish is chosen under Settings > System > "Language"
+  (shown as "Sprog" in Danish). More languages can be put on the SD card as `/dualmesh/lang/<id>.txt` (same
   format as `lang/en.txt`).
 - **Privacy:** your own position is never shared unless you turn it on (per network), and
   telemetry replies are off by default.

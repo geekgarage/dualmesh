@@ -682,7 +682,7 @@ Henter nye tastaturlayouts fra GitHub over WiFi. Et hentet layout tages i brug m
 >dl_maps	
 Henter kortpakker fra GitHub over WiFi (store filer: brug WiFi, ikke mobildata). En afbrudt hentning genoptages.	Gets map packs from GitHub over WiFi (large files: use WiFi, not mobile data). An interrupted download resumes.
 >dl_lang	
-Henter flere sprog fra GitHub over WiFi. Vælg dem bagefter under Sprog / Language.	Gets more languages from GitHub over WiFi. Choose them afterwards under Sprog / Language.
+Henter flere sprog fra GitHub over WiFi. Vælg dem bagefter under Sprog.	Gets more languages from GitHub over WiFi. Choose them afterwards under Language.
 >ota	
 Finder den nyeste firmware på GitHub og installerer den over WiFi. Med en launcher gemmes den på SD-kortet.	Finds the newest firmware on GitHub and installs it over WiFi. With a launcher it is saved to the SD card.
 Læs tastaturet direkte, så alle taster virker. Slå kun fra ved gammel tastaturfirmware. Kræver genstart.	Read the keyboard directly so all keys work. Only turn off with old keyboard firmware. Needs restart.
@@ -835,7 +835,7 @@ Opencaching-nøgle	Opencaching key
 Hent radius, km	Fetch radius, km
 Hent caches nu	Fetch caches now
 (kræver WiFi)	(needs WiFi)
-Sprog / Language	
+Sprog	Language
 Strømspar (CPU)	Power save (CPU)
 (se / ryd)	(view / clear)
 (Nulstil alt)	(Reset all)

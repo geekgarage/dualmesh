@@ -600,7 +600,7 @@ Sekunder før tastaturlyset slukker efter sidste tryk. Eksempel: 10.	Seconds bef
 Layouts for specialtegn (fx a -> å æ á), adskilt af komma. Eksempel: da,latin.	Layouts for special characters (e.g. a -> å æ á), separated by commas. Example: da,latin.
 Henter nye tastaturlayouts fra GitHub over WiFi. Et hentet layout tages i brug med det samme.	Gets new keyboard layouts from GitHub over WiFi. A downloaded layout is used right away.
 Henter kortpakker fra GitHub over WiFi (store filer: brug WiFi, ikke mobildata). En afbrudt hentning genoptages.	Gets map packs from GitHub over WiFi (large files: use WiFi, not mobile data). An interrupted download resumes.
-Henter flere sprog fra GitHub over WiFi. Vælg dem bagefter under Sprog / Language.	Gets more languages from GitHub over WiFi. Choose them afterwards under Sprog / Language.
+Henter flere sprog fra GitHub over WiFi. Vælg dem bagefter under Sprog.	Gets more languages from GitHub over WiFi. Choose them afterwards under Language.
 Finder den nyeste firmware på GitHub og installerer den over WiFi. Med en launcher gemmes den på SD-kortet.	Finds the newest firmware on GitHub and installs it over WiFi. With a launcher it is saved to the SD card.
 Læs tastaturet direkte, så alle taster virker. Slå kun fra ved gammel tastaturfirmware. Kræver genstart.	Read the keyboard directly so all keys work. Only turn off with old keyboard firmware. Needs restart.
 Hvor følsom trackballen er, 1-10. 10 = et lille ryk flytter, 1 = skal rulles meget. Eksempel: 5.	How sensitive the trackball is, 1-10. 10 = a small nudge moves, 1 = needs a lot of rolling. Example: 5.
@@ -726,6 +726,7 @@ Opencaching-nøgle	Opencaching key
 Hent radius, km	Fetch radius, km
 Hent caches nu	Fetch caches now
 (kræver WiFi)	(needs WiFi)
+Sprog	Language
 Strømspar (CPU)	Power save (CPU)
 (se / ryd)	(view / clear)
 (Nulstil alt)	(Reset all)

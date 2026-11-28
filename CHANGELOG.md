@@ -11,6 +11,10 @@ top. A release is only built when its version has a section here (`tools/release
   keyboard firmware on these units does not support the raw mode DualMesh uses; DualMesh now
   detects this on the first key press and switches to character mode by itself. (#1, #3)
 
+### Changed
+- The language setting is called "Language" (and "Sprog" in Danish) instead of
+  "Sprog / Language"; it follows the chosen language like all other settings.
+
 ## [0.1.6] - 2026-11-24
 
 ### Fixed
