@@ -1018,7 +1018,12 @@ ingen server: brugeren opretter selv issuet med sin egen GitHub-konto (også af 
    IKKE (kontrolleret 22. nov 2026), så pakkerne kun er OSM (ODbL) + Natural Earth (public domain). T-Deck: fanen **Kort** (Kanal | Kontakt | Kort | Indst.),
    `src/map/` (PMTiles-læser, PNG-afkoder til byte-byttet RGB565, ROM-inflate med dekompressoren i
    heap, 20 fliser i PSRAM, én indlæses pr. tegning). Pakker i `/dualmesh/maps/*.pmtiles` (læg på
-   med USB-drevet). Trackball panorerer, klik/`c` centrerer og følger GPS, `+`/`o` zoomer
+   med USB-drevet). **Mange pakker som ét kort (29. nov 2026):** `MapView` kender op til 4096
+   pakker (kun headeren, `PmTiles::probe`, objekter i PSRAM) og åbner højst `kOpen` = 4 ad gangen
+   (`ensureOpen`, LRU), kun dem hvis område dækker den flise, der skal tegnes. SD `max_files` = 10
+   (med 4 blev kun 2-3 pakker åbnet). Ingen fysisk sammenlægning af filer (FAT32 4 GB, 32-bit
+   fseek 2 GB, SPI-bussen). Kortet set virke med én pakke; skift mellem pakker ikke afprøvet.
+   Intern RAM 44 KB fri med BLE (før 53). Trackball panorerer, klik/`c` centrerer og følger GPS, `+`/`o` zoomer
    ind og `-`/`i` ud (tasternes påtryk), træk med fingeren panorerer, knapperne +/-/GPS/menu til
    højre, Backspace = fanelinjen; et tyndt rødt sigtekorn viser punktet, når kortet ikke følger
    GPS (koordinaterne i infolinjen). **Delte lokationer (22. nov 2026):** Enter/`m`/menuknappen =
