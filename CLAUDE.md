@@ -932,7 +932,8 @@ ingen server: brugeren opretter selv issuet med sin egen GitHub-konto (også af 
   (866d492): kortpakkernes navne fra filnavnet (set korrekt på T-Deck'en). **v0.1.5** (e60bcda,
   24. nov 2026): kortkatalog i lag, sletning af halvt hentede pakker, popup ved ny firmware;
   første release med noter fra CHANGELOG.md. **v0.1.6** (f57d74b): Genstart nu under Launcher
-  starter Launcheren (deep sleep).
+  starter Launcheren (deep sleep). **v0.1.7** (4258c82, 28. nov 2026): tastatur uden rå tilstand
+  opdages (issue #1/#3, lukket automatisk af workflowet), indstillingen hedder Language/Sprog.
 - **Flash-siden** `docs/flash/` (https://geekgarage.github.io/dualmesh/flash/): ESP Web Tools 10
   fra unpkg (Apache-2.0), engelsk/dansk; ikke afprøvet med en T-Deck endnu.
 - **`net/dl.*`:** én HTTPS-hentning ad gangen i egen task (følger viderestillinger selv,
