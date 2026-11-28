@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – lokation som tekst i en besked ("📍 55.67567, 12.56756"), så den virker på begge net
-// og i alle apps. parseLoc finder det første "bredde, længde"-par (mindst 3 decimaler hver) i en
-// tekst, også uden 📍, fx fra en anden app. Hardware-uafhængig (bygges også på PC).
+// DualMesh – a location as text in a message ("📍 55.67567, 12.56756"), so it works on both networks
+// and in all apps. parseLoc finds the first "latitude, longitude" pair (at least 3 decimals each) in a
+// text, also without 📍, e.g. from another app. Hardware-independent (also built on a PC).
 #pragma once
 #include <cstdio>
 #include <cstdlib>
@@ -15,7 +15,7 @@ inline int formatLoc(char* out, size_t n, double lat, double lon) {
 }
 
 namespace detail {
-// Et decimaltal med mindst 3 decimaler fra p; returnerer slutningen eller nullptr.
+// A decimal number with at least 3 decimals from p; returns the end or nullptr.
 inline const char* number(const char* p, double& v) {
   const char* s = p;
   if (*p == '-') ++p;
@@ -34,7 +34,7 @@ inline const char* number(const char* p, double& v) {
 inline bool parseLoc(const char* t, double& lat, double& lon) {
   if (!t) return false;
   for (const char* p = t; *p; ++p) {
-    if (p > t && ((p[-1] >= '0' && p[-1] <= '9') || p[-1] == '.')) continue;  // midt i et tal
+    if (p > t && ((p[-1] >= '0' && p[-1] <= '9') || p[-1] == '.')) continue;  // in the middle of a number
     double a, b;
     const char* q = detail::number(p, a);
     if (!q) continue;

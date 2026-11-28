@@ -26,7 +26,7 @@ struct LoRaProfile {
   uint16_t min_air_preamble_syms = 0;
   bool crc_on = true;
   bool implicit_header = false;
-  int8_t tx_power_dbm = 22;     // sendeeffekt for dette net (begrænset af region og chip)
+  int8_t tx_power_dbm = 22;     // transmit power for this network (limited by region and chip)
 };
 
 // SX126x Channel Activity Detection parameters.

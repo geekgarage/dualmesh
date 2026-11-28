@@ -87,7 +87,7 @@ bool validBw(uint32_t bw) {
   return false;
 }
 
-// Næste felt (til ';' eller linjeslut); false, hvis der ikke er flere tegn på linjen.
+// Next field (up to ';' or end of line); false if there are no more characters on the line.
 bool field(const char*& p, const char* end, char* out, size_t cap) {
   if (p > end) return false;
   const char* s = p;
@@ -98,7 +98,7 @@ bool field(const char*& p, const char* end, char* out, size_t cap) {
   if (n >= cap) n = cap - 1;
   std::memcpy(out, s, n);
   out[n] = 0;
-  ++p;  // forbi ';' (eller linjeslut)
+  ++p;  // past ';' (or end of line)
   return true;
 }
 
@@ -134,7 +134,7 @@ int loadExtraPresets(const char* text, int* bad) {
                       parseU(f[2], bw) && parseU(f[3], sf) && parseU(f[4], cr) &&
                       (nf < 6 || !f[5][0] || parseU(f[5], phs)) && (nf < 7 || !f[6][0] || parseU(f[6], dep)) &&
                       freq >= 150000000u && freq <= 960000000u && validBw(bw) && sf >= 5 && sf <= 12 &&
-                      cr >= 5 && cr <= 8 && phs <= 3 && dep <= 1 && c > end;  // c > end: højst 7 felter
+                      cr >= 5 && cr <= 8 && phs <= 3 && dep <= 1 && c > end;  // c > end: at most 7 fields
       if (!ok || g_n_extra >= kMaxExtraPresets) {
         ++errors;
       } else {
@@ -147,7 +147,7 @@ int loadExtraPresets(const char* text, int* bad) {
         if (replaced >= 0) {
           g_override[replaced] = k;
         } else {
-          int dup = -1;  // samme nye titel to gange i filen: den sidste gælder
+          int dup = -1;  // the same new title twice in the file: the last one wins
           for (int a = 0; a < g_n_appended; ++a)
             if (std::strcmp(g_extra[g_appended[a]].title, g_titles[k]) == 0) dup = a;
           if (dup >= 0) g_appended[dup] = k;

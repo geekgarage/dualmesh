@@ -78,7 +78,7 @@ int main() {
   const LoRaProfile au = mc::makeProfile(*mc::findPreset("Australia"));
   assert(au.sf == 10 && au.preamble_syms == 16 && au.min_air_preamble_syms == 0);
 
-  // Ekstra presets fra SD (presets.txt): ny titel lægges til, samme titel erstatter, fejl tælles.
+  // Extra presets from SD (presets.txt): a new title is added, the same title replaces, errors are counted.
   {
     int bad = -1;
     const char* txt =
@@ -87,7 +87,7 @@ int main() {
         "Testland;868100000;125000;9;5;2\r\n"
         "EU/UK (Narrow);869620000;62500;8;7\n"
         "Gammel;433500000;250000;11;5;0;1\n"
-        "Testland;868300000;125000;9;5\n"          // samme nye titel igen: den sidste gælder
+        "Testland;868300000;125000;9;5\n"          // the same new title again: the last one wins
         "Forkert BW;868100000;100000;9;5\n"
         "For lav;100000000;125000;9;5\n"
         "SF 13;868100000;125000;13;5\n"
@@ -103,7 +103,7 @@ int main() {
     assert(g && g->deprecated && g->sf == 11);
     const mc::PresetInfo* e2 = mc::findPreset("EU/UK (Narrow)");
     assert(e2 && e2->freq_hz == 869620000 && e2->cr == 7);
-    assert(std::strcmp(mc::presetAt(8).title, "EU/UK (Narrow)") == 0);  // samme plads som før
+    assert(std::strcmp(mc::presetAt(8).title, "EU/UK (Narrow)") == 0);  // the same position as before
     mc::clearExtraPresets();
     assert(mc::presetCount() == 27 && !mc::findPreset("Testland"));
     assert(mc::findPreset("EU/UK (Narrow)")->freq_hz == 869618000);
@@ -120,7 +120,7 @@ int main() {
            x.freq_hz <= uint32_t(r.freq_end_mhz * 1e6));
     ++ok_regions;
   }
-  std::printf("presets OK: %zu Meshtastic-regioner virker paa SX1262, %zu MeshCore-presets\n",
+  std::printf("presets OK: %zu Meshtastic regions work on the SX1262, %zu MeshCore presets\n",
               ok_regions, mc::presetCount());
   return 0;
 }

@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – oversættelse af brugerfladen. Dansk er kildesproget: de danske tekster i koden er
-// nøglerne, og en sprogfil (én pr. sprog) har linjer "dansk<TAB>oversættelse". Oversættelsen sker,
-// når teksten tegnes, så koden ikke skal ændres for hvert nyt sprog.
+// DualMesh – translation of the user interface. English is the source language: the English texts in
+// the code are the keys, and a language file (one per language) has lines "English<TAB>translation".
+// Translation happens when the text is drawn, so the code does not change for each new language.
 //
-// Pladsholdere: printf-felter i nøglen (%s, %d, %.30s, %lu, ...) matcher hvad som helst, og de
-// samme felter i oversættelsen (i samme rækkefølge) får det fundne indsat. "Sendt til %.30s" /
-// "Sent to %s" oversætter altså "Sendt til Public" til "Sent to Public". Et fundet stykke, der selv
-// er en hel nøgle (fx "fra"), oversættes også. Uden match vises den danske tekst.
+// Placeholders: printf fields in the key (%s, %d, %.30s, %lu, ...) match anything, and the same
+// fields in the translation (in the same order) get the captured text inserted. "Sent to %.30s" /
+// "Sendt til %s" thus translates "Sent to Public" to "Sendt til Public". A captured piece that is
+// a whole key itself (e.g. "off") is translated too. Without a match the English text is shown.
 //
-// Filformat: UTF-8, én post pr. linje, TAB mellem dansk og oversættelse, "\n" = linjeskift,
-// "\t" = tabulator, linjer der starter med '#' er kommentarer. Første linje må være
-// "#name: English" (navnet i sprogmenuen). Hardware-uafhængig (testes på PC).
+// File format: UTF-8, one entry per line, TAB between English and the translation, "\n" = newline,
+// "\t" = tab, lines starting with '#' are comments. The first line may be
+// "#name: Dansk" (the name in the language menu). Hardware-independent (tested on a PC).
 #pragma once
 #include <cstddef>
 #include <cstdint>
@@ -21,20 +21,20 @@ namespace i18n {
 class Catalog {
  public:
   ~Catalog() { reset(); }
-  // Indlæser en sprogfil (teksten kopieres). Returnerer antal poster.
+  // Loads a language file (the text is copied). Returns the number of entries.
   int load(const char* text, size_t len);
   void reset();
   int size() const { return n_; }
   const char* name() const { return name_; }
-  // Oversætter src til out. false = ingen oversættelse (out = src).
+  // Translates src into out. false = no translation (out = src).
   bool translate(const char* src, char* out, size_t n) const;
 
  private:
   struct Entry {
-    const char* key;   // dansk (med printf-felter)
-    const char* val;   // oversættelse
-    uint32_t hash;     // kun for nøgler uden felter
-    uint16_t lit;      // antal faste tegn i nøglen (mere = mere specifik)
+    const char* key;   // English (with printf fields)
+    const char* val;   // translation
+    uint32_t hash;     // only for keys without fields
+    uint16_t lit;      // number of fixed characters in the key (more = more specific)
     bool pattern;      // har printf-felter
   };
   const Entry* exact(const char* s) const;
@@ -42,15 +42,15 @@ class Catalog {
   char* buf_ = nullptr;
   Entry* e_ = nullptr;
   int n_ = 0;
-  uint32_t* idx_ = nullptr;  // åben hashtabel over nøgler uden felter (indeks + 1)
+  uint32_t* idx_ = nullptr;  // open hash table of keys without fields (index + 1)
   int idx_cap_ = 0;
   char name_[32] = "";
 };
 
-// Det aktive sprog (nullptr = dansk). tr() bruges af tegnekoden.
+// The active language (nullptr = English). tr() is used by the drawing code.
 void setActive(const Catalog* c);
 const Catalog* active();
-// Oversætter til out (højst n byte inkl. 0) og returnerer out, eller src selv, hvis dansk/ukendt.
+// Translates into out (at most n bytes incl. 0) and returns out, or src itself if English/unknown.
 const char* tr(const char* src, char* out, size_t n);
 
 }  // namespace i18n

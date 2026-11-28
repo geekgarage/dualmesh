@@ -17,8 +17,8 @@ uint32_t fnv(const char* s) {
   return h;
 }
 
-// Et printf-felt fra p ('%' er p[0]); returnerer tegnet efter feltet, eller nullptr ("%%" og
-// ugyldige felter er ikke felter).
+// A printf field from p ('%' is p[0]); returns the character after the field, or nullptr ("%%" and
+// invalid fields are not fields).
 const char* spec(const char* p) {
   if (p[0] != '%' || p[1] == '%' || !p[1]) return nullptr;
   const char* q = p + 1;
@@ -33,7 +33,7 @@ const char* spec(const char* p) {
   return q + 1;
 }
 
-// Tegn, et talfelt kan bestå af (nullptr = tekstfelt: alt).
+// Characters a number field can consist of (nullptr = text field: anything).
 const char* numChars(char conv) {
   switch (conv) {
     case 'd': case 'i': case 'u': return "-+0123456789";
@@ -44,8 +44,8 @@ const char* numChars(char conv) {
   }
 }
 
-// Rekursiv match af nøglen k mod teksten s. Tekstfelter fanger mindst ét tegn (korteste først);
-// talfelter kun tal (længste først), så "%.5f%s" deles rigtigt.
+// Recursive match of the key k against the text s. Text fields capture at least one character (shortest first);
+// number fields only numbers (longest first), so "%.5f%s" is split correctly.
 bool match(const char* k, const char* s, const char** cap, size_t* caplen, int& ncap) {
   while (*k) {
     if (const char* e = spec(k)) {
@@ -65,7 +65,7 @@ bool match(const char* k, const char* s, const char** cap, size_t* caplen, int& 
         --ncap;
         return false;
       }
-      if (!*e) {  // sidste felt: resten
+      if (!*e) {  // last field: the rest
         caplen[me] = std::strlen(s);
         return true;
       }
@@ -111,7 +111,7 @@ int Catalog::load(const char* text, size_t len) {
   for (size_t i = 0; i < len; ++i) lines += buf_[i] == '\n';
   e_ = static_cast<Entry*>(std::calloc(size_t(lines), sizeof(Entry)));
   if (!e_) return 0;
-  // Linjerne skæres ud på stedet; "\n" og "\t" afkodes (bliver kortere, så det kan ske i bufferen).
+  // The lines are cut out in place; "\n" and "\t" are decoded (they get shorter, so it can happen in the buffer).
   auto unescape = [](char* s) {
     char* w = s;
     for (char* r = s; *r; ++r) {
@@ -156,7 +156,7 @@ int Catalog::load(const char* text, size_t len) {
           }
         }
         e.lit = lit;
-        if (!e.pattern) {  // fast tekst: "%%" er bare "%" (i både nøgle og oversættelse)
+        if (!e.pattern) {  // fixed text: "%%" is just "%" (in both key and translation)
           char* both[2] = {p, val};
           for (char* s : both) {
             char* w = s;
@@ -172,7 +172,7 @@ int Catalog::load(const char* text, size_t len) {
     }
     p = next;
   }
-  // Hashtabel over de faste nøgler.
+  // Hash table of the fixed keys.
   idx_cap_ = 16;
   while (idx_cap_ < 2 * n_ + 1) idx_cap_ *= 2;
   idx_ = static_cast<uint32_t*>(std::calloc(size_t(idx_cap_), sizeof(uint32_t)));
@@ -203,7 +203,7 @@ const Catalog::Entry* Catalog::exact(const char* s) const {
 
 bool Catalog::matchEntry(const Entry& e, const char* s, const char** cap, size_t* caplen, int& ncap) const {
   ncap = 0;
-  // Hurtig afvisning: første faste tegn.
+  // Quick rejection: the first fixed character.
   if (!spec(e.key) && e.key[0] != '%' && e.key[0] != s[0]) return false;
   return match(e.key, s, cap, caplen, ncap);
 }
@@ -232,7 +232,7 @@ bool Catalog::translate(const char* src, char* out, size_t n) const {
     std::memcpy(blen, len, sizeof(len));
   }
   if (!best) return false;
-  // Oversættelsen med de fundne stykker indsat (et stykke, der selv er en nøgle, oversættes).
+  // The translation with the captured pieces inserted (a piece that is a key itself is translated).
   size_t w = 0;
   int ci = 0;
   auto put = [&](const char* t, size_t l) {

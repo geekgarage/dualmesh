@@ -132,12 +132,12 @@ static Result run(const Scenario& sc, uint64_t seed, double dur_s,
       const GroupPlan& gp = s.plan(g);
       std::printf(
           "  %-24s SF%u BW%.1f: symbol %.2f ms, preamble %.1f ms, CAD %u sym "
-          "%.1f ms%s, max tilladt hul %.1f ms, faktisk hul %.1f ms -> %s\n",
+          "%.1f ms%s, max allowed gap %.1f ms, actual gap %.1f ms -> %s\n",
           gp.rx.name, gp.rx.sf, gp.rx.bw_hz / 1000.0, gp.sym_us / 1000,
           gp.preamble_us / 1000, gp.cad.symbols, gp.cad_us / 1000,
-          gp.cad_shortened ? " (auto-forkortet)" : "", gp.slack_us / 1000,
+          gp.cad_shortened ? " (auto-shortened)" : "", gp.slack_us / 1000,
           gaps[g] / 1000.0,
-          (gp.detectable && gaps[g] <= gp.slack_us) ? "GARANTERET" : "IKKE garanteret");
+          (gp.detectable && gaps[g] <= gp.slack_us) ? "GUARANTEED" : "NOT guaranteed");
     }
   }
 
@@ -204,23 +204,23 @@ int main(int argc, char** argv) {
   const LoRaProfile mt = meshtasticLongFast();
   struct McVariant { const char* name; LoRaProfile p; };
   const McVariant mcs[] = {
-      {"SF8 kun v1.16+  ", meshcoreNarrow(8, 8, 32)},
-      {"SF8 blandet     ", meshcoreNarrow(8, 8, 32, 16)},
-      {"SF8 kun aeldre  ", meshcoreNarrow(8, 8, 16)},
-      {"SF7 blandet     ", meshcoreNarrow(7, 5, 32, 16)},
+      {"SF8 v1.16+ only ", meshcoreNarrow(8, 8, 32)},
+      {"SF8 mixed       ", meshcoreNarrow(8, 8, 32, 16)},
+      {"SF8 old only    ", meshcoreNarrow(8, 8, 16)},
+      {"SF7 mixed       ", meshcoreNarrow(7, 5, 32, 16)},
   };
 
-  std::printf("Planlaegning (tom kanal):\n");
+  std::printf("Planning (empty channel):\n");
   for (const auto& m : mcs) {
     std::printf(" %s:\n", m.name);
     Scenario sc{m.name, mt, m.p, 0, 0, SchedulerConfig::Mode::MaxSensitivity};
     run(sc, 1, 1, true);
   }
 
-  std::printf("\nSimuleret %.0f s pr. linje. Tab = andel af pakker en dedikeret radio\n"
-              "ville have modtaget, som scheduleren missede.\n\n", dur_s);
+  std::printf("\nSimulated %.0f s per line. Loss = share of the packets a dedicated radio\n"
+              "would have received that the scheduler missed.\n\n", dur_s);
   std::printf("%-17s %-8s %-11s %-9s %10s %10s %8s\n", "MeshCore-preset",
-              "Belast.", "Mode", "CAD-pd", "Tab MT %", "Tab MC %", "Aktiv %");
+              "Load", "Mode", "CAD-pd", "Loss MT %", "Loss MC %", "Active %");
 
   const double utils[] = {0.02, 0.05, 0.15, 0.30};
   const char* ulabel[] = {"2 %", "5 %", "15 %", "30 %"};
@@ -238,32 +238,32 @@ int main(int argc, char** argv) {
     }
   }
 
-  std::printf("\nRobusthed (MeshCore SF8 blandet, 5 %% belastning):\n");
+  std::printf("\nRobustness (MeshCore SF8 mixed, 5 %% load):\n");
   struct R { const char* what; double pd, pf, tx; SchedulerConfig::Mode m; };
   const R rob[] = {
-      {"CAD fanger 90 %, MaxSens", 0.90, 0.0, 0, SchedulerConfig::Mode::MaxSensitivity},
-      {"CAD fanger 90 %, LowPower", 0.90, 0.0, 0, SchedulerConfig::Mode::LowPower},
-      {"1 % falske alarmer", 1.0, 0.01, 0, SchedulerConfig::Mode::MaxSensitivity},
-      {"2 % falske alarmer", 1.0, 0.02, 0, SchedulerConfig::Mode::MaxSensitivity},
-      {"Egen TX hvert 30. s", 1.0, 0.0, 30, SchedulerConfig::Mode::MaxSensitivity},
+      {"CAD catches 90 %, MaxSens", 0.90, 0.0, 0, SchedulerConfig::Mode::MaxSensitivity},
+      {"CAD catches 90 %, LowPower", 0.90, 0.0, 0, SchedulerConfig::Mode::LowPower},
+      {"1 % false alarms", 1.0, 0.01, 0, SchedulerConfig::Mode::MaxSensitivity},
+      {"2 % false alarms", 1.0, 0.02, 0, SchedulerConfig::Mode::MaxSensitivity},
+      {"Own TX every 30 s", 1.0, 0.0, 30, SchedulerConfig::Mode::MaxSensitivity},
   };
   for (const auto& x : rob) {
     Scenario sc{"", mt, mcs[1].p, 0.05, 0.05, x.m, x.pd, x.pf, x.tx};
     Result r = run(sc, 7, dur_s, false);
-    std::printf("  %-28s tab MT %5.2f %%  tab MC %5.2f %%\n", x.what, r.loss_mt,
+    std::printf("  %-28s loss MT %5.2f %%  loss MC %5.2f %%\n", x.what, r.loss_mt,
                 r.loss_mc);
   }
 
   // Real T-Deck timing (measured 14 Nov 2026): TCXO restart 1 ms after every
-  // clear CAD, CAD ~0.3 symbol longer than the model. "Uden" = fixed plan
-  // with the TCXO added to the CAD time; "med" = plan from measured timings.
-  std::printf("\nT-Deck-timing (TCXO 1 ms, CAD +0,4 sym; MeshCore SF8 blandet, 5 %%, MaxSens):\n");
+  // clear CAD, CAD ~0.3 symbol longer than the model. "Without" = fixed plan
+  // with the TCXO added to the CAD time; "calib." = plan from measured timings.
+  std::printf("\nT-Deck timing (TCXO 1 ms, CAD +0.4 sym; MeshCore SF8 mixed, 5 %%, MaxSens):\n");
   struct TD { const char* name; bool cal; uint8_t min_syms; double pd1; };
   const TD tds[] = {
-      {"uden kalibrering", false, 2, -1},
-      {"kalib., min 2 sym", true, 2, -1},
-      {"kalib., 1 sym tilladt", true, 1, -1},
-      {"kalib., 1 sym, pd 90%", true, 1, 0.90},
+      {"without calibration", false, 2, -1},
+      {"calib., min 2 sym", true, 2, -1},
+      {"calib., 1 sym allowed", true, 1, -1},
+      {"calib., 1 sym, pd 90%", true, 1, 0.90},
   };
   for (const auto& td : tds) {
     Scenario sc{"", mt, mcs[1].p, 0.05, 0.05, SchedulerConfig::Mode::MaxSensitivity};
@@ -275,8 +275,8 @@ int main(int argc, char** argv) {
     sc.cfg_cad_fixed_us = 150 + 1000;
     sc.cfg_retune_us = 324;
     Result r = run(sc, 7, dur_s, false);
-    std::printf("  %-22s CAD MT/MC %u/%u sym  sene MT %5.2f %% MC %5.2f %%  maxhul MT %5.1f "
-                "MC %5.1f ms  tab MT %5.2f %%  tab MC %5.2f %%\n",
+    std::printf("  %-22s CAD MT/MC %u/%u sym  late MT %5.2f %% MC %5.2f %%  maxgap MT %5.1f "
+                "MC %5.1f ms  loss MT %5.2f %%  loss MC %5.2f %%\n",
                 td.name, r.cad_syms[0], r.cad_syms[1],
                 r.late_pct[0], r.late_pct[1], r.max_gap_ms[0], r.max_gap_ms[1], r.loss_mt,
                 r.loss_mc);
@@ -286,9 +286,9 @@ int main(int argc, char** argv) {
   // band contains it (region default preset), T-Deck timing, 5 % load each,
   // half of the MeshCore nodes on the old 16-symbol preamble.
   const double gdur = std::min(dur_s, 1800.0);
-  std::printf("\nGlobal matrix (T-Deck-timing, kalibreret, 5 %% belastning, %.0f s pr. linje):\n", gdur);
-  std::printf("%-26s %-11s %8s %13s %13s %8s %8s  [MT-regioner]\n", "MeshCore-preset",
-              "MT-preset", "CAD sym", "hul/tilladt MT", "hul/tilladt MC", "tab MT", "tab MC");
+  std::printf("\nGlobal matrix (T-Deck timing, calibrated, 5 %% load, %.0f s per line):\n", gdur);
+  std::printf("%-26s %-11s %8s %13s %13s %8s %8s  [MT regions]\n", "MeshCore preset",
+              "MT preset", "CAD sym", "gap/allowed MT", "gap/allowed MC", "loss MT", "loss MC");
   int rows = 0, over = 0, same = 0;
   for (size_t i = 0; i < mc::presetCount(); ++i) {
     const mc::PresetInfo& mp = mc::presetAt(i);
@@ -316,7 +316,7 @@ int main(int argc, char** argv) {
       if (!merged) todo.push_back({ri.default_preset, ri.name, sc});
     }
     if (todo.empty())
-      std::printf("%-26.26s (ingen Meshtastic-region dækker %.3f MHz)\n", mp.title, mp.freq_hz / 1e6);
+      std::printf("%-26.26s (no Meshtastic region covers %.3f MHz)\n", mp.title, mp.freq_hz / 1e6);
     for (const auto& row : todo) {
       // Any region of the group gives the same timing; same_channel needs the real one.
       LoRaProfile mtp;
@@ -338,13 +338,13 @@ int main(int argc, char** argv) {
       std::printf("%-26.26s %-11s %4u/%-3u %6.0f/%-6.0f %6.0f/%-6.0f %7.2f%% %7.2f%%%s%s  [%s]\n",
                   mp.title, mt::preset(row.preset)->name, r.cad_syms[0], r.cad_syms[1],
                   r.plan_gap_ms[0], r.slack_ms[0], r.plan_gap_ms[1], r.slack_ms[1], r.loss_mt,
-                  r.loss_mc, late ? "  (over)" : "", row.same_channel ? "  SAMME KANAL" : "",
+                  r.loss_mc, late ? "  (over)" : "", row.same_channel ? "  SAME CHANNEL" : "",
                   row.regions.c_str());
     }
   }
-  std::printf("SAMME KANAL: samme frekvens/BW/SF med forskelligt sync word; CAD kan ikke skelne\n"
-              "nettene, så op mod halvdelen af pakkerne tabes. Kan ikke løses med én radio: advar brugeren.\n");
-  std::printf("%d kombinationer, %d med planlagt hul over tilladt, %d på samme kanal\n", rows, over,
+  std::printf("SAME CHANNEL: same frequency/BW/SF with a different sync word; CAD cannot tell the\n"
+              "networks apart, so up to half of the packets are lost. Cannot be solved with one radio: warn the user.\n");
+  std::printf("%d combinations, %d with a planned gap over the allowed one, %d on the same channel\n", rows, over,
               same);
   return 0;
 }
