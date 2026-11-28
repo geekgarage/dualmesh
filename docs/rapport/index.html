@@ -537,10 +537,10 @@ $('issue').addEventListener('click', function () {
   var h = state.cleanHeader || {};
   var crash = [h.nedbrud, h.backtrace ? 'Backtrace: ' + h.backtrace : '', h.elf ? 'ELF ' + h.elf : '']
     .filter(Boolean).join('\n');
-  var q = 'template=fejlrapport.yml' +
+  var q = 'template=bug_report.yml' +
           '&version=' + encodeURIComponent(h.version || '') +
-          '&opstart=' + encodeURIComponent(h.opstart || '') +
-          '&nedbrud=' + encodeURIComponent(crash);
+          '&boot=' + encodeURIComponent(h.opstart || '') +
+          '&crash=' + encodeURIComponent(crash);
   window.open(REPO + '/issues/new?' + q, '_blank', 'noopener');
   status('status3', T('opened'), 'ok');
 });

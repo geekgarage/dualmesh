@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT
-# Fejlrapport-skabelonen (engelsk, dansk er velkommen). Filnavnet og felternes id'er (version,
-# opstart, nedbrud) må ikke ændres: de udfyldes fra T-Deck'ens QR-kode
-# (lib/dualmesh/src/diag_report.cpp) og fra fejlrapport-siden (docs/rapport/index.html).
+# Bug report template. Do not change the file name or the field ids (version, boot, crash): they are
+# filled in from the T-Deck's QR code (lib/dualmesh/src/diag_report.cpp) and from the bug report
+# page (docs/rapport/index.html).
 name: Bug report
 description: Crash or bug in the DualMesh firmware
 title: "Bug report: "
-labels: ["fejlrapport"]
+labels: ["bug report"]
 body:
   - type: markdown
     attributes:
@@ -17,29 +17,27 @@ body:
 
         **Never share an uncleaned log.** Issues are public, and the log can contain your position,
         your messages and your WiFi name.
-
-        You are welcome to write in Danish (dansk er velkommen).
   - type: input
     id: version
     attributes:
       label: Firmware version
-      description: Shown under Settings > System > Error report (filled in automatically from the QR code or the page).
+      description: Shown under Settings > System > Bug report (filled in automatically from the QR code or the page).
       placeholder: "0.1.0 (c48036d) T-Deck Plus"
     validations:
       required: true
   - type: input
-    id: opstart
+    id: boot
     attributes:
       label: Boot reason
       description: Why the T-Deck last started, e.g. PANIC, TASK_WDT or BROWNOUT.
   - type: textarea
-    id: nedbrud
+    id: crash
     attributes:
       label: Crash
       description: Filled in automatically (error type, task, addresses and ELF hash). Do not change it.
       render: text
   - type: textarea
-    id: beskrivelse
+    id: description
     attributes:
       label: What happened?
       description: What were you doing, what did you expect, and what happened instead?
@@ -51,7 +49,7 @@ body:
       label: Log
       description: Drag the cleaned report (.txt) from the bug report page in here.
   - type: checkboxes
-    id: privatliv
+    id: privacy
     attributes:
       label: Privacy
       options:

@@ -25,13 +25,13 @@ int main() {
   assert(std::strcmp(causeName(28), "LoadProhibited") == 0);
   assert(std::strcmp(causeName(29), "StoreProhibited") == 0);
   assert(std::strcmp(causeName(6), "IntegerDivideByZero") == 0);
-  assert(std::strcmp(causeName(10), "Panic") == 0);  // reserveret værdi
+  assert(std::strcmp(causeName(10), "Panic") == 0);  // reserved value
   assert(std::strcmp(causeName(33), "CoprocessorDisabled") == 0);
 
   char buf[512];
   CrashSummary c = sample(3);
   formatCrashLine(c, buf, sizeof(buf));
-  assert(std::strcmp(buf, "LoadProhibited i loopTask, PC 0x4200abcd, adresse 0x00000000") == 0);
+  assert(std::strcmp(buf, "LoadProhibited in loopTask, PC 0x4200abcd, address 0x00000000") == 0);
   formatBacktrace(c, buf, sizeof(buf), true);
   assert(std::strcmp(buf, "0x42001000:0x00000000 0x42001111:0x00000000 0x42001222:0x00000000") == 0);
   formatBacktrace(c, buf, sizeof(buf), false, 2);
@@ -42,7 +42,7 @@ int main() {
 
   urlEncode("a b/æ&x=1+2;3", buf, sizeof(buf));
   assert(std::strcmp(buf, "a%20b/%C3%A6%26x%3D1%2B2%3B3") == 0);
-  // For lille buffer: stopper før et halvt %-escape.
+  // Buffer too small: stops before half a %-escape.
   char small[6];
   urlEncode("ab cd", small, sizeof(small));
   assert(std::strcmp(small, "ab%20") == 0);
@@ -54,29 +54,32 @@ int main() {
   info.board = "T-Deck Plus";
   info.reset_reason = "PANIC";
 
-  // Uden nedbrud.
+  // Without a crash.
   size_t n = buildIssueUrl(repo, info, buf, sizeof(buf));
   assert(n > 0 && n <= 287);
-  assert(std::strncmp(buf, "https://github.com/geekgarage/dualmesh/issues/new?template=fejlrapport.yml&version=0.1.0%20(c48036d)%20T-Deck%20Plus&opstart=PANIC&nedbrud=intet", 136) == 0);
+  const char* expect =
+      "https://github.com/geekgarage/dualmesh/issues/new?template=bug_report.yml&version=0.1.0%20(c48036d)"
+      "%20T-Deck%20Plus&boot=PANIC&crash=no%20saved%20crash";
+  assert(std::strcmp(buf, expect) == 0);
 
-  // Med et dybt nedbrud: backtracen beskæres, så linket passer i en QR-kode version 12.
+  // With a deep crash: the backtrace is trimmed so the link fits in a version 12 QR code.
   CrashSummary deep = sample(16);
   info.crash = &deep;
   n = buildIssueUrl(repo, info, buf, sizeof(buf));
   assert(n > 0 && n <= 287 && std::strlen(buf) == n);
-  assert(std::strstr(buf, "LoadProhibited%20i%20loopTask%20pc:4200abcd%20va:00000000%0Abt:42001000,42001111,"));
-  assert(!std::strstr(buf, "42001fff"));           // ramme 16 er skåret fra
+  assert(std::strstr(buf, "LoadProhibited%20in%20loopTask%20pc:4200abcd%20va:00000000%0Abt:42001000,42001111,"));
+  assert(!std::strstr(buf, "42001fff"));           // frame 16 is cut off
   assert(std::strstr(buf, "%0Aelf:1a2b3c4d") && !std::strstr(buf, "1a2b3c4d5e"));
-  std::printf("rapport-link %zu tegn: %s\n", n, buf);
+  std::printf("report link %zu characters: %s\n", n, buf);
 
-  // Større grænse: alle 16 rammer med.
+  // Larger limit: all 16 frames included.
   n = buildIssueUrl(repo, info, buf, sizeof(buf), 1000);
   assert(n > 287 && std::strstr(buf, ",42001fff%0Aelf"));
 
-  // For lille grænse: 0 og tom streng.
+  // Limit too small: 0 and an empty string.
   n = buildIssueUrl(repo, info, buf, sizeof(buf), 50);
   assert(n == 0 && buf[0] == '\0');
 
-  std::printf("rapport OK\n");
+  std::printf("report OK\n");
   return 0;
 }
