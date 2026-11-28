@@ -13,10 +13,16 @@ namespace dm {
 class PmTiles {
  public:
   ~PmTiles();
-  // Åbn en pakke; false ved fejl (forkert format, ukendt komprimering).
-  bool open(const char* path);
+  // Læs kun headeren (område, zoom, navn, størrelse) og luk filen igen: sådan kendes alle pakker
+  // på kortet uden at holde dem åbne. false ved fejl (forkert format, ukendt komprimering).
+  bool probe(const char* path);
+  // Åbn filen og læs rodmappen (kaldes af get efter behov). false ved fejl.
+  bool ensureOpen();
+  // Luk filen og frigiv mapperne; headeren bevares, så pakken kan åbnes igen.
   void close();
   bool isOpen() const { return f_ != nullptr; }
+  // Overlapper pakkens område det givne (grader)?
+  bool overlaps(double lat0, double lat1, double lon0, double lon1) const;
 
   // Hent en flise (z/x/y, XYZ-skema). Data lægges i PSRAM og skal frigives med free(). nullptr =
   // findes ikke i pakken.

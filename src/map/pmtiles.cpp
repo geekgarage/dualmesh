@@ -150,7 +150,7 @@ bad:
   return false;
 }
 
-bool PmTiles::open(const char* path) {
+bool PmTiles::probe(const char* path) {
   close();
   f_ = fopen(path, "rb");
   if (!f_) return false;
@@ -184,15 +184,7 @@ bool PmTiles::open(const char* path) {
     close();
     return false;
   }
-  size_t n = 0;
-  uint8_t* rd = readBlock(root_off_, uint32_t(root_len_), n);
-  const bool ok = rd && parseDir(rd, n, root_);
-  free(rd);
-  if (!ok) {
-    DLOG.printf("[KORT] %s: rodmappen kunne ikke laeses\n", path);
-    close();
-    return false;
-  }
+  close();  // kun headeren: rodmappen læses først, når en flise skal hentes (ensureOpen)
   // Navnet er filnavnet uden ".pmtiles" og med '-' som mellemrum ("Faroe-Islands" -> "Faroe
   // Islands"), så det passer med kataloget (engelske filnavne). Metadataens "name" bruges ikke:
   // den er JSON med \u-escapes (æøå blev vist som "Ã¦") og var dansk i ældre pakker.
@@ -203,6 +195,31 @@ bool PmTiles::open(const char* path) {
     if (*c == '-' || *c == '_') *c = ' ';
   }
   return true;
+}
+
+bool PmTiles::ensureOpen() {
+  if (f_) return true;
+  if (!path_[0]) return false;
+  f_ = fopen(path_, "rb");
+  if (!f_) {
+    DLOG.printf("[KORT] %s kunne ikke aabnes\n", path_);
+    return false;
+  }
+  size_t n = 0;
+  uint8_t* rd = readBlock(root_off_, uint32_t(root_len_), n);
+  const bool ok = rd && parseDir(rd, n, root_);
+  free(rd);
+  if (!ok) {
+    DLOG.printf("[KORT] %s: rodmappen kunne ikke laeses\n", path_);
+    close();
+    return false;
+  }
+  return true;
+}
+
+bool PmTiles::overlaps(double lat0, double lat1, double lon0, double lon1) const {
+  return lat1 * 1e7 >= min_lat_e7_ && lat0 * 1e7 <= max_lat_e7_ && lon1 * 1e7 >= min_lon_e7_ &&
+         lon0 * 1e7 <= max_lon_e7_;
 }
 
 const PmTiles::Entry* PmTiles::find(const Dir& d, uint64_t id) {
@@ -245,7 +262,7 @@ PmTiles::Dir* PmTiles::leaf(uint64_t off, uint32_t len) {
 }
 
 uint8_t* PmTiles::get(int z, uint32_t x, uint32_t y, size_t& len) {
-  if (!f_ || z < min_z_ || z > max_z_) return nullptr;
+  if (z < min_z_ || z > max_z_ || !ensureOpen()) return nullptr;
   const uint64_t id = tileId(z, x, y);
   const Dir* d = &root_;
   for (int depth = 0; depth < 4 && d; ++depth) {

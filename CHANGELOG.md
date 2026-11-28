@@ -3,6 +3,14 @@
 What is added, changed and fixed in each DualMesh firmware release. The newest version is at the
 top. A release is only built when its version has a section here (`tools/release.py check`).
 
+## [0.1.8] - unreleased
+
+### Fixed
+- The map only used two or three map packs at a time; the rest were silently skipped, so moving
+  from one pack's area into the next could show an empty map. The map now knows every pack on
+  the SD card (up to 4096) and opens the ones that cover what is on screen (up to four at a
+  time), so a whole country in many packs works as one map.
+
 ## [0.1.7] - 2026-11-28
 
 ### Fixed

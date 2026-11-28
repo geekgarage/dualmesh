@@ -53,7 +53,9 @@ bool SdStore::mount(bool format_if_unreadable) {
   dev.gpio_cs = gpio_num_t(cs_);
   esp_vfs_fat_mount_config_t mc = {};
   mc.format_if_mount_failed = format_if_unreadable;
-  mc.max_files = 4;
+  // Åbne filer på én gang: log, indstillinger/beskeder, spor, en hentning og op til
+  // MapView::kOpen kortpakker. Med 4 kunne kun 2-3 kortpakker åbnes, og resten blev sprunget over.
+  mc.max_files = 10;
   mc.allocation_unit_size = 32 * 1024;  // store klynger: hurtigere til kortfliser/arkiv
   sdmmc_card_t* card = nullptr;
   last_err_ = esp_vfs_fat_sdspi_mount(kRoot, &h, &dev, &mc, &card);

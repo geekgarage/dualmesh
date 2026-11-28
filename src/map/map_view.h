@@ -25,13 +25,18 @@ using MapMarkersFn = int (*)(MapMarker* out, int max);
 class MapView {
  public:
   static constexpr int kTile = 256;
-  static constexpr int kMaxPacks = 8;
+  // Alle pakker på kortet kendes (kun headeren, ~400 byte pr. pakke i PSRAM), men højst kOpen er
+  // åbne ad gangen (rodmappe i PSRAM og en åben fil; SD-kortet må have få filer åbne). Kortet
+  // bruger alle pakker som ét kort: en flise hentes fra den første pakke, der dækker den, så man
+  // kan køre fra én pakke ind i den næste (fx et helt land i mange dele).
+  static constexpr int kMaxPacks = 4096;
+  static constexpr int kOpen = 4;  // 4: hvor fire pakker mødes i et hjørne, er alle åbne
   static constexpr int kCache = 20;  // fliser i PSRAM (20 x 128 KB = 2,5 MB)
 
   // Finder pakker på SD-kortet (kald igen efter at nye er lagt på).
   void scan(bool sd_mounted);
   int packCount() const { return n_packs_; }
-  const PmTiles* pack(int i) const { return packs_[i]; }
+  const PmTiles* pack(int i) const { return packs_[i]; }  // headerens oplysninger (navn, zoom, ...)
   void goToPack(int i);       // centrér på pakken (dens centrum og zoom)
   bool removePack(int i);     // slet filen fra SD og find pakkerne igen
   bool hasMaps() const { return n_packs_ > 0; }
@@ -71,8 +76,13 @@ class MapView {
   Slot* claim(int z, int32_t x, int32_t y);
   bool load(Slot& s);
 
-  PmTiles* packs_[kMaxPacks] = {};
+  void clearPacks();
+  bool openPack(int i);  // åbn pakke i (luk den længst ubrugte, hvis kOpen er nået)
+
+  PmTiles** packs_ = nullptr;  // kMaxPacks pladser i PSRAM
   int n_packs_ = 0;
+  int open_[kOpen] = {-1, -1, -1, -1};
+  uint32_t open_used_[kOpen] = {};
   int min_z_ = 0, max_z_ = 0;
   int z_ = 12;
   double cx_ = 0, cy_ = 0;  // centrum i verdenspixel ved z_

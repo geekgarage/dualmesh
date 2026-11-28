@@ -23,10 +23,40 @@ constexpr double kPi = 3.14159265358979323846;
 double worldSize(int z) { return double(MapView::kTile) * double(1u << z); }
 }  // namespace
 
-void MapView::scan(bool sd) {
-  for (int i = 0; i < n_packs_; ++i) delete packs_[i];
+void MapView::clearPacks() {
+  for (int i = 0; i < n_packs_; ++i) {
+    packs_[i]->~PmTiles();  // lukker filen
+    heap_caps_free(packs_[i]);
+  }
   n_packs_ = 0;
+  for (int k = 0; k < kOpen; ++k) open_[k] = -1;
+}
+
+bool MapView::openPack(int i) {
+  for (int k = 0; k < kOpen; ++k)
+    if (open_[k] == i) {
+      open_used_[k] = ++tick_;
+      return packs_[i]->isOpen() || packs_[i]->ensureOpen();
+    }
+  int slot = 0;  // ledig plads, ellers den længst ubrugte
+  for (int k = 0; k < kOpen; ++k) {
+    if (open_[k] < 0) {
+      slot = k;
+      break;
+    }
+    if (open_used_[k] < open_used_[slot]) slot = k;
+  }
+  if (open_[slot] >= 0) packs_[open_[slot]]->close();
+  open_[slot] = i;
+  open_used_[slot] = ++tick_;
+  return packs_[i]->ensureOpen();
+}
+
+void MapView::scan(bool sd) {
+  clearPacks();
   for (Slot& s : cache_) s.z = -1;
+  if (!packs_) packs_ = static_cast<PmTiles**>(heap_caps_calloc(kMaxPacks, sizeof(PmTiles*), MALLOC_CAP_SPIRAM));
+  if (!packs_) return;
   if (!sd) {
     DLOG.println("[KORT] intet SD-kort: ingen kort");
     return;
@@ -43,21 +73,24 @@ void MapView::scan(bool sd) {
     if (n < 9 || strcasecmp(e->d_name + n - 8, ".pmtiles") != 0 || n_packs_ >= kMaxPacks) continue;
     char path[96];
     snprintf(path, sizeof(path), "%s/%s", kDir, e->d_name);
-    PmTiles* p = new (std::nothrow) PmTiles;
-    if (!p) break;
-    if (!p->open(path) || p->tileType() != 2) {  // kun PNG-rasterfliser
-      if (p->isOpen()) DLOG.printf("[KORT] %s: kun PNG-fliser understoettes\n", path);
-      delete p;
+    void* mem = heap_caps_malloc(sizeof(PmTiles), MALLOC_CAP_SPIRAM);  // mange pakker: PSRAM
+    if (!mem) break;
+    PmTiles* p = new (mem) PmTiles;
+    if (!p->probe(path) || p->tileType() != 2) {  // kun PNG-rasterfliser
+      if (p->tileType() && p->tileType() != 2) DLOG.printf("[KORT] %s: kun PNG-fliser understoettes\n", path);
+      p->~PmTiles();
+      heap_caps_free(mem);
       continue;
     }
     packs_[n_packs_++] = p;
     if (p->minZoom() < min_z_) min_z_ = p->minZoom();
     if (p->maxZoom() > max_z_) max_z_ = p->maxZoom();
-    DLOG.printf("[KORT] pakke \"%s\": zoom %u-%u, %lu KB\n", p->name(), p->minZoom(), p->maxZoom(),
-                (unsigned long)(p->fileSize() / 1024));
+    if (n_packs_ <= 20)
+      DLOG.printf("[KORT] pakke \"%s\": zoom %u-%u, %lu KB\n", p->name(), p->minZoom(), p->maxZoom(),
+                  (unsigned long)(p->fileSize() / 1024));
   }
   closedir(d);
-  DLOG.printf("[KORT] %d kortpakke(r) i %s\n", n_packs_, kDir);
+  DLOG.printf("[KORT] %d kortpakke(r) i %s (hoejst %d aabne ad gangen)\n", n_packs_, kDir, kOpen);
   if (!n_packs_) {
     min_z_ = max_z_ = 0;
     return;
@@ -84,14 +117,11 @@ bool MapView::removePack(int i) {
   if (i < 0 || i >= n_packs_) return false;
   char path[96];
   snprintf(path, sizeof(path), "%s", packs_[i]->path());
-  delete packs_[i];  // lukker filen først
-  packs_[i] = nullptr;
+  clearPacks();  // lukker alle filer først
   const bool ok = ::remove(path) == 0;
   DLOG.printf("[KORT] %s %s\n", ok ? "slettet" : "kunne ikke slette", path);
   const bool was_centered = centered_;
-  for (int k = i; k + 1 < n_packs_; ++k) packs_[k] = packs_[k + 1];
-  --n_packs_;
-  scan(true);  // (lukker og åbner de øvrige igen; flisecachen tømmes)
+  scan(true);  // (finder de øvrige igen; flisecachen tømmes)
   centered_ = was_centered;
   return ok;
 }
@@ -181,9 +211,16 @@ const uint16_t* MapView::tile(int z, int32_t x, int32_t y, int& state) {
 }
 
 bool MapView::load(Slot& s) {
+  // Flisens område i grader: kun pakker, der dækker det, åbnes og spørges.
+  const double n = double(1u << s.z);
+  const double lon0 = s.x / n * 360.0 - 180.0, lon1 = (s.x + 1) / n * 360.0 - 180.0;
+  auto lat = [n](double y) { return 180.0 / kPi * std::atan(std::sinh(kPi * (1.0 - 2.0 * y / n))); };
+  const double lat1 = lat(s.y), lat0 = lat(s.y + 1.0);
   for (int i = 0; i < n_packs_; ++i) {
     PmTiles* p = packs_[i];
     if (s.z < p->minZoom() || s.z > p->maxZoom()) continue;
+    if (!p->overlaps(lat0, lat1, lon0, lon1)) continue;
+    if (!openPack(i)) continue;
     size_t len = 0;
     uint8_t* data = p->get(s.z, uint32_t(s.x), uint32_t(s.y), len);
     if (!data) continue;
