@@ -3,6 +3,14 @@
 What is added, changed and fixed in each DualMesh firmware release. The newest version is at the
 top. A release is only built when its version has a section here (`tools/release.py check`).
 
+## [0.1.7] - unreleased
+
+### Fixed
+- Keyboard typed garbage on some T-Deck Plus units: one key press gave a string of wrong
+  characters (for example "b" gave "W SZGCF"), so a WiFi password could not be typed. The
+  keyboard firmware on these units does not support the raw mode DualMesh uses; DualMesh now
+  detects this on the first key press and switches to character mode by itself. (#1, #3)
+
 ## [0.1.6] - 2026-11-24
 
 ### Fixed

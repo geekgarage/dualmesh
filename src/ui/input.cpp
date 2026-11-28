@@ -88,6 +88,32 @@ char Keyboard::poll() {
                        "(modifier-taster taender ikke lyset)");
         return 0;
       }
+    // Tastaturfirmware, der ignorerer rå tilstand og svarer med tegnkoden i alle byte (issue #1/#3:
+    // "b" = 0x62 blev læst som w/s/g/z/c/f + Shift + mellemrum i alle kolonner). Seks eller flere
+    // taster i mindst fire kolonner på én gang sker ikke ved skrivning: skift til tegntilstand og
+    // brug den første byte som tegnet.
+    int bits = 0, cols = 0;
+    for (int i = 0; i < 5; ++i) {
+      const uint8_t b = raw_bytes[i] & 0x7F;
+      bits += __builtin_popcount(b);
+      cols += b != 0;
+    }
+    if (bits >= 6 && cols >= 4) {
+      raw_ = false;
+      Wire.beginTransmission(addr_);
+      Wire.write(0x04);  // tegntilstand
+      Wire.endTransmission();
+      memset(prev_, 0, sizeof(prev_));
+      dm::DLOG.printf("[UI] tastaturet svarer med tegn, ikke raa tilstand (%02X %02X %02X %02X %02X) - "
+                      "bruger tegntilstand\n", raw_bytes[0], raw_bytes[1], raw_bytes[2], raw_bytes[3],
+                      raw_bytes[4]);
+      const uint8_t c = raw_bytes[0];
+      if (c >= 0x08 && c < 0x7F) {
+        activity_ = true;
+        return char(c);
+      }
+      return 0;
+    }
     for (int i = 0; i < 5; ++i) cur[i] = raw_bytes[i] & 0x7F;
     if (memcmp(cur, prev_, sizeof(cur)) != 0) activity_ = true;
     // Nye tryk: bits der er sat nu, men ikke var det før. Modifiers (prev_) skal
