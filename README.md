@@ -14,7 +14,7 @@ phone required.
 **[Install in your browser](https://geekgarage.github.io/dualmesh/flash/)** ·
 [Download](https://github.com/geekgarage/dualmesh/releases/latest) ·
 [Report a bug](https://geekgarage.github.io/dualmesh/rapport/) ·
-[Help with hardware](#help-with-hardware)
+[Support the project](#support-the-project)
 
 ## Why DualMesh?
 
@@ -360,7 +360,7 @@ the version, boot reason and crash addresses. To attach a log, use the
 (Chrome/Edge) or from the SD card and removes names, messages, positions, keys and addresses in
 your browser before anything is shared.
 
-## Help with hardware
+## Support the project
 
 [![Hardware for developing DualMesh](assets/social/dualmesh-gift-cover-3000x750.png)](https://www.amazon.de/registries/gl/guest-view/3R5NJ3G9ZLPTL)
 
@@ -370,8 +370,12 @@ firmware reach more hardware, there is a
 **[gift list on Amazon](https://www.amazon.de/registries/gl/guest-view/3R5NJ3G9ZLPTL)** with the
 devices and parts that development and testing need next.
 
-Everything on the list goes straight into development and testing, and the firmware stays free
-and open source either way. Testing on your own hardware, bug reports, translations and pull
+If you would rather leave a tip, you can do that on
+**[Ko-fi](https://ko-fi.com/A7A32BIJ9D)** or **[Buy Me a Coffee](https://buymeacoffee.com/geekgarage)**.
+It goes towards test hardware, antennas and the time spent on new features.
+
+Everything goes straight into development and testing, and the firmware stays free and open
+source either way. Testing on your own hardware, bug reports, translations and pull
 requests are just as welcome.
 
 ## Folders

@@ -1,2 +1,7 @@
-# Shows a "Sponsor" button on the repository page: the gift list with hardware for developing DualMesh.
+# The "Sponsor this project" box on the repository page: one-off tips (Ko-fi, Buy Me a Coffee) and
+# the gift list with hardware for developing DualMesh.
+# Add "github: [geekgarage]" first when the GitHub Sponsors profile is approved (GitHub shows an error
+# for a Sponsors entry that does not exist yet).
+ko_fi: A7A32BIJ9D
+buy_me_a_coffee: geekgarage
 custom: ["https://www.amazon.de/registries/gl/guest-view/3R5NJ3G9ZLPTL"]

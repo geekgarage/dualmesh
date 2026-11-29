@@ -14,7 +14,7 @@ skal have en telefon med.
 **[Installér i browseren](https://geekgarage.github.io/dualmesh/flash/?lang=da)** ·
 [Hent](https://github.com/geekgarage/dualmesh/releases/latest) ·
 [Meld en fejl](https://geekgarage.github.io/dualmesh/rapport/?lang=da) ·
-[Hjælp med hardware](#hjælp-med-hardware)
+[Støt projektet](#støt-projektet)
 
 ## Hvorfor DualMesh?
 
@@ -352,7 +352,7 @@ version, opstartsårsag og nedbrudsadresser. Vil du vedlægge en log, så brug
 USB (Chrome/Edge) eller fra SD-kortet og fjerner navne, beskeder, positioner, nøgler og adresser
 i din browser, før noget deles.
 
-## Hjælp med hardware
+## Støt projektet
 
 [![Hardware til udvikling af DualMesh](assets/social/dualmesh-gift-cover-3000x750.png)](https://www.amazon.de/registries/gl/guest-view/3R5NJ3G9ZLPTL)
 
@@ -362,8 +362,11 @@ hjælpe firmwaren ud på mere hardware, findes der en
 **[ønskeliste på Amazon](https://www.amazon.de/registries/gl/guest-view/3R5NJ3G9ZLPTL)** med de
 enheder og dele, udviklingen og testen har brug for som det næste.
 
-Alt på listen går direkte til udvikling og test, og firmwaren forbliver gratis og open source
-uanset hvad. Test på din egen hardware, fejlrapporter, oversættelser og pull requests er lige så
+Vil du hellere give et lille bidrag, kan det gøres på
+**[Ko-fi](https://ko-fi.com/A7A32BIJ9D)** eller **[Buy Me a Coffee](https://buymeacoffee.com/geekgarage)**.
+Det går til testhardware, antenner og tiden brugt på nye funktioner.
+
+Alt går direkte til udvikling og test, og firmwaren forbliver gratis og open source uanset hvad. Test på din egen hardware, fejlrapporter, oversættelser og pull requests er lige så
 velkomne.
 
 ## Mapper
