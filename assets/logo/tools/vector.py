@@ -153,7 +153,7 @@ COLORS_HEX = {"a": "a", "b": "b", "n": "n"}
 def write(name, paths, pal, box, bg=None):
     x, y, w, h = box
     pc = PALETTES[pal]
-    ids = {"a": "meshtastic-net", "b": "meshcore-net", "n": "logo" if len(paths) == 1 else "antenne-og-tekst"}
+    ids = {"a": "meshtastic-net", "b": "meshcore-net", "n": "logo" if len(paths) == 1 else "antenna-and-text"}
     body = "".join(f'<path id="{ids[k]}" fill="{pc[k]}"{rule(p)} d="{to_d(p)}"/>' for k, p in paths.items())
     bgr = f'<rect x="{x}" y="{y}" width="{w:.2f}" height="{h}" fill="{bg}"/>' if bg else ""
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {w:.2f} {h}" width="{w*8:.0f}" height="{h*8:.0f}">'
