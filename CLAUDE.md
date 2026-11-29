@@ -969,7 +969,7 @@ no server: the user creates the issue with their own GitHub account (also for GD
   .bin says project "DualMesh" + `DM_FW_VERSION` (`tools/app_desc.py`, a PlatformIO post script that
   patches `.flash.appdesc` in firmware.elf before elf2image; checked with `esptool image_info --version 2`).
   The 6-character label base `dualme` is not unique (any "DualMe…" file matches), so a stronger check in the
-  Launcher (compare the project name in the .bin) is drafted for Launcher#492 (posted only after approval). The Launcher only starts at power-on and after deep sleep; an
+  Launcher (compare the project name in the .bin) was suggested on Launcher#492 (29 Nov 2026). The Launcher only starts at power-on and after deep sleep; an
   `esp_restart` goes back to DualMesh. Therefore "Restart now" after a firmware saved on SD goes into deep
   sleep for 0.5 s (`g_restart_launcher` in main.cpp); tried and approved 24 Nov 2026.
 - **Tried 23 Nov 2026:** OTA (0.1.0 written in app1, SHA-256 OK, restart), the flash page in the
