@@ -14,6 +14,7 @@
 #include "freertos/task.h"
 #include "mbedtls/platform.h"
 #include "storage/sd_log.h"
+#include "util/mem_log.h"
 
 // ESP-IDF's built-in root certificates (Arduino's own esp_crt_bundle.h shadows IDF's).
 extern "C" esp_err_t esp_crt_bundle_attach(void* conf);
@@ -234,6 +235,7 @@ void task(void*) {
   esp_http_client_handle_t c = buf ? esp_http_client_init(&cfg) : nullptr;
   if (c && (err = esp_http_client_open(c, 0)) == ESP_OK) {
     esp_http_client_fetch_headers(c);
+    memLog("Opencaching connected (TLS)");
     status = esp_http_client_get_status_code(c);
     int r;
     while (len < kMaxResp - 1 && (r = esp_http_client_read(c, buf + len, int(kMaxResp - 1 - len))) > 0) len += size_t(r);
@@ -291,6 +293,7 @@ bool start(const char* site, const char* key, double lat, double lon, int radius
            "consumer_key=%s",
            site, spe, rpe, keye);
   mbedtls_platform_set_calloc_free(tlsCalloc, tlsFree);
+  memLog("Opencaching start");
   g_state = State::Busy;
   DLOG.printf("[OKAPI] fetching caches within %d km of %s\n", radius_km, site);  // (the key is not logged)
   if (xTaskCreatePinnedToCore(task, "okapi", 12288, nullptr, 2, nullptr, 0) != pdPASS) {

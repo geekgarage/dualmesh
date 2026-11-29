@@ -11,6 +11,7 @@
 
 #include "storage/sd_crypt.h"
 #include "storage/sd_log.h"
+#include "util/mem_log.h"
 #include "storage/sd_store.h"
 #include "util/wall_clock.h"
 
@@ -338,6 +339,7 @@ void WifiMgr::tick() {
       ++version_;
       DLOG.printf("[WIFI] connected to \"%s\", IP %s, %d dBm\n", cur_ssid_,
                   WiFi.localIP().toString().c_str(), int(WiFi.RSSI()));
+      memLog("WiFi connected");
       if (ntp_on_) startNtp();
     } else if (int32_t(millis() - connect_ms_) > int32_t(kConnectTimeoutMs) || st == WL_CONNECT_FAILED) {
       // (fresh clock: connect() may have stamped connect_ms_ after `now` in this call)

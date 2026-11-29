@@ -21,6 +21,7 @@
 #include "mbedtls/sha256.h"
 #include "storage/sd_fastwrite.h"
 #include "storage/sd_log.h"
+#include "util/mem_log.h"
 #include "version.h"
 
 // ESP-IDF's built-in root certificates (Arduino's own esp_crt_bundle.h shadows IDF's).
@@ -134,6 +135,7 @@ void task(void*) {
       err = esp_http_client_open(c, 0);
       if (err != ESP_OK) break;
       clen = esp_http_client_fetch_headers(c);
+      if (hop == 0) memLog("download connected (TLS)");
       status = esp_http_client_get_status_code(c);
       if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) {
         esp_http_client_set_redirection(c);
@@ -316,6 +318,7 @@ void task(void*) {
   heap_caps_free(buf);
   DLOG.printf("[DL] %s: HTTP %d, %llu of %llu bytes, %s\n", g_sink == Sink::Ota ? "OTA" : g_sink == Sink::File ? "file" : "text",
               status, (unsigned long long)g_done, (unsigned long long)g_total, ok ? "OK" : msg);
+  memLog("download end");
   g_bps = 0;
   finish(ok ? State::Done : State::Failed, msg);
   vTaskDelete(nullptr);
@@ -341,6 +344,7 @@ bool launch(Sink s, const char* url) {
     return false;
   }
   mbedtls_platform_set_calloc_free(tlsCalloc, tlsFree);
+  memLog("download start");
   g_state = State::Busy;
   DLOG.printf("[DL] %s\n", url);
   if (xTaskCreatePinnedToCore(task, "dl", 10240, nullptr, 2, nullptr, 0) != pdPASS) {

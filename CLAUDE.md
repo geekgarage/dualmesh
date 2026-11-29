@@ -1105,7 +1105,9 @@ click delay 150 ms, invert axes; saved and take effect at once. See the spec.
   firmware showed lowest 38 KB / largest 33 KB before the update check. The likely cause is the TLS connection of
   the update check (`updateCheckTick` → `net/dl`, ~15 s after WiFi connects), which needs ≥ 24 KB to start.
   Not a problem yet, but **if crashes, "ctr_drbg_seed -1", failed downloads/MQTT TLS or BLE trouble appear,
-  check `[MEM]` lowest/largest block in the SD log first** and compare with these numbers. Possible remedies:
+  check `[MEM]` lowest/largest block in the SD log first** and compare with these numbers. Since 29 Nov 2026
+  `util/mem_log.h` (`memLog`) writes a `[MEM] <step>: …` line at WiFi connect, MQTT connect, app connects and at
+  the start, TLS connect and end of each download (`net/dl`, `net/okapi`), so the step that takes the memory shows. Possible remedies:
   move more buffers to PSRAM, delay the update check until BLE is idle, or free LVGL/WiFi memory.
 - **Unused code (wish 29 Nov 2026):** we want to clean up and turn off unused code, functions and
   libraries (e.g. LVGL widgets the UI does not use, the unused fonts `dm_mono_13`/`dm_font_16`, old

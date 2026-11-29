@@ -13,6 +13,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "storage/sd_log.h"
+#include "util/mem_log.h"
 
 namespace dm {
 
@@ -149,6 +150,7 @@ void MtBle::loop() {
     if (was) {
       g_conn_ms = millis();
       DLOG.println("[BLE] Meshtastic app: Bluetooth connected (paired)");
+      memLog("Meshtastic app connected");
     } else {
       const int r = g_disc_reason;
       DLOG.printf("[BLE] Meshtastic app: Bluetooth disconnected after %lu s, reason 0x%02x (%s)\n",

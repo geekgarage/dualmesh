@@ -924,8 +924,12 @@
 "line": "00:01:02.345 [MENU] Zqxv395x1 Bjørkvæld395: 'Zqxv395x2 Bjørkvæld395' -> 'Zqxv395x3 Bjørkvæld395'"
 },
 {
+"src": "src/util/mem_log.h",
+"line": "00:01:02.345 [MEM] Zqxv398x1 Bjørkvæld398: internal 42 KB free, largest block 42 KB, lowest since boot 42 KB"
+},
+{
 "src": "src/util/wall_clock.cpp",
-"line": "00:01:02.345 [CLOCK] time set from Zqxv398x1 Bjørkvæld398: 42-42-42 42:42:42 UTC (jump 42 s)"
+"line": "00:01:02.345 [CLOCK] time set from Zqxv399x1 Bjørkvæld399: 42-42-42 42:42:42 UTC (jump 42 s)"
 }
 ];
   if (typeof module !== 'undefined' && module.exports) module.exports = c;

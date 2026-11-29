@@ -14,6 +14,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "storage/sd_log.h"
+#include "util/mem_log.h"
 
 namespace dm {
 
@@ -153,6 +154,7 @@ size_t BleSerial::poll(uint8_t* dest) {
         g_server->getAdvertising()->stop();
         g_adv_restart = 0;
         DLOG.println("[BLE] app connected (paired)");
+        memLog("MeshCore app connected");
       } else {
         g_sendq_len = 0;
         xQueueReset(g_rxq);

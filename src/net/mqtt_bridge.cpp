@@ -14,6 +14,7 @@
 #include "mqtt_client.h"
 #include "net/msg_store.h"
 #include "storage/sd_log.h"
+#include "util/mem_log.h"
 
 // ESP-IDF's built-in root certificates (Arduino's own esp_crt_bundle.h shadows IDF's).
 extern "C" esp_err_t esp_crt_bundle_attach(void* conf);
@@ -267,6 +268,7 @@ void MqttBridge::tick(bool wifi_up) {
     snprintf(t, sizeof(t), "%s/tx/#", root_);
     esp_mqtt_client_subscribe(H(client_), t, 1);
     DLOG.printf("[MQTT] connected; listening on %s\n", t);
+    memLog("MQTT connected");
     publishStatus();
     flushPending();
   }
