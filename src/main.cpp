@@ -165,7 +165,7 @@ static constexpr uint32_t kSosFixWaitMs = 3 * 60 * 1000;
 // Stops when a message from someone else arrives in the conversation.
 static bool g_hourly_test = false;
 static uint32_t g_next_test_ms = 0;
-static char g_test_conv[20] = "";             // samtale-id (mcc_/mcd_/mtc_/mtd_)
+static char g_test_conv[20] = "";             // conversation id (mcc_/mcd_/mtc_/mtd_)
 static volatile bool g_test_reply = false;    // a message from someone else in the test conversation
 static constexpr const char* kTestText =
     "Test message from DualMesh firmware, is anyone receiving?";

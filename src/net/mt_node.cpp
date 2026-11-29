@@ -443,7 +443,7 @@ void MtNode::dispatch(const DataMsg& d, uint32_t from, uint32_t to, uint32_t id,
     case kPortText:
       ++st_.text;
       handleText(from, to, chan, d.payload, d.plen, hops, t_ms, d.emoji);
-      if (pki) DLOG.printf("[MT] (PKI-krypteret%s)\n", signed_ok ? ", signeret" : "");
+      if (pki) DLOG.printf("[MT] (PKI encrypted%s)\n", signed_ok ? ", signed" : "");
       break;
     case kPortPosition:
       ++st_.position;
@@ -1705,7 +1705,7 @@ void MtNode::tick(uint32_t now_ms) {
     ++p.tries;
     p.next_ms = now_ms + kDmRetryMs;
     const bool ok = sendRaw(p.pkt, p.len);
-    DLOG.printf("[MT] gensender DM %08lx (forsoeg %u): %s\n", (unsigned long)p.id, p.tries, ok ? "OK" : "FEJL");
+    DLOG.printf("[MT] retransmitting DM %08lx (attempt %u): %s\n", (unsigned long)p.id, p.tries, ok ? "OK" : "ERROR");
   }
   // Ventende videresendelser.
   for (Relay& r : relay_) {

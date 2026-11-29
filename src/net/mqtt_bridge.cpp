@@ -198,7 +198,7 @@ void MqttBridge::stop() {
   esp_mqtt_client_destroy(H(client_));
   client_ = nullptr;
   connected_ = false;
-  DLOG.println("[MQTT] stoppet");
+  DLOG.println("[MQTT] stopped");
 }
 
 // Runs in esp-mqtt's task: only flags and the queue, nothing else.
@@ -266,7 +266,7 @@ void MqttBridge::tick(bool wifi_up) {
     char t[96];
     snprintf(t, sizeof(t), "%s/tx/#", root_);
     esp_mqtt_client_subscribe(H(client_), t, 1);
-    DLOG.printf("[MQTT] forbundet; lytter paa %s\n", t);
+    DLOG.printf("[MQTT] connected; listening on %s\n", t);
     publishStatus();
     flushPending();
   }

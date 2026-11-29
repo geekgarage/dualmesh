@@ -353,7 +353,7 @@ int MsgStore::clear(const char* id) {
     std::remove(p);
   }
   forget(id, false);
-  DLOG.printf("[MSG] samtale %s ryddet\n", id);
+  DLOG.printf("[MSG] conversation %s cleared\n", id);
   return 1;
 }
 

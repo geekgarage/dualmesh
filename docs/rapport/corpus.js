@@ -409,7 +409,7 @@
 },
 {
 "src": "src/map/caches.cpp",
-"line": "00:01:02.345 [CACHE] Zqxv182x1 Bjørkvæld182 markeret Zqxv182x2 Bjørkvæld182"
+"line": "00:01:02.345 [CACHE] Zqxv182x1 Bjørkvæld182 marked Zqxv182x2 Bjørkvæld182"
 },
 {
 "src": "src/map/map_view.cpp",
@@ -421,7 +421,7 @@
 },
 {
 "src": "src/map/map_view.cpp",
-"line": "00:01:02.345 [MAP] pakke \"Zqxv191x1 Bjørkvæld191\": zoom 42-42, 42 KB"
+"line": "00:01:02.345 [MAP] pack \"Zqxv191x1 Bjørkvæld191\": zoom 42-42, 42 KB"
 },
 {
 "src": "src/map/map_view.cpp",
@@ -449,15 +449,15 @@
 },
 {
 "src": "src/map/track.cpp",
-"line": "00:01:02.345 [TRACK] fortsaetter optagelsen Zqxv199x1 Bjørkvæld199 (42 punkter)"
+"line": "00:01:02.345 [TRACK] continuing the recording Zqxv199x1 Bjørkvæld199 (42 points)"
 },
 {
 "src": "src/map/track.cpp",
-"line": "00:01:02.345 [TRACK] optagelse startet: Zqxv200x1 Bjørkvæld200"
+"line": "00:01:02.345 [TRACK] recording started: Zqxv200x1 Bjørkvæld200"
 },
 {
 "src": "src/map/track.cpp",
-"line": "00:01:02.345 [TRACK] optagelse stoppet: Zqxv201x1 Bjørkvæld201 (42 punkter)"
+"line": "00:01:02.345 [TRACK] recording stopped: Zqxv201x1 Bjørkvæld201 (42 points)"
 },
 {
 "src": "src/map/track.cpp",
@@ -497,7 +497,7 @@
 },
 {
 "src": "src/net/dl.cpp",
-"line": "00:01:02.345 [DL] forbindelse fejlede: Zqxv219x1 Bjørkvæld219"
+"line": "00:01:02.345 [DL] connection failed: Zqxv219x1 Bjørkvæld219"
 },
 {
 "src": "src/net/dl.cpp",
@@ -513,11 +513,11 @@
 },
 {
 "src": "src/net/mc_companion.cpp",
-"line": "00:01:02.345 [BLE] app startet: Zqxv225x1 Bjørkvæld225"
+"line": "00:01:02.345 [BLE] app started: Zqxv225x1 Bjørkvæld225"
 },
 {
 "src": "src/net/mc_companion.cpp",
-"line": "00:01:02.345 [BLE] appen vaelger radio: 42 kHz, BW 42 Hz, SF42, CR42Zqxv226x5 Bjørkvæld226"
+"line": "00:01:02.345 [BLE] the app chooses radio: 42 kHz, BW 42 Hz, SF42, CR42Zqxv226x5 Bjørkvæld226"
 },
 {
 "src": "src/net/mc_companion.cpp",
@@ -533,7 +533,7 @@
 },
 {
 "src": "src/net/mc_companion.cpp",
-"line": "00:01:02.345 [BLE] login hos \"Zqxv238x1 Bjørkvæld238\" (kode skjult)"
+"line": "00:01:02.345 [BLE] login at \"Zqxv238x1 Bjørkvæld238\" (password hidden)"
 },
 {
 "src": "src/net/mc_companion.cpp",
@@ -593,7 +593,7 @@
 },
 {
 "src": "src/net/mqtt_bridge.cpp",
-"line": "00:01:02.345 [MQTT] forbundet; lytter paa Zqxv266x1 Bjørkvæld266"
+"line": "00:01:02.345 [MQTT] connected; listening on Zqxv266x1 Bjørkvæld266"
 },
 {
 "src": "src/net/mqtt_bridge.cpp",
@@ -621,7 +621,7 @@
 },
 {
 "src": "src/net/msg_store.cpp",
-"line": "00:01:02.345 [MSG] samtale Zqxv274x1 Bjørkvæld274 ryddet"
+"line": "00:01:02.345 [MSG] conversation Zqxv274x1 Bjørkvæld274 cleared"
 },
 {
 "src": "src/net/msg_store.cpp",
@@ -641,7 +641,7 @@
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] (PKI-krypteretZqxv284x1 Bjørkvæld284)"
+"line": "00:01:02.345 [MT] (PKI encryptedZqxv284x1 Bjørkvæld284)"
 },
 {
 "src": "src/net/mt_node.cpp",
@@ -729,7 +729,7 @@
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] gensender DM deadbeef (forsoeg 42): Zqxv315x3 Bjørkvæld315"
+"line": "00:01:02.345 [MT] retransmitting DM deadbeef (attempt 42): Zqxv315x3 Bjørkvæld315"
 },
 {
 "src": "src/net/mt_node.cpp",
@@ -761,7 +761,7 @@
 },
 {
 "src": "src/net/okapi.cpp",
-"line": "00:01:02.345 [OKAPI] forbindelse fejlede: Zqxv335x1 Bjørkvæld335"
+"line": "00:01:02.345 [OKAPI] connection failed: Zqxv335x1 Bjørkvæld335"
 },
 {
 "src": "src/net/okapi.cpp",
@@ -769,7 +769,7 @@
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] glemt: \"Zqxv341x1 Bjørkvæld341\""
+"line": "00:01:02.345 [WIFI] forgotten: \"Zqxv341x1 Bjørkvæld341\""
 },
 {
 "src": "src/net/wifi_mgr.cpp",
@@ -793,7 +793,7 @@
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] scan: 42 netvaerk (Zqxv349x2 Bjørkvæld349, 42 ms)"
+"line": "00:01:02.345 [WIFI] scan: 42 networks (Zqxv349x2 Bjørkvæld349, 42 ms)"
 },
 {
 "src": "src/net/wifi_mgr.cpp",
@@ -813,7 +813,7 @@
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] auto-forbind: proever sidst forbundne net \"Zqxv354x1 Bjørkvæld354\" foerst"
+"line": "00:01:02.345 [WIFI] auto connect: trying the last connected network \"Zqxv354x1 Bjørkvæld354\" first"
 },
 {
 "src": "src/net/wifi_mgr.cpp",
@@ -857,7 +857,7 @@
 },
 {
 "src": "src/storage/sd_crypt.cpp",
-"line": "00:01:02.345 [CRYPTO] SD-kryptering: Zqxv366x1 Bjørkvæld366"
+"line": "00:01:02.345 [CRYPTO] SD encryption: Zqxv366x1 Bjørkvæld366"
 },
 {
 "src": "src/storage/sd_crypt.cpp",
@@ -905,7 +905,7 @@
 },
 {
 "src": "src/ui/perms_ui.cpp",
-"line": "00:01:02.345 [MC] telemetri-tilladelse for \"Zqxv391x1 Bjørkvæld391\": Zqxv391x2 Bjørkvæld391"
+"line": "00:01:02.345 [MC] telemetry permission for \"Zqxv391x1 Bjørkvæld391\": Zqxv391x2 Bjørkvæld391"
 },
 {
 "src": "src/ui/reset_ui.cpp",
@@ -913,7 +913,7 @@
 },
 {
 "src": "src/ui/settings_ui.cpp",
-"line": "00:01:02.345 [MENU] Zqxv393x1 Bjørkvæld393: (skjult)"
+"line": "00:01:02.345 [MENU] Zqxv393x1 Bjørkvæld393: (hidden)"
 },
 {
 "src": "src/ui/settings_ui.cpp",

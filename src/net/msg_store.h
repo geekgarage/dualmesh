@@ -32,7 +32,7 @@ struct Msg {
   bool has_sig = false;
   int16_t rssi = 0;       // dBm
   int8_t snr_q4 = 0;      // SNR x 4 (dB)
-  char conv[20] = "";     // samtale-id
+  char conv[20] = "";     // conversation id
   char peer[32] = "";     // channel name, or the contact's name for a DM
   char text[168] = "";    // as received (channel: "sender: text")
 };

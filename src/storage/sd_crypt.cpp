@@ -357,7 +357,7 @@ const char* modeName(Mode m) {
 bool modeFromName(const char* s, Mode& out) {
   if (!s || !*s) return false;
   // The Danish names from before 0.1.8 ("fra", "kode") are still understood.
-  static const char* const kOld[] = {"off", "chip-ID", "kode", "eFuse"};
+  static const char* const kOld[] = {"fra", "chip-ID", "kode", "eFuse"};
   for (int i = 0; i <= 3; ++i)
     if (strcasecmp(s, modeName(Mode(i))) == 0 || strcasecmp(s, kOld[i]) == 0) {
       out = Mode(i);
@@ -400,7 +400,7 @@ void init(Mode m) {
   else if (m == Efuse) g_have_key = efuseKey(g_key);
   // Code: locked until unlock()
   setStatus();
-  DLOG.printf("[CRYPTO] SD-kryptering: %s\n", g_status);
+  DLOG.printf("[CRYPTO] SD encryption: %s\n", g_status);
   if (m == Efuse && !g_have_key)
     DLOG.println("[CRYPTO] no efuse key in this chip - secret files cannot be read");
   migratePlain();

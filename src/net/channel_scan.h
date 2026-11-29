@@ -23,7 +23,7 @@ struct MtChannel {
   uint8_t key[32];
   uint8_t klen;         // 0 = no encryption, 16 or 32
   uint8_t hash;
-  char conv[20];        // samtale-id ("mtc_xxxxxxxx")
+  char conv[20];        // conversation id ("mtc_xxxxxxxx")
 };
 
 class ChannelScan {

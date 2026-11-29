@@ -292,6 +292,7 @@ No free eFuse slot	Ingen fri eFuse-plads
 Unlocked	Låst op
 Wrong password	Forkert adgangskode
 At least 4 characters	Mindst 4 tegn
+The passphrases differ	Koderne er forskellige
 Cancelled (not USE EFUSE)	Fortrudt (ikke BRUG EFUSE)
 eFuse burning failed	eFuse-brænding fejlede
 SD encryption	SD-kryptering
@@ -326,6 +327,7 @@ Could not get the catalogue	Kataloget kunne ikke hentes
 %s.part	%s.part
 installed, %lu MB	installeret, %lu MB
 %u %% downloaded	%u %% hentet
+new version	ny version
 installed	installeret
 built-in	indbygget
 available	kan hentes
@@ -852,6 +854,7 @@ Sent / watchdog	Sendt / watchdog
 Largest gap MT/MC	Største hul MT/MC
 %.0f / %.0f ms	%.0f / %.0f ms
 Test: at least %lu min (10%% airtime)	Test: mindst %lu min (10%% airtime)
+At least one network must be turned on	Mindst ét net skal være slået til
 Flood advert: off or at least 3 h	Flood-advert: fra eller mindst 3 t
 MeshCore is not running	MeshCore kører ikke
 "Allow send" is off (MeshCore)	"Må sende" er fra (MeshCore)

@@ -6,7 +6,7 @@
 // MeshCore contacts, Meshtastic channels and WiFi networks. It is written as one file,
 // encrypted with a password the user chooses (AES-256-GCM, key = PBKDF2-HMAC-SHA256
 // with salt), because the chip-id/efuse key only works on the old device.
-//   Fil: "DMX1" + salt (16) + IV (12) + krypteret indhold + tag (16).
+//   File: "DMX1" + salt (16) + IV (12) + encrypted contents + tag (16).
 //   Saved in /sd/dualmesh/eksport/<name>-<date>.dmp. Import finds *.dmp there and in
 //   the SD card's root (so a file can be put on the card from a PC).
 // After an export the old device gets a NEW profile (the user's requirement 15 Nov 2026), so the

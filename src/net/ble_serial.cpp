@@ -152,11 +152,11 @@ size_t BleSerial::poll(uint8_t* dest) {
       if (g_connected) {
         g_server->getAdvertising()->stop();
         g_adv_restart = 0;
-        DLOG.println("[BLE] app forbundet (parret)");
+        DLOG.println("[BLE] app connected (paired)");
       } else {
         g_sendq_len = 0;
         xQueueReset(g_rxq);
-        DLOG.println("[BLE] app afbrudt");
+        DLOG.println("[BLE] app disconnected");
       }
     }
   }

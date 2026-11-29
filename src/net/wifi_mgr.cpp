@@ -114,7 +114,7 @@ void WifiMgr::load() {
     k.hidden = hid && *hid == '1';
   }
   sdcrypt::closeRead(f);
-  DLOG.printf("[WIFI] %d gemte netvaerk\n", n_known_);
+  DLOG.printf("[WIFI] %d saved networks\n", n_known_);
 }
 
 bool WifiMgr::save() {
@@ -142,7 +142,7 @@ bool WifiMgr::forget(const char* ssid) {
   if (std::strcmp(cur_ssid_, ssid) == 0) disconnect();
   save();
   ++version_;
-  DLOG.printf("[WIFI] glemt: \"%s\"\n", ssid);
+  DLOG.printf("[WIFI] forgotten: \"%s\"\n", ssid);
   return true;
 }
 
@@ -194,7 +194,7 @@ void WifiMgr::disconnect() {
   cur_ssid_[0] = 0;
   auto_left_ = 0;  // the user disconnected: no automatic attempts
   ++version_;
-  DLOG.println("[WIFI] afbrudt");
+  DLOG.println("[WIFI] disconnected");
 }
 
 void WifiMgr::autoFailed(const char* why) {
@@ -316,7 +316,7 @@ void WifiMgr::tick() {
           }
       WiFi.scanDelete();
       ++version_;
-      DLOG.printf("[WIFI] scan: %d netvaerk (%s, %lu ms)\n", n_nets_, n < 0 ? "FEJL/timeout" : "ok",
+      DLOG.printf("[WIFI] scan: %d networks (%s, %lu ms)\n", n_nets_, n < 0 ? "ERROR/timeout" : "ok",
                   (unsigned long)(millis() - scan_start_ms_));
       if (scan_for_auto_) {
         scan_for_auto_ = false;
@@ -372,7 +372,7 @@ void WifiMgr::tick() {
     // the strongest saved network.
     if (try_last_) {
       try_last_ = false;
-      DLOG.printf("[WIFI] auto-forbind: proever sidst forbundne net \"%s\" foerst\n", known_[0].ssid);
+      DLOG.printf("[WIFI] auto connect: trying the last connected network \"%s\" first\n", known_[0].ssid);
       connect(known_[0].ssid, known_[0].pass, known_[0].hidden, false);
       auto_conn_ = true;
       return;

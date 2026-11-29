@@ -345,10 +345,10 @@ void McNode::onDiscoveredContact(ContactInfo& c, bool is_new, uint8_t path_len, 
   if (is_new) stats_.new_contacts++;
   if (listener_) listener_->onAdvertRecv(c, is_new);
   contacts_dirty_ = true;
-  dm::DLOG.printf("[MC] advert %s: \"%s\" (%s) hop=%u", is_new ? "NY" : "kendt", c.name, advType(c.type),
+  dm::DLOG.printf("[MC] advert %s: \"%s\" (%s) hop=%u", is_new ? "NEW" : "known", c.name, advType(c.type),
                 unsigned(path_len & 63));
   if (c.gps_lat || c.gps_lon) dm::DLOG.printf(" pos=%.4f,%.4f", c.gps_lat / 1e6, c.gps_lon / 1e6);
-  dm::DLOG.printf(" kontakter=%d\n", getNumContacts());
+  dm::DLOG.printf(" contacts=%d\n", getNumContacts());
 }
 
 void McNode::onMessageRecv(const ContactInfo& c, mesh::Packet* pkt, uint32_t sender_ts, const char* text) {
@@ -535,7 +535,7 @@ ContactInfo* McNode::processAck(const uint8_t* data) {
   pending_ack_ = 0;
   if (pending_seq_ && store_) store_->setStatus(pending_seq_, Msg::Delivered, true);
   pending_seq_ = 0;
-  dm::DLOG.println("[MC] DM kvitteret (leveret)");
+  dm::DLOG.println("[MC] DM acknowledged (delivered)");
   return lookupContactByPubKey(pending_pub_, PUB_KEY_SIZE);
 }
 

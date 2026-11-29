@@ -148,7 +148,7 @@ void task(void*) {
     snprintf(msg, sizeof(msg), "Not enough memory");
   } else if (err != ESP_OK) {
     snprintf(msg, sizeof(msg), "No connection");
-    DLOG.printf("[DL] forbindelse fejlede: %s\n", esp_err_to_name(err));
+    DLOG.printf("[DL] connection failed: %s\n", esp_err_to_name(err));
   } else if (status == 416 && offset && g_expect && offset == g_expect) {
     ok = true;  // the .part was already fully downloaded
   } else if (status != 200 && status != 206) {
@@ -160,10 +160,10 @@ void task(void*) {
     bool setup = true;
     if (g_sink == Sink::File) {
       const uint64_t need = g_total > offset ? g_total - offset : 0;
-      const uint64_t fri = sdFree();
-      if (need && fri && fri < need + 1024 * 1024) {
+      const uint64_t free_b = sdFree();
+      if (need && free_b && free_b < need + 1024 * 1024) {
         snprintf(msg, sizeof(msg), "Not enough space on SD (%lu MB free, %lu MB needed)",
-                 (unsigned long)(fri >> 20), (unsigned long)(need >> 20));
+                 (unsigned long)(free_b >> 20), (unsigned long)(need >> 20));
         setup = false;
       } else if (!(f = fopen(part_path, offset ? "ab" : "wb"))) {
         snprintf(msg, sizeof(msg), "Cannot write to the SD card");
@@ -334,9 +334,9 @@ bool launch(Sink s, const char* url) {
   g_bps = 0;
   g_msg[0] = 0;
   // At least 24 KB internal RAM: the stack (10 KB) + hardware AES/SHA's DMA buffers + the rest of the system.
-  const size_t fri = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
-  if (fri < 24 * 1024) {
-    DLOG.printf("[DL] for lidt intern RAM (%u KB fri)\n", unsigned(fri / 1024));
+  const size_t free_b = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+  if (free_b < 24 * 1024) {
+    DLOG.printf("[DL] too little internal RAM (%u KB free)\n", unsigned(free_b / 1024));
     finish(State::Failed, "Not enough memory right now; try again");
     return false;
   }

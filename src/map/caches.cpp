@@ -334,7 +334,7 @@ void Caches::mark(int i, uint8_t st) {
     fclose(f);
   }
   if (st == 3 && target_ == i) target_ = -1;  // a removed cache is no longer a target
-  DLOG.printf("[CACHE] %s markeret %s\n", c_[i].code,
+  DLOG.printf("[CACHE] %s marked %s\n", c_[i].code,
               st == 1 ? "found" : st == 2 ? "not found" : st == 3 ? "removed" : "reset");
 }
 
@@ -377,7 +377,7 @@ int Caches::exportFieldNotes() const {
   }
   fclose(in);
   fclose(out);
-  DLOG.printf("[CACHE] field notes: %d linjer i geocache_visits.txt\n", n);
+  DLOG.printf("[CACHE] field notes: %d lines in geocache_visits.txt\n", n);
   return n;
 }
 

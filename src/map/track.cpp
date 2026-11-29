@@ -89,7 +89,7 @@ void TrackLog::begin(bool sd, const char* resume, PersistFn persist) {
   }
   rec_ = true;
   ++version_;
-  DLOG.printf("[TRACK] fortsaetter optagelsen %s (%d punkter)\n", name_, live_.count());
+  DLOG.printf("[TRACK] continuing the recording %s (%d points)\n", name_, live_.count());
 }
 
 bool TrackLog::start() {
@@ -112,7 +112,7 @@ bool TrackLog::start() {
   rec_ = true;
   ++version_;
   if (persist_) persist_(name_);
-  DLOG.printf("[TRACK] optagelse startet: %s\n", name_);
+  DLOG.printf("[TRACK] recording started: %s\n", name_);
   return true;
 }
 
@@ -122,7 +122,7 @@ void TrackLog::stop() {
   writeGpx();
   rec_ = false;
   if (persist_) persist_("");
-  DLOG.printf("[TRACK] optagelse stoppet: %s (%d punkter)\n", name_, live_.count());
+  DLOG.printf("[TRACK] recording stopped: %s (%d points)\n", name_, live_.count());
   live_.clear();
   ++version_;
 }
@@ -229,7 +229,7 @@ int TrackLog::list(char names[][28], int max) const {
     if (n < max) ++n;
   }
   closedir(d);
-  DLOG.printf("[TRACK] liste: %d spor (%d filer i mappen)\n", n, seen);
+  DLOG.printf("[TRACK] list: %d tracks (%d files in the folder)\n", n, seen);
   return n;
 }
 

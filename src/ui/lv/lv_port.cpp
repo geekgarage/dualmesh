@@ -44,7 +44,7 @@ bool begin(StatusDisplay* d) {
                                          &dm_font_14);
   lv_disp_set_theme(disp, th);
   g_ready = true;
-  DLOG.printf("[LVGL] startet (v%d.%d.%d) paa %lu ms, intern RAM %u KB fri\n", LVGL_VERSION_MAJOR,
+  DLOG.printf("[LVGL] started (v%d.%d.%d) in %lu ms, internal RAM %u KB free\n", LVGL_VERSION_MAJOR,
               LVGL_VERSION_MINOR, LVGL_VERSION_PATCH, (unsigned long)(millis() - t0),
               unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024));
   return true;

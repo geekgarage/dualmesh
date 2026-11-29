@@ -49,7 +49,7 @@ void MapPoints::load(bool sd) {
     if (p.lat >= -90 && p.lat <= 90 && p.lon >= -180 && p.lon <= 180) ++n_;
   }
   fclose(f);
-  DLOG.printf("[MAP] %d gemte prikker\n", n_);
+  DLOG.printf("[MAP] %d saved points\n", n_);
 }
 
 void MapPoints::save() {

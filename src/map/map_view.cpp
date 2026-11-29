@@ -86,7 +86,7 @@ void MapView::scan(bool sd) {
     if (p->minZoom() < min_z_) min_z_ = p->minZoom();
     if (p->maxZoom() > max_z_) max_z_ = p->maxZoom();
     if (n_packs_ <= 20)
-      DLOG.printf("[MAP] pakke \"%s\": zoom %u-%u, %lu KB\n", p->name(), p->minZoom(), p->maxZoom(),
+      DLOG.printf("[MAP] pack \"%s\": zoom %u-%u, %lu KB\n", p->name(), p->minZoom(), p->maxZoom(),
                   (unsigned long)(p->fileSize() / 1024));
   }
   closedir(d);

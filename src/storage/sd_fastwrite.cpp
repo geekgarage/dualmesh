@@ -125,7 +125,7 @@ bool writeSector(const uint8_t* data, uint32_t sector) {
     ok = (resp & 0x1F) == 0x05;  // data accepteret
     if (!ok) DLOG.printf("[SD] write rejected: sector %lu, answer 0x%02X\n", (unsigned long)sector, resp);
   } else {
-    DLOG.printf("[SD] CMD24 afvist: sektor %lu, R1 0x%02X\n", (unsigned long)sector, r1);
+    DLOG.printf("[SD] CMD24 rejected: sector %lu, R1 0x%02X\n", (unsigned long)sector, r1);
   }
   csHigh();
   spi_device_release_bus(g_dev);

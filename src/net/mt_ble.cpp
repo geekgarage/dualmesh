@@ -148,7 +148,7 @@ void MtBle::loop() {
     was = g_connected;
     if (was) {
       g_conn_ms = millis();
-      DLOG.println("[BLE] Meshtastic-app: Bluetooth forbundet (parret)");
+      DLOG.println("[BLE] Meshtastic app: Bluetooth connected (paired)");
     } else {
       const int r = g_disc_reason;
       DLOG.printf("[BLE] Meshtastic app: Bluetooth disconnected after %lu s, reason 0x%02x (%s)\n",

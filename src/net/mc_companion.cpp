@@ -271,9 +271,9 @@ void McCompanion::handle(size_t len) {
     out_[i++] = 0;  // repeater: off (the T-Deck is a client)
     out_[i++] = 0;  // path_hash_mode
     write(out_, i);
-    DLOG.printf("[BLE] app forespoerger enheden (protokol v%u)\n", unsigned(app_ver_));
+    DLOG.printf("[BLE] the app queries the device (protocol v%u)\n", unsigned(app_ver_));
   } else if (c == CMD_APP_START && len >= 8) {
-    DLOG.printf("[BLE] app startet: %.40s\n", reinterpret_cast<const char*>(cmd_ + 8));
+    DLOG.printf("[BLE] app started: %.40s\n", reinterpret_cast<const char*>(cmd_ + 8));
     iter_on_ = false;
     uint32_t freq = 0, bw = 0;
     uint8_t sf = 0, cr = 0;
@@ -419,14 +419,14 @@ void McCompanion::handle(size_t len) {
     const uint32_t freq = get32(cmd_ + 1), bw = get32(cmd_ + 5);
     const uint8_t sf = cmd_[9], cr = cmd_[10];
     const bool repeat = len > 11 && cmd_[11];
-    DLOG.printf("[BLE] appen vaelger radio: %lu kHz, BW %lu Hz, SF%u, CR%u%s\n", (unsigned long)freq,
+    DLOG.printf("[BLE] the app chooses radio: %lu kHz, BW %lu Hz, SF%u, CR%u%s\n", (unsigned long)freq,
                 (unsigned long)bw, unsigned(sf), unsigned(cr), repeat ? ", repeater" : "");
     if (repeat) return err(ERR_ILLEGAL_ARG);  // the T-Deck is a client, not a repeater
     const int r = h_.set_radio ? h_.set_radio(freq, bw, sf, cr) : -1;
     if (r < 0) err(ERR_ILLEGAL_ARG);
     else ok();
   } else if (c == CMD_SET_RADIO_TX_POWER) {
-    DLOG.printf("[BLE] appen vil saette sendeeffekt %d dBm - ignoreret (regionens graense gaelder)\n",
+    DLOG.printf("[BLE] the app wants to set transmit power %d dBm - ignored (the region's limit applies)\n",
                 int(int8_t(cmd_[1])));
     ok();
   } else if (c == CMD_SET_OTHER_PARAMS && len >= 2) {
@@ -621,7 +621,7 @@ bool McCompanion::handleExtra(uint8_t c, size_t len) {
     if (r == MSG_SEND_FAILED) return err(ERR_TABLE_FULL), true;
     clearPending();
     std::memcpy(&pending_login_, to->id.pub_key, 4);
-    DLOG.printf("[BLE] login hos \"%s\" (kode skjult)\n", to->name);
+    DLOG.printf("[BLE] login at \"%s\" (password hidden)\n", to->name);
     sent(r, pending_login_, est);
   } else if (c == CMD_SEND_STATUS_REQ && len >= 1 + PUB_KEY_SIZE) {
     ContactInfo* to = node_->lookupContactByPubKey(cmd_ + 1, PUB_KEY_SIZE);

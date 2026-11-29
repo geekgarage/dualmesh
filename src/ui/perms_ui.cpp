@@ -80,7 +80,7 @@ void PermsUi::stepX(int dir) {
   c->flags = flagsFor(c->flags, l);
   snap.flags = c->flags;
   node_->markContactsDirty();
-  DLOG.printf("[MC] telemetri-tilladelse for \"%s\": %s\n", c->name, levelText(l));
+  DLOG.printf("[MC] telemetry permission for \"%s\": %s\n", c->name, levelText(l));
 }
 
 void PermsUi::key(char c) {

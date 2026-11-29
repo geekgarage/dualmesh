@@ -511,7 +511,7 @@ void SettingsUi::save() {
   for (int i = 0; i < kCount; ++i) {
     if (!isChanged(i)) continue;
     if (isSecretKey(kDefs[i].key)) {  // secret: never in settings.ini or the log
-      DLOG.printf("[MENU] %s: (skjult)\n", kDefs[i].key);
+      DLOG.printf("[MENU] %s: (hidden)\n", kDefs[i].key);
       if (on_secret_) on_secret_(kDefs[i].key, val_[i]);
       val_[i][0] = 0;
       restart |= kDefs[i].restart;

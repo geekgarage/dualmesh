@@ -246,7 +246,7 @@ void task(void*) {
     snprintf(msg, sizeof(msg), "Not enough memory");
   } else if (err != ESP_OK) {
     snprintf(msg, sizeof(msg), "No connection to Opencaching");
-    DLOG.printf("[OKAPI] forbindelse fejlede: %s\n", esp_err_to_name(err));
+    DLOG.printf("[OKAPI] connection failed: %s\n", esp_err_to_name(err));
   } else {
     buf[len] = 0;
     const int n = toGpx(buf, len, msg, sizeof(msg));
