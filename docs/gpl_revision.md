@@ -108,11 +108,22 @@ section 13 of `docs/meshtastic_protokol.md`), maps, tracks and geocaching. The s
 
 The waypoint functions have no matches. The conclusion below applies unchanged.
 
-## Note 29 Nov 2026: comments translated to English
+## Repeated 29 Nov 2026: comments translated to English
 
-All comments and strings in the code were translated from Danish to English. The translation was
-written from our own Danish texts, not from Meshtastic's, but the text comparison (method 3) must
-be run again before the next release, because English comments are now compared with English comments.
+All comments and strings in the code were translated from Danish to English, from our own Danish
+texts. Because English comments are now compared with English comments, the comparison was run
+again (firmware f584291, protobufs 40e5fec):
+
+| | Findings |
+| --- | --- |
+| Comments/strings against the firmware | **0** (1 before a rewording, see below) |
+| Text against the `.proto` files | **0** |
+| Raw match (12 tokens) | 49, the same as before |
+| Structure match (40 tokens) | 13, the same as before |
+
+The one comment match was a translated sentence in `mt_node.cpp` that by chance had six words in a
+row in common with a sentence in Meshtastic's `Router.h` ("PKI DM between two other nodes"). It
+describes a protocol fact, but it was reworded anyway, and the rerun then gave 0.
 
 ## Conclusion
 

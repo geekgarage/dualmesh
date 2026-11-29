@@ -396,7 +396,7 @@ void MtNode::onPacket(const uint8_t* raw, size_t len, int16_t rssi, int8_t snr_q
   }
   ++st_.undecoded;  // none of our channels matched
   if (want_ack && to == self && !testing_) sendRouting(from, id, 6, 0);  // NO_CHANNEL
-  // PKI DM between two other nodes: "readable" in mode 1 when we know one of them.
+  // A PKI DM where neither end is us: counts as "readable" in mode 1 if we know one of the two ends.
   maybeRelay(raw, len, snr_q4, hash == 0 && to != kBroadcast && (find(from) || find(to)));
 }
 
