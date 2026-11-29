@@ -1100,5 +1100,12 @@ click delay 150 ms, invert axes; saved and take effect at once. See the spec.
   WiFi names, IPs or keys from real devices; use made-up test values. The author e-mail
   is GitHub's noreply address (the repo's git config). Nothing about the build server's setup goes on GitHub
   (only the map files).
+- **Unused code (wish 29 Nov 2026):** we want to clean up and turn off unused code, functions and
+  libraries (e.g. LVGL widgets the UI does not use, the unused fonts `dm_mono_13`/`dm_font_16`, old
+  text-grid leftovers), but keep a list of what was turned off and how to turn it on again, so it can be
+  enabled when the firmware is expanded. Do it as a planned cleanup with that list (here or in a doc),
+  not as a quick fix for a size problem. Measured 29 Nov 2026: turning off the unused LVGL widgets in
+  `include/lv_conf.h` saves about 69 KB of flash (tried and reverted; the build is 3,738,592 bytes, 3 KB
+  over the Launcher's `dualme` partition of 3,735,552 bytes).
 - Files with invisible characters (e.g. the private use placeholders in `docs/rapport/scrub.js`): edit
   them with Edit, never rewrite them with Write (the characters are lost).
