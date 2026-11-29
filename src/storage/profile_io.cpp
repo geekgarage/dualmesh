@@ -18,6 +18,7 @@
 #include "storage/sd_crypt.h"
 #include "storage/sd_log.h"
 #include "storage/sd_store.h"
+#include "util/appendf.h"
 #include "util/wall_clock.h"
 
 namespace dm {
@@ -207,7 +208,7 @@ bool exportTo(SdStore* store, const char* password, char* out_path, size_t n, ch
     memcpy(plain + len, part, pl);
     len += pl;
   }
-  len += snprintf(plain + len, kMax - len, "=== SLUT ===\n");
+  len = appendf(plain, kMax, len, "=== SLUT ===\n");
   wipe(part, kMax);
   heap_caps_free(part);
   if (!fits) {

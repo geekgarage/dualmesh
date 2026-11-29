@@ -67,6 +67,7 @@
 #include "net/okapi.h"
 #include "net/tls_gate.h"
 #include "ui/logo/dualmesh_logo_tdeck.h"  // only here (static const data)
+#include "util/appendf.h"
 #include "util/wall_clock.h"
 
 using namespace dm;
@@ -582,15 +583,15 @@ static void printStats() {
       if (s.g[g].win_max_gap_us > 1.5 * g_sched->plan(g).slack_us) slow = true;
     if (slow) {
       char line[200];
-      int n = snprintf(line, sizeof(line), "[SLOW]");
+      size_t n = dm::appendf(line, sizeof(line), 0, "[SLOW]");
       for (size_t g = 0; g < g_sched->groupCount(); ++g)
-        n += snprintf(line + n, sizeof(line) - n, " %s gap %.0f ms at %s,", g_sched->plan(g).rx.name,
-                      s.g[g].win_max_gap_us / 1000.0,
-                      upTime(uint32_t(s.g[g].win_max_gap_at_us / 1000), tbuf, sizeof(tbuf)));
-      n += snprintf(line + n, sizeof(line) - n, " switch %.1f ms at %s,", sw_us / 1000.0,
-                    upTime(sw_at, tbuf, sizeof(tbuf)));
-      snprintf(line + n, sizeof(line) - n, " SD log %.1f ms at %s", sd_us / 1000.0,
-               upTime(sd_us ? sd_at : 0, tbuf, sizeof(tbuf)));
+        n = dm::appendf(line, sizeof(line), n, " %s gap %.0f ms at %s,", g_sched->plan(g).rx.name,
+                        s.g[g].win_max_gap_us / 1000.0,
+                        upTime(uint32_t(s.g[g].win_max_gap_at_us / 1000), tbuf, sizeof(tbuf)));
+      n = dm::appendf(line, sizeof(line), n, " switch %.1f ms at %s,", sw_us / 1000.0,
+                      upTime(sw_at, tbuf, sizeof(tbuf)));
+      dm::appendf(line, sizeof(line), n, " SD log %.1f ms at %s", sd_us / 1000.0,
+                  upTime(sd_us ? sd_at : 0, tbuf, sizeof(tbuf)));
       dm::DLOG.dbgln(line);
     } else if (sd_us > 20000) {
       dm::DLOG.dbg("[SLOW] SD log write %.1f ms at %s (the radio coped)\n",
@@ -1776,7 +1777,7 @@ static void logSettings(const char* why) {
       dm::DLOG.dbg("[SETTINGS] %s\n", line);
       len = 0;
     }
-    len += snprintf(line + len, sizeof(line) - len, "%s%s", len ? ", " : "", item);
+    len = dm::appendf(line, sizeof(line), len, "%s%s", len ? ", " : "", item);
   }
   if (len) dm::DLOG.dbg("[SETTINGS] %s\n", line);
 }

@@ -71,7 +71,7 @@ class MqttBridge {
   static constexpr int kPendMax = 16;
   struct Pending {
     char topic[200];
-    char js[700];
+    char js[768];  // the same size as the JSON in MqttBridge::onMessage
   };
   Pending* pend_ = nullptr;
   int n_pend_ = 0;

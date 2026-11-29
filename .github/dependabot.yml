@@ -1,0 +1,13 @@
+# The workflows pin every action to a full commit SHA (a tag can be moved by its owner). Dependabot opens a
+# pull request when a pinned action has a new release, so the pins do not go stale.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:  # a release must be a week old first (a hijacked release is usually found within days)
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

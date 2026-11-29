@@ -14,6 +14,7 @@
 #include "mqtt_client.h"
 #include "net/msg_store.h"
 #include "storage/sd_log.h"
+#include "util/appendf.h"
 #include "util/mem_log.h"
 
 // ESP-IDF's built-in root certificates (Arduino's own esp_crt_bundle.h shadows IDF's).
@@ -77,7 +78,7 @@ void MqttBridge::jsonEscape(const char* in, char* out, size_t n) {
       out[o++] = '\\';
       out[o++] = char(c);
     } else if (c < 0x20) {
-      o += snprintf(out + o, n - o, "\\u%04x", c);
+      o = dm::appendf(out, n, o, "\\u%04x", c);
     } else {
       out[o++] = char(c);
     }
@@ -400,16 +401,17 @@ void MqttBridge::onMessage(const Msg& m) {
   jsonEscape(from, e_from, sizeof(e_from));
   jsonEscape(from_name, e_name, sizeof(e_name));
   jsonEscape(dm ? "" : m.peer, e_chan, sizeof(e_chan));
-  char js[700];
-  int n = snprintf(js, sizeof(js), "{\"net\":\"%s\",\"type\":\"%s\"", net, dm ? "dm" : "chan");
-  if (!dm) n += snprintf(js + n, sizeof(js) - n, ",\"channel\":\"%s\"", e_chan);
-  if (from[0]) n += snprintf(js + n, sizeof(js) - n, ",\"from\":\"%s\"", e_from);
-  if (from_name[0]) n += snprintf(js + n, sizeof(js) - n, ",\"from_name\":\"%s\"", e_name);
-  n += snprintf(js + n, sizeof(js) - n, ",\"text\":\"%s\",\"hops\":%u", e_text, unsigned(m.hops));
-  if (m.ts) n += snprintf(js + n, sizeof(js) - n, ",\"ts\":%lu", (unsigned long)m.ts);
+  // 768 B holds the worst case of the escaped fields (~716 B); appendf never writes past the buffer anyway.
+  char js[768];
+  size_t n = dm::appendf(js, sizeof(js), 0, "{\"net\":\"%s\",\"type\":\"%s\"", net, dm ? "dm" : "chan");
+  if (!dm) n = dm::appendf(js, sizeof(js), n, ",\"channel\":\"%s\"", e_chan);
+  if (from[0]) n = dm::appendf(js, sizeof(js), n, ",\"from\":\"%s\"", e_from);
+  if (from_name[0]) n = dm::appendf(js, sizeof(js), n, ",\"from_name\":\"%s\"", e_name);
+  n = dm::appendf(js, sizeof(js), n, ",\"text\":\"%s\",\"hops\":%u", e_text, unsigned(m.hops));
+  if (m.ts) n = dm::appendf(js, sizeof(js), n, ",\"ts\":%lu", (unsigned long)m.ts);
   if (m.has_sig)  // the signal at reception (last hop)
-    n += snprintf(js + n, sizeof(js) - n, ",\"rssi\":%d,\"snr\":%.2f", int(m.rssi), m.snr_q4 / 4.0);
-  snprintf(js + n, sizeof(js) - n, "}");
+    n = dm::appendf(js, sizeof(js), n, ",\"rssi\":%d,\"snr\":%.2f", int(m.rssi), m.snr_q4 / 4.0);
+  dm::appendf(js, sizeof(js), n, "}");
   if (client_ && connected_) {
     publish(topic, js, false);
     return;

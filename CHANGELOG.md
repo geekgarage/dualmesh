@@ -10,6 +10,11 @@ top. A release is only built when its version has a section here (`tools/release
   version (before, like every Arduino app, "arduino-lib-builder"). Tools such as esptool and
   launchers can use it to recognize a DualMesh update.
 
+### Fixed
+- Hardening (found by a Semgrep scan): the MQTT bridge's JSON and log lines built in parts can no
+  longer write past their buffer, even with texts and names far longer than real ones; the MQTT
+  buffer is also larger. No real message was long enough to hit it.
+
 ## [0.1.8] - 2026-11-29
 
 ### Added
