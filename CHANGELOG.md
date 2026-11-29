@@ -5,6 +5,14 @@ top. A release is only built when its version has a section here (`tools/release
 
 ## [0.1.8] - unreleased
 
+### Changed
+- English is now the firmware's source language: all screen texts, log lines and the serial
+  monitor are English, and Danish is a built-in translation (Settings > System > Language).
+  Saved settings with Danish values (for example "præcis") are converted automatically.
+- Serial monitor confirmation words are now YES, STORAGE and FORMAT.
+- Bug reports use the new "Bug report" issue template; the report page reads logs from both
+  this and older firmware.
+
 ### Fixed
 - The map only used two or three map packs at a time; the rest were silently skipped, so moving
   from one pack's area into the next could show an empty map. The map now knows every pack on
