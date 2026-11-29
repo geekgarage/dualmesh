@@ -962,6 +962,13 @@ no server: the user creates the issue with their own GitHub account (also for GD
   link favorites (still a new copy). Do not cut power during "Optimizing flash". Our SD data is unaffected
   (it is not a Launcher backup). Feedback from T-Deck Plus testing (especially an update that needs
   compaction) is welcome on the issue (replies only after the user's approval).
+  **The test T-Deck runs that Launcher build (29 Nov 2026, the user's request):** the T-Deck Plus artifact of
+  run 46000291925 (`update_exist_firm` 3cb5e29; the "beta" release is built from main and does NOT have
+  Update), app extracted from the merged image at 0x10000 and written with esptool to `app0` (0x10000)
+  only; bootloader and partition table untouched (table: nvs, otadata, app0 test 1536K, coredump,
+  dualme ota_0 3648K @ 0x1a0000). Launcher and DualMesh both start. Not tried yet: "Update DualMesh" from SD.
+  Lesson: esptool `read_flash` of 1.5 MB over the T-Deck's USB broke off with "Corrupt data" at 41 %;
+  reads of 512 KB worked (~30 kbit/s).
   **Name consistency (requirement 29 Nov 2026):** the product name is "DualMesh" everywhere; every
   firmware file name starts with `dualmesh` (lower case, no other prefix), the release asset stays
   `dualmesh-tdeck_plus.bin` (LauncherHub's `asset_contains` and `fid_prefix` "DualMesh" depend on it; the
