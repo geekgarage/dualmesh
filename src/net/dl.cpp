@@ -21,6 +21,7 @@
 #include "mbedtls/sha256.h"
 #include "storage/sd_fastwrite.h"
 #include "storage/sd_log.h"
+#include "net/tls_gate.h"
 #include "util/mem_log.h"
 #include "version.h"
 
@@ -328,6 +329,11 @@ bool launch(Sink s, const char* url) {
   if (g_state == State::Busy) return false;
   if (WiFi.status() != WL_CONNECTED) {
     finish(State::Failed, "WiFi is not connected");
+    return false;
+  }
+  if (const char* why = tlsgate::busy()) {  // one TLS connection at a time (net/tls_gate.h)
+    DLOG.printf("[DL] waiting: %s\n", why);
+    finish(State::Failed, "Busy right now (another connection); try again in a moment");
     return false;
   }
   g_sink = s;

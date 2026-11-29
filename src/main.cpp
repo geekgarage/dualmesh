@@ -65,6 +65,7 @@
 #include "esp_ota_ops.h"
 #include <WiFi.h>
 #include "net/okapi.h"
+#include "net/tls_gate.h"
 #include "ui/logo/dualmesh_logo_tdeck.h"  // only here (static const data)
 #include "util/wall_clock.h"
 
@@ -2542,6 +2543,8 @@ static void onCryptoMode(sdcrypt::Mode m) {
   g_store.save();
 }
 
+static const char* tlsBusyReason();  // below (one TLS connection at a time)
+
 void setup() {
   Serial.begin(115200);
   pinMode(pin::POWER_ON, OUTPUT);
@@ -2726,6 +2729,7 @@ void setup() {
   g_kb.setBacklight(0);  // off until there is activity
   g_km.begin(setting("keyboard_layouts", "da,latin"), g_store.mounted());
   dm::lang::begin(g_store.mounted());  // the UI language (before anything is drawn)
+  dm::tlsgate::setCheck(tlsBusyReason);  // one TLS connection at a time
   dm::lang::apply(setting("language", "English"));
   const bool touch = g_touch.begin(touchFromStore());
   dm::DLOG.printf("[UI] keyboard layouts: %s; touch %s\n", g_km.loadedSummary(),
@@ -2791,6 +2795,27 @@ void setup() {
 // releases/latest/download/version.txt is fetched; if the version is newer than this one, a popup is shown.
 // Otherwise nothing happens. Once per boot (+ every 24 hours if the T-Deck runs long); a
 // failed download is retried after 10 min. Waits if another download is running.
+// One TLS connection at a time (net/tls_gate.h): a new download or Opencaching fetch waits while another
+// one runs, while MQTT is in a TLS handshake, or for 15 s after a phone app connects over Bluetooth
+// (pairing and the app's first burst of traffic). Measured 29 Nov 2026: one TLS handshake costs ~16 KB of
+// internal RAM.
+static uint32_t g_ble_connect_ms = 0;
+static const char* tlsBusyReason() {
+  if (dm::dl::busy()) return "a download is running";
+  if (dm::okapi::busy()) return "Opencaching fetch is running";
+  if (g_mqtt.tlsHandshake()) return "MQTT is connecting (TLS)";
+  if (g_ble_connect_ms && millis() - g_ble_connect_ms < 15000) return "a phone app is connecting";
+  return nullptr;
+}
+static void bleConnectTick() {
+  static bool mc_was = false, mt_was = false;
+  const bool mc = g_ble.started() && g_ble.connected();
+  const bool mt = g_mt_app && g_mt_ble.connected();
+  if ((mc && !mc_was) || (mt && !mt_was)) g_ble_connect_ms = millis() | 1;
+  mc_was = mc;
+  mt_was = mt;
+}
+
 static void updateCheckTick() {
   static bool pending = false;
   static uint32_t next_ms = 0, connected_ms = 0;
@@ -2826,7 +2851,7 @@ static void updateCheckTick() {
   if (!connected_ms) connected_ms = now;
   if (now - connected_ms < 15000) return;  // let the connection (NTP, MQTT) settle first
   if (next_ms && int32_t(now - next_ms) < 0) return;
-  if (dm::dl::busy()) return;
+  if (tlsBusyReason()) return;  // wait (checked again in the next loop) instead of failing
   char url[160];
   snprintf(url, sizeof(url), "%sversion.txt", dm::dl::kLatest);
   if (dm::dl::startText(url)) {
@@ -3066,6 +3091,7 @@ void loop() {
   g_dl_lang.tick();
   g_dl_maps.tick();
   g_ota_ui.tick();
+  bleConnectTick();
   updateCheckTick();
   if (g_restart_at && int32_t(millis() - g_restart_at) >= 0) {
     if (g_restart_launcher) {

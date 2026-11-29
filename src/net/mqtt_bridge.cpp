@@ -91,6 +91,10 @@ void MqttBridge::begin(TxFn tx, StatusFn status) {
   if (!rxq_) rxq_ = xQueueCreate(4, sizeof(RxItem));
 }
 
+bool MqttBridge::tlsHandshake() const {
+  return handshake_ && std::strncmp(cfg_.uri, "mqtts", 5) == 0 && millis() - handshake_ms_ < 20000;
+}
+
 const char* MqttBridge::stateText() const {
   if (!cfg_.enabled) return "off";
   if (!cfg_.uri[0]) return "no broker";
@@ -207,14 +211,21 @@ void MqttBridge::onEvent(void* arg, const char*, int32_t id, void* data) {
   auto* self = static_cast<MqttBridge*>(arg);
   auto* e = static_cast<esp_mqtt_event_handle_t>(data);
   switch (id) {
+    case MQTT_EVENT_BEFORE_CONNECT:
+      self->handshake_ms_ = millis();
+      self->handshake_ = true;
+      break;
     case MQTT_EVENT_CONNECTED:
+      self->handshake_ = false;
       self->connected_ = true;
       self->just_connected_ = true;
       break;
     case MQTT_EVENT_DISCONNECTED:
+      self->handshake_ = false;
       self->connected_ = false;
       break;
     case MQTT_EVENT_ERROR:
+      self->handshake_ = false;
       if (e && e->error_handle) self->last_err_ = e->error_handle->error_type;
       break;
     case MQTT_EVENT_DATA: {

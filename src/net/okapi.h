@@ -16,6 +16,8 @@ enum class State { Idle, Busy, Done, Failed };
 bool start(const char* site, const char* key, double lat, double lon, int radius_km);
 // Done/Failed is reported once (msg = short message to the user); then Idle.
 State poll(char* msg, size_t n);
+// A fetch is running.
+bool busy();
 
 }  // namespace okapi
 }  // namespace dm

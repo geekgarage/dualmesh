@@ -46,6 +46,8 @@ class MqttBridge {
   void onMessage(const Msg& m);     // from MsgStore (all new messages; only incoming are sent)
 
   bool connected() const { return connected_; }
+  // A TLS handshake to the broker is in progress (mqtts://; at most 20 s, then it counts as over).
+  bool tlsHandshake() const;
   const char* stateText() const;
   const char* root() const { return root_; }
   uint32_t published() const { return n_pub_; }
@@ -85,6 +87,8 @@ class MqttBridge {
   char lwt_topic_[80] = "";
   volatile bool connected_ = false;
   volatile bool just_connected_ = false;
+  volatile bool handshake_ = false;  // between MQTT_EVENT_BEFORE_CONNECT and connected/error
+  volatile uint32_t handshake_ms_ = 0;
   volatile int last_err_ = 0;
   bool wifi_up_ = false;
   uint32_t last_status_ms_ = 0, last_tx_ms_ = 0;

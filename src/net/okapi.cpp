@@ -14,6 +14,7 @@
 #include "freertos/task.h"
 #include "mbedtls/platform.h"
 #include "storage/sd_log.h"
+#include "net/tls_gate.h"
 #include "util/mem_log.h"
 
 // ESP-IDF's built-in root certificates (Arduino's own esp_crt_bundle.h shadows IDF's).
@@ -279,6 +280,12 @@ bool start(const char* site, const char* key, double lat, double lon, int radius
     g_state = State::Failed;
     return false;
   }
+  if (const char* why = tlsgate::busy()) {  // one TLS connection at a time (net/tls_gate.h)
+    DLOG.printf("[OKAPI] waiting: %s\n", why);
+    snprintf(g_msg, sizeof(g_msg), "Busy right now (another connection); try again in a moment");
+    g_state = State::Failed;
+    return false;
+  }
   if (!site || !*site) site = "www.opencaching.de";
   if (radius_km < 1) radius_km = 1;
   char sp[160], rp[160], spe[400], rpe[400], keye[96];
@@ -312,6 +319,8 @@ State poll(char* msg, size_t n) {
   }
   return s;
 }
+
+bool busy() { return g_state == State::Busy; }
 
 }  // namespace okapi
 }  // namespace dm

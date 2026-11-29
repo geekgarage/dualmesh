@@ -958,6 +958,7 @@ No connection to Opencaching	Ingen forbindelse til Opencaching
 Error from Opencaching (HTTP %d)	Fejl fra Opencaching (HTTP %d)
 Missing Opencaching key (Settings > Map)	Mangler Opencaching-nøgle (Indst. > Kort)
 WiFi is not connected	WiFi er ikke forbundet
+Busy right now (another connection); try again in a moment	Optaget lige nu (en anden forbindelse); prøv igen om lidt
 {"center":"%.6f|%.6f","radius":"%d","limit":"500"}	{"center":"%.6f|%.6f","radius":"%d","limit":"500"}
 asleep (power save)	dvale (strømspar)
 no data from the module	ingen data fra modulet

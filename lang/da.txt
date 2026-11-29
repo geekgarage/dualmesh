@@ -1052,6 +1052,10 @@ radio
 found (GT911)	fundet (GT911)
 NOT found	IKKE fundet
 none	ingen
+a download is running	
+Opencaching fetch is running	
+MQTT is connecting (TLS)	
+a phone app is connecting	
 DualMesh test-wp	
 test from the monitor	test fra monitoren
 %skeyboards/index.txt	
@@ -1071,6 +1075,7 @@ No reply (timeout)	Intet svar (tidsgrænse)
 Refused by the router (code %u)	Afvist af routeren (kode %u)
 scan failed	scan fejlede
 no saved network nearby	intet gemt netvaerk i naerheden
+WiFi connected	
 could not connect	kunne ikke forbinde
 scan could not start	scan kunne ikke starte
 turned off	slået fra
@@ -1098,6 +1103,7 @@ DMC1
 %s, LOCKED	%s, LÅST
 passphrase	
 efuse	
+fra	
 chip-ID	
 kode	
 Unlock first	Lås op først
@@ -1171,13 +1177,16 @@ Cannot write to SD	Kan ikke skrive på SD
 </groundspeak:type><groundspeak:container>	
 </groundspeak:encoded_hints></groundspeak:cache></wpt>\n	
 </gpx>\n	
+Opencaching connected (TLS)	
 No connection to Opencaching	Ingen forbindelse til Opencaching
 %d caches fetched from Opencaching	%d caches hentet fra Opencaching
 Error from Opencaching (HTTP %d)	Fejl fra Opencaching (HTTP %d)
 Missing Opencaching key (Settings > Map)	Mangler Opencaching-nøgle (Indst. > Kort)
 WiFi is not connected	WiFi er ikke forbundet
+Busy right now (another connection); try again in a moment	Optaget lige nu (en anden forbindelse); prøv igen om lidt
 {"center":"%.6f|%.6f","radius":"%d","limit":"500"}	
 {"fields":"code|name|location|type|size2|difficulty|terrain|hint2"}	
+Opencaching start	
 okapi	
 # --- src/hal/gps.cpp
 asleep (power save)	dvale (strømspar)
@@ -1188,6 +1197,7 @@ fix
 DualMesh/	
 bytes=%llu-	
 Range	
+download connected (TLS)	
 No connection	Ingen forbindelse
 Not found (HTTP 404)	Findes ikke (HTTP 404)
 Error from the server (HTTP %d)	Fejl fra serveren (HTTP %d)
@@ -1210,7 +1220,9 @@ Checksum mismatch: the update is not installed	Kontrolsummen passer ikke: opdate
 The firmware is invalid (%s)	Firmwaren er ugyldig (%s)
 Could not select the new firmware (%s)	Kunne ikke vælge den nye firmware (%s)
 The firmware is installed; restarting	Firmwaren er installeret; genstarter
+download end	
 Not enough memory right now; try again	For lidt hukommelse lige nu; prøv igen
+download start	
 dl	
 Invalid version.txt (size/SHA-256)	Ugyldig version.txt (størrelse/SHA-256)
 %d:	
@@ -1263,7 +1275,6 @@ no card	intet kort
 unknown format	ukendt format
 error	fejl
 starting	starter
-fra	
 præcis	
 omtrent	
 nej	
@@ -1283,6 +1294,7 @@ dualmesh-%02x%02x%02x
 {"online":false}	
 {"online":true,"uptime_s":%lu,"tx_allowed":%s%s%s}	
 %s/tx/#	
+MQTT connected	
 {"ok":true,"topic":"%s"}	
 {"ok":false,"topic":"%s","error":"%s"}	
 %s/result	
@@ -1351,9 +1363,3 @@ Hello from the self-test 😀
 Secret PKI DM æøå	
 relayed, but no ACK	sendt videre, men ingen ACK
 no ACK after 3 attempts	ingen ACK efter 3 forsøg
-# obsolete (no longer in the code):
-#; DualMesh contact colors: key (6 byte hex)<TAB>color number 0-%d\n	; DualMesh kontaktfarver: noegle (6 byte hex)<TAB>farvenummer 0-%d\n
-#; DualMesh Bluetooth (SECRET)\n	; DualMesh Bluetooth (HEMMELIG)\n
-#; DualMesh MQTT (SECRET)\n	; DualMesh MQTT (HEMMELIG)\n
-#; DualMesh WiFi networks (SECRET): ssid<TAB>password<TAB>hidden\n	; DualMesh WiFi-netvaerk (HEMMELIG): ssid<TAB>kode<TAB>skjult\n
-#; DualMesh SD encryption (passphrase mode): salt and check value, NO key\nsalt=%s\ncheck=%s\nkdf=%d\n	; DualMesh SD-kryptering (kode-tilstand): salt og kontroltal, INGEN noegle\nsalt=%s\ncheck=%s\nkdf=%d\n

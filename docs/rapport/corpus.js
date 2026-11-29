@@ -509,427 +509,435 @@
 },
 {
 "src": "src/net/dl.cpp",
-"line": "00:01:02.345 [DL] Zqxv223x1 Bjørkvæld223"
+"line": "00:01:02.345 [DL] waiting: Zqxv222x1 Bjørkvæld222"
+},
+{
+"src": "src/net/dl.cpp",
+"line": "00:01:02.345 [DL] Zqxv224x1 Bjørkvæld224"
 },
 {
 "src": "src/net/mc_companion.cpp",
-"line": "00:01:02.345 [BLE] app started: Zqxv225x1 Bjørkvæld225"
+"line": "00:01:02.345 [BLE] app started: Zqxv226x1 Bjørkvæld226"
 },
 {
 "src": "src/net/mc_companion.cpp",
-"line": "00:01:02.345 [BLE] the app chooses radio: 42 kHz, BW 42 Hz, SF42, CR42Zqxv226x5 Bjørkvæld226"
+"line": "00:01:02.345 [BLE] the app chooses radio: 42 kHz, BW 42 Hz, SF42, CR42Zqxv227x5 Bjørkvæld227"
 },
 {
 "src": "src/net/mc_companion.cpp",
-"line": "00:01:02.345 [BLE] channel 42 set by the app: Zqxv229x2 Bjørkvæld229"
+"line": "00:01:02.345 [BLE] channel 42 set by the app: Zqxv230x2 Bjørkvæld230"
 },
 {
 "src": "src/net/mc_companion.cpp",
-"line": "00:01:02.345 [BLE] CLI from the app: Zqxv233x1 Bjørkvæld233(hidden)"
+"line": "00:01:02.345 [BLE] CLI from the app: Zqxv234x1 Bjørkvæld234(hidden)"
 },
 {
 "src": "src/net/mc_companion.cpp",
-"line": "00:01:02.345 [BLE] CLI from the app: Zqxv234x1 Bjørkvæld234"
+"line": "00:01:02.345 [BLE] CLI from the app: Zqxv235x1 Bjørkvæld235"
 },
 {
 "src": "src/net/mc_companion.cpp",
-"line": "00:01:02.345 [BLE] login at \"Zqxv238x1 Bjørkvæld238\" (password hidden)"
+"line": "00:01:02.345 [BLE] login at \"Zqxv239x1 Bjørkvæld239\" (password hidden)"
 },
 {
 "src": "src/net/mc_companion.cpp",
-"line": "00:01:02.345 [MC] login hos \"Zqxv240x1 Bjørkvæld240\": Zqxv240x2 Bjørkvæld240"
+"line": "00:01:02.345 [MC] login hos \"Zqxv241x1 Bjørkvæld241\": Zqxv241x2 Bjørkvæld241"
 },
 {
 "src": "src/net/meshcore_node.cpp",
-"line": "00:01:02.345 [MC] channel added: Zqxv242x1 Bjørkvæld242 (Zqxv242x2 Bjørkvæld242, 42 byte key)"
+"line": "00:01:02.345 [MC] channel added: Zqxv243x1 Bjørkvæld243 (Zqxv243x2 Bjørkvæld243, 42 byte key)"
 },
 {
 "src": "src/net/meshcore_node.cpp",
-"line": "00:01:02.345 [MC] channel deleted: Zqxv243x1 Bjørkvæld243 (Zqxv243x2 Bjørkvæld243)"
+"line": "00:01:02.345 [MC] channel deleted: Zqxv244x1 Bjørkvæld244 (Zqxv244x2 Bjørkvæld244)"
 },
 {
 "src": "src/net/meshcore_node.cpp",
-"line": "00:01:02.345 [MC] advert Zqxv246x1 Bjørkvæld246: \"Zqxv246x2 Bjørkvæld246\" (Zqxv246x3 Bjørkvæld246) hop=42"
+"line": "00:01:02.345 [MC] advert Zqxv247x1 Bjørkvæld247: \"Zqxv247x2 Bjørkvæld247\" (Zqxv247x3 Bjørkvæld247) hop=42"
 },
 {
 "src": "src/net/meshcore_node.cpp",
-"line": "00:01:02.345 [MC] DM from \"Zqxv249x1 Bjørkvæld249\": Zqxv249x2 Bjørkvæld249"
+"line": "00:01:02.345 [MC] DM from \"Zqxv250x1 Bjørkvæld250\": Zqxv250x2 Bjørkvæld250"
 },
 {
 "src": "src/net/meshcore_node.cpp",
-"line": "00:01:02.345 [MC] signed DM from \"Zqxv250x1 Bjørkvæld250\": Zqxv250x2 Bjørkvæld250"
+"line": "00:01:02.345 [MC] signed DM from \"Zqxv251x1 Bjørkvæld251\": Zqxv251x2 Bjørkvæld251"
 },
 {
 "src": "src/net/meshcore_node.cpp",
-"line": "00:01:02.345 [MC] #Zqxv251x1 Bjørkvæld251 (hop=42): Zqxv251x3 Bjørkvæld251"
+"line": "00:01:02.345 [MC] #Zqxv252x1 Bjørkvæld252 (hop=42): Zqxv252x3 Bjørkvæld252"
 },
 {
 "src": "src/net/meshcore_node.cpp",
-"line": "00:01:02.345 [MC] telemetry request from \"Zqxv253x1 Bjørkvæld253\" rejected (not allowed)"
+"line": "00:01:02.345 [MC] telemetry request from \"Zqxv254x1 Bjørkvæld254\" rejected (not allowed)"
 },
 {
 "src": "src/net/meshcore_node.cpp",
-"line": "00:01:02.345 [MC] telemetry sent to \"Zqxv254x1 Bjørkvæld254\" (42 bytes)"
+"line": "00:01:02.345 [MC] telemetry sent to \"Zqxv255x1 Bjørkvæld255\" (42 bytes)"
 },
 {
 "src": "src/net/meshcore_node.cpp",
-"line": "00:01:02.345 [BLE] DM from the app to \"Zqxv255x1 Bjørkvæld255\" Zqxv255x2 Bjørkvæld255"
+"line": "00:01:02.345 [BLE] DM from the app to \"Zqxv256x1 Bjørkvæld256\" Zqxv256x2 Bjørkvæld256"
 },
 {
 "src": "src/net/meshcore_node.cpp",
-"line": "00:01:02.345 [BLE] channel message from the app to Zqxv256x1 Bjørkvæld256 Zqxv256x2 Bjørkvæld256"
+"line": "00:01:02.345 [BLE] channel message from the app to Zqxv257x1 Bjørkvæld257 Zqxv257x2 Bjørkvæld257"
 },
 {
 "src": "src/net/meshcore_node.cpp",
-"line": "00:01:02.345 [MC] advert Zqxv257x1 Bjørkvæld257Zqxv257x2 Bjørkvæld257"
+"line": "00:01:02.345 [MC] advert Zqxv258x1 Bjørkvæld258Zqxv258x2 Bjørkvæld258"
 },
 {
 "src": "src/net/meshcore_node.cpp",
-"line": "00:01:02.345 [MC] DM to \"Zqxv258x1 Bjørkvæld258\" sent (Zqxv258x2 Bjørkvæld258), waiting for acknowledgment"
+"line": "00:01:02.345 [MC] DM to \"Zqxv259x1 Bjørkvæld259\" sent (Zqxv259x2 Bjørkvæld259), waiting for acknowledgment"
 },
 {
 "src": "src/net/mqtt_bridge.cpp",
-"line": "00:01:02.345 [MQTT] connecting to Zqxv264x1 Bjørkvæld264 as Zqxv264x2 Bjørkvæld264 (root Zqxv264x3 Bjørkvæld264, TLS Zqxv264x4 Bjørkvæld264, internal RAM 42 KB free, 42 KB before)"
+"line": "00:01:02.345 [MQTT] connecting to Zqxv265x1 Bjørkvæld265 as Zqxv265x2 Bjørkvæld265 (root Zqxv265x3 Bjørkvæld265, TLS Zqxv265x4 Bjørkvæld265, internal RAM 42 KB free, 42 KB before)"
 },
 {
 "src": "src/net/mqtt_bridge.cpp",
-"line": "00:01:02.345 [MQTT] connected; listening on Zqxv266x1 Bjørkvæld266"
+"line": "00:01:02.345 [MQTT] connected; listening on Zqxv267x1 Bjørkvæld267"
 },
 {
 "src": "src/net/mqtt_bridge.cpp",
-"line": "00:01:02.345 [MQTT] tx Zqxv268x1 Bjørkvæld268: Zqxv268x2 Bjørkvæld268Zqxv268x3 Bjørkvæld268Zqxv268x4 Bjørkvæld268"
+"line": "00:01:02.345 [MQTT] tx Zqxv269x1 Bjørkvæld269: Zqxv269x2 Bjørkvæld269Zqxv269x3 Bjørkvæld269Zqxv269x4 Bjørkvæld269"
 },
 {
 "src": "src/net/mqtt_bridge.cpp",
-"line": "00:01:02.345 [MQTT] 42 messages received before the connection sent nowZqxv269x2 Bjørkvæld269"
+"line": "00:01:02.345 [MQTT] 42 messages received before the connection sent nowZqxv270x2 Bjørkvæld270"
 },
 {
 "src": "src/net/msg_store.cpp",
-"line": "00:01:02.345 [MSG] could not write Zqxv270x1 Bjørkvæld270"
+"line": "00:01:02.345 [MSG] could not write Zqxv271x1 Bjørkvæld271"
 },
 {
 "src": "src/net/msg_store.cpp",
-"line": "00:01:02.345 [MSG] Zqxv271x1 Bjørkvæld271: 42 messages read from SD (42 ms), showing 42"
+"line": "00:01:02.345 [MSG] Zqxv272x1 Bjørkvæld272: 42 messages read from SD (42 ms), showing 42"
 },
 {
 "src": "src/net/msg_store.cpp",
-"line": "00:01:02.345 [MSG] Zqxv272x1 Bjørkvæld272 trimmed to 42 messages (was 42)"
+"line": "00:01:02.345 [MSG] Zqxv273x1 Bjørkvæld273 trimmed to 42 messages (was 42)"
 },
 {
 "src": "src/net/msg_store.cpp",
-"line": "00:01:02.345 [MSG] self-test: 42 written (42 ms), shown 42 (limit 42), file 42 lines, last 'Zqxv273x6 Bjørkvæld273' -> Zqxv273x7 Bjørkvæld273"
+"line": "00:01:02.345 [MSG] self-test: 42 written (42 ms), shown 42 (limit 42), file 42 lines, last 'Zqxv274x6 Bjørkvæld274' -> Zqxv274x7 Bjørkvæld274"
 },
 {
 "src": "src/net/msg_store.cpp",
-"line": "00:01:02.345 [MSG] conversation Zqxv274x1 Bjørkvæld274 cleared"
+"line": "00:01:02.345 [MSG] conversation Zqxv275x1 Bjørkvæld275 cleared"
 },
 {
 "src": "src/net/msg_store.cpp",
-"line": "00:01:02.345 [MSG] all Zqxv275x1 Bjørkvæld275 conversations cleared (42 files)"
+"line": "00:01:02.345 [MSG] all Zqxv276x1 Bjørkvæld276 conversations cleared (42 files)"
 },
 {
 "src": "src/net/mt_ble.cpp",
-"line": "00:01:02.345 [BLE] Meshtastic app: ready as \"Zqxv276x1 Bjørkvæld276\" (PIN hidden)"
+"line": "00:01:02.345 [BLE] Meshtastic app: ready as \"Zqxv277x1 Bjørkvæld277\" (PIN hidden)"
 },
 {
 "src": "src/net/mt_ble.cpp",
-"line": "00:01:02.345 [BLE] Meshtastic app: Bluetooth disconnected after 42 s, reason 0xdeadbeef (Zqxv278x3 Bjørkvæld278)"
+"line": "00:01:02.345 [BLE] Meshtastic app: Bluetooth disconnected after 42 s, reason 0xdeadbeef (Zqxv279x3 Bjørkvæld279)"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] PKI DM from !deadbeef could not be read (Zqxv281x2 Bjørkvæld281)"
+"line": "00:01:02.345 [MT] PKI DM from !deadbeef could not be read (Zqxv282x2 Bjørkvæld282)"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] (PKI encryptedZqxv284x1 Bjørkvæld284)"
+"line": "00:01:02.345 [MT] (PKI encryptedZqxv285x1 Bjørkvæld285)"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] channel Zqxv286x1 Bjørkvæld286: Zqxv286x2 Bjørkvæld286"
+"line": "00:01:02.345 [MT] channel Zqxv287x1 Bjørkvæld287: Zqxv287x2 Bjørkvæld287"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] DM from Zqxv287x1 Bjørkvæld287 (Zqxv287x2 Bjørkvæld287): Zqxv287x3 Bjørkvæld287"
+"line": "00:01:02.345 [MT] DM from Zqxv288x1 Bjørkvæld288 (Zqxv288x2 Bjørkvæld288): Zqxv288x3 Bjørkvæld288"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] waypoint 42 \"Zqxv288x2 Bjørkvæld288\" from Zqxv288x3 Bjørkvæld288Zqxv288x4 Bjørkvæld288"
+"line": "00:01:02.345 [MT] waypoint 42 \"Zqxv289x2 Bjørkvæld289\" from Zqxv289x3 Bjørkvæld289Zqxv289x4 Bjørkvæld289"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] nodeinfo !deadbeef: \"Zqxv291x2 Bjørkvæld291\" (Zqxv291x3 Bjørkvæld291) Zqxv291x4 Bjørkvæld291, Zqxv291x5 Bjørkvæld291Zqxv291x6 Bjørkvæld291Zqxv291x7 Bjørkvæld291"
+"line": "00:01:02.345 [MT] nodeinfo !deadbeef: \"Zqxv292x2 Bjørkvæld292\" (Zqxv292x3 Bjørkvæld292) Zqxv292x4 Bjørkvæld292, Zqxv292x5 Bjørkvæld292Zqxv292x6 Bjørkvæld292Zqxv292x7 Bjørkvæld292"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] routing from !deadbeef: Zqxv292x2 Bjørkvæld292 (42) for packet deadbeef"
+"line": "00:01:02.345 [MT] routing from !deadbeef: Zqxv293x2 Bjørkvæld293 (42) for packet deadbeef"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] waypoint 42 \"Zqxv293x2 Bjørkvæld293\" on Zqxv293x3 Bjørkvæld293: Zqxv293x4 Bjørkvæld293"
+"line": "00:01:02.345 [MT] waypoint 42 \"Zqxv294x2 Bjørkvæld294\" on Zqxv294x3 Bjørkvæld294: Zqxv294x4 Bjørkvæld294"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] text to Zqxv296x1 Bjørkvæld296: Zqxv296x2 Bjørkvæld296 (Zqxv296x3 Bjørkvæld296)"
+"line": "00:01:02.345 [MT] text to Zqxv297x1 Bjørkvæld297: Zqxv297x2 Bjørkvæld297 (Zqxv297x3 Bjørkvæld297)"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] asking !deadbeef for Zqxv297x2 Bjørkvæld297: Zqxv297x3 Bjørkvæld297"
+"line": "00:01:02.345 [MT] asking !deadbeef for Zqxv298x2 Bjørkvæld298: Zqxv298x3 Bjørkvæld298"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] Zqxv298x1 Bjørkvæld298"
+"line": "00:01:02.345 [MT] Zqxv299x1 Bjørkvæld299"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] nodeinfo \"Zqxv300x1 Bjørkvæld300\" (Zqxv300x2 Bjørkvæld300) Zqxv300x3 Bjørkvæld300Zqxv300x4 Bjørkvæld300Zqxv300x5 Bjørkvæld300: Zqxv300x6 Bjørkvæld300"
+"line": "00:01:02.345 [MT] nodeinfo \"Zqxv301x1 Bjørkvæld301\" (Zqxv301x2 Bjørkvæld301) Zqxv301x3 Bjørkvæld301Zqxv301x4 Bjørkvæld301Zqxv301x5 Bjørkvæld301: Zqxv301x6 Bjørkvæld301"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] position (Zqxv301x1 Bjørkvæld301) Zqxv301x2 Bjørkvæld301: Zqxv301x3 Bjørkvæld301"
+"line": "00:01:02.345 [MT] position (Zqxv302x1 Bjørkvæld302) Zqxv302x2 Bjørkvæld302: Zqxv302x3 Bjørkvæld302"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] Zqxv302x1 Bjørkvæld302 42 to !deadbeef for deadbeef: Zqxv302x5 Bjørkvæld302"
+"line": "00:01:02.345 [MT] Zqxv303x1 Bjørkvæld303 42 to !deadbeef for deadbeef: Zqxv303x5 Bjørkvæld303"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] telemetry (battery 42%, 3.25 V) Zqxv303x4 Bjørkvæld303: Zqxv303x5 Bjørkvæld303"
+"line": "00:01:02.345 [MT] telemetry (battery 42%, 3.25 V) Zqxv304x4 Bjørkvæld304: Zqxv304x5 Bjørkvæld304"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] relay of !deadbeef deadbeef cancelled (Zqxv304x3 Bjørkvæld304)"
+"line": "00:01:02.345 [MT] relay of !deadbeef deadbeef cancelled (Zqxv305x3 Bjørkvæld305)"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] traceroute to Zqxv307x1 Bjørkvæld307: Zqxv307x2 Bjørkvæld307"
+"line": "00:01:02.345 [MT] traceroute to Zqxv308x1 Bjørkvæld308: Zqxv308x2 Bjørkvæld308"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] traceroute from Zqxv308x1 Bjørkvæld308 answered (42 hops): Zqxv308x3 Bjørkvæld308"
+"line": "00:01:02.345 [MT] traceroute from Zqxv309x1 Bjørkvæld309 answered (42 hops): Zqxv309x3 Bjørkvæld309"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] Zqxv309x1 Bjørkvæld309"
+"line": "00:01:02.345 [MT] Zqxv310x1 Bjørkvæld310"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] from the app: port 42 to !deadbeef (Zqxv310x3 Bjørkvæld310, 42 bytes)"
+"line": "00:01:02.345 [MT] from the app: port 42 to !deadbeef (Zqxv311x3 Bjørkvæld311, 42 bytes)"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] DM to Zqxv312x1 Bjørkvæld312 (Zqxv312x2 Bjørkvæld312): Zqxv312x3 Bjørkvæld312 (Zqxv312x4 Bjørkvæld312)"
+"line": "00:01:02.345 [MT] DM to Zqxv313x1 Bjørkvæld313 (Zqxv313x2 Bjørkvæld313): Zqxv313x3 Bjørkvæld313 (Zqxv313x4 Bjørkvæld313)"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] DM deadbeef to !deadbeef: Zqxv313x3 Bjørkvæld313 (Zqxv313x4 Bjørkvæld313)"
+"line": "00:01:02.345 [MT] DM deadbeef to !deadbeef: Zqxv314x3 Bjørkvæld314 (Zqxv314x4 Bjørkvæld314)"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] self-test on Zqxv314x1 Bjørkvæld314: nodeinfo Zqxv314x2 Bjørkvæld314, position Zqxv314x3 Bjørkvæld314, telemetry Zqxv314x4 Bjørkvæld314, text Zqxv314x5 Bjørkvæld314, repeat Zqxv314x6 Bjørkvæld314, PKI DM Zqxv314x7 Bjørkvæld314, relay Zqxv314x8 Bjørkvæld314, traceroute Zqxv314x9 Bjørkvæld314 -> Zqxv314x10 Bjørkvæld314"
+"line": "00:01:02.345 [MT] self-test on Zqxv315x1 Bjørkvæld315: nodeinfo Zqxv315x2 Bjørkvæld315, position Zqxv315x3 Bjørkvæld315, telemetry Zqxv315x4 Bjørkvæld315, text Zqxv315x5 Bjørkvæld315, repeat Zqxv315x6 Bjørkvæld315, PKI DM Zqxv315x7 Bjørkvæld315, relay Zqxv315x8 Bjørkvæld315, traceroute Zqxv315x9 Bjørkvæld315 -> Zqxv315x10 Bjørkvæld315"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] retransmitting DM deadbeef (attempt 42): Zqxv315x3 Bjørkvæld315"
+"line": "00:01:02.345 [MT] retransmitting DM deadbeef (attempt 42): Zqxv316x3 Bjørkvæld316"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] relayed !deadbeef deadbeef (hop_limit 42): Zqxv316x4 Bjørkvæld316"
+"line": "00:01:02.345 [MT] relayed !deadbeef deadbeef (hop_limit 42): Zqxv317x4 Bjørkvæld317"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] telemetry not sent: the channel \"Zqxv317x1 Bjørkvæld317\" does not exist"
+"line": "00:01:02.345 [MT] telemetry not sent: the channel \"Zqxv318x1 Bjørkvæld318\" does not exist"
 },
 {
 "src": "src/net/mt_node.cpp",
-"line": "00:01:02.345 [MT] position not sent: the channel \"Zqxv318x1 Bjørkvæld318\" does not exist"
+"line": "00:01:02.345 [MT] position not sent: the channel \"Zqxv319x1 Bjørkvæld319\" does not exist"
 },
 {
 "src": "src/net/mt_phone.cpp",
-"line": "00:01:02.345 [BLE] Meshtastic app: Zqxv326x1 Bjørkvæld326 sent (42 nodes)"
+"line": "00:01:02.345 [BLE] Meshtastic app: Zqxv327x1 Bjørkvæld327 sent (42 nodes)"
 },
 {
 "src": "src/net/mt_phone.cpp",
-"line": "00:01:02.345 [BLE] Meshtastic app: channel 42 Zqxv328x2 Bjørkvæld328"
+"line": "00:01:02.345 [BLE] Meshtastic app: channel 42 Zqxv329x2 Bjørkvæld329"
 },
 {
 "src": "src/net/mt_pki.cpp",
-"line": "00:01:02.345 [MT] new identity made and saved encrypted: Zqxv331x1 Bjørkvæld331"
+"line": "00:01:02.345 [MT] new identity made and saved encrypted: Zqxv332x1 Bjørkvæld332"
 },
 {
 "src": "src/net/mt_pki.cpp",
-"line": "00:01:02.345 [MT] PKI self-test: crc32 Zqxv334x1 Bjørkvæld334, ccm Zqxv334x2 Bjørkvæld334, tampering rejected Zqxv334x3 Bjørkvæld334, xeddsa Zqxv334x4 Bjørkvæld334, wrong signature rejected Zqxv334x5 Bjørkvæld334 -> Zqxv334x6 Bjørkvæld334"
+"line": "00:01:02.345 [MT] PKI self-test: crc32 Zqxv335x1 Bjørkvæld335, ccm Zqxv335x2 Bjørkvæld335, tampering rejected Zqxv335x3 Bjørkvæld335, xeddsa Zqxv335x4 Bjørkvæld335, wrong signature rejected Zqxv335x5 Bjørkvæld335 -> Zqxv335x6 Bjørkvæld335"
 },
 {
 "src": "src/net/okapi.cpp",
-"line": "00:01:02.345 [OKAPI] connection failed: Zqxv335x1 Bjørkvæld335"
+"line": "00:01:02.345 [OKAPI] connection failed: Zqxv336x1 Bjørkvæld336"
 },
 {
 "src": "src/net/okapi.cpp",
-"line": "00:01:02.345 [OKAPI] fetching caches within 42 km of Zqxv337x2 Bjørkvæld337"
+"line": "00:01:02.345 [OKAPI] waiting: Zqxv338x1 Bjørkvæld338"
+},
+{
+"src": "src/net/okapi.cpp",
+"line": "00:01:02.345 [OKAPI] fetching caches within 42 km of Zqxv339x2 Bjørkvæld339"
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] forgotten: \"Zqxv341x1 Bjørkvæld341\""
+"line": "00:01:02.345 [WIFI] forgotten: \"Zqxv343x1 Bjørkvæld343\""
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] connecting to \"Zqxv343x1 Bjørkvæld343\"Zqxv343x2 Bjørkvæld343"
+"line": "00:01:02.345 [WIFI] connecting to \"Zqxv345x1 Bjørkvæld345\"Zqxv345x2 Bjørkvæld345"
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] auto connect: Zqxv345x1 Bjørkvæld345 (attempt 42 of 42, next in 10 s)"
+"line": "00:01:02.345 [WIFI] auto connect: Zqxv347x1 Bjørkvæld347 (attempt 42 of 42, next in 10 s)"
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] auto connect: Zqxv346x1 Bjørkvæld346 - stopping after 42 attempts (use the WiFi screen)"
+"line": "00:01:02.345 [WIFI] auto connect: Zqxv348x1 Bjørkvæld348 - stopping after 42 attempts (use the WiFi screen)"
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] \"Zqxv347x1 Bjørkvæld347\" saved (the connection succeeded)"
+"line": "00:01:02.345 [WIFI] \"Zqxv349x1 Bjørkvæld349\" saved (the connection succeeded)"
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] fetching time from Zqxv348x1 Bjørkvæld348"
+"line": "00:01:02.345 [WIFI] fetching time from Zqxv350x1 Bjørkvæld350"
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] scan: 42 networks (Zqxv349x2 Bjørkvæld349, 42 ms)"
+"line": "00:01:02.345 [WIFI] scan: 42 networks (Zqxv351x2 Bjørkvæld351, 42 ms)"
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] connected to \"Zqxv350x1 Bjørkvæld350\", IP Zqxv350x2 Bjørkvæld350, 42 dBm"
+"line": "00:01:02.345 [WIFI] connected to \"Zqxv352x1 Bjørkvæld352\", IP Zqxv352x2 Bjørkvæld352, 42 dBm"
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] could not connect to \"Zqxv351x1 Bjørkvæld351\": Zqxv351x2 Bjørkvæld351 (reason 42, status 42)"
+"line": "00:01:02.345 [WIFI] could not connect to \"Zqxv353x1 Bjørkvæld353\": Zqxv353x2 Bjørkvæld353 (reason 42, status 42)"
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] \"Zqxv352x1 Bjørkvæld352\" is NOT saved (the connection did not succeed)"
+"line": "00:01:02.345 [WIFI] \"Zqxv354x1 Bjørkvæld354\" is NOT saved (the connection did not succeed)"
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] the connection to \"Zqxv353x1 Bjørkvæld353\" is lost (reason 42)"
+"line": "00:01:02.345 [WIFI] the connection to \"Zqxv355x1 Bjørkvæld355\" is lost (reason 42)"
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] auto connect: trying the last connected network \"Zqxv354x1 Bjørkvæld354\" first"
+"line": "00:01:02.345 [WIFI] auto connect: trying the last connected network \"Zqxv356x1 Bjørkvæld356\" first"
 },
 {
 "src": "src/net/wifi_mgr.cpp",
-"line": "00:01:02.345 [WIFI] NTP time receivedZqxv355x1 Bjørkvæld355"
+"line": "00:01:02.345 [WIFI] NTP time receivedZqxv357x1 Bjørkvæld357"
 },
 {
 "src": "src/storage/nvs_tool.cpp",
-"line": "00:01:02.345 [NVS] namespace \"Zqxv356x1 Bjørkvæld356\" cleared by the user: Zqxv356x2 Bjørkvæld356"
+"line": "00:01:02.345 [NVS] namespace \"Zqxv358x1 Bjørkvæld358\" cleared by the user: Zqxv358x2 Bjørkvæld358"
 },
 {
 "src": "src/storage/nvs_tool.cpp",
-"line": "00:01:02.345 [NVS] ALL of the internal NVS cleared by the user: Zqxv357x1 Bjørkvæld357"
+"line": "00:01:02.345 [NVS] ALL of the internal NVS cleared by the user: Zqxv359x1 Bjørkvæld359"
 },
 {
 "src": "src/storage/profile_io.cpp",
-"line": "00:01:02.345 [PROFILE] could not write Zqxv358x1 Bjørkvæld358"
+"line": "00:01:02.345 [PROFILE] could not write Zqxv360x1 Bjørkvæld360"
 },
 {
 "src": "src/storage/profile_io.cpp",
-"line": "00:01:02.345 [PROFILE] exported to Zqxv359x1 Bjørkvæld359 (42 bytes)"
+"line": "00:01:02.345 [PROFILE] exported to Zqxv361x1 Bjørkvæld361 (42 bytes)"
 },
 {
 "src": "src/storage/profile_io.cpp",
-"line": "00:01:02.345 [PROFILE] old identity deleted after export (Zqxv360x1 Bjørkvæld360) - a new one is made at restart"
+"line": "00:01:02.345 [PROFILE] old identity deleted after export (Zqxv362x1 Bjørkvæld362) - a new one is made at restart"
 },
 {
 "src": "src/storage/profile_io.cpp",
-"line": "00:01:02.345 [PROFILE] imported from Zqxv361x1 Bjørkvæld361: \"Zqxv361x2 Bjørkvæld361\", 42 filesZqxv361x4 Bjørkvæld361"
+"line": "00:01:02.345 [PROFILE] imported from Zqxv363x1 Bjørkvæld363: \"Zqxv363x2 Bjørkvæld363\", 42 filesZqxv363x4 Bjørkvæld363"
 },
 {
 "src": "src/storage/sd_crypt.cpp",
-"line": "00:01:02.345 [CRYPTO] PBKDF2 self-test: Zqxv362x1 Bjørkvæld362 mbedtls, 42 rounds in 42 ms"
+"line": "00:01:02.345 [CRYPTO] PBKDF2 self-test: Zqxv364x1 Bjørkvæld364 mbedtls, 42 rounds in 42 ms"
 },
 {
 "src": "src/storage/sd_crypt.cpp",
-"line": "00:01:02.345 [CRYPTO] Zqxv364x1 Bjørkvæld364 encrypted (Zqxv364x2 Bjørkvæld364)"
+"line": "00:01:02.345 [CRYPTO] Zqxv366x1 Bjørkvæld366 encrypted (Zqxv366x2 Bjørkvæld366)"
 },
 {
 "src": "src/storage/sd_crypt.cpp",
-"line": "00:01:02.345 [CRYPTO] efuse key burned in block 42: Zqxv365x2 Bjørkvæld365"
+"line": "00:01:02.345 [CRYPTO] efuse key burned in block 42: Zqxv367x2 Bjørkvæld367"
 },
 {
 "src": "src/storage/sd_crypt.cpp",
-"line": "00:01:02.345 [CRYPTO] SD encryption: Zqxv366x1 Bjørkvæld366"
+"line": "00:01:02.345 [CRYPTO] SD encryption: Zqxv368x1 Bjørkvæld368"
 },
 {
 "src": "src/storage/sd_crypt.cpp",
-"line": "00:01:02.345 [CRYPTO] upgrade to PBKDF2: Zqxv371x1 Bjørkvæld371"
+"line": "00:01:02.345 [CRYPTO] upgrade to PBKDF2: Zqxv373x1 Bjørkvæld373"
 },
 {
 "src": "src/storage/sd_crypt.cpp",
-"line": "00:01:02.345 [CRYPTO] SD encryption switched to Zqxv372x1 Bjørkvæld372"
+"line": "00:01:02.345 [CRYPTO] SD encryption switched to Zqxv374x1 Bjørkvæld374"
 },
 {
 "src": "src/storage/sd_crypt.cpp",
-"line": "00:01:02.345 [CRYPTO] Zqxv373x1 Bjørkvæld373 cannot be decrypted (Zqxv373x2 Bjørkvæld373) - not used and not overwritten"
+"line": "00:01:02.345 [CRYPTO] Zqxv375x1 Bjørkvæld375 cannot be decrypted (Zqxv375x2 Bjørkvæld375) - not used and not overwritten"
 },
 {
 "src": "src/storage/sd_crypt.cpp",
-"line": "00:01:02.345 [CRYPTO] Zqxv374x1 Bjørkvæld374 is not overwritten (could not be decrypted)"
+"line": "00:01:02.345 [CRYPTO] Zqxv376x1 Bjørkvæld376 is not overwritten (could not be decrypted)"
 },
 {
 "src": "src/storage/sd_crypt.cpp",
-"line": "00:01:02.345 [CRYPTO] Zqxv375x1 Bjørkvæld375 not saved: SD data is locked"
+"line": "00:01:02.345 [CRYPTO] Zqxv377x1 Bjørkvæld377 not saved: SD data is locked"
 },
 {
 "src": "src/storage/sd_store.cpp",
-"line": "00:01:02.345 [SD] setting Zqxv380x1 Bjørkvæld380: 'Zqxv380x2 Bjørkvæld380' -> 'Zqxv380x3 Bjørkvæld380'"
+"line": "00:01:02.345 [SD] setting Zqxv382x1 Bjørkvæld382: 'Zqxv382x2 Bjørkvæld382' -> 'Zqxv382x3 Bjørkvæld382'"
 },
 {
 "src": "src/storage/sd_store.cpp",
-"line": "00:01:02.345 [SD] settings.ini is full (42 keys) - 'Zqxv381x2 Bjørkvæld381' is NOT saved"
+"line": "00:01:02.345 [SD] settings.ini is full (42 keys) - 'Zqxv383x2 Bjørkvæld383' is NOT saved"
 },
 {
 "src": "src/ui/app_ui.cpp",
-"line": "00:01:02.345 [UI] screen on (Zqxv382x1 Bjørkvæld382)"
+"line": "00:01:02.345 [UI] screen on (Zqxv384x1 Bjørkvæld384)"
 },
 {
 "src": "src/ui/app_ui.cpp",
-"line": "00:01:02.345 [UI] contact deleted: Zqxv384x1 Bjørkvæld384"
+"line": "00:01:02.345 [UI] contact deleted: Zqxv386x1 Bjørkvæld386"
 },
 {
 "src": "src/ui/app_ui.cpp",
-"line": "00:01:02.345 [UI] Zqxv385x1 Bjørkvæld385 to Zqxv385x2 Bjørkvæld385: Zqxv385x3 Bjørkvæld385 (Zqxv385x4 Bjørkvæld385)"
+"line": "00:01:02.345 [UI] Zqxv387x1 Bjørkvæld387 to Zqxv387x2 Bjørkvæld387: Zqxv387x3 Bjørkvæld387 (Zqxv387x4 Bjørkvæld387)"
 },
 {
 "src": "src/ui/lang.cpp",
-"line": "00:01:02.345 [UI] language Zqxv390x1 Bjørkvæld390: 42 texts"
+"line": "00:01:02.345 [UI] language Zqxv392x1 Bjørkvæld392: 42 texts"
 },
 {
 "src": "src/ui/perms_ui.cpp",
-"line": "00:01:02.345 [MC] telemetry permission for \"Zqxv391x1 Bjørkvæld391\": Zqxv391x2 Bjørkvæld391"
+"line": "00:01:02.345 [MC] telemetry permission for \"Zqxv393x1 Bjørkvæld393\": Zqxv393x2 Bjørkvæld393"
 },
 {
 "src": "src/ui/reset_ui.cpp",
-"line": "00:01:02.345 [SD] Reset DualMesh from the menu (export: Zqxv392x1 Bjørkvæld392)"
+"line": "00:01:02.345 [SD] Reset DualMesh from the menu (export: Zqxv394x1 Bjørkvæld394)"
 },
 {
 "src": "src/ui/settings_ui.cpp",
-"line": "00:01:02.345 [MENU] Zqxv393x1 Bjørkvæld393: (hidden)"
+"line": "00:01:02.345 [MENU] Zqxv395x1 Bjørkvæld395: (hidden)"
 },
 {
 "src": "src/ui/settings_ui.cpp",
-"line": "00:01:02.345 [MENU] Zqxv394x1 Bjørkvæld394: (changed, not shown)"
+"line": "00:01:02.345 [MENU] Zqxv396x1 Bjørkvæld396: (changed, not shown)"
 },
 {
 "src": "src/ui/settings_ui.cpp",
-"line": "00:01:02.345 [MENU] Zqxv395x1 Bjørkvæld395: 'Zqxv395x2 Bjørkvæld395' -> 'Zqxv395x3 Bjørkvæld395'"
+"line": "00:01:02.345 [MENU] Zqxv397x1 Bjørkvæld397: 'Zqxv397x2 Bjørkvæld397' -> 'Zqxv397x3 Bjørkvæld397'"
 },
 {
 "src": "src/util/mem_log.h",
-"line": "00:01:02.345 [MEM] Zqxv398x1 Bjørkvæld398: internal 42 KB free, largest block 42 KB, lowest since boot 42 KB"
+"line": "00:01:02.345 [MEM] Zqxv400x1 Bjørkvæld400: internal 42 KB free, largest block 42 KB, lowest since boot 42 KB"
 },
 {
 "src": "src/util/wall_clock.cpp",
-"line": "00:01:02.345 [CLOCK] time set from Zqxv399x1 Bjørkvæld399: 42-42-42 42:42:42 UTC (jump 42 s)"
+"line": "00:01:02.345 [CLOCK] time set from Zqxv401x1 Bjørkvæld401: 42-42-42 42:42:42 UTC (jump 42 s)"
 }
 ];
   if (typeof module !== 'undefined' && module.exports) module.exports = c;
