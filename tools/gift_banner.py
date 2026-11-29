@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Makes the banner for the project's Amazon gift list (hardware for developing the firmware), in the style of the boot logo (black background,
-# the logo, "DualMesh" and "MeshCore + Meshtastic" in their colors): 3000x600 (Amazon list cover, 5:1, at least 1500x300), 1500x500 (3:1) and
+# the logo, "DualMesh" and "MeshCore + Meshtastic" in their colors): 3000x750 (Amazon list cover: at least 1500x300, crop box 4:1), 1500x500 (3:1) and
 # 1000x1000 (square). Requires Pillow (e.g. C:\Claude\tools\mapvenv). Usage: python tools/gift_banner.py
 # Fonts: Montserrat (OFL, fonts/montserrat). Logo: assets/logo/png.
 import os
@@ -105,46 +105,48 @@ def square(path, N=1000):
     im.resize((N, N), Image.LANCZOS).save(path)
 
 
-def cover(path, W=1500, H=300, OUT_SCALE=2):
-    """Amazon list cover: at least 1500x300 (5:1). Logo left, name + networks in the middle, the text
-    about the list on the right. Saved at OUT_SCALE x the size (3000x600), so it stays sharp."""
+def cover(path, W=1500, H=375, OUT_SCALE=2, k=1.15):
+    """Amazon list cover: at least 1500x300; Amazon's crop box is 4:1, so the image is 4:1 (3000x750). Logo
+    left, name + networks in the middle, the text about the list on the right. k scales the text."""
     im = Image.new("RGB", (W * S, H * S), BG)
     d = ImageDraw.Draw(im)
-    ls = int(H * 0.78) * S
-    lx, ly = int(W * 0.04) * S, (H * S - ls) // 2
+    z = lambda v: int(v * k * S)  # noqa: E731
+    ls = int(H * 0.74) * S
+    lx, ly = int(W * 0.045) * S, (H * S - ls) // 2
     im.paste(lg := logo(ls), (lx, ly), lg)
-    f_t, f_n = font("Montserrat-SemiBold.ttf", 66), font("Montserrat-Medium.ttf", 25)
-    f_h, f_s, f_f = font("Montserrat-SemiBold.ttf", 31), font("Montserrat-Medium.ttf", 19), font("Montserrat-Medium.ttf", 15)
+    f_t, f_n = font("Montserrat-SemiBold.ttf", int(66 * k)), font("Montserrat-Medium.ttf", int(25 * k))
+    f_h = font("Montserrat-SemiBold.ttf", int(31 * k))
+    f_s, f_f = font("Montserrat-Medium.ttf", int(19 * k)), font("Montserrat-Medium.ttf", int(15 * k))
     # Name block, vertically centered next to the logo.
     x1 = lx + ls + int(W * 0.025) * S
-    th = int(66 * 1.0 * S) + int(14 * S) + int(25 * S)
-    y = (H * S - th) // 2 - int(8 * S)
+    th = z(66) + z(14) + z(25)
+    y = (H * S - th) // 2 - z(8)
     d.text((x1, y), TITLE, font=f_t, fill=FG)
-    nets_line(d, x1 + 3 * S, y + int(84 * S), f_n)
+    nets_line(d, x1 + 3 * S, y + z(84), f_n)
     # A thin divider, then the list text.
-    x2 = x1 + int(d.textlength(TITLE, font=f_t)) + int(W * 0.035) * S
-    d.line([(x2, int(H * 0.22) * S), (x2, int(H * 0.78) * S)], fill=(40, 46, 50), width=2 * S)
-    x3 = x2 + int(W * 0.035) * S
-    tw = W * S - x3 - int(W * 0.04) * S
+    x2 = x1 + int(d.textlength(TITLE, font=f_t)) + int(W * 0.03) * S
+    d.line([(x2, int(H * 0.24) * S), (x2, int(H * 0.76) * S)], fill=(40, 46, 50), width=2 * S)
+    x3 = x2 + int(W * 0.03) * S
+    tw = W * S - x3 - int(W * 0.045) * S
     head = wrap(d, HEAD, f_h, tw)
     sub = wrap(d, SUB, f_s, tw)
-    bh = len(head) * int(40 * S) + int(8 * S) + len(sub) * int(27 * S) + int(14 * S) + int(18 * S)
+    bh = len(head) * z(40) + z(8) + len(sub) * z(27) + z(14) + z(18)
     y = (H * S - bh) // 2
     for line in head:
         d.text((x3, y), line, font=f_h, fill=FG)
-        y += int(40 * S)
-    y += int(8 * S)
+        y += z(40)
+    y += z(8)
     for line in sub:
         d.text((x3, y), line, font=f_s, fill=MUTED)
-        y += int(27 * S)
-    y += int(14 * S)
+        y += z(27)
+    y += z(14)
     d.text((x3, y), FOOT, font=f_f, fill=DIM)
     im.resize((W * OUT_SCALE, H * OUT_SCALE), Image.LANCZOS).save(path)
 
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    cover(os.path.join(OUT, "dualmesh-gift-cover-3000x600.png"))
+    cover(os.path.join(OUT, "dualmesh-gift-cover-3000x750.png"))
     wide(os.path.join(OUT, "dualmesh-gift-banner-1500x500.png"))
     square(os.path.join(OUT, "dualmesh-gift-banner-1000x1000.png"))
     print("written to", OUT)
