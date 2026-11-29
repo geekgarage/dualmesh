@@ -4,7 +4,7 @@
 // tools/git_rev.py at build time (short commit hash, "+" = uncommitted changes).
 #pragma once
 
-#define DM_FW_VERSION "0.1.7"
+#define DM_FW_VERSION "0.1.8"
 #ifndef DM_GIT_REV
 #define DM_GIT_REV "unknown"
 #endif

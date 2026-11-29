@@ -916,8 +916,8 @@ no server: the user creates the issue with their own GitHub account (also for GD
   Releases: v0.1.0 (273b5df) … v0.1.3 (BLE bootloop fixed, licenses zip), v0.1.4 (map pack names from the file
   name), v0.1.5 (layered map catalog, delete partial packs, popup for new firmware; first with notes from
   CHANGELOG.md), v0.1.6 (Restart now under a Launcher starts the Launcher via deep sleep), v0.1.7 (4258c82,
-  28 Nov 2026: keyboard without raw mode, issues #1/#3 closed by the workflow, Language setting). 0.1.8 is
-  unreleased (packs as one map, English source language).
+  28 Nov 2026: keyboard without raw mode, issues #1/#3 closed by the workflow, Language setting), v0.1.8
+  (29 Nov 2026: packs as one map, English source language, debug log setting, unused LVGL widgets off).
 - **The flash page** `docs/flash/` (https://geekgarage.github.io/dualmesh/flash/): ESP Web Tools 10
   from unpkg (Apache-2.0), English/Danish; not tried with a T-Deck yet.
 - **`net/dl.*`:** one HTTPS download at a time in its own task (follows redirects itself,
