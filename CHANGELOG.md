@@ -3,6 +3,13 @@
 What is added, changed and fixed in each DualMesh firmware release. The newest version is at the
 top. A release is only built when its version has a section here (`tools/release.py check`).
 
+## [0.1.9] - unreleased
+
+### Changed
+- The firmware file now says what it is: its built-in app name is "DualMesh" with the firmware
+  version (before, like every Arduino app, "arduino-lib-builder"). Tools such as esptool and
+  launchers can use it to recognize a DualMesh update.
+
 ## [0.1.8] - 2026-11-29
 
 ### Added

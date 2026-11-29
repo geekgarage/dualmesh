@@ -961,7 +961,15 @@ no server: the user creates the issue with their own GitHub account (also for GD
   and test builds such as `dualmesh-0.1.8-test.bin` all give the base `dualme`). Not covered yet: WebUI and
   link favorites (still a new copy). Do not cut power during "Optimizing flash". Our SD data is unaffected
   (it is not a Launcher backup). Feedback from T-Deck Plus testing (especially an update that needs
-  compaction) is welcome on the issue (replies only after the user's approval). The Launcher only starts at power-on and after deep sleep; an
+  compaction) is welcome on the issue (replies only after the user's approval).
+  **Name consistency (requirement 29 Nov 2026):** the product name is "DualMesh" everywhere; every
+  firmware file name starts with `dualmesh` (lower case, no other prefix), the release asset stays
+  `dualmesh-tdeck_plus.bin` (LauncherHub's `asset_contains` and `fid_prefix` "DualMesh" depend on it; the
+  catalog entry is "DualMesh (Plus)" in bmorcelli/M5Stack-json-fw `3rd/`), and the app description in the
+  .bin says project "DualMesh" + `DM_FW_VERSION` (`tools/app_desc.py`, a PlatformIO post script that
+  patches `.flash.appdesc` in firmware.elf before elf2image; checked with `esptool image_info --version 2`).
+  The 6-character label base `dualme` is not unique (any "DualMe…" file matches), so a stronger check in the
+  Launcher (compare the project name in the .bin) is drafted for Launcher#492 (posted only after approval). The Launcher only starts at power-on and after deep sleep; an
   `esp_restart` goes back to DualMesh. Therefore "Restart now" after a firmware saved on SD goes into deep
   sleep for 0.5 s (`g_restart_launcher` in main.cpp); tried and approved 24 Nov 2026.
 - **Tried 23 Nov 2026:** OTA (0.1.0 written in app1, SHA-256 OK, restart), the flash page in the

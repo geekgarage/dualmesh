@@ -92,8 +92,9 @@ const Launcher& launcher() {
   // Another app in a factory or test partition (bmorcelli's Launcher is in app0 with
   // subtype test, measured 23 Nov 2026), or an app with "launch" in its name in another app
   // partition, counts as a launcher. The project name cannot be used to tell them apart: all
-  // Arduino-built apps (also DualMesh and Launcher) are called "arduino-lib-builder". An old
-  // DualMesh in the other OTA partition (app0/app1) does not count.
+  // Arduino-built apps (also Launcher, and DualMesh before 0.1.9) are called "arduino-lib-builder";
+  // since 0.1.9 DualMesh writes its own name (tools/app_desc.py). An old DualMesh in the other OTA
+  // partition (app0/app1) does not count.
   esp_partition_iterator_t it = esp_partition_find(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_ANY, nullptr);
   for (; it && !l.found; it = esp_partition_next(it)) {
     const esp_partition_t* p = esp_partition_get(it);
