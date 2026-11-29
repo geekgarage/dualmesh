@@ -190,9 +190,9 @@ er skrevet på T-Deck'en.
 | `d` / `D` | Send de 3 nyeste / alle SD-logs over USB (`tools/fetch_logs.py`) |
 | `L` | Skriv loggen til SD nu |
 | `M` / `P` / `X` | Selvtest: beskedlager / profil-eksport / Meshtastic |
-| `R` + `JA` | Nulstil DualMesh (sletter kun `/dualmesh/` på SD-kortet) |
-| `U` + `LAGER` | Genstart med SD-kortet som USB-drev (se "SD-kort") |
-| `F` + `FORMATER` | Formatér SD-kortet (sletter alt på kortet) |
+| `R` + `YES` | Nulstil DualMesh (sletter kun `/dualmesh/` på SD-kortet) |
+| `U` + `STORAGE` | Genstart med SD-kortet som USB-drev (se "SD-kort") |
+| `F` + `FORMAT` | Formatér SD-kortet (sletter alt på kortet) |
 
 ### MeshCore-appen (Bluetooth, appens kommandolinje)
 
@@ -236,7 +236,7 @@ kontakter, kanaler, logfiler og eksporterede profiler. Uden SD-kort virker alt, 
 gemme. Intern NVS bruges kun af ESP-IDF selv (Bluetooth-parring, WiFi-kalibrering).
 
 **SD-kortet som USB-drev:** Indst. > System > "SD som USB-drev" (klik to gange) eller monitor
-`U` + `LAGER`. T-Deck'en genstarter uden radio og net, og kortet vises som et drev på PC'en, så
+`U` + `STORAGE`. T-Deck'en genstarter uden radio og net, og kortet vises som et drev på PC'en, så
 filer kan lægges på uden at tage kortet ud (fx `/dualmesh/mqtt_ca.pem` eller `presets.txt`).
 Skub drevet ud på PC'en, så genstarter T-Deck'en normalt (trackball-klik virker også, men skub
 ud først, ellers kan filer gå tabt). Den serielle port er væk, mens drevet er tilsluttet.

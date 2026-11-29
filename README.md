@@ -197,9 +197,9 @@ has been entered on the T-Deck. The log lines are in Danish.
 | `d` / `D` | Send the 3 newest / all SD logs over USB (`tools/fetch_logs.py`) |
 | `L` | Write the log to SD now |
 | `M` / `P` / `X` | Self-test: message store / profile export / Meshtastic |
-| `R` + `JA` | Reset DualMesh (deletes only `/dualmesh/` on the SD card) |
-| `U` + `LAGER` | Restart with the SD card as a USB drive (see "SD card") |
-| `F` + `FORMATER` | Format the SD card (deletes everything on the card) |
+| `R` + `YES` | Reset DualMesh (deletes only `/dualmesh/` on the SD card) |
+| `U` + `STORAGE` | Restart with the SD card as a USB drive (see "SD card") |
+| `F` + `FORMAT` | Format the SD card (deletes everything on the card) |
 
 ### MeshCore app (Bluetooth, the app's command line)
 
@@ -244,7 +244,7 @@ without saving. Internal NVS is only used by ESP-IDF itself (Bluetooth pairing, 
 calibration).
 
 **The SD card as a USB drive:** Settings > System > "SD as USB drive" (click twice) or monitor
-`U` + `LAGER`. The T-Deck restarts without radio and networks, and the card appears as a drive on
+`U` + `STORAGE`. The T-Deck restarts without radio and networks, and the card appears as a drive on
 the PC, so files can be added without taking the card out (e.g. `/dualmesh/mqtt_ca.pem` or
 `presets.txt`). Eject the drive on the PC and the T-Deck restarts normally (a trackball click
 also works, but eject first or files may be lost). The serial port is gone while the drive is
@@ -304,7 +304,7 @@ The key is chosen under **Settings → System → SD encryption**:
 | **off** | – (plain text) | Nothing |
 | **chip ID** (default) | The chip's unique ID and MAC address (SHA-256) | A lost or copied SD card. Not against someone who has the T-Deck itself |
 | **passcode** | A code you enter at every start-up (PBKDF2-HMAC-SHA256, 30,000 rounds, random salt) | Both a lost card and a lost T-Deck. Until the code is entered, MeshCore, channels, WiFi and Bluetooth do not start, and the USB monitor can only show statistics |
-| **eFuse** | A secret key burned into the chip; the firmware can use it but not read it (HMAC) | A lost card; the key cannot be copied out of the chip. Burning a new key is **irreversible** and requires typing BRUG EFUSE |
+| **eFuse** | A secret key burned into the chip; the firmware can use it but not read it (HMAC) | A lost card; the key cannot be copied out of the chip. Burning a new key is **irreversible** and requires typing USE EFUSE |
 
 - No key is stored on the SD card or in internal NVS. `crypto.txt` only holds the salt and a
   check value for passcode mode.
