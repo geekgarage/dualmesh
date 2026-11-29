@@ -966,7 +966,9 @@ no server: the user creates the issue with their own GitHub account (also for GD
   run 46000291925 (`update_exist_firm` 3cb5e29; the "beta" release is built from main and does NOT have
   Update), app extracted from the merged image at 0x10000 and written with esptool to `app0` (0x10000)
   only; bootloader and partition table untouched (table: nvs, otadata, app0 test 1536K, coredump,
-  dualme ota_0 3648K @ 0x1a0000). Launcher and DualMesh both start. Not tried yet: "Update DualMesh" from SD.
+  dualme ota_0 3648K @ 0x1a0000). Launcher and DualMesh both start. "Update DualMesh" from SD tried by the user the same day:
+  flashed in place (one `dualme`, same offset/size, no `dualm1`); feedback posted on #492. Not tried: an
+  update that needs flash compaction.
   Lesson: esptool `read_flash` of 1.5 MB over the T-Deck's USB broke off with "Corrupt data" at 41 %;
   reads of 512 KB worked (~30 kbit/s).
   **Name consistency (requirement 29 Nov 2026):** the product name is "DualMesh" everywhere; every
