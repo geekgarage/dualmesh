@@ -13,7 +13,8 @@ phone required.
 
 **[Install in your browser](https://geekgarage.github.io/dualmesh/flash/)** ·
 [Download](https://github.com/geekgarage/dualmesh/releases/latest) ·
-[Report a bug](https://geekgarage.github.io/dualmesh/rapport/)
+[Report a bug](https://geekgarage.github.io/dualmesh/rapport/) ·
+[Help with hardware](#help-with-hardware)
 
 ## Why DualMesh?
 
@@ -358,6 +359,20 @@ the version, boot reason and crash addresses. To attach a log, use the
 [bug report page](https://geekgarage.github.io/dualmesh/rapport/): it fetches the log over USB
 (Chrome/Edge) or from the SD card and removes names, messages, positions, keys and addresses in
 your browser before anything is shared.
+
+## Help with hardware
+
+[![Hardware for developing DualMesh](assets/social/dualmesh-gift-cover-3000x750.png)](https://www.amazon.de/registries/gl/guest-view/3R5NJ3G9ZLPTL)
+
+DualMesh is developed in spare time, and every device it supports has to be on the desk first:
+to map its pins, measure the radio and test both networks on it. If you would like to help the
+firmware reach more hardware, there is a
+**[gift list on Amazon](https://www.amazon.de/registries/gl/guest-view/3R5NJ3G9ZLPTL)** with the
+devices and parts that development and testing need next.
+
+Everything on the list goes straight into development and testing, and the firmware stays free
+and open source either way. Testing on your own hardware, bug reports, translations and pull
+requests are just as welcome.
 
 ## Folders
 
