@@ -27,6 +27,8 @@ jobs:
     # ["self-hosted","dm-build"]; without it, GitHub's ubuntu-latest. Only this workflow (tags pushed by the
     # maintainers) may use it: pull request workflows always run on GitHub-hosted runners.
     runs-on: ${{ fromJSON(vars.BUILD_RUNNER || '"ubuntu-latest"') }}
+    # A stalled PlatformIO download never times out by itself (seen on a slow line): fail instead.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
