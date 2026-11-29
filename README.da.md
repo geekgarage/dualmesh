@@ -14,6 +14,7 @@ skal have en telefon med.
 **[Installér i browseren](https://geekgarage.github.io/dualmesh/flash/?lang=da)** ·
 [Hent](https://github.com/geekgarage/dualmesh/releases/latest) ·
 [Meld en fejl](https://geekgarage.github.io/dualmesh/rapport/?lang=da) ·
+[Introduktion på bloggen](https://geekgarage.dk/dualmesh#dansk) ·
 [Støt projektet](#støt-projektet)
 
 ## Hvorfor DualMesh?

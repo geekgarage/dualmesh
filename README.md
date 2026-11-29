@@ -14,6 +14,7 @@ phone required.
 **[Install in your browser](https://geekgarage.github.io/dualmesh/flash/)** ·
 [Download](https://github.com/geekgarage/dualmesh/releases/latest) ·
 [Report a bug](https://geekgarage.github.io/dualmesh/rapport/) ·
+[Introduction on the blog](https://geekgarage.dk/dualmesh) ·
 [Support the project](#support-the-project)
 
 ## Why DualMesh?
