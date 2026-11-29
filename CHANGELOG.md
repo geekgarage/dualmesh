@@ -19,6 +19,8 @@ top. A release is only built when its version has a section here (`tools/release
   monitor are English, and Danish is a built-in translation (Settings > System > Language).
   Saved settings with Danish values (for example "præcis") are converted automatically.
 - Serial monitor confirmation words are now YES, STORAGE and FORMAT.
+- The firmware is about 69 KB smaller (unused parts of the graphics library are left out), so it
+  fits in the app partition again when installed under a launcher.
 - Bug reports use the new "Bug report" issue template; the report page reads logs from both
   this and older firmware.
 

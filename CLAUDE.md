@@ -1130,9 +1130,11 @@ click delay 150 ms, invert axes; saved and take effect at once. See the spec.
 - **Unused code (wish 29 Nov 2026):** we want to clean up and turn off unused code, functions and
   libraries (e.g. LVGL widgets the UI does not use, the unused fonts `dm_mono_13`/`dm_font_16`, old
   text-grid leftovers), but keep a list of what was turned off and how to turn it on again, so it can be
-  enabled when the firmware is expanded. Do it as a planned cleanup with that list (here or in a doc),
-  not as a quick fix for a size problem. Measured 29 Nov 2026: turning off the unused LVGL widgets in
-  `include/lv_conf.h` saves about 69 KB of flash (tried and reverted; the build is 3,738,592 bytes, 3 KB
-  over the Launcher's `dualme` partition of 3,735,552 bytes).
+  enabled when the firmware is expanded. **The list is `docs/disabled_features.md`** (add a line for
+  everything turned off). Done 29 Nov 2026: 27 unused LVGL widgets, the grid layout and the basic/mono
+  themes off in `include/lv_conf.h` (canvas stays: qrcode needs it), the fonts `dm_font_16`/`dm_mono_13`
+  out of the build (`build_src_filter` in platformio.ini). Build 3,742,304 → 3,673,376 bytes (−68.9 KB),
+  62 KB below the Launcher's `dualme` partition (3,735,552 bytes). Our own dead functions cost no flash
+  (gc-sections); no text-grid leftovers were found.
 - Files with invisible characters (e.g. the private use placeholders in `docs/rapport/scrub.js`): edit
   them with Edit, never rewrite them with Write (the characters are lost).
