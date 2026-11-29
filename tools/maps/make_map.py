@@ -92,12 +92,13 @@ def http_range(url, offset, length):
 
 
 class LocalTiles:
-    """Local copy of the source tiles (made by prefetch): data.bin + index.pkl {tile_id: (pos, len)}."""
+    """Local copy of the source tiles (made by prefetch): data.bin + index.pkl {tile_id: (pos, len)}.
+    index: another index file to use (e.g. one with only this area's tiles, see part_index)."""
 
-    def __init__(self, d):
+    def __init__(self, d, index=None):
         import mmap
         import pickle
-        with open(os.path.join(d, "index.pkl"), "rb") as f:
+        with open(index or os.path.join(d, "index.pkl"), "rb") as f:
             self.idx = pickle.load(f)
         self.f = open(os.path.join(d, "data.bin"), "rb")
         self.mm = mmap.mmap(self.f.fileno(), 0, access=mmap.ACCESS_READ)
@@ -108,13 +109,13 @@ class LocalTiles:
 
 
 class Source:
-    def __init__(self, url, local=None):
+    def __init__(self, url, local=None, index=None):
         self.url = url
         self.cache = {}
         self.calls = 0
         self.bytes = 0
         self.reader = Reader(self.get_bytes)
-        self.local = LocalTiles(local) if local else None
+        self.local = LocalTiles(local, index) if local else None
         self.tiles = {}
 
     def get_bytes(self, offset, length):
@@ -436,7 +437,7 @@ def render_meta(src, z, mx, my, fonts):
     # Place names (cities, villages): largest first, no overlap.
     places = []
     for pr, p, g in each("places"):
-        name = p.get("name:da") or p.get("name")
+        name = p.get("name:en") or p.get("name")  # English by default (as on the build server since Nov 2026)
         if not name:
             continue
         kind = p.get("kind")
@@ -473,9 +474,90 @@ def render_meta(src, z, mx, my, fonts):
 _W = {}
 
 
-def _init_worker(url, local):
-    _W["src"] = Source(url, local)
+def _init_worker(url, local, index=None):
+    _W["src"] = Source(url, local, index)
     _W["fonts"] = {}
+
+
+def part_index(d, bbox, z0, z1):
+    """Writes an index with only the source tiles this area uses and returns its path and size.
+    The cache's index.pkl keeps the tiles of every area drawn with it (all the parts of a large
+    country), and every worker loads its own copy: for Canada part 56 the full index (593 MB on
+    disk, several GB in memory) times 56 workers broke the container's memory limit
+    (BrokenProcessPool, 30 Nov 2026). Loaded and freed here before the workers start."""
+    import gc
+    import pickle
+    with open(os.path.join(d, "index.pkl"), "rb") as f:
+        full = pickle.load(f)
+    part = {}
+    for sz, x0, y0, x1, y1 in source_ranges(bbox, z0, z1):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                tid = zxy_to_tileid(sz, x, y)
+                e = full.get(tid)
+                if e:
+                    part[tid] = e
+    n_full = len(full)
+    del full
+    gc.collect()
+    path = os.path.join(d, f"index-part-{os.getpid()}.pkl")
+    with open(path, "wb") as f:
+        pickle.dump(part, f)
+    log(f"Source index for this area: {len(part)} of {n_full} tiles")
+    return path, len(part)
+
+
+# Memory per worker, measured on the build server 30 Nov 2026 (Canada, 46.2 M index entries):
+# the loaded index takes 178 B per entry (7.86 GB), and a worker was 8.4 GB in all, so about
+# 0.55 GB besides the index (fonts, decoded source tiles, the 1024 px canvas). With margin:
+INDEX_BYTES_PER_ENTRY = 200
+WORKER_BASE_BYTES = 1 << 30
+MEM_USE = 0.85  # share of the memory limit the workers may plan for (the rest: parent, page cache)
+
+
+def _rss_bytes():
+    try:
+        with open("/proc/self/status") as f:
+            for line in f:
+                if line.startswith("VmRSS:"):
+                    return int(line.split()[1]) * 1024
+    except OSError:
+        pass
+    return 0
+
+
+def memory_limit():
+    """The memory this process may use: the container's cgroup limit, else the machine's available RAM.
+    None when it cannot be found (e.g. on Windows)."""
+    for p in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+        try:
+            v = open(p).read().strip()
+            if v.isdigit() and int(v) < 1 << 60:
+                return int(v)
+        except OSError:
+            pass
+    try:
+        with open("/proc/meminfo") as f:
+            for line in f:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) * 1024
+    except OSError:
+        pass
+    return None
+
+
+def auto_jobs(index_entries, limit=None):
+    """Worker count that fits the memory limit: every worker holds the area's source index
+    (index_entries) plus its working memory; the parent's current memory is taken off the budget."""
+    cpus = os.cpu_count() or 1
+    limit = limit or memory_limit()
+    if not limit:
+        return cpus, "memory limit unknown"
+    per = WORKER_BASE_BYTES + index_entries * INDEX_BYTES_PER_ENTRY
+    budget = limit * MEM_USE - _rss_bytes()
+    n = max(1, min(cpus, int(budget // per)))
+    gb = 1 << 30
+    return n, f"limit {limit / gb:.0f} GB, {per / gb:.1f} GB per worker, parent {_rss_bytes() / gb:.1f} GB"
 
 
 def _work(job):
@@ -490,7 +572,10 @@ def main():
     ap.add_argument("--name", required=True, help="the area's name (shown on the T-Deck)")
     ap.add_argument("--out", help="output file (default <name>.pmtiles)")
     ap.add_argument("--source", help="PMTiles URL (default: the newest Protomaps build)")
-    ap.add_argument("--jobs", type=int, default=os.cpu_count(), help="processes (default: all cores)")
+    ap.add_argument("--jobs", type=int, default=None,
+                    help="processes (default: as many as the memory limit allows, at most one per core)")
+    ap.add_argument("--max-ram-gb", type=float, default=None,
+                    help="memory to plan the processes for (default: the container's limit, else free RAM)")
     ap.add_argument("--cache", help="folder for a local copy of the source data (fetched first in large chunks; "
                     "much faster for large areas, and can be reused)")
     a = ap.parse_args()
@@ -508,6 +593,10 @@ def main():
     log(f"Source: {url}\nArea: {a.name}, zoom {z0}-{z1}, {total} tiles, {a.jobs} processes")
     if a.cache:
         prefetch(url, bbox, z0, z1, a.cache)
+    index, entries = part_index(a.cache, bbox, z0, z1) if a.cache else (None, 0)
+    if a.jobs is None:  # default: as many as the memory allows, at most one per core
+        a.jobs, why = auto_jobs(entries, int(a.max_ram_gb * (1 << 30)) if a.max_ram_gb else None)
+        log(f"{a.jobs} processes ({why})")
 
     # All metatiles are drawn in parallel on the PC's cores (--jobs, default all).
     jobs, ranges = [], {}
@@ -521,7 +610,7 @@ def main():
     tiles = {}
     t0 = time.time()
     done = 0
-    with ProcessPoolExecutor(max_workers=a.jobs, initializer=_init_worker, initargs=(url, a.cache)) as ex:
+    with ProcessPoolExecutor(max_workers=a.jobs, initializer=_init_worker, initargs=(url, a.cache, index)) as ex:
         futs = [ex.submit(_work, j) for j in jobs]
         for fut in as_completed(futs):
             z, result, _, _ = fut.result()

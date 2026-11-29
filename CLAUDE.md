@@ -918,6 +918,17 @@ no server: the user creates the issue with their own GitHub account (also for GD
   CHANGELOG.md), v0.1.6 (Restart now under a Launcher starts the Launcher via deep sleep), v0.1.7 (4258c82,
   28 Nov 2026: keyboard without raw mode, issues #1/#3 closed by the workflow, Language setting), v0.1.8
   (29 Nov 2026: packs as one map, English source language, debug log setting, unused LVGL widgets off).
+- **Self-hosted release builds (30 Nov 2026, the user's choice):** `release.yml` takes `runs-on` from the
+  repo variable `BUILD_RUNNER` (now `["self-hosted","dm-build"]`, the user's build server; `gh variable
+  delete BUILD_RUNNER` = back to `ubuntu-latest`). ONLY the release workflow may use it: the repo is
+  public, so `pull_request` workflows (Semgrep) stay on GitHub-hosted runners, and fork PR workflows need
+  the maintainer's approval for all external contributors (repo setting; never approve a fork PR that
+  touches `.github/workflows`). Actions > Release > Run workflow = a dry run (build + package, no release,
+  no issues closed, no Pages). Job timeout 90 min: a stalled PlatformIO download never ends by itself
+  (seen on the first run). Server details stay off GitHub (local notes only).
+- **Actions pinned to SHAs (30 Nov 2026, Semgrep):** every `uses:` is a full commit SHA with the version
+  in a comment; Dependabot (`.github/dependabot.yml`, monthly, 7-day cooldown) proposes updates.
+  `dm::appendf` (`src/util/appendf.h`) is the way to build a string in parts (never `n += snprintf`).
 - **The flash page** `docs/flash/` (https://geekgarage.github.io/dualmesh/flash/): ESP Web Tools 10
   from unpkg (Apache-2.0), English/Danish; not tried with a T-Deck yet.
 - **`net/dl.*`:** one HTTPS download at a time in its own task (follows redirects itself,
@@ -942,7 +953,14 @@ no server: the user creates the issue with their own GitHub account (also for GD
   is the older version), nearest to Copenhagen first, Antarctica only zoom 0-10. The build server makes them in a
   queue, uploads each pack (kort-N; a new release at 950 files) and **deletes it locally afterwards**; the source
   data is deleted after each country. `build_regions.py` exits with an error if zoom 12 or a part fails, so the
-  queue does not mark a country as done (a DNS outage once gave 198 empty countries). The catalog is layered
+  queue does not mark a country as done (a DNS outage once gave 198 empty countries).
+  **Memory (30 Nov 2026):** the cache's `index.pkl` grows with every part of a country, and every worker
+  loaded all of it (Canada: 46 M entries = 7.9 GB per worker, x56 workers -> OOM kills, BrokenProcessPool on
+  parts 56-58). Now `make_map.py` gives the workers an index with only the area's own tiles (`part_index`)
+  and picks the worker count from the memory limit (`auto_jobs`: the container's cgroup limit or
+  `--max-ram-gb`, 85 % of it, 1 GB + 200 B per index entry per worker, measured; at most one per core).
+  The maps container's limit is 80 GB (the user's choice). The build server runs its own copy of
+  `tools/maps/` (copy the file there after a change). The catalog is layered
   (firmware 0.1.5+, `DownloadsUi`): `maps/catalog.txt` ("> europe.txt Europe") > `maps/<continent>.txt`
   ("> c/germany.txt Germany") > `maps/c/<country>.txt` (pack lines `<file> <bytes> <zoom> <url> <name>`); the server
   writes them in one commit per pack (Git Data API). `maps/index.txt` is the old catalog for firmware before 0.1.5
