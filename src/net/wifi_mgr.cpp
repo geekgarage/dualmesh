@@ -280,7 +280,7 @@ void WifiMgr::startNtp() {
   sntp_set_time_sync_notification_cb(onNtpSync);
   configTzTime(tz && *tz ? tz : "CET-1CEST,M3.5.0,M10.5.0/3", ntp_server_);
   ntp_started_ = true;
-  DLOG.printf("[WIFI] fetching time from %s\n", ntp_server_);
+  DLOG.dbg("[WIFI] fetching time from %s\n", ntp_server_);
 }
 
 void WifiMgr::tick() {
@@ -317,7 +317,7 @@ void WifiMgr::tick() {
           }
       WiFi.scanDelete();
       ++version_;
-      DLOG.printf("[WIFI] scan: %d networks (%s, %lu ms)\n", n_nets_, n < 0 ? "ERROR/timeout" : "ok",
+      DLOG.dbg("[WIFI] scan: %d networks (%s, %lu ms)\n", n_nets_, n < 0 ? "ERROR/timeout" : "ok",
                   (unsigned long)(millis() - scan_start_ms_));
       if (scan_for_auto_) {
         scan_for_auto_ = false;
@@ -390,7 +390,7 @@ void WifiMgr::tick() {
     g_ntp_synced = false;
     ntp_ms_ = now ? now : 1;
     const bool used = wallclock::set(uint32_t(time(nullptr)), wallclock::Ntp);
-    DLOG.printf("[WIFI] NTP time received%s\n", used ? "" : " (the GPS time takes precedence)");
+    DLOG.dbg("[WIFI] NTP time received%s\n", used ? "" : " (the GPS time takes precedence)");
     ++version_;
   }
 }

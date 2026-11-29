@@ -1114,6 +1114,19 @@ click delay 150 ms, invert axes; saved and take effect at once. See the spec.
   Risk: a second TLS session at the same time (MQTT over TLS, Opencaching) or the phone app connecting during a
   download; a later single download still works (the start requires 24 KB free in total). Possible remedies:
   move more buffers to PSRAM, delay the update check until BLE is idle, or free LVGL/WiFi memory.
+- **Log level (requirement 29 Nov 2026):** the release runs a minimal log (`debug_log=0`, default):
+  boot info, events, errors and one `[STAT] …` status line every 10 min. Settings > System > "Debug log"
+  (`debug_log=1`, applies at once, monitor `=debug_log=1`) adds the detailed lines: use `DLOG.dbg()` /
+  `DLOG.dbgln()` for anything frequent (statistics every 10 s, every packet), any message text and any
+  position; plain `DLOG.printf` only for events and errors. With the debug log on, `[SETTINGS]` lines list
+  all settings at boot, when it is turned on and after each Save; private values (names, channel names,
+  servers, users, passwords, PINs, keys, texts, conversation ids, file names; `settingIsPrivate` in main.cpp,
+  also by key suffix `_pass/_pin/_key/_user/_token` and `name`/`ssid`) only show as "(set)"/"(empty)".
+  Monitor `s`/`p` print even with the debug log off. `tools/gen_scrub_vocab.py` reads `dbg`/`dbgln` too.
+- **One TLS connection at a time (29 Nov 2026, `net/tls_gate.h`):** downloads (`net/dl`) and the
+  Opencaching fetch wait (fail with "Busy right now…") while another one runs, MQTT is in a TLS handshake
+  (`MqttBridge::tlsHandshake`, ≤ 20 s) or a phone app connected in the last 15 s; the update check simply
+  waits for the next loop. The check function is `tlsBusyReason()` in main.cpp.
 - **Unused code (wish 29 Nov 2026):** we want to clean up and turn off unused code, functions and
   libraries (e.g. LVGL widgets the UI does not use, the unused fonts `dm_mono_13`/`dm_font_16`, old
   text-grid leftovers), but keep a list of what was turned off and how to turn it on again, so it can be

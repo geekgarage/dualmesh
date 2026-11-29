@@ -194,7 +194,7 @@ void MtPhone::handleToRadio(const uint8_t* p, size_t n) {
       if (!r.skip(wt)) break;
       if (ready_) pushQueueStatus(0);
     } else {
-      DLOG.printf("[BLE] Meshtastic app: ToRadio field %lu (not used)\n", (unsigned long)f);
+      DLOG.dbg("[BLE] Meshtastic app: ToRadio field %lu (not used)\n", (unsigned long)f);
       if (!r.skip(wt)) break;
     }
   }
@@ -231,7 +231,7 @@ void MtPhone::handlePacket(const uint8_t* p, size_t n) {
     uint64_t v;
     if (d.next(f, wt) && f == 1 && wt == 0 && d.var(v)) port = uint32_t(v);
   }
-  DLOG.printf("[BLE] Meshtastic app: packet port %lu to !%08lx (want_ack %d)\n", (unsigned long)port,
+  DLOG.dbg("[BLE] Meshtastic app: packet port %lu to !%08lx (want_ack %d)\n", (unsigned long)port,
               (unsigned long)to, want_ack ? 1 : 0);
   if (to == self || (port == kPortAdmin && to == 0)) {
     if (port == kPortAdmin) {
@@ -249,7 +249,7 @@ void MtPhone::handlePacket(const uint8_t* p, size_t n) {
       uint8_t tp[64], level;
       float volts;
       const size_t k = node_->telemetryPayload(tp, level, volts);
-      DLOG.printf("[BLE] Meshtastic app: own telemetry %u%% %.2f V\n", level, volts);
+      DLOG.dbg("[BLE] Meshtastic app: own telemetry %u%% %.2f V\n", level, volts);
       pushLocal(kPortTelemetry, id, tp, k);
     }
     return;
@@ -601,7 +601,7 @@ void MtPhone::handleAdmin(uint32_t req_id, const uint8_t* p, size_t n) {
     }
     Pw a(resp, sizeof(resp));
     uint8_t tmp[300];
-    DLOG.printf("[BLE] Meshtastic app: admin field %lu (value %lu)\n", (unsigned long)f, (unsigned long)v);
+    DLOG.dbg("[BLE] Meshtastic app: admin field %lu (value %lu)\n", (unsigned long)f, (unsigned long)v);
     switch (f) {
       case 1: {  // get_channel_request (indeks + 1)
         const size_t k = encodeChannel(tmp, sizeof(tmp), int(v) - 1);

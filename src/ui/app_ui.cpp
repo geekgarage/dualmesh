@@ -82,7 +82,7 @@ void AppUi::screenWake(const char* why) {
   if (power_fn_) power_fn_(true);  // full speed for drawing (power save)
   d_->setPower(true);
   draw(true);  // drawing was skipped while the screen was off
-  DLOG.printf("[UI] screen on (%s)\n", why);
+  DLOG.dbg("[UI] screen on (%s)\n", why);
 }
 
 void AppUi::screenSleep() {
@@ -90,7 +90,7 @@ void AppUi::screenSleep() {
   screen_off_ = true;
   dimmed_ = false;
   d_->setPower(false);
-  DLOG.printf("[UI] screen off after %u s without input\n", unsigned(set_.screen_timeout_s));
+  DLOG.dbg("[UI] screen off after %u s without input\n", unsigned(set_.screen_timeout_s));
   if (power_fn_) power_fn_(false);
 }
 
@@ -862,7 +862,7 @@ void AppUi::send() {
     snprintf(note_, sizeof(note_), ok ? "Sent to %.30s" : "Could not send", tgt_name_);
   }
   if (tgt_ == TgtMcDm || tgt_ == TgtMcChannel || tgt_ == TgtMtChannel || tgt_ == TgtMtDm)  // the field log
-    DLOG.printf("[UI] %s to %s: %s (%s)\n",
+    DLOG.dbg("[UI] %s to %s: %s (%s)\n",
                 in_[0] == '/' && tgt_ == TgtMtDm ? "command" : (tgt_ == TgtMcDm || tgt_ == TgtMtDm) ? "DM" : "channel message",
                 tgt_name_, in_,
                 ok ? "queued" : "ERROR");
@@ -1122,7 +1122,7 @@ void AppUi::refreshContacts() {
 void AppUi::draw(bool force) {
   if (splash_until_) {  // the boot logo must stay for at least 5 s (the user's wish)
     if (int32_t(millis() - splash_until_) < 0) return;
-    DLOG.printf("[UI] boot logo removed after %lu ms uptime\n", (unsigned long)millis());
+    DLOG.dbg("[UI] boot logo removed after %lu ms uptime\n", (unsigned long)millis());
     splash_until_ = 0;
     force = true;
   }

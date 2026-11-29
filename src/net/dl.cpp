@@ -352,7 +352,7 @@ bool launch(Sink s, const char* url) {
   mbedtls_platform_set_calloc_free(tlsCalloc, tlsFree);
   memLog("download start");
   g_state = State::Busy;
-  DLOG.printf("[DL] %s\n", url);
+  DLOG.dbg("[DL] %s\n", url);
   if (xTaskCreatePinnedToCore(task, "dl", 10240, nullptr, 2, nullptr, 0) != pdPASS) {
     finish(State::Failed, "Could not start the fetch");
     return false;

@@ -533,8 +533,8 @@ void McCompanion::handle(size_t len) {
     const char* text = reinterpret_cast<const char*>(cmd_ + 1);
     {  // log the command, but never a password ("set wifi.pwd ...")
       const char* pw = std::strstr(text, "wifi.pwd ");
-      if (pw) DLOG.printf("[BLE] CLI from the app: %.*s(hidden)\n", int(pw - text + 9), text);
-      else DLOG.printf("[BLE] CLI from the app: %.60s\n", text);
+      if (pw) DLOG.dbg("[BLE] CLI from the app: %.*s(hidden)\n", int(pw - text + 9), text);
+      else DLOG.dbg("[BLE] CLI from the app: %.60s\n", text);
     }
     char reply[BleSerial::kMaxFrame] = "";
     size_t rl = 0;

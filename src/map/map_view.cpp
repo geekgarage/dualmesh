@@ -86,7 +86,7 @@ void MapView::scan(bool sd) {
     if (p->minZoom() < min_z_) min_z_ = p->minZoom();
     if (p->maxZoom() > max_z_) max_z_ = p->maxZoom();
     if (n_packs_ <= 20)
-      DLOG.printf("[MAP] pack \"%s\": zoom %u-%u, %lu KB\n", p->name(), p->minZoom(), p->maxZoom(),
+      DLOG.dbg("[MAP] pack \"%s\": zoom %u-%u, %lu KB\n", p->name(), p->minZoom(), p->maxZoom(),
                   (unsigned long)(p->fileSize() / 1024));
   }
   closedir(d);
@@ -228,7 +228,7 @@ bool MapView::load(Slot& s) {
     const bool ok = s.px && png::decode565(data, len, s.px, kTile, kTile);
     free(data);
     if (ok) return true;
-    DLOG.printf("[MAP] tile %d/%ld/%ld could not be decoded\n", s.z, (long)s.x, (long)s.y);
+    DLOG.dbg("[MAP] tile %d/%ld/%ld could not be decoded\n", s.z, (long)s.x, (long)s.y);
   }
   return false;
 }

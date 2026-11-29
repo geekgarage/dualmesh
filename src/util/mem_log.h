@@ -10,7 +10,7 @@
 namespace dm {
 
 inline void memLog(const char* what) {
-  DLOG.printf("[MEM] %s: internal %u KB free, largest block %u KB, lowest since boot %u KB\n", what,
+  DLOG.dbg("[MEM] %s: internal %u KB free, largest block %u KB, lowest since boot %u KB\n", what,
               unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
               unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024),
               unsigned(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024));

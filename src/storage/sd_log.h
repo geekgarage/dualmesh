@@ -30,6 +30,16 @@ class SdLog : public Print {
   size_t write(uint8_t c) override;
   size_t write(const uint8_t* buf, size_t n) override;
 
+  // Debug log (Settings > System > "Debug log", `debug_log`, default off since 0.1.8): dbg()/dbgln()
+  // write only when it is on. The minimal log (off) has boot, events, errors and a status line every
+  // 10 min; debug adds the statistics every 10 s, every received packet, message texts and positions.
+  void setDebug(bool on) { debug_ = on; }
+  bool debug() const { return debug_; }
+  void dbg(const char* fmt, ...) __attribute__((format(printf, 2, 3)));
+  void dbgln(const char* s) {
+    if (debug_) println(s);
+  }
+
   // Called when the SD card is mounted: finds the next file number and cleans up.
   void begin(bool sd_ok);
   // Writes the buffer to SD if interval_ms has passed, or force.
@@ -67,6 +77,7 @@ class SdLog : public Print {
   size_t head_ = 0, len_ = 0;  // ringbuffer
   bool line_start_ = true;
   bool sd_ok_ = false;
+  volatile bool debug_ = false;
   volatile bool mute_serial_ = false;  // under dumpToSerial()
   int file_no_ = 0;
   uint32_t file_bytes_ = 0;

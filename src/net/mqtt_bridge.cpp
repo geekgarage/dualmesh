@@ -303,7 +303,7 @@ void MqttBridge::result(const char* topic, bool ok, const char* err) {
   char t[96];
   snprintf(t, sizeof(t), "%s/result", root_);
   publish(t, js, false);
-  DLOG.printf("[MQTT] tx %s: %s%s%s\n", topic, ok ? "queued" : "REJECTED", ok ? "" : " - ", ok ? "" : et);
+  DLOG.dbg("[MQTT] tx %s: %s%s%s\n", topic, ok ? "queued" : "REJECTED", ok ? "" : " - ", ok ? "" : et);
 }
 
 // <root>/tx/<net>/<chan|dm>/<target>
@@ -431,7 +431,7 @@ void MqttBridge::onMessage(const Msg& m) {
 void MqttBridge::flushPending() {
   if (!n_pend_) return;
   for (int i = 0; i < n_pend_; ++i) publish(pend_[i].topic, pend_[i].js, false);
-  DLOG.printf("[MQTT] %d messages received before the connection sent now%s\n", n_pend_,
+  DLOG.dbg("[MQTT] %d messages received before the connection sent now%s\n", n_pend_,
               n_dropped_ ? " (the oldest were lost: the queue was full)" : "");
   n_pend_ = 0;
   n_dropped_ = 0;

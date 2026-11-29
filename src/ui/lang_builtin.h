@@ -577,6 +577,7 @@ Caches within this many km of your position (or the map centre) are fetched. Exa
 Fetches caches from Opencaching over WiFi and saves them on SD (opencaching.gpx), so they also work offline.	Henter caches fra Opencaching over WiFi og gemmer dem på SD (opencaching.gpx), så de også virker uden net.
 The GPS sleeps when nothing has used it for 1 min (screen off, no track, no sharing or SOS). New fix within seconds.	GPS'en går i dvale, når intet har brugt den i 1 min (skærm slukket, intet spor, ingen deling eller SOS). Nyt fix på få sekunder.
 The CPU runs slower (80 MHz) while the screen is off. Saves power; radio and networks work as before.	CPU'en kører langsommere (80 MHz), mens skærmen er slukket. Sparer strøm; radioen og net virker som før.
+Detailed log for troubleshooting: statistics every 10 s, every packet, message texts and positions. Off: events and errors only.	Detaljeret log til fejlsøgning: statistik hvert 10. s, hver pakke, beskedtekster og positioner. Fra: kun hændelser og fejl.
 Language of the user interface. Scroll to choose. More languages: /dualmesh/lang/<id>.txt on SD. Needs restart.	Brugerfladens sprog. Rul for at vælge. Flere sprog: /dualmesh/lang/<id>.txt på SD. Kræver genstart.
 Screen brightness from 1 (dim) to 16 (full). Lower saves power.	Skærmens lysstyrke fra 1 (svag) til 16 (fuld). Lavere sparer strøm.
 The screen dims and turns off after this many seconds without input. Example: 20. 0 = never.	Skærmen dæmpes og slukker efter så mange sekunder uden input. Eksempel: 20. 0 = aldrig.
@@ -713,6 +714,7 @@ Fetch caches now	Hent caches nu
 (needs WiFi)	(kræver WiFi)
 Language	Sprog
 Power save (CPU)	Strømspar (CPU)
+Debug log	Fejlsøgningslog
 (view / clear)	(se / ryd)
 (Reset all)	(Nulstil alt)
 Clear log	Ryd log
@@ -853,6 +855,8 @@ Sent / watchdog	Sendt / watchdog
  (test message on)	 (testbesked til)
 Largest gap MT/MC	Største hul MT/MC
 %.0f / %.0f ms	%.0f / %.0f ms
+%s=%s	%s=%s
+%s=%.60s	%s=%.60s
 Test: at least %lu min (10%% airtime)	Test: mindst %lu min (10%% airtime)
 At least one network must be turned on	Mindst ét net skal være slået til
 Flood advert: off or at least 3 h	Flood-advert: fra eller mindst 3 t

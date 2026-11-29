@@ -84,7 +84,7 @@ def unescape(s):
 def log_formats(text):
     """The format strings in DLOG.printf/println(...) (adjacent literals are joined)."""
     out = []
-    for m in re.finditer(r'\b(?:DLOG|log)\s*\.\s*(printf|println|print)\s*\(', text):
+    for m in re.finditer(r'\b(?:DLOG|log)\s*\.\s*(printf|println|print|dbgln|dbg)\s*\(', text):
         i = m.end()
         parts = []
         while True:

@@ -5,7 +5,16 @@ top. A release is only built when its version has a section here (`tools/release
 
 ## [0.1.8] - unreleased
 
+### Added
+- Settings > System > "Debug log": a detailed log for troubleshooting (statistics every 10 s, every
+  received packet, message texts and positions) and a list of the settings. Private settings (names,
+  channel names, servers, passwords, PINs, keys) are never written to the log.
+
 ### Changed
+- The log is minimal by default: boot information, events, errors and a status line every 10 minutes.
+  Message texts and positions are only logged with the debug log on.
+- Downloads (map packs, languages, firmware updates, Opencaching) wait while another secure connection
+  is being set up, so two at once can no longer run the memory low.
 - English is now the firmware's source language: all screen texts, log lines and the serial
   monitor are English, and Danish is a built-in translation (Settings > System > Language).
   Saved settings with Danish values (for example "præcis") are converted automatically.

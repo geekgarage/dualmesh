@@ -133,12 +133,12 @@ void Gps::setSleep(bool sleep) {
     fix_.valid = false;
     sleep_bytes_ = 0;
     sleep_ms_ = millis();
-    DLOG.println("[GPS] sleep (nothing uses the GPS)");
+    DLOG.dbgln("[GPS] sleep (nothing uses the GPS)");
   } else {
     wake();
     last_ok_ms_ = millis();  // give the module time before the baud search starts
     wake_ms_ = millis();
-    DLOG.printf("[GPS] woken after %lu s of sleep (%lu bytes from the module meanwhile; 0 = it slept)\n",
+    DLOG.dbg("[GPS] woken after %lu s of sleep (%lu bytes from the module meanwhile; 0 = it slept)\n",
                 (unsigned long)((millis() - sleep_ms_) / 1000), (unsigned long)sleep_bytes_);
   }
 }
@@ -260,7 +260,7 @@ void Gps::parseRmc(char** f, int n) {
   }
   fix_.valid = active;
   if (active && wake_ms_) {
-    DLOG.printf("[GPS] fix %.1f s after waking\n", (millis() - wake_ms_) / 1000.0);
+    DLOG.dbg("[GPS] fix %.1f s after waking\n", (millis() - wake_ms_) / 1000.0);
     wake_ms_ = 0;
   }
   // Time: only with a fix (before a fix u-blox' time may lack leap seconds).

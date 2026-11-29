@@ -63,6 +63,10 @@ class SdStore {
   void set(const char* key, const char* value);
   void setInt(const char* key, long value);
   bool dirty() const { return dirty_; }
+  // All entries (settings + learned radio values), e.g. for the settings dump in the debug log.
+  size_t count() const { return n_; }
+  const char* keyAt(size_t i) const { return i < n_ ? e_[i].key : ""; }
+  const char* valueAt(size_t i) const { return i < n_ ? e_[i].val : ""; }
 
  private:
   // At most kMax keys (settings + learned radio values); 64 was too few (17 Nov 2026: new
@@ -75,7 +79,7 @@ class SdStore {
   void probe();  // reads sector 0 when FAT mounting fails
   void classifyVbr(const uint8_t* vbr);
 
-  Entry* e_ = nullptr;  // PSRAM, kMax poster
+  Entry* e_ = nullptr;  // PSRAM, kMax entries
   bool ensure();
   size_t n_ = 0;
   bool dirty_ = false, auto_formatted_ = false;

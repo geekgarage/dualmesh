@@ -229,7 +229,7 @@ int TrackLog::list(char names[][28], int max) const {
     if (n < max) ++n;
   }
   closedir(d);
-  DLOG.printf("[TRACK] list: %d tracks (%d files in the folder)\n", n, seen);
+  DLOG.dbg("[TRACK] list: %d tracks (%d files in the folder)\n", n, seen);
   return n;
 }
 
@@ -247,7 +247,7 @@ bool TrackLog::show(const char* name) {
   fclose(f);
   snprintf(shown_name_, sizeof(shown_name_), "%s", name);
   ++version_;
-  DLOG.printf("[TRACK] showing %s (%d points)\n", name, shown_.count());
+  DLOG.dbg("[TRACK] showing %s (%d points)\n", name, shown_.count());
   return shown_.count() > 0;
 }
 

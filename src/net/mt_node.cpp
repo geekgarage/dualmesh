@@ -443,7 +443,7 @@ void MtNode::dispatch(const DataMsg& d, uint32_t from, uint32_t to, uint32_t id,
     case kPortText:
       ++st_.text;
       handleText(from, to, chan, d.payload, d.plen, hops, t_ms, d.emoji);
-      if (pki) DLOG.printf("[MT] (PKI encrypted%s)\n", signed_ok ? ", signed" : "");
+      if (pki) DLOG.dbg("[MT] (PKI encrypted%s)\n", signed_ok ? ", signed" : "");
       break;
     case kPortPosition:
       ++st_.position;
@@ -470,7 +470,7 @@ void MtNode::dispatch(const DataMsg& d, uint32_t from, uint32_t to, uint32_t id,
       break;
     default:
       ++st_.other;
-      DLOG.printf("[MT] port %lu from !%08lx (%u bytes, not used yet)\n", (unsigned long)d.port,
+      DLOG.dbg("[MT] port %lu from !%08lx (%u bytes, not used yet)\n", (unsigned long)d.port,
                   (unsigned long)from, unsigned(d.plen));
       break;
   }
@@ -513,13 +513,13 @@ void MtNode::handleText(uint32_t from, uint32_t to, int chan, const uint8_t* p, 
     snprintf(m.conv, sizeof(m.conv), "%s", ch.conv);
     snprintf(m.peer, sizeof(m.peer), "%s", ch.name);
     snprintf(m.text, sizeof(m.text), "%s: %s", name, text);
-    DLOG.printf("[MT] channel %s: %s\n", ch.name, m.text);  // "channel" makes the line recognizable to the bug report's scrubbing
+    DLOG.dbg("[MT] channel %s: %s\n", ch.name, m.text);  // "channel" makes the line recognizable to the bug report's scrubbing
   } else if (to == mt_tx::nodeNum()) {
     m.kind = Msg::DirectIn;  // DM (PKI, or the channel key from older clients)
     dmConvId(from, m.conv, sizeof(m.conv));
     snprintf(m.peer, sizeof(m.peer), "%s", name);
     snprintf(m.text, sizeof(m.text), "%s", text);
-    DLOG.printf("[MT] DM from %s (%s): %s\n", name, chan < 0 ? "PKI" : "channel key", text);
+    DLOG.dbg("[MT] DM from %s (%s): %s\n", name, chan < 0 ? "PKI" : "channel key", text);
   } else {
     return;  // DM between others
   }
@@ -553,7 +553,7 @@ void MtNode::handleWaypoint(uint32_t from, int chan, const uint8_t* p, size_t n)
   w.lon = lo / 1e7;
   char nm[40];
   nameOf(from, nm, sizeof(nm));
-  DLOG.printf("[MT] waypoint %lu \"%s\" from %s%s\n", (unsigned long)w.id, w.name, nm,
+  DLOG.dbg("[MT] waypoint %lu \"%s\" from %s%s\n", (unsigned long)w.id, w.name, nm,
               w.expire && w.expire < wallclock::now() ? " (deleted)" : "");
   if (!has_lat && !(w.expire && w.expire < wallclock::now())) return;
   if (waypoint_fn_) waypoint_fn_(w);
@@ -574,7 +574,7 @@ void MtNode::handlePosition(MtNodeEntry* e, const uint8_t* p, size_t n) {
   }
   if (got && (e->lat_e7 || e->lon_e7)) {
     e->has_pos = true;
-    DLOG.printf("[MT] position from !%08lx: %.5f,%.5f\n", (unsigned long)e->num, e->lat_e7 / 1e7,
+    DLOG.dbg("[MT] position from !%08lx: %.5f,%.5f\n", (unsigned long)e->num, e->lat_e7 / 1e7,
                 e->lon_e7 / 1e7);
   }
 }
@@ -607,7 +607,7 @@ void MtNode::handleUser(MtNodeEntry* e, const uint8_t* p, size_t n, bool signed_
       ok = pb.skip(wt);
     }
   }
-  DLOG.printf("[MT] nodeinfo !%08lx: \"%s\" (%s) %s, %s%s%s\n", (unsigned long)e->num, e->long_name,
+  DLOG.dbg("[MT] nodeinfo !%08lx: \"%s\" (%s) %s, %s%s%s\n", (unsigned long)e->num, e->long_name,
               e->short_name, hwName(e->hw), roleName(e->role), e->has_key ? ", PKI key" : "",
               signed_ok ? ", signed" : "");
 }
@@ -657,7 +657,7 @@ void MtNode::handleRouting(uint32_t from, uint32_t request_id, const uint8_t* p,
       else ok = pb.skip(wt);
     }
   }
-  DLOG.printf("[MT] routing from !%08lx: %s (%lu) for packet %08lx\n", (unsigned long)from,
+  DLOG.dbg("[MT] routing from !%08lx: %s (%lu) for packet %08lx\n", (unsigned long)from,
               err ? "NAK" : "ACK", (unsigned long)err, (unsigned long)request_id);
   if (err && req_to_ && from == req_to_ && request_id == req_id_) {
     char t[80];
@@ -729,7 +729,7 @@ bool MtNode::sendWaypoint(int chan, double lat, double lon, const char* name, co
   if (signOwn(kPortWaypoint, o, pl, k, sig)) o.signature = sig;
   const size_t n = mt_tx::buildData(scan_->mtChannel(chan), kPortWaypoint, pl, k, o, nullptr, pkt, sizeof(pkt));
   const bool ok = n && sendRaw(pkt, n);
-  DLOG.printf("[MT] waypoint %lu \"%s\" on %s: %s\n", (unsigned long)id, name ? name : "",
+  DLOG.dbg("[MT] waypoint %lu \"%s\" on %s: %s\n", (unsigned long)id, name ? name : "",
               scan_->mtChannel(chan).name, ok ? "queued" : "NOT sent");
   return ok;
 }
@@ -744,13 +744,13 @@ void MtNode::onOwnEcho(uint32_t id) {
     if (p.id == id && !p.relayed) {
       p.relayed = true;
       p.next_ms = uint32_t(millis()) + 30000;
-      DLOG.printf("[MT] DM %08lx heard relayed - waiting for the ACK from the recipient\n", (unsigned long)id);
+      DLOG.dbg("[MT] DM %08lx heard relayed - waiting for the ACK from the recipient\n", (unsigned long)id);
       return;
     }
   for (Pending& p : pending_)
     if (p.id == id && p.seq) {
       if (store_) store_->setStatus(p.seq, Msg::Delivered, true);
-      DLOG.printf("[MT] own message %08lx heard relayed - delivered\n", (unsigned long)id);
+      DLOG.dbg("[MT] own message %08lx heard relayed - delivered\n", (unsigned long)id);
       p = Pending{};
       return;
     }
@@ -788,7 +788,7 @@ bool MtNode::sendText(int chan, const char* text) {
     }
   }
   if (ok) ccPhone(kBroadcast, id, chan, false, text, tl, false);
-  DLOG.printf("[MT] text to %s: %s (%s)\n", ch.name, text, ok ? "queued" : cfg_.tx ? "ERROR" : "sending is OFF");
+  DLOG.dbg("[MT] text to %s: %s (%s)\n", ch.name, text, ok ? "queued" : cfg_.tx ? "ERROR" : "sending is OFF");
   return ok;
 }
 
@@ -842,7 +842,7 @@ bool MtNode::requestInfo(uint32_t to, uint32_t port) {
     req_id_ = id;
     req_ms_ = uint32_t(millis());
   }
-  DLOG.printf("[MT] asking !%08lx for %s: %s\n", (unsigned long)to, reqName(port), ok ? "queued" : "NOT sent");
+  DLOG.dbg("[MT] asking !%08lx for %s: %s\n", (unsigned long)to, reqName(port), ok ? "queued" : "NOT sent");
   return ok;
 }
 
@@ -865,7 +865,7 @@ void MtNode::requestResult(const MtNodeEntry* e) {
 
 // A line from ourselves in the DM with a node (result of a traceroute/request), in the selected language.
 void MtNode::noteInDm(uint32_t num, const char* text) {
-  DLOG.printf("[MT] %s\n", text);
+  DLOG.dbg("[MT] %s\n", text);
   if (!store_) return;
   Msg msg;
   msg.rx_ms = millis();
@@ -887,7 +887,7 @@ void MtNode::askNodeInfo(uint32_t num, int chan, uint32_t t_ms) {
   ask_any_ms_ = t_ms ? t_ms : 1;
   asks_[ask_i_] = AskMemo{num, ask_any_ms_};
   ask_i_ = (ask_i_ + 1) % kAsks;
-  DLOG.printf("[MT] unknown node !%08lx heard - asking for its NodeInfo\n", (unsigned long)num);
+  DLOG.dbg("[MT] unknown node !%08lx heard - asking for its NodeInfo\n", (unsigned long)num);
   sendNodeInfo(num, 0, true, chan);
 }
 
@@ -927,7 +927,7 @@ bool MtNode::sendNodeInfo(uint32_t to, uint32_t request_id, bool want_response, 
   const bool ok = n && sendRaw(pkt, n);
   char dst[12] = "";
   if (to != kBroadcast) snprintf(dst, sizeof(dst), "!%08lx", (unsigned long)to);
-  DLOG.printf("[MT] nodeinfo \"%s\" (%s) %s%s%s: %s\n", ln, sn,
+  DLOG.dbg("[MT] nodeinfo \"%s\" (%s) %s%s%s: %s\n", ln, sn,
               to == kBroadcast ? "to all" : want_response ? "to " : "in answer to ", dst,
               want_response ? " (asking for its own)" : "", ok ? "queued" : "NOT sent");
   return ok;
@@ -958,7 +958,7 @@ bool MtNode::sendPosition(uint32_t to, uint32_t request_id, int chan) {
   if (signOwn(kPortPosition, o, pl, k, sig)) o.signature = sig;
   const size_t n = mt_tx::buildData(scan_->mtChannel(chanOr0(chan)), kPortPosition, pl, k, o, nullptr, pkt, sizeof(pkt));
   const bool ok = n && sendRaw(pkt, n);
-  DLOG.printf("[MT] position (%s) %s: %s\n", prec >= 32 ? "exact" : "approx.",
+  DLOG.dbg("[MT] position (%s) %s: %s\n", prec >= 32 ? "exact" : "approx.",
               to == kBroadcast ? "to all" : "as an answer", ok ? "queued" : "NOT sent");
   return ok;
 }
@@ -993,7 +993,7 @@ void MtNode::sendRouting(uint32_t to, uint32_t request_id, uint32_t err, int cha
   o.request_id = request_id;
   const size_t n = mt_tx::buildData(scan_->mtChannel(chan), kPortRouting, pl, k, o, nullptr, pkt, sizeof(pkt));
   const bool ok = n && sendRaw(pkt, n);
-  DLOG.printf("[MT] %s %lu to !%08lx for %08lx: %s\n", err ? "NAK" : "ACK", (unsigned long)err, (unsigned long)to,
+  DLOG.dbg("[MT] %s %lu to !%08lx for %08lx: %s\n", err ? "NAK" : "ACK", (unsigned long)err, (unsigned long)to,
               (unsigned long)request_id, ok ? "queued" : "NOT sent");
 }
 
@@ -1030,7 +1030,7 @@ bool MtNode::sendTelemetry(uint32_t to, uint32_t request_id, int chan) {
   if (signOwn(kPortTelemetry, o, pl, k, sig)) o.signature = sig;
   const size_t n = mt_tx::buildData(scan_->mtChannel(chanOr0(chan)), kPortTelemetry, pl, k, o, nullptr, pkt, sizeof(pkt));
   const bool ok = n && sendRaw(pkt, n);
-  DLOG.printf("[MT] telemetry (battery %u%%, %.2f V) %s: %s\n", level, volts,
+  DLOG.dbg("[MT] telemetry (battery %u%%, %.2f V) %s: %s\n", level, volts,
               to == kBroadcast ? "to all" : "as an answer", ok ? "queued" : "NOT sent");
   return ok;
 }
@@ -1047,7 +1047,7 @@ void MtNode::cancelRelay(uint32_t from, uint32_t id, const char* why) {
   Relay* r = findRelay(from, id);
   if (!r) return;
   ++st_.relay_canceled;
-  DLOG.printf("[MT] relay of !%08lx %08lx cancelled (%s)\n", (unsigned long)from, (unsigned long)id, why);
+  DLOG.dbg("[MT] relay of !%08lx %08lx cancelled (%s)\n", (unsigned long)from, (unsigned long)id, why);
   *r = Relay{};
 }
 
@@ -1076,7 +1076,7 @@ void MtNode::maybeRelay(const uint8_t* raw, size_t len, int8_t snr_q4, bool read
   for (Relay& r : relay_)
     if (!r.id) slot = &r;
   if (!slot) {
-    DLOG.printf("[MT] relay of !%08lx %08lx skipped (the queue is full)\n", (unsigned long)from,
+    DLOG.dbg("[MT] relay of !%08lx %08lx skipped (the queue is full)\n", (unsigned long)from,
                 (unsigned long)id);
     return;
   }
@@ -1089,7 +1089,7 @@ void MtNode::maybeRelay(const uint8_t* raw, size_t len, int8_t snr_q4, bool read
   slot->pkt[15] = uint8_t(self & 0xFF);                 // relay_node = os
   const uint32_t wait = relayDelayMs(snr_q4);
   slot->due_ms = uint32_t(millis()) + wait;
-  DLOG.printf("[MT] relaying !%08lx %08lx in %lu ms (hop_limit %u)\n", (unsigned long)from, (unsigned long)id,
+  DLOG.dbg("[MT] relaying !%08lx %08lx in %lu ms (hop_limit %u)\n", (unsigned long)from, (unsigned long)id,
               (unsigned long)wait, hl - 1);
 }
 
@@ -1194,7 +1194,7 @@ bool MtNode::sendTraceroute(uint32_t to) {
   }
   char name[40];
   nameOf(to, name, sizeof(name));
-  DLOG.printf("[MT] traceroute to %s: %s\n", name, ok ? "sent" : "NOT sent");
+  DLOG.dbg("[MT] traceroute to %s: %s\n", name, ok ? "sent" : "NOT sent");
   return ok;
 }
 
@@ -1220,7 +1220,7 @@ void MtNode::handleTraceroute(const uint8_t* p, size_t n, bool want_response, ui
     const int c = chan < 0 ? 0 : chan;
     const size_t m = scan_ ? mt_tx::buildData(scan_->mtChannel(c), kPortTraceroute, pl, k, o, nullptr, pkt, sizeof(pkt)) : 0;
     const bool ok = m && sendRaw(pkt, m);
-    DLOG.printf("[MT] traceroute from %s answered (%d hops): %s\n", from_name, int(hops), ok ? "queued" : "NOT sent");
+    DLOG.dbg("[MT] traceroute from %s answered (%d hops): %s\n", from_name, int(hops), ok ? "queued" : "NOT sent");
     return;
   }
   if (request_id != trace_id_ || from != trace_to_) return;
@@ -1258,7 +1258,7 @@ void MtNode::handleTraceroute(const uint8_t* p, size_t n, bool want_response, ui
     snrTxt(r.back.ns ? r.back.snr[r.back.ns - 1] : -128, sn, sizeof(sn));
     add(" > us (%s dB)", sn);
   }
-  DLOG.printf("[MT] %s\n", out);
+  DLOG.dbg("[MT] %s\n", out);
   if (store_) {
     Msg msg;
     msg.rx_ms = millis();
@@ -1366,7 +1366,7 @@ bool MtNode::sendFromApp(uint32_t to, int chan, const uint8_t* data, size_t len,
       pending_i_ = (pending_i_ + 1) % 16;
     }
   }
-  DLOG.printf("[MT] from the app: port %lu to !%08lx (%s, %u bytes)\n", (unsigned long)d.port, (unsigned long)to,
+  DLOG.dbg("[MT] from the app: port %lu to !%08lx (%s, %u bytes)\n", (unsigned long)d.port, (unsigned long)to,
               pki ? "PKI" : "channel", unsigned(n));
   return true;
 }
@@ -1433,7 +1433,7 @@ int MtNode::sendDm(uint32_t to, const char* text) {
     slot->next_ms = uint32_t(millis()) + kDmRetryMs;
     ccPhone(to, o.id, 0, !legacy, text, tl, true);
   }
-  DLOG.printf("[MT] DM to %s (%s): %s (%s)\n", m.peer, legacy ? "channel key, older node without PKI" : "PKI", text, ok ? "queued" : cfg_.tx ? "ERROR" : "sending is OFF");
+  DLOG.dbg("[MT] DM to %s (%s): %s (%s)\n", m.peer, legacy ? "channel key, older node without PKI" : "PKI", text, ok ? "queued" : cfg_.tx ? "ERROR" : "sending is OFF");
   return ok ? 1 : 0;
 }
 
@@ -1705,14 +1705,14 @@ void MtNode::tick(uint32_t now_ms) {
     ++p.tries;
     p.next_ms = now_ms + kDmRetryMs;
     const bool ok = sendRaw(p.pkt, p.len);
-    DLOG.printf("[MT] retransmitting DM %08lx (attempt %u): %s\n", (unsigned long)p.id, p.tries, ok ? "OK" : "ERROR");
+    DLOG.dbg("[MT] retransmitting DM %08lx (attempt %u): %s\n", (unsigned long)p.id, p.tries, ok ? "OK" : "ERROR");
   }
   // Ventende videresendelser.
   for (Relay& r : relay_) {
     if (!r.id || int32_t(now_ms - r.due_ms) < 0) continue;
     const bool ok = cfg_.relay && sendRaw(r.pkt, r.len);
     if (ok) ++st_.relayed;
-    DLOG.printf("[MT] relayed !%08lx %08lx (hop_limit %u): %s\n", (unsigned long)r.from, (unsigned long)r.id,
+    DLOG.dbg("[MT] relayed !%08lx %08lx (hop_limit %u): %s\n", (unsigned long)r.from, (unsigned long)r.id,
                 r.pkt[12] & 7, ok ? "queued" : "NOT sent");
     r = Relay{};
   }

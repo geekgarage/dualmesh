@@ -391,17 +391,17 @@ static void printPacket(const LogPkt& l) {
              uint32_t(l.data[o + 2]) << 16 | uint32_t(l.data[o + 3]) << 24;
     };
     const uint8_t fl = l.data[12];
-    dm::DLOG.printf("[RX MT] %7.1fs from=!%08lx to=!%08lx id=%08lx hop=%u/%u channel=0x%02X "
+    dm::DLOG.dbg("[RX MT] %7.1fs from=!%08lx to=!%08lx id=%08lx hop=%u/%u channel=0x%02X "
                   "len=%u rssi=%d snr=%.1f\n",
                   l.t_ms / 1000.0f, (unsigned long)u32(4), (unsigned long)u32(0),
                   (unsigned long)u32(8), fl & 7, (fl >> 5) & 7, l.data[13], l.len, l.rssi,
                   snr);
   } else if (l.net_mask == netBit(NetId::MeshCore) && l.len >= 1) {
     const uint8_t h = l.data[0];
-    dm::DLOG.printf("[RX MC] %7.1fs %s %s v%u len=%u rssi=%d snr=%.1f\n", l.t_ms / 1000.0f,
+    dm::DLOG.dbg("[RX MC] %7.1fs %s %s v%u len=%u rssi=%d snr=%.1f\n", l.t_ms / 1000.0f,
                   mcRoute(h), mcType((h >> 2) & 0x0F), h >> 6, l.len, l.rssi, snr);
   } else {
-    dm::DLOG.printf("[RX ??] %7.1fs net_mask=%u len=%u rssi=%d snr=%.1f\n", l.t_ms / 1000.0f,
+    dm::DLOG.dbg("[RX ??] %7.1fs net_mask=%u len=%u rssi=%d snr=%.1f\n", l.t_ms / 1000.0f,
                   l.net_mask, l.len, l.rssi, snr);
   }
 }
@@ -412,30 +412,30 @@ static void printPlan() {
   g_sched->estimateGaps(gaps);
   const SchedulerStats& st = g_sched->stats();
   if (st.calibrations)
-    dm::DLOG.printf("[PLAN] mode=%s CALIBRATED (measured p98): switch %.0f us\n",
+    dm::DLOG.dbg("[PLAN] mode=%s CALIBRATED (measured p98): switch %.0f us\n",
                   g_cfg.mode == SchedulerConfig::Mode::LowPower ? "LowPower" : "MaxSensitivity",
                   st.retune_cal_us);
   else
-    dm::DLOG.printf("[PLAN] mode=%s model: switch %u us (calibrating after the first CADs)\n",
+    dm::DLOG.dbg("[PLAN] mode=%s model: switch %u us (calibrating after the first CADs)\n",
                   g_cfg.mode == SchedulerConfig::Mode::LowPower ? "LowPower" : "MaxSensitivity",
                   (unsigned)g_cfg.retune_us);
   for (size_t g = 0; g < g_sched->groupCount(); ++g) {
     const GroupPlan& p = g_sched->plan(g);
-    dm::DLOG.printf("[PLAN] %-10s SF%u BW%.1f preamble %.1f ms, CAD %u sym %.1f ms%s, "
+    dm::DLOG.dbg("[PLAN] %-10s SF%u BW%.1f preamble %.1f ms, CAD %u sym %.1f ms%s, "
                   "allowed gap %.1f ms, planned gap %.1f ms -> %s\n",
                   p.rx.name, p.rx.sf, p.rx.bw_hz / 1000.0, p.preamble_us / 1000,
                   p.cad.symbols, p.cad_us / 1000, p.cad_shortened ? " (auto)" : "",
                   p.slack_us / 1000, gaps[g] / 1000.0,
                   (p.detectable && gaps[g] <= p.slack_us) ? "GUARANTEED" : "NOT GUARANTEED");
     if (p.detectable && gaps[g] > p.slack_us)
-      dm::DLOG.printf("[PLAN]   %-10s gap %.0f %% over allowed: chosen over a CAD below %u symbols "
+      dm::DLOG.dbg("[PLAN]   %-10s gap %.0f %% over allowed: chosen over a CAD below %u symbols "
                     "(only nodes with a short preamble are affected; see late_tolerance)\n",
                     p.rx.name, 100.0 * (gaps[g] / p.slack_us - 1.0), (unsigned)g_cfg.min_cad_syms);
     if (st.calibrations && g == 0)
-      dm::DLOG.printf("[PLAN]   (discarded too short CAD measurements: %lu)\n",
+      dm::DLOG.dbg("[PLAN]   (discarded too short CAD measurements: %lu)\n",
                     (unsigned long)st.cad_too_short);
     if (st.calibrations)
-      dm::DLOG.printf("[PLAN]   %-10s CAD overhead beyond N symbols: without switch %.1f ms, after switch %.1f ms\n",
+      dm::DLOG.dbg("[PLAN]   %-10s CAD overhead beyond N symbols: without switch %.1f ms, after switch %.1f ms\n",
                     p.rx.name, p.cad_over_us[0] / 1000, p.cad_over_us[1] / 1000);
   }
 }
@@ -476,24 +476,24 @@ static void logFieldMinute(uint32_t now) {
       char la[16], lo[16];
       fmtDeg(f.lat_e7, la, sizeof(la));
       fmtDeg(f.lon_e7, lo, sizeof(lo));
-      dm::DLOG.printf("[GPS] fix %u/%u sat, HDOP %u.%u, pos %s,%s, altitude %ld m, speed %u.%u km/h\n",
+      dm::DLOG.dbg("[GPS] fix %u/%u sat, HDOP %u.%u, pos %s,%s, altitude %ld m, speed %u.%u km/h\n",
                       f.sats, g_gps.satsInView(), f.hdop_x10 / 10, f.hdop_x10 % 10, la, lo,
                       long(f.alt_dm / 10), f.speed_kmh_x10 / 10, f.speed_kmh_x10 % 10);
     } else {
-      dm::DLOG.printf("[GPS] no fix (%s, %u sats seen)\n", g_gps.stateText(), g_gps.satsInView());
+      dm::DLOG.dbg("[GPS] no fix (%s, %u sats seen)\n", g_gps.stateText(), g_gps.satsInView());
     }
   }
   {
     uint32_t busy = 0, secs = 0, errs = 0;
     dm::sdfw::takeStats(busy, secs, errs);
     if (secs || errs)
-      dm::DLOG.printf("[SD] wrote %lu sectors, longest busy %lu ms (the bus free meanwhile), errors %lu\n",
+      dm::DLOG.dbg("[SD] wrote %lu sectors, longest busy %lu ms (the bus free meanwhile), errors %lu\n",
                       (unsigned long)secs, (unsigned long)busy, (unsigned long)errs);
   }
   {
     const dm::MtNode::Stats& s = g_mt_node.stats();
     if (g_mt_on)
-      dm::DLOG.printf("[MT] us: !%08lx; total %lu packets:%lu decoded (text %lu, position %lu, nodeinfo %lu, "
+      dm::DLOG.dbg("[MT] us: !%08lx; total %lu packets:%lu decoded (text %lu, position %lu, nodeinfo %lu, "
                       "routing %lu, telemetry %lu, other %lu), %lu not read, %lu repeats, "
                       "%lu relayed, %lu cancelled; %d nodes\n",
                       (unsigned long)dm::mt_tx::nodeNum(), (unsigned long)s.pkts, (unsigned long)s.decoded, (unsigned long)s.text,
@@ -506,10 +506,10 @@ static void logFieldMinute(uint32_t now) {
     uint32_t rc = 0, rt = 0;
     const int nc = g_mc_on ? g_hal->noiseFloorDbm(g_mc_freq_hz, &rc) : 0;
     const int nt = g_mt_on ? g_hal->noiseFloorDbm(g_mt_freq_hz, &rt) : 0;
-    dm::DLOG.printf("[NOISE] noise floor MeshCore %d dBm (%lu rounds), Meshtastic %d dBm (%lu rounds); 0 = not measured\n",
+    dm::DLOG.dbg("[NOISE] noise floor MeshCore %d dBm (%lu rounds), Meshtastic %d dBm (%lu rounds); 0 = not measured\n",
                     nc, (unsigned long)rc, nt, (unsigned long)rt);
   }
-  dm::DLOG.printf("[MEM] internal %u KB free (largest block %u KB, lowest %u KB), PSRAM %u KB free\n",
+  dm::DLOG.dbg("[MEM] internal %u KB free (largest block %u KB, lowest %u KB), PSRAM %u KB free\n",
                   unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
                   unsigned(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024),
                   unsigned(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024),
@@ -518,7 +518,7 @@ static void logFieldMinute(uint32_t now) {
     uint32_t draw_us = 0, lv_us = 0;
     const char* scr = "";
     g_ui.takeUiStats(draw_us, lv_us, scr);
-    dm::DLOG.printf("[UI] screen %s, showing %s, longest draw %.1f ms, LVGL %.1f ms\n",
+    dm::DLOG.dbg("[UI] screen %s, showing %s, longest draw %.1f ms, LVGL %.1f ms\n",
                     g_ui.screenOn() ? "on" : "off", scr, draw_us / 1000.0, lv_us / 1000.0);
   }
 }
@@ -531,14 +531,21 @@ static void printStats() {
   const uint32_t now = millis();
   const double win_us = (now - prev_ms) * 1000.0;
   char tbuf[16];
-  dm::DLOG.printf("[STAT] %lus retunes=%lu watchdog=%lu early-abort=%s irq=%lu state=%s "
+  if (!dm::DLOG.debug() && now / 600000 != prev_ms / 600000) {  // minimal log: one status line every 10 min
+    dm::DLOG.printf("[STAT] %lus state=%s tx=%lu | internal %u KB free (lowest %u KB) | %.2f V, %s\n",
+                    (unsigned long)(now / 1000), settleText(g_sched->settleState()), (unsigned long)s.tx_ok,
+                    unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
+                    unsigned(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024), batteryVolts(),
+                    usbText(usbSource()));
+  }
+  dm::DLOG.dbg("[STAT] %lus retunes=%lu watchdog=%lu early-abort=%s irq=%lu state=%s "
                 "tx=%lu (lbt-busy %lu, duty-wait %lu, airtime %.0f ms)\n",
                 (unsigned long)(now / 1000), (unsigned long)s.retunes, (unsigned long)s.watchdog,
                 s.early_abort_active ? "on" : "OFF",
                 (unsigned long)(g_hal ? g_hal->irqCount() : 0), settleText(g_sched->settleState()),
                 (unsigned long)s.tx_ok, (unsigned long)s.tx_lbt_busy, (unsigned long)s.tx_duty_waits,
                 s.tx_time_us / 1000.0);
-  dm::DLOG.printf("[POWER] %.2f V, %s\n", batteryVolts(), usbText(usbSource()));
+  dm::DLOG.dbg("[POWER] %.2f V, %s\n", batteryVolts(), usbText(usbSource()));
   logFieldMinute(now);
   for (size_t g = 0; g < g_sched->groupCount(); ++g) {
     const GroupStats& a = s.g[g];
@@ -546,7 +553,7 @@ static void printStats() {
     const uint32_t cads = a.cads - b.cads;
     const uint32_t fa = a.rx_timeouts - b.rx_timeouts;
     const uint32_t noise = a.noise - b.noise;
-    dm::DLOG.printf("[STAT]   %-10s cad=%lu hits=%lu preamb=%lu ok=%lu errors=%lu noise=%lu (%.2f%%) "
+    dm::DLOG.dbg("[STAT]   %-10s cad=%lu hits=%lu preamb=%lu ok=%lu errors=%lu noise=%lu (%.2f%%) "
                   "weak=%lu timeout=%lu peak=%u maxgap=%.1fms (late=%lu) maxgap-rx=%.1fms "
                   "cad-time=%.0f%% rx-time=%.0f%% | window: maxgap=%.1fms at %s\n",
                   g_sched->plan(g).rx.name, (unsigned long)cads,
@@ -584,9 +591,9 @@ static void printStats() {
                     upTime(sw_at, tbuf, sizeof(tbuf)));
       snprintf(line + n, sizeof(line) - n, " SD log %.1f ms at %s", sd_us / 1000.0,
                upTime(sd_us ? sd_at : 0, tbuf, sizeof(tbuf)));
-      dm::DLOG.println(line);
+      dm::DLOG.dbgln(line);
     } else if (sd_us > 20000) {
-      dm::DLOG.printf("[SLOW] SD log write %.1f ms at %s (the radio coped)\n",
+      dm::DLOG.dbg("[SLOW] SD log write %.1f ms at %s (the radio coped)\n",
                       sd_us / 1000.0, upTime(sd_at, tbuf, sizeof(tbuf)));
     }
   }
@@ -594,7 +601,7 @@ static void printStats() {
     static Sx1262Hal::Diag pd{};
     const Sx1262Hal::Diag d = g_hal->diag();
     const uint32_t nr = d.retunes - pd.retunes;
-    dm::DLOG.printf("[DIAG] cad-end: RC=%lu XOSC=%lu other=%lu | switch=%lu avg=%.0fus max=%luus "
+    dm::DLOG.dbg("[DIAG] cad-end: RC=%lu XOSC=%lu other=%lu | switch=%lu avg=%.0fus max=%luus "
                   "window-max=%luus | "
                   "busy: total=%.1f%% max=%luus >1ms=%lu | tcxo=%luus errchecks=%lu xosc-errors=%lu "
                   "bits=0x%04X\n",
@@ -610,14 +617,14 @@ static void printStats() {
     if (d.hdr_errs != pd.hdr_errs || d.crc_errs != pd.crc_errs) {
       char fe[48] = "";
       if (d.fe_err_valid) snprintf(fe, sizeof(fe), " freq_error=%+ld Hz", (long)d.fe_err_hz);
-      dm::DLOG.printf("[RXERR] header=%lu crc=%lu (the window) | latest: %.3f MHz rssi=%d snr=%.1f%s\n",
+      dm::DLOG.dbg("[RXERR] header=%lu crc=%lu (the window) | latest: %.3f MHz rssi=%d snr=%.1f%s\n",
                       (unsigned long)(d.hdr_errs - pd.hdr_errs), (unsigned long)(d.crc_errs - pd.crc_errs),
                       d.err_freq_hz / 1e6, int(d.err_rssi), d.err_snr_q4 / 4.0, fe);
     }
     static int32_t fe_logged = INT32_MIN;
     if (d.fe_ok_valid && d.fe_ok_hz != fe_logged) {  // frequency error of the latest good packet
       fe_logged = d.fe_ok_hz;
-      dm::DLOG.printf("[FREQ] latest received packet: frequency error %+ld Hz\n", (long)d.fe_ok_hz);
+      dm::DLOG.dbg("[FREQ] latest received packet: frequency error %+ld Hz\n", (long)d.fe_ok_hz);
     }
     pd = d;
     g_hal->resetWindow();
@@ -647,7 +654,7 @@ static void loadDetPeaks() {
     const long v = g_store.mounted() ? g_store.getInt(k, 0) : 0;
     if (v > 0 && v < 256) {
       g_sched->setDetPeak(g, uint8_t(v));
-      dm::DLOG.printf("[SD] %s: CAD threshold %u from the last run\n", g_sched->plan(g).rx.name,
+      dm::DLOG.dbg("[SD] %s: CAD threshold %u from the last run\n", g_sched->plan(g).rx.name,
                     g_sched->plan(g).cad.det_peak);
     }
     g_saved_peak[g] = g_sched->plan(g).cad.det_peak;
@@ -670,7 +677,7 @@ static void saveDetPeaksIfChanged() {
   }
   const uint32_t t0 = millis();
   const bool ok = g_store.save();
-  dm::DLOG.printf("[SD] CAD thresholds saved: %s (%lu ms)\n", ok ? "OK" : "ERROR",
+  dm::DLOG.dbg("[SD] CAD thresholds saved: %s (%lu ms)\n", ok ? "OK" : "ERROR",
                 (unsigned long)(millis() - t0));
 }
 
@@ -1087,12 +1094,12 @@ static void advertsTick() {
   const uint32_t now = millis();
   if (g_next_adv_local && int32_t(now - g_next_adv_local) >= 0) {
     g_next_adv_local = now + uint32_t(g_store.getInt("meshcore_advert_local_min", 0)) * 60000u;
-    dm::DLOG.println("[MC] automatic local advert");
+    dm::DLOG.dbgln("[MC] automatic local advert");
     g_mc_node.sendAdvertMode(false);
   }
   if (g_next_adv_flood && int32_t(now - g_next_adv_flood) >= 0) {
     g_next_adv_flood = now + uint32_t(g_store.getInt("meshcore_advert_flood_h", 12)) * 3600000u;
-    dm::DLOG.println("[MC] automatic flood advert");
+    dm::DLOG.dbgln("[MC] automatic flood advert");
     g_mc_node.sendAdvertMode(true);
   }
 }
@@ -1506,7 +1513,7 @@ static void sosSend(bool cancel) {
   if (g_mc_started && g_mc_radio.txEnabled()) {
     const bool ok = g_mc_node.sendPublic(mc_text, true);
     if (!cancel && have) g_mc_node.sendAdvert();
-    dm::DLOG.printf("[SOS] MeshCore Public: %s (%s)\n", mc_text, ok ? "queued" : "ERROR");
+    dm::DLOG.dbg("[SOS] MeshCore Public: %s (%s)\n", mc_text, ok ? "queued" : "ERROR");
   } else {
     dm::DLOG.println("[SOS] MeshCore: sending is OFF (meshcore_tx) - not sent");
   }
@@ -1520,7 +1527,7 @@ static void sosSend(bool cancel) {
       n = mt_tx::buildPosition(ch, la, lo, alt, wallclock::now(), 32, 7, buf, sizeof(buf));
       if (n) mtSend(buf, n);
     }
-    dm::DLOG.printf("[SOS] Meshtastic %s (!%08lx): %s (%s)\n", ch.name, (unsigned long)mt_tx::nodeNum(),
+    dm::DLOG.dbg("[SOS] Meshtastic %s (!%08lx): %s (%s)\n", ch.name, (unsigned long)mt_tx::nodeNum(),
                     mt_text + (cancel ? 0 : 1), ok ? "queued" : "ERROR");
     Msg m;  // show the sent text in the Meshtastic conversation
     m.rx_ms = millis();
@@ -1736,11 +1743,50 @@ static void printReportHeader() {
                   dm::DLOG.active() ? dm::DLOG.fileName() : "-");
 }
 
+// The settings in the debug log (wish 29 Nov 2026), so a bug report shows them without having to ask.
+// Free text and secrets are never written: names, channel names, servers, user names, passwords, PINs,
+// keys, the test message, conversation ids and file names only show as "(set)" or "(empty)". Positions
+// and WiFi networks are not in settings.ini (the WiFi list is a separate encrypted file).
+static bool settingIsPrivate(const char* k) {
+  static const char* const kPrivate[] = {"meshcore_name", "meshtastic_short_name", "meshtastic_channel",
+                                         "meshtastic_data_channel", "meshcore_test_text", "ntp_server",
+                                         "mqtt_broker", "mqtt_root", "test_conv", "track_rec"};
+  for (const char* p : kPrivate)
+    if (!strcmp(k, p)) return true;
+  const size_t n = strlen(k);
+  auto ends = [&](const char* s) { const size_t m = strlen(s); return n >= m && !strcmp(k + n - m, s); };
+  // Anything that looks like a secret or personal data by its name (also future settings).
+  return ends("_pass") || ends("_pin") || ends("_key") || ends("_user") || ends("_token") || strstr(k, "name") ||
+         strstr(k, "ssid") || strstr(k, "password");
+}
+
+static void logSettings(const char* why) {
+  if (!dm::DLOG.debug()) return;
+  dm::DLOG.dbg("[SETTINGS] %s (%u entries; private values hidden):\n", why, unsigned(g_store.count()));
+  char line[170];
+  size_t len = 0;
+  for (size_t i = 0; i < g_store.count(); ++i) {
+    const char* k = g_store.keyAt(i);
+    const char* v = g_store.valueAt(i);
+    char item[96];
+    if (settingIsPrivate(k)) snprintf(item, sizeof(item), "%s=%s", k, *v ? "(set)" : "(empty)");
+    else snprintf(item, sizeof(item), "%s=%.60s", k, v);
+    const size_t il = strlen(item);
+    if (len && len + 2 + il >= sizeof(line) - 16) {
+      dm::DLOG.dbg("[SETTINGS] %s\n", line);
+      len = 0;
+    }
+    len += snprintf(line + len, sizeof(line) - len, "%s%s", len ? ", " : "", item);
+  }
+  if (len) dm::DLOG.dbg("[SETTINGS] %s\n", line);
+}
+
 // ------------------------------------------------------------ Arduino
 static void startSdLog() {
   dm::DLOG.begin(g_store.mounted());
   // The version is in every log file, so the bug report page can find it in a log from the SD card.
   dm::DLOG.printf("[LOG] DualMesh %s (%s)\n", DM_FW_VERSION, DM_GIT_REV);
+  dm::DLOG.printf("[LOG] debug log %s (Settings > System > Debug log)\n", dm::DLOG.debug() ? "on" : "off");
   if (dm::DLOG.active())
     dm::DLOG.printf("[LOG] logging to SD: %s (boot: %s)\n", dm::DLOG.fileName(),
                     resetReasonText());
@@ -2271,6 +2317,13 @@ static void onMenuSaved(bool restart) {
   g_msgs.setDayLimits(g_store.getInt("msgs_days_channel", 0), g_store.getInt("msgs_days_dm", 0));
   g_track.setFilter(int(g_store.getInt("track_interval_s", 5)), int(g_store.getInt("track_min_m", 10)));
   advertsReschedule();
+  if (dm::DLOG.debug() != (g_store.getInt("debug_log", 0) != 0)) {
+    dm::DLOG.setDebug(g_store.getInt("debug_log", 0) != 0);
+    dm::DLOG.printf("[LOG] debug log %s\n", dm::DLOG.debug() ? "on" : "off");
+    logSettings("debug log turned on");  // (only with the debug log on)
+  } else {
+    logSettings("saved in the menu");  // (only with the debug log on)
+  }
   g_wifi.applySettings();
   g_wifi.setEnabled(g_store.getInt("wifi_enabled", 0) != 0, false);
   mqttApply();
@@ -2458,7 +2511,7 @@ static void startNets() {
     const uint32_t mhz = (screen_on || g_sos) ? 240 : 80;  // SOS: always full speed
     if (getCpuFrequencyMhz() == mhz) return;
     setCpuFrequencyMhz(mhz);
-    dm::DLOG.printf("[POWER] CPU %lu MHz (screen %s)\n", (unsigned long)getCpuFrequencyMhz(),
+    dm::DLOG.dbg("[POWER] CPU %lu MHz (screen %s)\n", (unsigned long)getCpuFrequencyMhz(),
                     screen_on ? "on" : "off");
   });
   {  // geocaches (GPX files on SD)
@@ -2590,7 +2643,7 @@ void setup() {
   dm::DLOG.println("\n=== DualMesh ===");
   dm::DLOG.printf("[HW] SPI bus init: %s\n", g_spi_ok ? "OK" : esp_err_to_name(err));
   dm::DLOG.printf("[HW] Screen init: %s\n", g_disp_ok ? "OK" : "ERROR");
-  if (g_splash_ms) dm::DLOG.printf("[UI] boot logo shown at %lu ms uptime\n", (unsigned long)g_splash_ms);
+  if (g_splash_ms) dm::DLOG.dbg("[UI] boot logo shown at %lu ms uptime\n", (unsigned long)g_splash_ms);
 
   // The SD card before the radio task: the settings must be read before the radio starts.
   if (g_spi_ok) {
@@ -2652,6 +2705,7 @@ void setup() {
       defaultSetting("track_interval_s", "5");
       defaultSetting("map_sensitivity", "5");
       defaultSetting("cpu_eco", "1");
+      defaultSetting("debug_log", "0");  // release: minimal log (Settings > System > Debug log)
       defaultSetting("gps_eco", "1");
       defaultSetting("track_min_m", "10");
       defaultSetting("ble_enabled", "0");
@@ -2666,6 +2720,7 @@ void setup() {
       defaultSetting("msgs_days_channel", "0");
       defaultSetting("msgs_days_dm", "0");
       g_store.save();
+      dm::DLOG.setDebug(g_store.getInt("debug_log", 0) != 0);
       dm::DLOG.printf("[SD] mounted%s, settings %s (%lu ms)\n",
                     g_store.autoFormatted() ? " (an empty card was formatted as FAT)" : "",
                     had ? "loaded" : "not found - starting with defaults",
@@ -2681,6 +2736,7 @@ void setup() {
     }
   }
   startSdLog();
+  logSettings("at boot");  // (only with the debug log on)
   dm::crashinfo::logAtBoot(dm::DLOG);  // [CRASH] summary if the previous run crashed
   {  // Which app partition do we run from (OTA writes to the other one)? Approve it (rollback, if enabled).
     const esp_partition_t* run = esp_ota_get_running_partition();
@@ -2879,7 +2935,7 @@ void loop() {
     // SOS has priority over everything (requirement 22 Nov 2026): no GPS sleep and full CPU speed during SOS.
     if (g_sos && getCpuFrequencyMhz() != 240) {
       setCpuFrequencyMhz(240);
-      dm::DLOG.println("[POWER] CPU 240 MHz (SOS)");
+      dm::DLOG.dbgln("[POWER] CPU 240 MHz (SOS)");
     }
     if (g_sos && g_gps.sleeping()) g_gps.setSleep(false);
     if (now - gps_ms >= 1000 && g_gps.enabled()) {
@@ -2952,8 +3008,13 @@ void loop() {
       static char names[40][28];
       const int n = g_track.list(names, 40);
       for (int i = 0; i < n; ++i) dm::DLOG.printf("[TRACK]   %s\n", names[i]);
-    } else if (c == 's') printStats();
-    else if (c == 'p') printPlan();
+    } else if (c == 's' || c == 'p') {  // asked for in the monitor: printed also with the debug log off
+      const bool dbg = dm::DLOG.debug();
+      dm::DLOG.setDebug(true);
+      if (c == 's') printStats();
+      else printPlan();
+      dm::DLOG.setDebug(dbg);
+    }
     else if (c == 'l') listPresets();
     else if (c == 'm') printMeshCore();
     else if (c == 'a' && g_mc_started) {
@@ -3010,7 +3071,7 @@ void loop() {
   if (g_tx_done_count != tx_logged) {
     tx_logged = g_tx_done_count;
     const SchedulerStats& st = g_sched->stats();
-    dm::DLOG.printf("[TX] transmission done (tag %lu), total %lu, total airtime %.0f ms\n",
+    dm::DLOG.dbg("[TX] transmission done (tag %lu), total %lu, total airtime %.0f ms\n",
                   (unsigned long)g_tx_done_tag, (unsigned long)st.tx_ok, st.tx_time_us / 1000.0);
   }
   if (g_mc_started) {
@@ -3035,7 +3096,7 @@ void loop() {
     const uint32_t period = g_test_period_ms > 10 * air ? g_test_period_ms : 10 * air;
     g_next_test_ms = millis() + period;
     const bool ok = sendToConv(g_test_conv, g_test_text);  // shown in Chat (answers make sense)
-    dm::DLOG.printf("[TEST] test message to %s \"%s\" %s (next in %lu s)\n", g_test_conv, g_test_text,
+    dm::DLOG.dbg("[TEST] test message to %s \"%s\" %s (next in %lu s)\n", g_test_conv, g_test_text,
                     ok ? "queued" : "ERROR", (unsigned long)(period / 1000));
   }
   // The keyboard's ESP32-C3 starts slower than us: retry during the first 15 s.
@@ -3068,7 +3129,7 @@ void loop() {
   static uint32_t mt_tx_logged = 0;
   if (g_mt_tx_done != mt_tx_logged) {
     mt_tx_logged = g_mt_tx_done;
-    dm::DLOG.printf("[MT] packet sent (%lu in all)\n", (unsigned long)mt_tx_logged);
+    dm::DLOG.dbg("[MT] packet sent (%lu in all)\n", (unsigned long)mt_tx_logged);
   }
   if (g_disp_ok) g_ui.tick();  // draws only what changed
   dm::DLOG.flush();             // at most every 30 s (or at 16 KB)

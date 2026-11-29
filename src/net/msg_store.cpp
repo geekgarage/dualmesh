@@ -225,7 +225,7 @@ void MsgStore::loadFile(const char* id) {
     if (++lines % 32 == 0) vTaskDelay(1);  // shared SPI bus: let the radio get its turn
   }
   std::fclose(f);
-  DLOG.printf("[MSG] %s: %d messages read from SD (%lu ms), showing %u\n", id, lines,
+  DLOG.dbg("[MSG] %s: %d messages read from SD (%lu ms), showing %u\n", id, lines,
               (unsigned long)(millis() - t0), unsigned(v_count_));
   if (lines > int(v_cap_) + int(v_cap_) / 4) trimFile(id, int(v_cap_));
 }
@@ -261,7 +261,7 @@ void MsgStore::trimFile(const char* id, int keep) {
   if (!ok) return;
   std::remove(p);
   std::rename(tmp, p);
-  DLOG.printf("[MSG] %s trimmed to %d messages (was %d)\n", id, keep, total);
+  DLOG.dbg("[MSG] %s trimmed to %d messages (was %d)\n", id, keep, total);
 }
 
 bool MsgStore::selfTest() {

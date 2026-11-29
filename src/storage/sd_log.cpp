@@ -6,6 +6,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -43,6 +44,27 @@ void SdLog::put(uint8_t c) {
 }
 
 size_t SdLog::write(uint8_t c) { return write(&c, 1); }
+
+void SdLog::dbg(const char* fmt, ...) {
+  if (!debug_) return;
+  char small[192];
+  va_list ap;
+  va_start(ap, fmt);
+  const int n = vsnprintf(small, sizeof(small), fmt, ap);
+  va_end(ap);
+  if (n < 0) return;
+  if (size_t(n) < sizeof(small)) {
+    write(reinterpret_cast<const uint8_t*>(small), size_t(n));
+    return;
+  }
+  char* big = static_cast<char*>(malloc(size_t(n) + 1));  // long lines ([STAT], [DIAG])
+  if (!big) return;
+  va_start(ap, fmt);
+  vsnprintf(big, size_t(n) + 1, fmt, ap);
+  va_end(ap);
+  write(reinterpret_cast<const uint8_t*>(big), size_t(n));
+  free(big);
+}
 
 size_t SdLog::write(const uint8_t* data, size_t n) {
   if (!mute_serial_) Serial.write(data, n);

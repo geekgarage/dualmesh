@@ -345,17 +345,17 @@ void McNode::onDiscoveredContact(ContactInfo& c, bool is_new, uint8_t path_len, 
   if (is_new) stats_.new_contacts++;
   if (listener_) listener_->onAdvertRecv(c, is_new);
   contacts_dirty_ = true;
-  dm::DLOG.printf("[MC] advert %s: \"%s\" (%s) hop=%u", is_new ? "NEW" : "known", c.name, advType(c.type),
+  dm::DLOG.dbg("[MC] advert %s: \"%s\" (%s) hop=%u", is_new ? "NEW" : "known", c.name, advType(c.type),
                 unsigned(path_len & 63));
-  if (c.gps_lat || c.gps_lon) dm::DLOG.printf(" pos=%.4f,%.4f", c.gps_lat / 1e6, c.gps_lon / 1e6);
-  dm::DLOG.printf(" contacts=%d\n", getNumContacts());
+  if (c.gps_lat || c.gps_lon) dm::DLOG.dbg(" pos=%.4f,%.4f", c.gps_lat / 1e6, c.gps_lon / 1e6);
+  dm::DLOG.dbg(" contacts=%d\n", getNumContacts());
 }
 
 void McNode::onMessageRecv(const ContactInfo& c, mesh::Packet* pkt, uint32_t sender_ts, const char* text) {
   stats_.direct_msgs++;
   if (listener_) listener_->onDmRecv(c, pkt, sender_ts, text);
   noteRemoteTime(sender_ts, fnv1a(c.id.pub_key, 4));
-  dm::DLOG.printf("[MC] DM from \"%s\": %s\n", c.name, text);
+  dm::DLOG.dbg("[MC] DM from \"%s\": %s\n", c.name, text);
   if (store_) {
     Msg m;
     m.rx_ms = millis();
@@ -376,7 +376,7 @@ void McNode::onMessageRecv(const ContactInfo& c, mesh::Packet* pkt, uint32_t sen
 void McNode::onSignedMessageRecv(const ContactInfo& c, mesh::Packet*, uint32_t, const uint8_t*,
                                  const char* text) {
   stats_.direct_msgs++;
-  dm::DLOG.printf("[MC] signed DM from \"%s\": %s\n", c.name, text);
+  dm::DLOG.dbg("[MC] signed DM from \"%s\": %s\n", c.name, text);
 }
 
 void McNode::onChannelMessageRecv(const mesh::GroupChannel& ch, mesh::Packet* pkt, uint32_t sender_ts,
@@ -386,7 +386,7 @@ void McNode::onChannelMessageRecv(const mesh::GroupChannel& ch, mesh::Packet* pk
     const char* colon = std::strstr(text, ": ");
     noteRemoteTime(sender_ts, fnv1a(text, colon ? size_t(colon - text) : std::strlen(text)));
   }
-  dm::DLOG.printf("[MC] #%s (hop=%u): %s\n", channelName(ch), unsigned(pkt->getPathHashCount()), text);
+  dm::DLOG.dbg("[MC] #%s (hop=%u): %s\n", channelName(ch), unsigned(pkt->getPathHashCount()), text);
   if (listener_) listener_->onChannelRecv(findChannelIdx(ch), pkt, sender_ts, text);
   if (store_) {
     Msg m;
@@ -425,11 +425,11 @@ uint8_t McNode::onContactRequest(const ContactInfo& c, uint32_t ts, const uint8_
   if (!len || data[0] != 0x03 || !telem_fn_) return 0;
   const uint8_t n = telem_fn_(c, len > 1 ? data[1] : 0, reply + 4, 100);
   if (!n) {
-    dm::DLOG.printf("[MC] telemetry request from \"%s\" rejected (not allowed)\n", c.name);
+    dm::DLOG.dbg("[MC] telemetry request from \"%s\" rejected (not allowed)\n", c.name);
     return 0;
   }
   std::memcpy(reply, &ts, 4);  // the sender's time is mirrored back (as MeshCore)
-  dm::DLOG.printf("[MC] telemetry sent to \"%s\" (%u bytes)\n", c.name, unsigned(n));
+  dm::DLOG.dbg("[MC] telemetry sent to \"%s\" (%u bytes)\n", c.name, unsigned(n));
   return uint8_t(4 + n);
 }
 
@@ -449,7 +449,7 @@ int McNode::sendDirectFromApp(const ContactInfo& to, uint32_t ts, uint8_t attemp
     snprintf(m.text, sizeof(m.text), "%s", text);
     store_->push(m, true);
   }
-  dm::DLOG.printf("[BLE] DM from the app to \"%s\" %s\n", to.name, r == MSG_SEND_FAILED ? "FAILED" : "sent");
+  dm::DLOG.dbg("[BLE] DM from the app to \"%s\" %s\n", to.name, r == MSG_SEND_FAILED ? "FAILED" : "sent");
   return r;
 }
 
@@ -468,7 +468,7 @@ bool McNode::sendChannelFromApp(int idx, uint32_t ts, const char* text) {
     snprintf(m.text, sizeof(m.text), "%s", text);
     store_->push(m);
   }
-  dm::DLOG.printf("[BLE] channel message from the app to %s %s\n", d.name, ok ? "sent" : "FAILED");
+  dm::DLOG.dbg("[BLE] channel message from the app to %s %s\n", d.name, ok ? "sent" : "FAILED");
   return ok;
 }
 
@@ -476,7 +476,7 @@ bool McNode::sendAdvertMode(bool flood) {
   double lat = 0, lon = 0;
   const bool pos = pos_fn_ && pos_fn_(lat, lon);
   mesh::Packet* p = pos ? createSelfAdvert(name_, lat, lon) : createSelfAdvert(name_);
-  dm::DLOG.printf("[MC] advert %s%s\n", pos ? "WITH position" : "without position", flood ? "" : " (zero hop)");
+  dm::DLOG.dbg("[MC] advert %s%s\n", pos ? "WITH position" : "without position", flood ? "" : " (zero hop)");
   if (!p) return false;
   if (flood) sendFlood(p);
   else sendZeroHop(p);
@@ -524,7 +524,7 @@ bool McNode::sendDirect(const ContactInfo& to, const char* text) {
   pending_ack_ = ack;
   std::memcpy(pending_pub_, to.id.pub_key, PUB_KEY_SIZE);
   pending_seq_ = seq;
-  dm::DLOG.printf("[MC] DM to \"%s\" sent (%s), waiting for acknowledgment\n", to.name,
+  dm::DLOG.dbg("[MC] DM to \"%s\" sent (%s), waiting for acknowledgment\n", to.name,
                 r == MSG_SEND_SENT_DIRECT ? "direct" : "flood");
   return true;
 }
@@ -535,7 +535,7 @@ ContactInfo* McNode::processAck(const uint8_t* data) {
   pending_ack_ = 0;
   if (pending_seq_ && store_) store_->setStatus(pending_seq_, Msg::Delivered, true);
   pending_seq_ = 0;
-  dm::DLOG.println("[MC] DM acknowledged (delivered)");
+  dm::DLOG.dbgln("[MC] DM acknowledged (delivered)");
   return lookupContactByPubKey(pending_pub_, PUB_KEY_SIZE);
 }
 
@@ -617,7 +617,7 @@ bool McNode::saveContactsIfDirty(uint32_t min_interval_ms) {
   std::remove(kContactsFile);
   if (std::rename(kContactsTmp, kContactsFile) != 0) return false;
   contacts_dirty_ = false;
-  dm::DLOG.printf("[MC] %d contacts saved on SD\n", n);
+  dm::DLOG.dbg("[MC] %d contacts saved on SD\n", n);
   return true;
 }
 
