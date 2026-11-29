@@ -36,7 +36,8 @@ class SdLog : public Print {
   void flush(bool force = false);
   bool active() const { return sd_ok_; }
   // Sends the log files raw over Serial (for tools/fetch_logs.py and the bug report page):
-  // "=== DMLOG-FIL <name> <bytes> ===" + contents for each, at the end "=== DMLOG-SLUT ===".
+  // "=== DMLOG-FILE <name> <bytes> ===" + contents for each, at the end "=== DMLOG-END <n> files ===".
+  // (Before 0.1.8: DMLOG-FIL and DMLOG-SLUT <n> filer; the bug report page and fetch_logs.py read both.)
   // newest > 0: only the newest files (e.g. 3: this boot and the two before).
   void dumpToSerial(int newest = 0);
   const char* fileName() const { return path_; }

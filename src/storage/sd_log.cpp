@@ -266,12 +266,12 @@ void SdLog::dumpToSerial(int newest) {
     if (stat(p, &st) != 0) continue;
     FILE* f = std::fopen(p, "r");
     if (!f) continue;
-    Serial.printf("\n=== DMLOG-FIL %04d.log %ld ===\n", nums[i], long(st.st_size));
+    Serial.printf("\n=== DMLOG-FILE %04d.log %ld ===\n", nums[i], long(st.st_size));
     size_t r;
     while ((r = std::fread(chunk, 1, sizeof(chunk), f)) > 0) Serial.write(chunk, r);
     std::fclose(f);
   }
-  Serial.printf("\n=== DMLOG-SLUT %d filer ===\n", count - first);
+  Serial.printf("\n=== DMLOG-END %d files ===\n", count - first);
   mute_serial_ = false;
 }
 

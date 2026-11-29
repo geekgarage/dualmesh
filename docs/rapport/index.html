@@ -81,7 +81,7 @@
     </div>
     <p class="note" data-t="sdnote"></p>
     <div class="row">
-      <!-- Egen knap: browserens filknap viser altid browserens sprog ("Vælg filer"). -->
+      <!-- Own button: the browser's file button always shows the browser's language ("Choose files"). -->
       <input type="file" id="files" multiple accept=".log,.txt,text/plain" hidden>
       <button type="button" id="pick" data-t="choose"></button>
       <span class="note" id="picked" data-t="nofile"></span>
@@ -133,7 +133,7 @@
 var REPO = 'https://github.com/geekgarage/dualmesh';
 var $ = function (id) { return document.getElementById(id); };
 
-// ---------------------------------------------------------------- sprog (engelsk standard, dansk valgfrit)
+// ---------------------------------------------------------------- language (English default, Danish optional)
 var TEXT = {
   en: {
     title: 'DualMesh – bug report', h1: 'bug report',
@@ -174,9 +174,9 @@ var TEXT = {
     lastof: function (t, n) { return ' (the last ' + t + ' of ' + n + ' lines)'; },
     sum: ['Version', 'Boot', 'Crash', 'Backtrace', 'ELF'],
     removed: 'Removed: ', nothing: 'Nothing to remove.',
-    labels: { beskeder: 'messages', navne: 'names/texts', ord: 'unknown words', positioner: 'positions',
-              adresser: 'addresses', 'node-id': 'node ids', 'samtale-id': 'conversation ids',
-              'pakke-id': 'packet ids', nøgler: 'keys', hemmeligheder: 'passwords', tal: 'long numbers' },
+    labels: { messages: 'messages', names: 'names/texts', words: 'unknown words', positions: 'positions',
+              addresses: 'addresses', 'node-id': 'node ids', 'conv-id': 'conversation ids',
+              'packet-id': 'packet ids', keys: 'keys', secrets: 'passwords', numbers: 'long numbers' },
     saved: function (f) { return 'Saved as ' + f + '.'; }, copied: 'The report is copied.',
     copyfail: 'Could not copy: ',
     opened: 'The issue is open in a new tab. Remember to drag the report file into the "Log" field.'
@@ -220,9 +220,9 @@ var TEXT = {
     lastof: function (t, n) { return ' (de sidste ' + t + ' af ' + n + ' linjer)'; },
     sum: ['Version', 'Opstart', 'Nedbrud', 'Backtrace', 'ELF'],
     removed: 'Fjernet: ', nothing: 'Intet at fjerne.',
-    labels: { beskeder: 'beskeder', navne: 'navne/tekster', ord: 'ukendte ord', positioner: 'positioner',
-              adresser: 'adresser', 'node-id': 'node-id\'er', 'samtale-id': 'samtale-id\'er',
-              'pakke-id': 'pakke-id\'er', nøgler: 'nøgler', hemmeligheder: 'koder', tal: 'lange tal' },
+    labels: { messages: 'beskeder', names: 'navne/tekster', words: 'ukendte ord', positions: 'positioner',
+              addresses: 'adresser', 'node-id': 'node-id\'er', 'conv-id': 'samtale-id\'er',
+              'packet-id': 'pakke-id\'er', keys: 'nøgler', secrets: 'koder', numbers: 'lange tal' },
     saved: function (f) { return 'Gemt som ' + f + '.'; }, copied: 'Rapporten er kopieret.',
     copyfail: 'Kunne ikke kopiere: ',
     opened: 'Issuet er åbnet i en ny fane. Husk at trække rapportfilen ind i feltet "Log".'
@@ -240,13 +240,13 @@ function setLang(l) {
     b.setAttribute('aria-pressed', b.getAttribute('data-lang') === LANG ? 'true' : 'false');
   });
   $('edit').textContent = $('editor').hidden ? T('edit') : T('showmarks');
-  if (state.files.length && !state.edited) build();  // egne rettelser i teksten bevares
+  if (state.files.length && !state.edited) build();  // own corrections in the text are kept
 }
 document.querySelectorAll('[data-lang]').forEach(function (b) {
   b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); });
 });
 
-// Indsamlet materiale: header fra 'I' (eller fra logfilerne) og filer {name, text}.
+// Collected material: the header from 'I' (or from the log files) and files {name, text}.
 var state = { header: {}, files: [], edited: false, report: '' };
 
 function status(id, text, kind) {
@@ -261,10 +261,11 @@ if (!('serial' in navigator)) {
   $('noserial').hidden = false;
 }
 
-var HEAD_RE = /\n=== DMLOG-FIL (\d{4}\.log) (\d+) ===\n/g;
-var END_RE = /\n=== DMLOG-SLUT (\d+) filer ===\n/;
+// Firmware 0.1.8+ writes DMLOG-FILE / DMLOG-END <n> files; older firmware DMLOG-FIL / DMLOG-SLUT <n> filer.
+var HEAD_RE = /\n=== DMLOG-FILE? (\d{4}\.log) (\d+) ===\n/g;
+var END_RE = /\n=== DMLOG-(?:END|SLUT) (\d+) (?:files|filer) ===\n/;
 
-function latin1(bytes) {  // ét tegn pr. byte, så indeks i teksten = indeks i bytes
+function latin1(bytes) {  // one character per byte, so an index in the text = an index in the bytes
   var s = '';
   for (var i = 0; i < bytes.length; i += 8192)
     s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
@@ -313,11 +314,11 @@ async function readFromDevice(port) {
     }
   })();
   try {
-    // 1. Vent på opstarten, og bed om rapport-hovedet ('I'), til det kommer.
+    // 1. Wait for the boot, and ask for the report header ('I') until it comes.
     status('status1', T('waiting'));
     while (phase === 'header') {
-      if (/monitoren er laast/.test(live)) throw new Error(T('locked'));
-      var m = /=== DMRAPPORT ===\n([\s\S]*?)=== DMRAPPORT-SLUT ===/.exec(live.replace(/\r/g, ''));
+      if (/monitor is locked|monitoren er laast/.test(live)) throw new Error(T('locked'));
+      var m = /=== DM(?:REPORT|RAPPORT) ===\n([\s\S]*?)=== DM(?:REPORT-END|RAPPORT-SLUT) ===/.exec(live.replace(/\r/g, ''));
       if (m) {
         state.header = parseHeader(m[1]);
         phase = 'dump';
@@ -330,7 +331,7 @@ async function readFromDevice(port) {
       }
       await sleep(200);
     }
-    // 2. De tre nyeste logfiler ('d').
+    // 2. The three newest log files ('d').
     status('status1', T('fetching'));
     await send('d');
     var t0 = Date.now();
@@ -343,7 +344,7 @@ async function readFromDevice(port) {
       if (Date.now() - lastData > 20000 || Date.now() - t0 > 300000) throw new Error(T('incomplete'));
     }
     if (!state.files.length) {
-      // Intet SD-kort: brug det, der kom over USB siden forbindelsen.
+      // No SD card: use what came over USB since the connection.
       state.files = [{ name: 'usb-live.log', text: live }];
       status('status1', T('nosd'), 'ok');
     } else {
@@ -360,11 +361,13 @@ async function readFromDevice(port) {
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
+// The header block; the Danish keys from firmware before 0.1.8 are read too.
+var OLD_KEYS = { opstart: 'boot', oppetid: 'uptime', nedbrud: 'crash' };
 function parseHeader(block) {
   var h = {};
   block.split('\n').forEach(function (l) {
-    var m = /^(version|board|opstart|oppetid|nedbrud|backtrace|elf|sd) (.*)$/.exec(l.trim());
-    if (m) h[m[1]] = m[2];
+    var m = /^(version|board|boot|opstart|uptime|oppetid|crash|nedbrud|backtrace|elf|sd) (.*)$/.exec(l.trim());
+    if (m) h[OLD_KEYS[m[1]] || m[1]] = m[2];
   });
   return h;
 }
@@ -381,12 +384,12 @@ function splitDump(bytes, text) {
   return files;
 }
 
-// ---------------------------------------------------------------- filer fra SD-kortet
+// ---------------------------------------------------------------- files from the SD card
 $('pick').addEventListener('click', function () { $('files').click(); });
 $('files').addEventListener('change', async function (ev) {
   var list = Array.from(ev.target.files || []).sort(function (a, b) { return a.name < b.name ? -1 : 1; });
   if (!list.length) return;
-  $('picked').removeAttribute('data-t');  // filnavnene skal ikke oversættes
+  $('picked').removeAttribute('data-t');  // the file names must not be translated
   $('picked').textContent = list.map(function (f) { return f.name; }).join(', ');
   state.files = [];
   for (var i = 0; i < list.length; i++)
@@ -396,16 +399,16 @@ $('files').addEventListener('change', async function (ev) {
   build();
 });
 
-// Uden 'I': find version, opstart og nedbrud i selve logfilerne.
+// Without 'I': find version, boot and crash in the log files themselves (English or older Danish lines).
 function headerFromLogs(files) {
   var h = {};
   files.forEach(function (f) {
     f.text.split('\n').forEach(function (l) {
       var m;
       if ((m = /\[LOG\] DualMesh (.+)$/.exec(l))) h.version = m[1].trim();
-      if ((m = /\[LOG\] logger til SD: .* \(opstart: (.*)\)\s*$/.exec(l))) h.opstart = m[1];
-      if ((m = /\[CRASH\] forrige koersel gik ned \((\w+)\): (.*)$/.exec(l))) {
-        h.opstart = m[1]; h.nedbrud = m[2].trim();
+      if ((m = /\[LOG\] (?:logging to SD|logger til SD): .* \((?:boot|opstart): (.*)\)\s*$/.exec(l))) h.boot = m[1];
+      if ((m = /\[CRASH\] (?:the previous run crashed|forrige koersel gik ned) \((\w+)\): (.*)$/.exec(l))) {
+        h.boot = m[1]; h.crash = m[2].trim();
       }
       if ((m = /\[CRASH\] Backtrace: (.*)$/.exec(l))) h.backtrace = m[1].trim();
       if ((m = /\[CRASH\] ELF-SHA256 (\S+)/.exec(l))) h.elf = m[1];
@@ -414,36 +417,37 @@ function headerFromLogs(files) {
   return h;
 }
 
-// ---------------------------------------------------------------- rensning og visning
+// ---------------------------------------------------------------- scrubbing and display
 function build() {
   var tail = +$('tail').value;
   var sc = DMScrub.makeScrubber(window.DM_VOCAB);
   var h = state.header;
   var hs = {};
-  // Med nøglen foran, så fx "elf <hash>" genkendes af rensningen (ELF-hashen skal blive).
+  // With the key in front, so e.g. "elf <hash>" is recognized by the scrubbing (the ELF hash must stay).
   Object.keys(h).forEach(function (k) { hs[k] = sc.scrubLine(k + ' ' + h[k]).slice(k.length + 1); });
   state.cleanHeader = hs;
 
   var chosen = state.files.filter(function (f) { return f.use !== false; });
-  var parts = [T('reporthead') + new Date().toLocaleString(T('locale'))];
-  ['version', 'board', 'opstart', 'oppetid', 'nedbrud', 'backtrace', 'elf'].forEach(function (k) {
+  // The report itself is always in English (it is posted on GitHub), whatever the page's language.
+  var parts = [TEXT.en.reporthead + new Date().toLocaleString(TEXT.en.locale)];
+  ['version', 'board', 'boot', 'uptime', 'crash', 'backtrace', 'elf'].forEach(function (k) {
     if (hs[k]) parts.push(k + ': ' + hs[k]);
   });
   chosen.forEach(function (f) {
     var lines = f.text.replace(/\r\n?/g, '\n').split('\n');
     while (lines.length && lines[lines.length - 1] === '') lines.pop();
     var from = tail && lines.length > tail ? lines.length - tail : 0;
-    parts.push('', '=== ' + f.name + (from ? T('lastof')(tail, lines.length) : '') + ' ===');
+    parts.push('', '=== ' + f.name + (from ? TEXT.en.lastof(tail, lines.length) : '') + ' ===');
     parts.push(sc.scrub(lines.slice(from).join('\n')));
   });
   state.report = parts.join('\n') + '\n';
   state.edited = false;
 
-  // Resumé
+  // Summary
   var dl = $('summary');
   dl.innerHTML = '';
   var sl = T('sum');
-  [[sl[0], hs.version], [sl[1], hs.opstart], [sl[2], hs.nedbrud], [sl[3], hs.backtrace],
+  [[sl[0], hs.version], [sl[1], hs.boot], [sl[2], hs.crash], [sl[3], hs.backtrace],
    [sl[4], hs.elf]].forEach(function (p) {
     if (!p[1]) return;
     var dt = document.createElement('dt'); dt.textContent = p[0];
@@ -455,7 +459,7 @@ function build() {
   });
   $('stats').innerHTML = st.length ? T('removed') + st.join(', ') + '.' : T('nothing');
 
-  // Filvalg
+  // File choice
   var fl = $('filelist');
   fl.innerHTML = '';
   state.files.forEach(function (f) {
@@ -535,17 +539,17 @@ $('copy').addEventListener('click', async function () {
 });
 $('issue').addEventListener('click', function () {
   var h = state.cleanHeader || {};
-  var crash = [h.nedbrud, h.backtrace ? 'Backtrace: ' + h.backtrace : '', h.elf ? 'ELF ' + h.elf : '']
+  var crash = [h.crash, h.backtrace ? 'Backtrace: ' + h.backtrace : '', h.elf ? 'ELF ' + h.elf : '']
     .filter(Boolean).join('\n');
   var q = 'template=bug_report.yml' +
           '&version=' + encodeURIComponent(h.version || '') +
-          '&boot=' + encodeURIComponent(h.opstart || '') +
+          '&boot=' + encodeURIComponent(h.boot || '') +
           '&crash=' + encodeURIComponent(crash);
   window.open(REPO + '/issues/new?' + q, '_blank', 'noopener');
   status('status3', T('opened'), 'ok');
 });
 
-// Sprog: ?lang=da eller det sidst valgte; ellers engelsk.
+// Language: ?lang=da or the last chosen; otherwise English.
 (function () {
   var q = /[?&]lang=(\w+)/.exec(location.search);
   var saved = null;

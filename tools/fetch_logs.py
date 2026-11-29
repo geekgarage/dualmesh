@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
-"""Henter DualMesh' logfiler fra SD-kortet over USB (T-Deck'ens 'D'-kommando).
+"""Fetches DualMesh's log files from the SD card over USB (the T-Deck's 'D' command).
 
-Brug:  python tools/fetch_logs.py [port] [mappe]
-       standard: COM5 og logs/sd
-Filerne gemmes som <mappe>/NNNN.log (samme navn som på kortet). En fil, der
-allerede er hentet, overskrives kun, hvis den på kortet er blevet større.
-Bemærk: at åbne porten genstarter T-Deck'en; den starter så en ny logfil.
-Kræver pyserial (findes i PlatformIO's Python: D:/Claude/tools/platformio/penv).
+Usage: python tools/fetch_logs.py [port] [folder]
+       default: COM5 and logs/sd
+The files are saved as <folder>/NNNN.log (the same name as on the card). A file that has
+already been fetched is only overwritten if it has grown on the card.
+Note: opening the port restarts the T-Deck; it then starts a new log file.
+Requires pyserial (available in PlatformIO's Python: C:/Claude/tools/platformio/penv).
 """
 import os
 import re
@@ -15,8 +15,9 @@ import time
 
 import serial
 
-HEAD = re.compile(rb'\n=== DMLOG-FIL (\d{4}\.log) (\d+) ===\n')
-END = re.compile(rb'\n=== DMLOG-SLUT (\d+) filer ===\n')
+# Firmware 0.1.8+ writes DMLOG-FILE / DMLOG-END <n> files; older firmware DMLOG-FIL / DMLOG-SLUT <n> filer.
+HEAD = re.compile(rb'\n=== DMLOG-FILE? (\d{4}\.log) (\d+) ===\n')
+END = re.compile(rb'\n=== DMLOG-(?:END|SLUT) (\d+) (?:files|filer) ===\n')
 
 
 def main():
@@ -24,8 +25,8 @@ def main():
     out_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.join('logs', 'sd')
     os.makedirs(out_dir, exist_ok=True)
     s = serial.Serial(port, 115200, timeout=0.5)
-    # Vent til opstarten er færdig (SD monteret, loop kører).
-    print('venter paa opstart (25 s)...')
+    # Wait until the boot is done (SD mounted, loop running).
+    print('waiting for the boot (25 s)...')
     t0 = time.time()
     while time.time() - t0 < 25:
         s.read(4096)
@@ -41,12 +42,12 @@ def main():
         if END.search(buf):
             break
         if time.time() - last > 20:
-            sys.exit('FEJL: intet svar fra T-Deck (20 s). Er firmwaren med D-kommandoen flashet?')
+            sys.exit('ERROR: no answer from the T-Deck (20 s). Is firmware with the D command flashed?')
     s.close()
 
     start = HEAD.search(buf)
     if not start:
-        print('Ingen logfiler paa kortet.')
+        print('No log files on the card.')
         return
     pos = start.start()
     total = 0
@@ -58,12 +59,12 @@ def main():
         data = buf[m.end():m.end() + size]
         pos = m.end() + size
         if len(data) != size:
-            print(f'{name}: ufuldstaendig ({len(data)} af {size} bytes) - springes over')
+            print(f'{name}: incomplete ({len(data)} of {size} bytes) - skipped')
             continue
         path = os.path.join(out_dir, name)
-        # Samme fil = den lokale er begyndelsen af den nye (filen er kun vokset).
-        # Ellers er det en anden opstart med samme nummer (fx efter "Ryd log"):
-        # gem den som NNNN-2.log osv., så den gamle ikke overskrives.
+        # The same file = the local one is the beginning of the new one (the file has only grown).
+        # Otherwise it is another boot with the same number (e.g. after "Clear log"):
+        # save it as NNNN-2.log etc., so the old one is not overwritten.
         stem, ext = os.path.splitext(name)
         k = 1
         while os.path.exists(path):
@@ -74,14 +75,14 @@ def main():
             k += 1
             path = os.path.join(out_dir, f'{stem}-{k}{ext}')
         if os.path.exists(path) and os.path.getsize(path) >= size:
-            print(f'{os.path.basename(path)}: allerede hentet')
+            print(f'{os.path.basename(path)}: already fetched')
             continue
         name = os.path.basename(path)
         with open(path, 'wb') as f:
             f.write(data)
         total += size
-        print(f'{name}: {size} bytes gemt')
-    print(f'Faerdig: {total} bytes nye data i {out_dir} ({time.time() - t0:.0f} s)')
+        print(f'{name}: {size} bytes saved')
+    print(f'Done: {total} bytes of new data in {out_dir} ({time.time() - t0:.0f} s)')
 
 
 if __name__ == '__main__':

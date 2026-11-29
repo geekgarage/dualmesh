@@ -1,17 +1,17 @@
 # SPDX-License-Identifier: MIT
-"""Laver fejlrapportens ordforråd og testkorpus ud fra firmwarens egne tekster.
+"""Makes the bug report's vocabulary and test corpus from the firmware's own texts.
 
-Brug:  python tools/gen_scrub_vocab.py
-Skriver docs/rapport/vocab.js og docs/rapport/corpus.js. Kør det igen, når der kommer nye
-log-linjer (ellers bliver nye ord renset væk – det er den sikre side).
+Usage: python tools/gen_scrub_vocab.py
+Writes docs/rapport/vocab.js and docs/rapport/corpus.js. Run it again when new
+log lines are added (otherwise new words are scrubbed away – that is the safe side).
 
-Princip (docs/rapport/scrub.js): i en renset log overlever kun ord, som firmwaren selv skriver
-(alle strenge i src/ og lib/dualmesh/src/), plus tal, tider og hex-adresser. Navne, kanaler,
-SSID'er, beskeder osv. kommer fra brugeren og radioen, ikke fra kildekoden, og bliver til ‹…›.
+Principle (docs/rapport/scrub.js): in a scrubbed log only words the firmware writes itself survive
+(all strings in src/ and lib/dualmesh/src/), plus numbers, times and hex addresses. Names, channels,
+SSIDs, messages etc. come from the user and the radio, not from the source code, and become ‹…›.
 
-corpus.js: hver DLOG.printf/println-formatstreng udfyldt med "kanariefugle" (ord, der ikke
-findes i kildekoden) i alle %s. Testen (docs/rapport/scrub_test.js) kræver, at ingen af dem
-overlever rensningen.
+corpus.js: every DLOG.printf/println format string filled with "canaries" (words that are not
+in the source code) in all %s. The test (docs/rapport/scrub_test.js) requires that none of them
+survives the scrubbing.
 """
 import json
 import os
@@ -20,11 +20,11 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_DIRS = ['src', os.path.join('lib', 'dualmesh', 'src')]
-# Genererede filer med fonte, billeder og tastaturtabeller (ingen logtekst).
+# Generated files with fonts, images and keyboard tables (no log text).
 SKIP = ('src/ui/lv/fonts/', 'src/ui/logo/', 'src/ui/font8x16.h', 'src/ui/keyboards_builtin.h')
 OUT_DIR = os.path.join(ROOT, 'docs', 'rapport')
 
-# Ord fra ESP-IDF/FreeRTOS, der kan stå i loggen uden at være i vores kilde (opgavenavne m.m.).
+# Words from ESP-IDF/FreeRTOS that can be in the log without being in our source (task names etc.).
 EXTRA = '''loopTask IDLE IDLE0 IDLE1 Tmr Svc esp_timer ipc0 ipc1 main sys_evt tiT wifi
 BTC_TASK BTU_TASK btController hciT mqtt_task arduino_events async_tcp radio
 Guru Meditation Error Core panic panic'ed Backtrace abort Abort was called at PC on core
@@ -32,18 +32,18 @@ Debug exception reason Stack canary watchpoint triggered Interrupt wdt timeout C
 Task watchdog got triggered The following tasks did not reset the in time Rebooting
 ELF file SHA256 Brownout detector'''.split()
 
-# Navne, der står som eksempler i kildekoden, men aldrig må slippe igennem.
+# Names that are examples in the source code but must never get through.
 DENY = {'geekgarage', 'dualmesh_anna', 'geek', 'dmtest'}
-# Lange literaler er hjælpe- og skærmtekster (med eksempler som navne); log-ord kommer fra
-# DLOG-formaterne og korte statusværdier ("sat i koe", "TIL", "PKI" ...).
+# Long literals are help and screen texts (with examples such as names); log words come from
+# the DLOG formats and short status values ("queued", "ON", "PKI" ...).
 MAX_LIT = 40
 
-TOKEN = re.compile(r'[^\W]+', re.UNICODE)  # bogstaver, tal og _ (samme som scrub.js)
+TOKEN = re.compile(r'[^\W]+', re.UNICODE)  # letters, digits and _ (the same as scrub.js)
 FMT = re.compile(r'%[-+ #0]*(\*|\d+)?(\.(\*|\d+))?(hh|h|ll|l|z|j|t|L)?([diouxXeEfgGcspn%])')
 
 
 def lex(text):
-    """Giver (str-literaler, kode uden kommentarer) for C/C++-tekst."""
+    """Gives (string literals, code without comments) for C/C++ text."""
     lits = []
     i, n = 0, len(text)
     while i < n:
@@ -82,7 +82,7 @@ def unescape(s):
 
 
 def log_formats(text):
-    """Formatstrengene i DLOG.printf/println(...) (sammensatte literaler slås sammen)."""
+    """The format strings in DLOG.printf/println(...) (adjacent literals are joined)."""
     out = []
     for m in re.finditer(r'\b(?:DLOG|log)\s*\.\s*(printf|println|print)\s*\(', text):
         i = m.end()
@@ -99,7 +99,7 @@ def log_formats(text):
             else:
                 break
         if parts:
-            out.append((m.group(1), unescape(''.join(parts))))  # DLOG eller Print& log
+            out.append((m.group(1), unescape(''.join(parts))))  # DLOG or Print& log
     return out
 
 
@@ -109,7 +109,7 @@ def tokens(s):
 
 
 def fill(fmt, k):
-    """Udfylder en formatstreng: %s -> kanariefugle, tal -> tal."""
+    """Fills in a format string: %s -> canaries, numbers -> numbers."""
     n = [0]
 
     def rep(m):
@@ -118,7 +118,7 @@ def fill(fmt, k):
         if conv == '%':
             return '%'
         if conv == 's':
-            # To ord, et med æøå og et med tal: må ikke overleve rensningen.
+            # Two words, one with æøå and one with digits: must not survive the scrubbing.
             return f'Zqxv{k}x{n[0]} Bjørkvæld{k}'
         if conv == 'c':
             return '\n'
@@ -152,15 +152,15 @@ def main():
                 for kind, fmt in log_formats(text):
                     formats.append((rel, kind, fmt))
                     vocab.update(tokens(fmt))
-    # Store/små bogstaver er ligegyldige; rene tal behøver ikke stå i ordforrådet.
+    # Case does not matter; plain numbers do not need to be in the vocabulary.
     words = sorted({w.lower() for w in vocab if not w.isdigit()} - DENY)
     os.makedirs(OUT_DIR, exist_ok=True)
-    head = ('// GENERERET af tools/gen_scrub_vocab.py - ret ikke i hånden.\n'
+    head = ('// GENERATED by tools/gen_scrub_vocab.py - do not edit by hand.\n'
             '// SPDX-License-Identifier: MIT\n')
     with open(os.path.join(OUT_DIR, 'vocab.js'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(head)
-        f.write('// Ord, som firmwaren selv skriver (fra src/ og lib/dualmesh/src/). Kun disse\n'
-                '// overlever rensningen af en log.\n')
+        f.write('// Words the firmware writes itself (from src/ and lib/dualmesh/src/). Only these\n'
+                '// survive the scrubbing of a log.\n')
         f.write('(function (root) {\n  var w = ')
         f.write(json.dumps(' '.join(words), ensure_ascii=False))
         f.write(".split(' ');\n"
@@ -175,14 +175,14 @@ def main():
                 lines.append({'src': rel, 'line': '00:01:02.345 ' + ln})
     with open(os.path.join(OUT_DIR, 'corpus.js'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(head)
-        f.write('// Alle DLOG-formatstrenge med kanariefugle i %s (se scrub_test.js).\n')
+        f.write('// All DLOG format strings with canaries in %s (see scrub_test.js).\n')
         f.write('(function (root) {\n  var c = ')
         f.write(json.dumps(lines, ensure_ascii=False, indent=0))
         f.write(";\n  if (typeof module !== 'undefined' && module.exports) module.exports = c;\n"
                 '  else root.DM_CORPUS = c;\n'
                 "})(typeof self !== 'undefined' ? self : this);\n")
-    print(f'{len(words)} ord i ordforrådet, {len(formats)} log-formater, '
-          f'{len(lines)} testlinjer med kanariefugle')
+    print(f'{len(words)} words in the vocabulary, {len(formats)} log formats, '
+          f'{len(lines)} test lines with canaries')
     return 0
 
 
