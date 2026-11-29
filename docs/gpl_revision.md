@@ -1,124 +1,130 @@
-# GPL-revision af DualMesh' Meshtastic-kode
+# GPL review of DualMesh's Meshtastic code
 
-Krav (17. nov 2026): når Meshtastic-delen er færdig, sammenlignes vores kode med
-Meshtastics, så vi sikrer, at GPL-3.0-licensen ikke er brudt. Denne revision er lavet 17. nov
-2026 efter fase 3, trin 1-4. Den skal gentages, når Meshtastic-koden ændres væsentligt (fx før
-en udgivelse).
+Requirement (17 Nov 2026): when the Meshtastic part is finished, our code is compared with
+Meshtastic's, so we make sure the GPL-3.0 license is not broken. This review was made 17 Nov
+2026 after phase 3, steps 1-4. It must be repeated when the Meshtastic code changes significantly
+(e.g. before a release).
 
-## Sammenlignet
+## Compared
 
-- **Meshtastic-firmwaren**, `master` 968692d (17. nov 2026): `src/mesh`, `src/modules`,
-  `src/xeddsa`, `src/crypto`. Det er 464 filer og 458 630 tokens, inklusive den genererede protobuf-kode.
-- **meshtastic/protobufs**, `master` 8649b79 (16. nov 2026): alle `.proto`-filer.
-- **Vores filer:** `mt_node.*`, `mt_tx.*`, `mt_pki.*`, `channel_scan.*`, `presets_meshtastic.*`,
-  `main.cpp`, `ui/app_ui.cpp` og `mqtt_bridge.cpp`.
+- **The Meshtastic firmware**, `master` 968692d (17 Nov 2026): `src/mesh`, `src/modules`,
+  `src/xeddsa`, `src/crypto`. That is 464 files and 458,630 tokens, including the generated protobuf code.
+- **meshtastic/protobufs**, `master` 8649b79 (16 Nov 2026): all `.proto` files.
+- **Our files:** `mt_node.*`, `mt_tx.*`, `mt_pki.*`, `channel_scan.*`, `presets_meshtastic.*`,
+  `main.cpp`, `ui/app_ui.cpp` and `mqtt_bridge.cpp`.
 
-## Metode
+## Method
 
-Scriptet `tools/gpl_compare.py` (vores eget) sammenligner på tre måder:
+The script `tools/gpl_compare.py` (our own) compares in three ways:
 
-1. **Rå match:** 12 ens tokens i træk (kommentarer og præprocessor fjernet).
-2. **Strukturmatch:** 40 tokens i træk, hvor navne, tal og strenge er normaliseret. Det fanger
-   kopieret kode med omdøbte navne.
-3. **Tekst:** 6 ord i træk i vores kommentarer og strenge mod Meshtastics kommentarer og mod
-   `.proto`-filerne.
+1. **Raw match:** 12 identical tokens in a row (comments and preprocessor removed).
+2. **Structure match:** 40 tokens in a row, where names, numbers and strings are normalized. That catches
+   copied code with renamed names.
+3. **Text:** 6 words in a row in our comments and strings against Meshtastic's comments and against
+   the `.proto` files.
 
 ```bash
 python -I tools/gpl_compare.py <firmware>/src <protobufs> .
 ```
 
-## Resultat
+## Result
 
-| | Fund |
+| | Findings |
 | --- | --- |
-| Kommentarer/strenge mod firmwaren | **0** |
-| Tekst mod `.proto`-filerne | **0** |
-| Rå match (12 tokens) | 40, alle trivielle (se nedenfor) |
-| Strukturmatch (40 tokens) | 12, alle trivielle eller faktuelle (se nedenfor) |
+| Comments/strings against the firmware | **0** |
+| Text against the `.proto` files | **0** |
+| Raw match (12 tokens) | 40, all trivial (see below) |
+| Structure match (40 tokens) | 12, all trivial or factual (see below) |
 
-Vores Meshtastic-filer bruger ikke Meshtastics `.proto`-filer eller genereret kode (`*.pb.h`).
-Protobuf-encoderen og -decoderen er håndskrevne.
+Our Meshtastic files do not use Meshtastic's `.proto` files or generated code (`*.pb.h`).
+The protobuf encoder and decoder are handwritten.
 
-Gennemgang af hvert fund:
+Review of each finding:
 
-- **Standardidiomer (rå match):** `for (int i = 0; i < n; ++i) {`, `memset(&x, 0, sizeof(x))`,
-  `ftell/fseek`, `(unsigned long)(millis() / 1000)`, `mac[3], mac[4], mac[5]` og include-lister
-  (`freertos/queue.h` m.fl.). Det er almindelig C/C++, ikke beskyttet udtryk.
-- **Meshtastics standardnøgle** `d4 f1 bb 3a …` (`channel_scan.cpp`). Det er en offentlig
-  protokolkonstant, som skal kendes for at læse LongFast; den står også i Meshtastics
-  dokumentation. En fakta, nødvendig for kompatibilitet.
-- **Region- og preset-enums** (`presets_meshtastic.h`): navne og numre (`EU_868 = 3`,
-  `LONG_FAST = 0`, …) svarer til protokollens enum-værdier. Det er fakta, der er nødvendige for
-  kompatibilitet, og navnene er dem, brugerne kender fra appen. Skrevet i hånden, ikke kopieret
-  fra den genererede kode.
-- **Omregning af X25519-nøgle til Ed25519** (`mt_pki.cpp`, `verify`): de syv kald
-  `fe_frombytes, fe_1, fe_sub, fe_add, fe_invert, fe_mul, fe_tobytes` ligner Meshtastics
-  `curve_to_ed_pub`. Begge implementerer formlen y = (u − 1)/(u + 1) fra XEdDSA-specifikationen
-  med de samme ref10-funktioner (vi bruger dem fra orlp/ed25519 via MeshCore), og det kan
-  praktisk talt kun skrives på én måde ("merger"). Navne, kommentarer og den omgivende kode er
-  forskellige.
-- **Øvrige strukturmatch:** en tabel med 32 byte (`kLminus1`, gruppeordenen L − 1, matematisk
-  konstant), feltvise tildelinger `f.x = d.x; …` og include-blokke. Det er generisk.
+- **Standard idioms (raw match):** `for (int i = 0; i < n; ++i) {`, `memset(&x, 0, sizeof(x))`,
+  `ftell/fseek`, `(unsigned long)(millis() / 1000)`, `mac[3], mac[4], mac[5]` and include lists
+  (`freertos/queue.h` and others). That is ordinary C/C++, not protected expression.
+- **Meshtastic's default key** `d4 f1 bb 3a …` (`channel_scan.cpp`). It is a public
+  protocol constant that must be known to read LongFast; it is also in Meshtastic's
+  documentation. A fact, necessary for compatibility.
+- **Region and preset enums** (`presets_meshtastic.h`): names and numbers (`EU_868 = 3`,
+  `LONG_FAST = 0`, …) match the protocol's enum values. They are facts necessary for
+  compatibility, and the names are the ones users know from the app. Written by hand, not copied
+  from the generated code.
+- **Conversion of an X25519 key to Ed25519** (`mt_pki.cpp`, `verify`): the seven calls
+  `fe_frombytes, fe_1, fe_sub, fe_add, fe_invert, fe_mul, fe_tobytes` resemble Meshtastic's
+  `curve_to_ed_pub`. Both implement the formula y = (u − 1)/(u + 1) from the XEdDSA specification
+  with the same ref10 functions (we use them from orlp/ed25519 via MeshCore), and it can
+  practically only be written one way ("merger"). Names, comments and the surrounding code are
+  different.
+- **Other structure matches:** a table of 32 bytes (`kLminus1`, the group order L − 1, a mathematical
+  constant), field-by-field assignments `f.x = d.x; …` and include blocks. That is generic.
 
-Andre punkter:
+Other points:
 
-- **Kryptografien er vores egen.** AES-CCM er skrevet selv efter RFC 3610 (Meshtastic bruger en
-  anden implementering). XEdDSA er skrevet efter Signals XEdDSA-specifikation. CRC-32 er
-  standardalgoritmen.
-- **Videresendelsen** (trin 4) følger de tal og regler, der står i
-  `docs/meshtastic_protokol.md` (CWmin/CWmax, SNR-interval, slot-formlen). Koden er vores egen
-  struktur: én kø i `MtNode`, ingen router-klassehierarki.
+- **The cryptography is our own.** AES-CCM is written from RFC 3610 (Meshtastic uses another
+  implementation). XEdDSA is written from Signal's XEdDSA specification. CRC-32 is
+  the standard algorithm.
+- **The relaying** (step 4) follows the numbers and rules in
+  `docs/meshtastic_protokol.md` (CWmin/CWmax, SNR interval, the slot formula). The code has our own
+  structure: one queue in `MtNode`, no router class hierarchy.
 
-## Gentaget 22. nov 2026
+## Repeated 22 Nov 2026
 
-Efter tandhjulsmenuens forespørgsler (`MtNode::requestInfo`), Meshtastic-appen over BLE
-(`mt_ble.*`, `mt_phone.*`) og LVGL-chatten. Sammenlignet med firmwaren `master` f584291 (465
-filer, 459 070 tokens) og protobufs `master` 40e5fec. Nye filer i scriptet: `mt_ble.*`,
+After the gear menu's requests (`MtNode::requestInfo`), the Meshtastic app over BLE
+(`mt_ble.*`, `mt_phone.*`) and the LVGL chat. Compared with the firmware `master` f584291 (465
+files, 459,070 tokens) and protobufs `master` 40e5fec. New files in the script: `mt_ble.*`,
 `mt_phone.*`, `ui/app_ui_lv.cpp`.
 
-| | Fund |
+| | Findings |
 | --- | --- |
-| Kommentarer/strenge mod firmwaren | **0** |
-| Tekst mod `.proto`-filerne | **0** |
-| Rå match (12 tokens) | 42, alle standardidiomer som før (`for (int i = 0; i < n; ++i)`, `memset`, include-lister) |
-| Strukturmatch (40 tokens) | 13: de 11 kendte fra 17. nov plus to nye, begge generiske |
+| Comments/strings against the firmware | **0** |
+| Text against the `.proto` files | **0** |
+| Raw match (12 tokens) | 42, all standard idioms as before (`for (int i = 0; i < n; ++i)`, `memset`, include lists) |
+| Structure match (40 tokens) | 13: the 11 known from 17 Nov plus two new, both generic |
 
-De to nye strukturmatch:
+The two new structure matches:
 
-- `mt_phone.cpp` `encodeMetadata`: en række `m.u(felt, værdi);`-kald. Normaliseret er det bare
-  "skriv tal i felt N" gentaget, som enhver protobuf-encoder ser ud. Feltnumrene er protokolfakta
-  (DeviceMetadata), og encoderen `Pw` er vores egen.
-- `app_ui_lv.cpp` `kOrder`: en tabel med Unicode-intervaller til emoji-vælgerens rækkefølge.
-  Normaliseret matcher den enhver tabel med hex-par. Intervallerne er Unicode-blokke.
+- `mt_phone.cpp` `encodeMetadata`: a series of `m.u(field, value);` calls. Normalized it is just
+  "write a number in field N" repeated, as any protobuf encoder looks. The field numbers are protocol facts
+  (DeviceMetadata), and the encoder `Pw` is our own.
+- `app_ui_lv.cpp` `kOrder`: a table of Unicode ranges for the emoji picker's order.
+  Normalized it matches any table of hex pairs. The ranges are Unicode blocks.
 
-Konklusionen nedenfor gælder uændret.
+The conclusion below applies unchanged.
 
-## Gentaget 22. nov 2026 (aften): waypoints
+## Repeated 22 Nov 2026 (evening): waypoints
 
-Efter Meshtastic-waypoints (port 8: `MtNode::handleWaypoint`, `MtNode::sendWaypoint`, skrevet ud
-fra afsnit 13 i `docs/meshtastic_protokol.md`), kort, spor og geocaching. Samme referencer
+After Meshtastic waypoints (port 8: `MtNode::handleWaypoint`, `MtNode::sendWaypoint`, written from
+section 13 of `docs/meshtastic_protokol.md`), maps, tracks and geocaching. The same references
 (firmware f584291, protobufs 40e5fec).
 
-| | Fund |
+| | Findings |
 | --- | --- |
-| Kommentarer/strenge mod firmwaren | **0** |
-| Tekst mod `.proto`-filerne | **0** |
-| Rå match (12 tokens) | 49 (42 før): de 7 nye er alle `for (int i = 0; i < n; ++i)`-løkker i ny kode |
-| Strukturmatch (40 tokens) | 13, de samme som før |
+| Comments/strings against the firmware | **0** |
+| Text against the `.proto` files | **0** |
+| Raw match (12 tokens) | 49 (42 before): the 7 new are all `for (int i = 0; i < n; ++i)` loops in new code |
+| Structure match (40 tokens) | 13, the same as before |
 
-Waypoint-funktionerne har ingen match. Konklusionen nedenfor gælder uændret.
+The waypoint functions have no matches. The conclusion below applies unchanged.
 
-## Konklusion
+## Note 29 Nov 2026: comments translated to English
 
-Ingen kopieret kode, kommentar eller protobuf-tekst er fundet. Lighederne er protokolfakta,
-matematisk bundne formler og almindelige idiomer. Ud fra denne revision bryder DualMesh' kode
-efter vores vurdering ikke Meshtastics GPL-3.0-licens.
+All comments and strings in the code were translated from Danish to English. The translation was
+written from our own Danish texts, not from Meshtastic's, but the text comparison (method 3) must
+be run again before the next release, because English comments are now compared with English comments.
 
-**Forbehold:**
+## Conclusion
 
-- Vi er ikke jurister, og dette er ikke juridisk rådgivning.
-- "Clean room" blev her gennemført af samme part, der læste koden: analysen og
-  implementeringen blev adskilt via `docs/meshtastic_protokol.md`, men ikke af to forskellige
-  personer.
-- Skal projektet bruges kommercielt, eller bliver licensen bestridt, bør en jurist se på det.
-- Navnet "Meshtastic" bruges kun til at beskrive kompatibilitet (se `CLAUDE.md`).
+No copied code, comment or protobuf text has been found. The similarities are protocol facts,
+mathematically bound formulas and ordinary idioms. Based on this review, DualMesh's code does
+not, in our assessment, break Meshtastic's GPL-3.0 license.
+
+**Caveats:**
+
+- We are not lawyers, and this is not legal advice.
+- The "clean room" was carried out here by the same party that read the code: the analysis and
+  the implementation were separated via `docs/meshtastic_protokol.md`, but not by two different
+  people.
+- If the project is to be used commercially, or the license is disputed, a lawyer should look at it.
+- The name "Meshtastic" is only used to describe compatibility (see `CLAUDE.md`).
