@@ -1107,7 +1107,12 @@ click delay 150 ms, invert axes; saved and take effect at once. See the spec.
   Not a problem yet, but **if crashes, "ctr_drbg_seed -1", failed downloads/MQTT TLS or BLE trouble appear,
   check `[MEM]` lowest/largest block in the SD log first** and compare with these numbers. Since 29 Nov 2026
   `util/mem_log.h` (`memLog`) writes a `[MEM] <step>: …` line at WiFi connect, MQTT connect, app connects and at
-  the start, TLS connect and end of each download (`net/dl`, `net/okapi`), so the step that takes the memory shows. Possible remedies:
+  the start, TLS connect and end of each download (`net/dl`, `net/okapi`), so the step that takes the memory shows.
+  **Measured 29 Nov 2026 (WiFi on, BLE/MQTT not connected):** update check start 44 KB free / largest block 33 KB;
+  during TLS 28 KB / 19 KB (lowest 24-25 KB); after it 44 KB free again but the largest block stays at 19-20 KB
+  (fragmentation, stable for 36 min: no leak). So one TLS download costs ~16 KB of internal RAM while it runs.
+  Risk: a second TLS session at the same time (MQTT over TLS, Opencaching) or the phone app connecting during a
+  download; a later single download still works (the start requires 24 KB free in total). Possible remedies:
   move more buffers to PSRAM, delay the update check until BLE is idle, or free LVGL/WiFi memory.
 - **Unused code (wish 29 Nov 2026):** we want to clean up and turn off unused code, functions and
   libraries (e.g. LVGL widgets the UI does not use, the unused fonts `dm_mono_13`/`dm_font_16`, old
