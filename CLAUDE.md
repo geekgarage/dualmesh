@@ -950,8 +950,18 @@ no server: the user creates the issue with their own GitHub account (also for GD
   and `.part` files are at the bottom of Map packs on the map); tried and approved 23 Nov 2026.
   **Launcher (bmorcelli):** installation from SD always makes a new app partition as long as there is
   room (`dualme`, `dualm1` …); only when the flash is full is an existing one offered. That is the Launcher's
-  design (issue bmorcelli/Launcher#492 suggests "Update existing app"); the firmware must not write in the
-  launcher's partitions (the user's requirement). The Launcher only starts at power-on and after deep sleep; an
+  design; the firmware must not write in the launcher's partitions (the user's requirement).
+  **Launcher#492 implemented (27 Nov 2026, Launcher beta, branch `update_exist_firm`; check at the next
+  update):** when the .bin's label base (`launcherPartitionSanitizedAppLabelBase()` of the file name) matches
+  an installed app, Install from SD offers "Update <app name>" above "Install" (LauncherHub OTA: New
+  Install / Update / Cancel). Update flashes in place if it fits, otherwise recreates the app in free space,
+  and as a last resort compacts the flash (moves other apps and their data; never the Launcher, NVS,
+  otadata or system partitions); the label and registry entry are kept. So **keep every firmware file name
+  starting with `dualmesh`** (release asset `dualmesh-tdeck_plus.bin`, the OTA copy in `/dualmesh/firmware/`
+  and test builds such as `dualmesh-0.1.8-test.bin` all give the base `dualme`). Not covered yet: WebUI and
+  link favorites (still a new copy). Do not cut power during "Optimizing flash". Our SD data is unaffected
+  (it is not a Launcher backup). Feedback from T-Deck Plus testing (especially an update that needs
+  compaction) is welcome on the issue (replies only after the user's approval). The Launcher only starts at power-on and after deep sleep; an
   `esp_restart` goes back to DualMesh. Therefore "Restart now" after a firmware saved on SD goes into deep
   sleep for 0.5 s (`g_restart_launcher` in main.cpp); tried and approved 24 Nov 2026.
 - **Tried 23 Nov 2026:** OTA (0.1.0 written in app1, SHA-256 OK, restart), the flash page in the
