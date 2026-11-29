@@ -1100,6 +1100,13 @@ click delay 150 ms, invert axes; saved and take effect at once. See the spec.
   WiFi names, IPs or keys from real devices; use made-up test values. The author e-mail
   is GitHub's noreply address (the repo's git config). Nothing about the build server's setup goes on GitHub
   (only the map files).
+- **Watch internal RAM (noted 29 Nov 2026):** the 0.1.8 test build logged `[MEM] internal 43 KB free
+  (largest block 20 KB, lowest 15 KB)` with BLE, WiFi and the update check running; the first boot of the same
+  firmware showed lowest 38 KB / largest 33 KB before the update check. The likely cause is the TLS connection of
+  the update check (`updateCheckTick` → `net/dl`, ~15 s after WiFi connects), which needs ≥ 24 KB to start.
+  Not a problem yet, but **if crashes, "ctr_drbg_seed -1", failed downloads/MQTT TLS or BLE trouble appear,
+  check `[MEM]` lowest/largest block in the SD log first** and compare with these numbers. Possible remedies:
+  move more buffers to PSRAM, delay the update check until BLE is idle, or free LVGL/WiFi memory.
 - **Unused code (wish 29 Nov 2026):** we want to clean up and turn off unused code, functions and
   libraries (e.g. LVGL widgets the UI does not use, the unused fonts `dm_mono_13`/`dm_font_16`, old
   text-grid leftovers), but keep a list of what was turned off and how to turn it on again, so it can be
