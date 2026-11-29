@@ -16,8 +16,8 @@ FG, MUTED, DIM = (226, 230, 233), (150, 160, 166), (110, 120, 126)
 BLUE, GREEN = (56, 189, 248), (74, 222, 128)  # MeshCore, Meshtastic (as the boot screen)
 
 TITLE = "DualMesh"
-HEAD = "Help DualMesh run on more hardware"
-SUB = "Devices from this list are used to test and add support in the firmware."
+HEAD = "Hardware for developing DualMesh"
+SUB = "Devices from this list are used to develop and test the firmware and add support for them."
 FOOT = "MeshCore and Meshtastic with one radio · open source (MIT)"
 
 
