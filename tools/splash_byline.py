@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
-# Lægger en byline ("by GeekGarage.dk") på opstartslogoet i src/ui/logo/dualmesh_logo_tdeck.h.
+# Puts a byline ("by GeekGarage.dk") on the boot logo in src/ui/logo/dualmesh_logo_tdeck.h.
 #
-# Splash-billedet (320x240 RGB565) læses ud af headeren, teksten tegnes med Montserrat (samme
-# skrift som UI'et, fonts/montserrat, OFL) og arrayet skrives tilbage. Kører idempotent: den
-# oprindelige splash gemmes første gang som assets/logo/firmware/splash_original.rgb565 og
-# bruges som udgangspunkt hver gang, så teksten ikke tegnes oven i sig selv.
+# The splash image (320x240 RGB565) is read out of the header, the text is drawn with Montserrat (the same
+# font as the UI, fonts/montserrat, OFL) and the array is written back. Runs idempotently: the
+# original splash is saved the first time as assets/logo/firmware/splash_original.rgb565 and
+# used as the starting point every time, so the text is not drawn on top of itself.
 #
-# Brug: python tools/splash_byline.py ["by GeekGarage.dk"] [--preview build/splash.png]
+# Usage: python tools/splash_byline.py ["by GeekGarage.dk"] [--preview build/splash.png]
 import os
 import re
 import sys
@@ -37,7 +37,7 @@ def main():
     src = open(HDR, encoding='utf-8').read()
     m = re.search(r'(static const uint16_t dualmesh_splash\[76800\] = \{)(.*?)(\};)', src, re.S)
     if not m:
-        sys.exit('fandt ikke dualmesh_splash i headeren')
+        sys.exit('did not find dualmesh_splash in the header')
     if os.path.exists(ORIG):
         vals = list(memoryview(open(ORIG, 'rb').read()).cast('H'))
     else:
@@ -48,7 +48,7 @@ def main():
     img = Image.new('RGB', (W, H))
     img.putdata([rgb565_to_rgb(v) for v in vals])
 
-    # Find den nederste række med logo-indhold (ikke baggrundsfarven i hjørnet).
+    # Find the lowest row with logo content (not the background color in the corner).
     bg = img.getpixel((0, 0))
     def differs(p):
         return sum(abs(a - b) for a, b in zip(p, bg)) > 40
@@ -62,7 +62,7 @@ def main():
     tw, th = r - l, b - t
     y = min(H - th - 6, max(last + 6, H - th - 14))
     x = (W - tw) // 2 - l
-    d.text((x, y - t), text, font=font, fill=(0x9C, 0xA3, 0xAF))  # dæmpet grå (neutral)
+    d.text((x, y - t), text, font=font, fill=(0x9C, 0xA3, 0xAF))  # muted gray (neutral)
     if preview:
         os.makedirs(os.path.dirname(preview) or '.', exist_ok=True)
         img.save(preview)
@@ -74,7 +74,7 @@ def main():
     body = '\n' + '\n'.join(lines) + '\n'
     src = src[:m.start(2)] + body + src[m.end(2):]
     open(HDR, 'w', encoding='utf-8', newline='\n').write(src)
-    print('byline "%s" tegnet ved y=%d (logoets nederste række %d), bg %s' % (text, y, last, bg))
+    print('byline "%s" drawn at y=%d (the logo\'s lowest row %d), bg %s' % (text, y, last, bg))
 
 
 if __name__ == '__main__':

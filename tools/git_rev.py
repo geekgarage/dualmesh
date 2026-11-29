@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-# Udskriver et byggeflag med den korte git-hash til src/version.h (DM_GIT_REV), fx
-#   -D DM_GIT_REV=\"a1b2c3d\"      (eller "a1b2c3d+" når der er ændringer, der ikke er committet)
-# Bruges fra platformio.ini: build_flags = !python tools/git_rev.py
+# Prints a build flag with the short git hash for src/version.h (DM_GIT_REV), e.g.
+#   -D DM_GIT_REV=\"a1b2c3d\"      (or "a1b2c3d+" when there are uncommitted changes)
+# Used from platformio.ini: build_flags = !python tools/git_rev.py
 import subprocess
 
 try:

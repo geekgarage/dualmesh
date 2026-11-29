@@ -35,7 +35,7 @@ class Catalog {
     const char* val;   // translation
     uint32_t hash;     // only for keys without fields
     uint16_t lit;      // number of fixed characters in the key (more = more specific)
-    bool pattern;      // har printf-felter
+    bool pattern;      // has printf fields
   };
   const Entry* exact(const char* s) const;
   bool matchEntry(const Entry& e, const char* s, const char** cap, size_t* caplen, int& ncap) const;

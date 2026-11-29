@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-// 8x16 bitmap font. Grundbogstaver tegnet fra DejaVu Sans Mono (Bitstream Vera /
-// DejaVu license, free to use); accenttegn sammensat af tools/gen_font.py.
-// kCodepoints er sorteret (binær søgning); kGlyphs[i] hører til kCodepoints[i].
-// GENERERET – ret i tools/gen_font.py og kør det igen.
+// 8x16 bitmap font. Base letters drawn from DejaVu Sans Mono (Bitstream Vera /
+// DejaVu license, free to use); accents combined by tools/gen_font.py.
+// kCodepoints is sorted (binary search); kGlyphs[i] belongs to kCodepoints[i].
+// GENERATED – edit tools/gen_font.py and run it again.
 #pragma once
 #include <cstdint>
 namespace dm { namespace font {

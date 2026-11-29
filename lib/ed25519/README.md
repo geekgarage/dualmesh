@@ -1,5 +1,5 @@
 # ed25519
 
-Kopi af `lib/ed25519` fra MeshCore `companion-v1.18.0` (81dbae5), som
-MeshCore kræver (`ed_25519.h`). Oprindeligt orlp/ed25519, zlib-licens: se
-`license.txt`. Hentes med `tools/sync_meshcore.py`.
+Copy of `lib/ed25519` from MeshCore `companion-v1.18.0` (81dbae5), which
+MeshCore requires (`ed_25519.h`). Originally orlp/ed25519, zlib license: see
+`license.txt`. Fetched with `tools/sync_meshcore.py`.

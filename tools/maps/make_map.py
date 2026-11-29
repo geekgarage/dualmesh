@@ -1,18 +1,18 @@
 # SPDX-License-Identifier: MIT
-"""DualMesh - lav en offline-kortpakke (rasterfliser) til T-Deck'en.
+"""DualMesh - make an offline map pack (raster tiles) for the T-Deck.
 
-Henter OpenStreetMap-vektorfliser for et område fra en Protomaps-build (kun de byte, der skal
-bruges, via HTTP range) og tegner dem selv som 256 px PNG-fliser i DualMesh' egen enkle stil.
-Resultatet er ÉN PMTiles-fil (v3), som lægges i /dualmesh/maps/ på SD-kortet (fx med
-"SD som USB-drev").
+Fetches OpenStreetMap vector tiles for an area from a Protomaps build (only the bytes that are
+needed, via HTTP range) and draws them itself as 256 px PNG tiles in DualMesh's own simple style.
+The result is ONE PMTiles file (v3), which is put in /dualmesh/maps/ on the SD card (e.g. with
+"SD as USB drive").
 
-Licens: kortdata (c) OpenStreetMap-bidragydere, ODbL. Fliserne er et "produced work", som må
-deles, når der står "Kortdata fra OpenStreetMap" ved kortet (T-Deck'en viser det). Vi henter
-aldrig fra OpenStreetMaps egne flise-servere.
+License: map data (c) OpenStreetMap contributors, ODbL. The tiles are a "produced work", which may
+be shared when "Map data from OpenStreetMap" is shown at the map (the T-Deck shows it). We never
+fetch from OpenStreetMap's own tile servers.
 
-Brug (mapvenv: pmtiles, mapbox-vector-tile, Pillow):
-  python make_map.py --bbox 10.0,57.1,10.3,57.3 --zoom 8-14 --name Testomraade
-  --bbox er min_lon,min_lat,max_lon,max_lat. --out kan angive filen (standard <name>.pmtiles).
+Usage (mapvenv: pmtiles, mapbox-vector-tile, Pillow):
+  python make_map.py --bbox 10.0,57.1,10.3,57.3 --zoom 8-14 --name TestArea
+  --bbox is min_lon,min_lat,max_lon,max_lat. --out can give the file (default <name>.pmtiles).
 """
 import argparse
 import gzip
@@ -32,15 +32,15 @@ from pmtiles.writer import Writer
 
 UA = {"User-Agent": "DualMesh-kortscript (github.com/geekgarage/dualmesh)"}
 BUILDS = "https://build-metadata.protomaps.dev/builds.json"
-SRC_MAX_Z = 15          # Protomaps-builds har vektorfliser til og med z15 (over det: forstørres)
+SRC_MAX_Z = 15          # Protomaps builds have vector tiles up to and including z15 (above that: magnified)
 TILE = 256
-SS = 2                  # tegnes i dobbelt størrelse og skaleres ned (glatte kanter)
-META = 4                # metaflise: 4 x 4 fliser tegnes samlet (navne skæres ikke ved flisekanten)
-COLORS = 32             # farver pr. PNG-flise (palet: små filer, hurtig afkodning på T-Deck'en)
+SS = 2                  # drawn at double size and scaled down (smooth edges)
+META = 4                # metatile: 4 x 4 tiles are drawn together (names are not cut at the tile edge)
+COLORS = 32             # colors per PNG tile (palette: small files, fast decoding on the T-Deck)
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "..", "..", "fonts", "montserrat", "Montserrat-SemiBold.ttf")
 
-# ---------------------------------------------------------------- stil (vores egen, lys)
+# ---------------------------------------------------------------- style (our own, light)
 BG_WATER = (170, 211, 223)
 EARTH = (242, 239, 233)
 LANDUSE = {
@@ -57,7 +57,7 @@ LANDUSE = {
 WATER = (170, 211, 223)
 BUILDING = (217, 208, 201)
 BUILDING_EDGE = (196, 182, 171)
-# vej: (farve, kant, bredde ved z14 i px, mindste zoom)
+# road: (color, casing, width at z14 in px, minimum zoom)
 ROADS = {
     "highway": ((232, 146, 162), (196, 106, 125), 5.0, 5),
     "major_road": ((252, 214, 164), (200, 155, 100), 4.0, 8),
@@ -75,7 +75,7 @@ def log(*a):
     print(*a, flush=True)
 
 
-# ---------------------------------------------------------------- kilde (HTTP range + cache)
+# ---------------------------------------------------------------- source (HTTP range + cache)
 def http_range(url, offset, length):
     for attempt in range(6):
         try:
@@ -83,16 +83,16 @@ def http_range(url, offset, length):
             data = urllib.request.urlopen(req, timeout=120).read()
             if len(data) == length:
                 return data
-            raise IOError(f"fik {len(data)} af {length} byte")
-        except Exception as e:  # netværksfejl: prøv igen lidt senere
+            raise IOError(f"got {len(data)} of {length} bytes")
+        except Exception as e:  # network error: try again a little later
             if attempt == 5:
                 raise
-            log(f"  (forsøger igen: {e})")
+            log(f"  (retrying: {e})")
             time.sleep(2 + attempt * 3)
 
 
 class LocalTiles:
-    """Lokal kopi af kildefliserne (lavet af prefetch): data.bin + index.pkl {tile_id: (pos, len)}."""
+    """Local copy of the source tiles (made by prefetch): data.bin + index.pkl {tile_id: (pos, len)}."""
 
     def __init__(self, d):
         import mmap
@@ -124,7 +124,7 @@ class Source:
         data = http_range(self.url, offset, length)
         self.calls += 1
         self.bytes += len(data)
-        if length <= 65536:  # mapper (små) gemmes; fliser hentes én gang alligevel
+        if length <= 65536:  # directories (small) are kept; tiles are fetched once anyway
             self.cache[key] = data
         return data
 
@@ -138,13 +138,13 @@ class Source:
                 self.tiles[key] = mvt.decode(raw, default_options={"y_coord_down": True})
             else:
                 self.tiles[key] = None
-            if len(self.tiles) > 400:  # begræns hukommelsen
+            if len(self.tiles) > 400:  # limit the memory
                 self.tiles.pop(next(iter(self.tiles)))
         return self.tiles[key]
 
 
 def source_ranges(bbox, z0, z1):
-    """Kildefliser (sz, x0, y0, x1, y1) som tegningen af zoom z0-z1 bruger (metafliser + ramme)."""
+    """Source tiles (sz, x0, y0, x1, y1) that the drawing of zoom z0-z1 uses (metatiles + border)."""
     out = []
     for z in range(z0, z1 + 1):
         x0, y0, x1, y1 = tile_range(bbox, z)
@@ -157,12 +157,12 @@ def source_ranges(bbox, z0, z1):
 
 
 def prefetch(url, bbox, z0, z1, d, threads=16):
-    """Henter kildefliserne for området til en lokal mappe, i store sammenlagte HTTP-range-
-    bidder (fliserne ligger i Hilbert-orden, så et område ligger tæt i filen). Findes mappen
-    allerede (fx fra en kørsel til zoom 12), hentes kun de fliser, der mangler, og de lægges til.
-    Fliser, kilden ikke har (hav uden data), huskes i absent.pkl, så de ikke slås op igen.
-    (Fejl rettet 23. nov 2026: før blev en eksisterende cache brugt, som den var, og zoom 13-15
-    blev tegnet tomme, når cachen kun dækkede zoom 0-12.)"""
+    """Fetches the source tiles for the area to a local folder, in large merged HTTP range
+    chunks (the tiles are in Hilbert order, so an area is close together in the file). If the folder
+    already exists (e.g. from a run to zoom 12), only the missing tiles are fetched and added.
+    Tiles the source does not have (sea without data) are remembered in absent.pkl, so they are not looked up again.
+    (Bug fixed 23 Nov 2026: before, an existing cache was used as it was, and zoom 13-15
+    were drawn empty when the cache only covered zoom 0-12.)"""
     import pickle
     import threading
     from concurrent.futures import ThreadPoolExecutor
@@ -185,9 +185,9 @@ def prefetch(url, bbox, z0, z1, d, threads=16):
                 ids.add(zxy_to_tileid(sz, x, y))
     ids = sorted(ids - old_idx.keys() - absent)
     if not ids:
-        log(f"Kildedata findes allerede lokalt: {d}")
+        log(f"Source data already exists locally: {d}")
         return
-    log(f"Kildedata: {len(ids)} vektorfliser skal slås op" + (f" (cachen har {len(old_idx)})" if old_idx else ""))
+    log(f"Source data: {len(ids)} vector tiles must be looked up" + (f" (the cache has {len(old_idx)})" if old_idx else ""))
     h = deserialize_header(http_range(url, 0, 127))
     root = deserialize_directory(http_range(url, h["root_offset"], h["root_length"]))
 
@@ -214,9 +214,9 @@ def prefetch(url, bbox, z0, z1, d, threads=16):
     with ThreadPoolExecutor(threads) as ex:
         for res in ex.map(lookup_chunk, chunks):
             found.extend((tid, e.offset, e.length) for tid, e in res if e)
-    log(f"  {len(found)} fliser fundet ({len(leaves)} undermapper), {time.time() - t0:.0f} s")
+    log(f"  {len(found)} tiles found ({len(leaves)} subdirectories), {time.time() - t0:.0f} s")
 
-    # Sammenlæg til store bidder (mellemrum < 256 KB, højst 16 MB pr. bid).
+    # Merge into large chunks (gaps < 256 KB, at most 16 MB per chunk).
     uniq = sorted({(o, l) for _, o, l in found})
     groups, cur = [], []
     for o, l in uniq:
@@ -227,11 +227,11 @@ def prefetch(url, bbox, z0, z1, d, threads=16):
     if cur:
         groups.append(cur)
     total = sum(g[-1][0] + g[-1][1] - g[0][0] for g in groups)
-    log(f"  henter {total / 1e6:.0f} MB i {len(groups)} bidder")
+    log(f"  fetching {total / 1e6:.0f} MB in {len(groups)} chunks")
 
     pos_of = {}
     data_path = os.path.join(d, "data.bin")
-    data = open(data_path, "ab")  # nye fliser lægges efter de gamle
+    data = open(data_path, "ab")  # new tiles are put after the old ones
     wpos = [os.path.getsize(data_path)]
     done = [0, 0]
 
@@ -246,7 +246,7 @@ def prefetch(url, bbox, z0, z1, d, threads=16):
             done[0] += 1
             done[1] += len(blob)
             if done[0] % max(1, len(groups) // 20) == 0 or done[0] == len(groups):
-                log(f"  {done[0]}/{len(groups)} bidder, {done[1] / 1e6:.0f} MB, {time.time() - t0:.0f} s")
+                log(f"  {done[0]}/{len(groups)} chunks, {done[1] / 1e6:.0f} MB, {time.time() - t0:.0f} s")
 
     with ThreadPoolExecutor(threads) as ex:
         list(ex.map(fetch, groups))
@@ -254,11 +254,11 @@ def prefetch(url, bbox, z0, z1, d, threads=16):
     idx = dict(old_idx)
     idx.update({tid: pos_of[(o, l)] for tid, o, l in found})
     absent |= set(ids) - {tid for tid, _, _ in found}
-    for path, obj in ((idx_path, idx), (absent_path, absent)):  # atomisk: tmp + omdøb
+    for path, obj in ((idx_path, idx), (absent_path, absent)):  # atomic: tmp + rename
         with open(path + ".tmp", "wb") as f:
             pickle.dump(obj, f)
         os.replace(path + ".tmp", path)
-    log(f"Kildedata klar: {wpos[0] / 1e6:.0f} MB lokalt ({len(found)} nye fliser), {time.time() - t0:.0f} s")
+    log(f"Source data ready: {wpos[0] / 1e6:.0f} MB locally ({len(found)} new tiles), {time.time() - t0:.0f} s")
 
 
 def latest_build():
@@ -268,7 +268,7 @@ def latest_build():
     return f"https://build.protomaps.com/{key}", key
 
 
-# ---------------------------------------------------------------- geometri
+# ---------------------------------------------------------------- geometry
 def lonlat_to_tile(lon, lat, z):
     n = 2 ** z
     x = (lon + 180.0) / 360.0 * n
@@ -288,11 +288,11 @@ def width_at(w14, z):
 
 
 class Canvas:
-    """En metaflise: (META+2)^2 fliser med en ramme på én flise, så kanterne bliver ens."""
+    """A metatile: (META+2)^2 tiles with a border of one tile, so the edges match."""
 
     def __init__(self, z, mx, my):
         self.z = z
-        self.ox, self.oy = mx - 1, my - 1  # øverste venstre flise i lærredet
+        self.ox, self.oy = mx - 1, my - 1  # top left tile in the canvas
         self.n = META + 2
         size = self.n * TILE * SS
         self.img = Image.new("RGB", (size, size), BG_WATER)
@@ -345,7 +345,7 @@ def fill_polys(cv, pr, geom, color, outline=None):
             continue
         outer = [pr(p) for p in poly[0]]
         cv.d.polygon(outer, fill=color, outline=outline)
-        for hole in poly[1:]:  # huller (øer i søer osv.) males med baggrunden under
+        for hole in poly[1:]:  # holes (islands in lakes etc.) are painted with the background below
             if len(hole) >= 3:
                 cv.d.polygon([pr(p) for p in hole], fill=EARTH)
 
@@ -361,7 +361,7 @@ def render_meta(src, z, mx, my, fonts):
     cv = Canvas(z, mx, my)
     sz = min(z, SRC_MAX_Z)
     f = 2 ** (z - sz)
-    # Kildefliser, der dækker lærredet.
+    # Source tiles that cover the canvas.
     sx0, sy0 = cv.ox // f, cv.oy // f
     sx1, sy1 = (cv.ox + cv.n - 1) // f, (cv.oy + cv.n - 1) // f
     n = 2 ** sz
@@ -374,7 +374,7 @@ def render_meta(src, z, mx, my, fonts):
             if t:
                 layers.append((sx, sy, t))
 
-    # Rent hav (intet land, ingen veje/navne/grænser): samme vandflise overalt, intet at tegne.
+    # Pure sea (no land, no roads/names/borders): the same water tile everywhere, nothing to draw.
     land = ("earth", "landuse", "roads", "buildings", "places", "boundaries")
     if not any(t.get(k, {}).get("features") for _, _, t in layers for k in land):
         sea = fonts.get("_sea")
@@ -395,8 +395,8 @@ def render_meta(src, z, mx, my, fonts):
 
     for pr, p, g in each("earth"):
         fill_polys(cv, pr, g, EARTH)
-    # Kun "landuse" (OSM, ODbL). Protomaps' "landcover" (z0-7) er ESA WorldCover under CC-BY 4.0
-    # (protomaps/basemaps LICENSE_DATA.md) og bruges ikke, så pakken kun er OSM + Natural Earth.
+    # Only "landuse" (OSM, ODbL). Protomaps' "landcover" (z0-7) is ESA WorldCover under CC-BY 4.0
+    # (protomaps/basemaps LICENSE_DATA.md) and is not used, so the pack is only OSM + Natural Earth.
     for name in ("landuse",):
         for pr, p, g in each(name):
             col = LANDUSE.get(p.get("kind"))
@@ -412,7 +412,7 @@ def render_meta(src, z, mx, my, fonts):
             fill_polys(cv, pr, g, BUILDING, BUILDING_EDGE if z >= 15 else None)
     for pr, p, g in each("boundaries"):
         stroke(cv, pr, g, BOUNDARY[0], BOUNDARY[1])
-    # Veje: først kanter, så fyld, mindre veje først.
+    # Roads: first casings, then fill, smaller roads first.
     road_feats = [(pr, p, g) for pr, p, g in each("roads")]
     order = ["path", "other", "minor_road", "major_road", "highway"]
     for pr, p, g in road_feats:
@@ -433,7 +433,7 @@ def render_meta(src, z, mx, my, fonts):
                         stroke(cv, pr, g, edge, w + 1.2)
                 else:
                     stroke(cv, pr, g, col, w)
-    # Stednavne (byer, landsbyer): størst først, ingen overlap.
+    # Place names (cities, villages): largest first, no overlap.
     places = []
     for pr, p, g in each("places"):
         name = p.get("name:da") or p.get("name")
@@ -469,7 +469,7 @@ def render_meta(src, z, mx, my, fonts):
     return out
 
 
-# Parallel tegning: hver proces har sin egen kilde (HTTP-cache) og sine fonte.
+# Parallel drawing: each process has its own source (HTTP cache) and its own fonts.
 _W = {}
 
 
@@ -484,20 +484,20 @@ def _work(job):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Lav en DualMesh-kortpakke (PMTiles med PNG-fliser).")
+    ap = argparse.ArgumentParser(description="Make a DualMesh map pack (PMTiles with PNG tiles).")
     ap.add_argument("--bbox", required=True, help="min_lon,min_lat,max_lon,max_lat")
-    ap.add_argument("--zoom", default="8-14", help="fx 8-14 (højst 16)")
-    ap.add_argument("--name", required=True, help="områdets navn (vises på T-Deck'en)")
-    ap.add_argument("--out", help="udfil (standard <name>.pmtiles)")
-    ap.add_argument("--source", help="PMTiles-URL (standard: nyeste Protomaps-build)")
-    ap.add_argument("--jobs", type=int, default=os.cpu_count(), help="processer (standard: alle kerner)")
-    ap.add_argument("--cache", help="mappe til en lokal kopi af kildedataene (hentes først i store bidder; "
-                    "meget hurtigere ved store områder, og kan genbruges)")
+    ap.add_argument("--zoom", default="8-14", help="e.g. 8-14 (at most 16)")
+    ap.add_argument("--name", required=True, help="the area's name (shown on the T-Deck)")
+    ap.add_argument("--out", help="output file (default <name>.pmtiles)")
+    ap.add_argument("--source", help="PMTiles URL (default: the newest Protomaps build)")
+    ap.add_argument("--jobs", type=int, default=os.cpu_count(), help="processes (default: all cores)")
+    ap.add_argument("--cache", help="folder for a local copy of the source data (fetched first in large chunks; "
+                    "much faster for large areas, and can be reused)")
     a = ap.parse_args()
     bbox = [float(v) for v in a.bbox.split(",")]
     z0, z1 = (int(v) for v in a.zoom.split("-"))
     if not (0 <= z0 <= z1 <= 16):
-        sys.exit("zoom skal være mellem 0 og 16")
+        sys.exit("zoom must be between 0 and 16")
     url, key = (a.source, os.path.basename(a.source)) if a.source else latest_build()
     out = a.out or f"{a.name}.pmtiles"
 
@@ -505,11 +505,11 @@ def main():
     for z in range(z0, z1 + 1):
         x0, y0, x1, y1 = tile_range(bbox, z)
         total += (x1 - x0 + 1) * (y1 - y0 + 1)
-    log(f"Kilde: {url}\nOmråde: {a.name}, zoom {z0}-{z1}, {total} fliser, {a.jobs} processer")
+    log(f"Source: {url}\nArea: {a.name}, zoom {z0}-{z1}, {total} tiles, {a.jobs} processes")
     if a.cache:
         prefetch(url, bbox, z0, z1, a.cache)
 
-    # Alle metafliser tegnes parallelt på PC'ens kerner (--jobs, standard alle).
+    # All metatiles are drawn in parallel on the PC's cores (--jobs, default all).
     jobs, ranges = [], {}
     for z in range(z0, z1 + 1):
         x0, y0, x1, y1 = tile_range(bbox, z)
@@ -531,7 +531,7 @@ def main():
                     tiles[zxy_to_tileid(z, tx, ty)] = png
             done += 1
             if done % max(1, len(jobs) // 20) == 0 or done == len(jobs):
-                log(f"  {done}/{len(jobs)} metafliser, {len(tiles)} fliser, {time.time() - t0:.0f} s")
+                log(f"  {done}/{len(jobs)} metatiles, {len(tiles)} tiles, {time.time() - t0:.0f} s")
 
     with open(out, "wb") as f:
         w = Writer(f)
@@ -557,7 +557,7 @@ def main():
             },
         )
     size = os.path.getsize(out)
-    log(f"Færdig: {out} ({size / 1e6:.1f} MB, {len(tiles)} fliser, snit {size / max(1, len(tiles)) / 1024:.1f} KB)")
+    log(f"Done: {out} ({size / 1e6:.1f} MB, {len(tiles)} tiles, average {size / max(1, len(tiles)) / 1024:.1f} KB)")
 
 
 if __name__ == "__main__":

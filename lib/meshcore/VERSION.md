@@ -1,3 +1,3 @@
-MeshCore companion-v1.18.0 (81dbae5) fra https://github.com/meshcore-dev/MeshCore.git
+MeshCore companion-v1.18.0 (81dbae5) from https://github.com/meshcore-dev/MeshCore.git
 
-MIT-licens: se license.txt. Filerne må ikke ændres her; kør tools/sync_meshcore.py for at opdatere.
+MIT license: see license.txt. The files must not be changed here; run tools/sync_meshcore.py to update.

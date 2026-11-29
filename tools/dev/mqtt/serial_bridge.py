@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-# Holder T-Deck'ens serielle port åben (åbning genstarter den), logger alt til serial.log
-# og sender linjer, der skrives i cmd.txt (fil tømmes efter afsendelse; én linje pr.
-# kommando, en linje på ét tegn sendes uden linjeskift).
+# Keeps the T-Deck's serial port open (opening it restarts the T-Deck), logs everything to serial.log
+# and sends the lines written in cmd.txt (the file is emptied after sending; one line per
+# command, a one-character line is sent without a newline).
 import os, sys, time, serial
 here = os.path.dirname(os.path.abspath(__file__))
 log = open(os.path.join(here, "serial.log"), "ab")

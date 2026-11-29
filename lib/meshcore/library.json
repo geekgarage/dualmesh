@@ -1,7 +1,7 @@
 {
   "name": "MeshCore",
   "version": "companion-v1.18.0",
-  "description": "Udvalgte filer fra MeshCore companion-v1.18.0 (81dbae5), hentet med tools/sync_meshcore.py",
+  "description": "Selected files from MeshCore companion-v1.18.0 (81dbae5), fetched with tools/sync_meshcore.py",
   "license": "MIT",
   "frameworks": "arduino",
   "dependencies": {

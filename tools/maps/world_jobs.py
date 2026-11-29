@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: MIT
-# Laver kortjobs for alle lande ud fra Natural Earths landegrænser (public domain,
-# ne_50m_admin_0_countries.geojson fra github.com/nvkelso/natural-earth-vector).
+# Makes map jobs for all countries from Natural Earth's country borders (public domain,
+# ne_50m_admin_0_countries.geojson from github.com/nvkelso/natural-earth-vector).
 #
-#   python tools/maps/world_jobs.py <countries.geojson> <jobmappe> [--start 100]
+#   python tools/maps/world_jobs.py <countries.geojson> <job folder> [--start 100]
 #
-# Hvert land deles i sammenhængende landområder (polygoner, hvis omsluttende rektangler ligger
-# højst 1,5° fra hinanden, samles); hvert område bliver ét job til build_regions.py. Områder, der
-# allerede er lavet (Danmark, Island, Færøerne, Grønland, Svalbard og Norge/Sverige/Finland),
-# springes over. Jobbene nummereres efter afstanden fra København, så de nærmeste lande laves først.
-# Desuden skrives countries.json (præfiks -> [[verdensdel, land]]), som bruges til katalogerne.
+# Each country is split into contiguous land areas (polygons whose bounding rectangles are
+# at most 1.5° apart are merged); each area becomes one job for build_regions.py. Areas that
+# are already made (Denmark, Iceland, Faroe Islands, Greenland, Svalbard and Norway/Sweden/Finland)
+# are skipped. The jobs are numbered by the distance from Copenhagen, so the nearest countries are made first.
+# countries.json (prefix -> [[continent, country]]) is also written; it is used for the catalogs.
 import argparse
 import json
 import math
@@ -16,7 +16,7 @@ import os
 import re
 import unicodedata
 
-HOME = (55.68, 12.57)  # København
+HOME = (55.68, 12.57)  # Copenhagen
 DONE_NAMES = {"Denmark", "Iceland", "Faroe Islands", "Greenland"}
 DONE_BBOXES = [(4.0, 54.9, 31.7, 71.3), (10.0, 76.3, 34.0, 80.9), (-24.6, 63.2, -13.4, 66.6), (-7.7, 61.3, -6.2, 62.4)]
 CONTINENT = {"Seven seas (open ocean)": "Remote islands"}
@@ -81,7 +81,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("geojson")
     ap.add_argument("jobs")
-    ap.add_argument("--start", type=int, default=100, help="første jobnummer (køen tager laveste først)")
+    ap.add_argument("--start", type=int, default=100, help="first job number (the queue takes the lowest first)")
     a = ap.parse_args()
     feats = json.load(open(a.geojson, encoding="utf-8"))["features"]
     jobs, cmap = [], {}
@@ -102,7 +102,7 @@ def main():
             job = {"type": "region", "prefix": prefix, "bbox": ",".join(f"{v:.3f}" for v in g),
                    "out": "/work/data/world", "cache": f"/work/data/src_{prefix}", "max_mb": 1850,
                    "max_tiles": 3e7, "cleanup": True}
-            if cont == "Antarctica":  # is og hav: kun oversigt
+            if cont == "Antarctica":  # ice and sea: overview only
                 job.update(type="single", name=prefix, title=prefix, zoom="0-10")
             jobs.append((dist_km(g), prefix, job))
             cmap[prefix] = [[cont, name]]
@@ -111,15 +111,15 @@ def main():
     for i, (d, prefix, job) in enumerate(jobs):
         with open(os.path.join(a.jobs, f"{a.start + i:04d}-{prefix}.job"), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(job, fh)
-    # Pakker lavet før dette script (filnavnene efter uploaderens engelske navne).
+    # Packs made before this script (the file names after the uploader's English names).
     cmap.update({"Denmark": [["Europe", "Denmark"]], "Iceland": [["Europe", "Iceland"]],
                  "Faroe-Islands": [["Europe", "Faroe Islands"]], "Svalbard": [["Europe", "Norway"]],
                  "Nordics": [["Europe", "Norway"], ["Europe", "Sweden"], ["Europe", "Finland"]],
                  "Greenland": [["North America", "Greenland"]]})
     with open(os.path.join(a.jobs, "countries.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(cmap, fh, ensure_ascii=False, indent=0)
-    print(f"{len(jobs)} jobs; de første: " + ", ".join(p for _, p, _ in jobs[:12]))
-    print("de sidste: " + ", ".join(p for _, p, _ in jobs[-5:]))
+    print(f"{len(jobs)} jobs; the first: " + ", ".join(p for _, p, _ in jobs[:12]))
+    print("the last: " + ", ".join(p for _, p, _ in jobs[-5:]))
 
 
 if __name__ == "__main__":

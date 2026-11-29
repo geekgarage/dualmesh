@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-# Sammenligner DualMesh' Meshtastic-kode med Meshtastic-firmwaren (GPL) og protobufs.
-# Brug: python -I gplcmp.py <mtfw> <mtpb> <dualmesh> > rapport.txt
+# Compares DualMesh's Meshtastic code with the Meshtastic firmware (GPL) and protobufs.
+# Usage: python -I gpl_compare.py <mtfw> <mtpb> <dualmesh> > report.txt
 import os, re, sys, hashlib
 from collections import defaultdict
 
@@ -94,7 +94,7 @@ their_sh = defaultdict(set)
 for p, c in their_comments:
     for s in shingles(words(c)): their_sh[s].add(p)
 
-# Protobuf-tekst: .proto-kommentarer og beskedtekst
+# Protobuf text: .proto comments and message text
 proto_sh = set()
 for root, _, fs in os.walk(MTPB):
     for f in fs:
@@ -102,9 +102,9 @@ for root, _, fs in os.walk(MTPB):
             src = open(os.path.join(root, f), encoding='utf-8', errors='replace').read()
             proto_sh |= shingles(words(src))
 
-print(f'Meshtastic-filer: {len(their_files)}, tokens i alt {sum(len(t) for t in their_tok.values())}')
-print(f'Parametre: rå match = {K_RAW} tokens i træk, strukturmatch = {K_NORM} normaliserede tokens i træk,')
-print('kommentarer/strenge = 6 ord i træk (mod firmwarens kommentarer og .proto-filerne).\n')
+print(f'Meshtastic files: {len(their_files)}, tokens in all {sum(len(t) for t in their_tok.values())}')
+print(f'Parameters: raw match = {K_RAW} tokens in a row, structure match = {K_NORM} normalized tokens in a row,')
+print('comments/strings = 6 words in a row (against the firmware comments and the .proto files).\n')
 total = {'raw': 0, 'norm': 0, 'cmt': 0, 'proto': 0}
 for rel in OURS:
     p = os.path.join(DM, rel)
@@ -128,10 +128,10 @@ for rel in OURS:
         for s in shingles(words(txt)):
             if s in their_sh: cm.append((s, sorted(their_sh[s])[0]))
             if s in proto_sh: pm.append(s)
-    print(f'== {rel}: {len(t)} tokens; rå {len(rr)}, struktur {len(nr)}, kommentar {len(cm)}, proto {len(pm)}')
-    for a, b, s in rr: print(f'   RÅ    linje {a}-{b}: {s}')
-    for a, b, s in nr: print(f'   STRUK linje {a}-{b}: {s}')
-    for s, f in cm[:20]: print(f'   KOMM  "{s}" ~ {os.path.relpath(f, MTFW)}')
+    print(f'== {rel}: {len(t)} tokens; raw {len(rr)}, structure {len(nr)}, comment {len(cm)}, proto {len(pm)}')
+    for a, b, s in rr: print(f'   RAW   lines {a}-{b}: {s}')
+    for a, b, s in nr: print(f'   STRUC lines {a}-{b}: {s}')
+    for s, f in cm[:20]: print(f'   COMM  "{s}" ~ {os.path.relpath(f, MTFW)}')
     for s in pm[:20]: print(f'   PROTO "{s}"')
     total['raw'] += len(rr); total['norm'] += len(nr); total['cmt'] += len(cm); total['proto'] += len(pm)
-print('\nI alt:', total)
+print('\nTotal:', total)

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
-# Laver billederne til opslag på sociale medier (LinkedIn, Facebook): 1200x630 (1.91:1, link-
-# opslag) på engelsk og dansk, plus 1280x640 til GitHubs "Social preview" (Settings > General).
-# Kræver Pillow (fx C:\Claude\tools\mapvenv). Brug: python tools/social_image.py
-# Skrift: Montserrat og JetBrains Mono (OFL, fonts/). Logo: assets/logo/png.
+# Makes the images for social media posts (LinkedIn, Facebook): 1200x630 (1.91:1, link
+# posts) in English and Danish, plus 1280x640 for GitHub's "Social preview" (Settings > General).
+# Requires Pillow (e.g. C:\Claude\tools\mapvenv). Usage: python tools/social_image.py
+# Fonts: Montserrat and JetBrains Mono (OFL, fonts/). Logo: assets/logo/png.
 import math
 import os
 import random
@@ -11,11 +11,11 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "social")
-S = 2  # tegn i dobbelt størrelse og skalér ned (pænere kanter)
+S = 2  # draw at double size and scale down (nicer edges)
 
 BG0, BG1 = (10, 16, 20), (14, 24, 30)
 FG, MUTED, LINE = (232, 236, 238), (150, 166, 172), (40, 56, 62)
-BLUE, GREEN = (56, 189, 248), (74, 222, 128)  # MeshCore, Meshtastic (som opstartsskærmen)
+BLUE, GREEN = (56, 189, 248), (74, 222, 128)  # MeshCore, Meshtastic (as the boot screen)
 
 TEXT = {
     "en": {
@@ -52,7 +52,7 @@ def gradient(w, h):
 
 
 def mesh(draw, w, h, seed=7):
-    """Svagt netværk af noder i baggrunden (blå forneden, grøn foroven, som logoet)."""
+    """A faint network of nodes in the background (blue at the bottom, green at the top, like the logo)."""
     rnd = random.Random(seed)
     pts = [(rnd.uniform(0.52, 1.02) * w, rnd.uniform(-0.05, 1.05) * h) for _ in range(26)]
     for i, a in enumerate(pts):
@@ -86,14 +86,14 @@ def render(lang, W, H, path):
     img = Image.alpha_composite(base, over)
     d = ImageDraw.Draw(img)
 
-    # Logo til venstre.
+    # The logo on the left.
     logo = Image.open(os.path.join(ROOT, "assets", "logo", "png", "dualmesh-logo-dark-1024.png")).convert("RGBA")
     ls = int(h * 0.52)
     logo = logo.resize((ls, ls), Image.LANCZOS)
     lx, ly = int(w * 0.055), int((h - ls) / 2) - int(h * 0.03)
     img.alpha_composite(logo, (lx, ly))
 
-    # Tekst til højre for logoet.
+    # Text to the right of the logo.
     x = lx + ls + int(w * 0.045)
     f_brand = font("montserrat/Montserrat-SemiBold.ttf", 30)
     f_head = font("montserrat/Montserrat-SemiBold.ttf", 52)
@@ -103,7 +103,7 @@ def render(lang, W, H, path):
     asc, desc = f_chip.getmetrics()
     chip_h = asc + desc + 14 * S
     gap_cta = 44 * S
-    # Hele tekstblokken (navn ... adresse) centreres lodret.
+    # The whole text block (name ... address) is centered vertically.
     total = (int(f_brand.size * 1.55) + 2 * int(f_head.size * 1.12) + 14 * S + int(f_sub.size * 1.35)
              + int(f_sub.size * 2.1) + chip_h + gap_cta + int(f_cta.size * 1.3))
     y = (h - total) // 2
@@ -116,7 +116,7 @@ def render(lang, W, H, path):
         d.text((x, y), line, font=f_head, fill=FG if i == 0 else GREEN)
         y += int(f_head.size * 1.12)
     y += int(14 * S)
-    # "MeshCore" blå og "Meshtastic" grøn i underteksten.
+    # "MeshCore" blue and "Meshtastic" green in the subtitle.
     cx = x
     for word in t["sub"].split(" "):
         col = BLUE if word == "MeshCore" else GREEN if word == "Meshtastic" else FG
@@ -126,7 +126,7 @@ def render(lang, W, H, path):
     d.text((x, y), t["dev"], font=f_sub, fill=MUTED)
     y += int(f_sub.size * 2.1)
 
-    # Funktioner som chips (ombrydes, så de holder sig inden for billedet).
+    # Features as chips (wrapped, so they stay inside the image).
     cx, cy = x, y
     for i, c in enumerate(t["chips"]):
         tw = d.textlength(c, font=f_chip) + 24 * S
@@ -134,7 +134,7 @@ def render(lang, W, H, path):
             cx, cy = x, cy + int(f_chip.size * 2.3)
         cx, _ = chip(d, cx, cy, c, f_chip, BLUE if i % 2 == 0 else GREEN)
 
-    # Bund: opfordring + adresse, og licens.
+    # Bottom: call to action + address, and license.
     f_url = font("jetbrainsmono/JetBrainsMono-Medium.ttf", 19)
     by = cy + chip_h + gap_cta
     d.line([(x, by - int(16 * S)), (w - int(w * 0.05), by - int(16 * S))], fill=LINE, width=S)

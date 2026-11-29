@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: MIT
-"""Henter de MeshCore-filer, DualMesh bruger, fra en låst MeshCore-version.
+"""Fetches the MeshCore files DualMesh uses from a pinned MeshCore version.
 
-MeshCore (MIT, Scott Powell / rippleradios.com) kopieres ind i lib/meshcore, så
-buildet er uafhængigt af MeshCores egne board-varianter og radiodrivere.
-Brug:  python tools/sync_meshcore.py [tag]     (standard: TAG nedenfor)
-Kræver git. Ændr aldrig de kopierede filer direkte; ret i DualMesh i stedet.
+MeshCore (MIT, Scott Powell / rippleradios.com) is copied into lib/meshcore, so
+the build is independent of MeshCore's own board variants and radio drivers.
+Usage: python tools/sync_meshcore.py [tag]     (default: TAG below)
+Requires git. Never change the copied files directly; change DualMesh instead.
 """
 import os
 import shutil
@@ -56,22 +56,22 @@ def main():
                     shutil.rmtree(d)
                 shutil.copytree(s, d)
                 with open(os.path.join(d, 'README.md'), 'w', encoding='utf-8', newline='\n') as f:
-                    f.write(f'# ed25519\n\nKopi af `lib/ed25519` fra MeshCore `{tag}` ({sha}), som\n'
-                            'MeshCore kræver (`ed_25519.h`). Oprindeligt orlp/ed25519, zlib-licens: se\n'
-                            '`license.txt`. Hentes med `tools/sync_meshcore.py`.\n')
+                    f.write(f'# ed25519\n\nCopy of `lib/ed25519` from MeshCore `{tag}` ({sha}), which\n'
+                            'MeshCore requires (`ed_25519.h`). Originally orlp/ed25519, zlib license: see\n'
+                            '`license.txt`. Fetched with `tools/sync_meshcore.py`.\n')
                 continue
             os.makedirs(os.path.dirname(d), exist_ok=True)
             shutil.copy2(s, d)
         with open(os.path.join(DEST, 'library.json'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write('{\n  "name": "MeshCore",\n  "version": "%s",\n  "description": "Udvalgte filer fra '
-                    'MeshCore %s (%s), hentet med tools/sync_meshcore.py",\n  "license": "MIT",\n'
+            f.write('{\n  "name": "MeshCore",\n  "version": "%s",\n  "description": "Selected files from '
+                    'MeshCore %s (%s), fetched with tools/sync_meshcore.py",\n  "license": "MIT",\n'
                     '  "frameworks": "arduino",\n  "dependencies": {\n'
                     '    "rweather/Crypto": "^0.4.0",\n    "densaugeo/base64": "~1.4.0"\n  }\n}\n'
                     % (tag, tag, sha))
         with open(os.path.join(DEST, 'VERSION.md'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write(f'MeshCore {tag} ({sha}) fra {REPO}\n\nMIT-licens: se license.txt. '
-                    'Filerne må ikke ændres her; kør tools/sync_meshcore.py for at opdatere.\n')
-    print(f'MeshCore {tag} ({sha}): {len(FILES)} poster kopieret til lib/meshcore og lib/ed25519')
+            f.write(f'MeshCore {tag} ({sha}) from {REPO}\n\nMIT license: see license.txt. '
+                    'The files must not be changed here; run tools/sync_meshcore.py to update.\n')
+    print(f'MeshCore {tag} ({sha}): {len(FILES)} entries copied to lib/meshcore and lib/ed25519')
 
 
 if __name__ == '__main__':

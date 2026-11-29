@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Lokal MQTT-broker til test af DualMesh (amqtt), lytter på 0.0.0.0:1883 uden login.
+# Local MQTT broker for testing DualMesh (amqtt), listens on 0.0.0.0:1883 without login.
 import asyncio, logging
 from amqtt.broker import Broker
 
@@ -12,7 +12,7 @@ CFG = {
 async def main():
     b = Broker(CFG)
     await b.start()
-    print("broker koerer paa 0.0.0.0:1883", flush=True)
+    print("broker running on 0.0.0.0:1883", flush=True)
     await asyncio.Event().wait()
 
 logging.basicConfig(level=logging.WARNING)

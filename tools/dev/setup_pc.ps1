@@ -1,39 +1,39 @@
 ﻿# SPDX-License-Identifier: MIT
-# DualMesh - gør en ny Windows-PC klar til udvikling (samme opsætning som den gamle PC).
+# DualMesh - prepares a new Windows PC for development (the same setup as the old PC).
 #
-# Kør i PowerShell (ikke som administrator; winget beder selv om lov, hvor det kræves):
-#   powershell -ExecutionPolicy Bypass -File setup_pc.ps1            # repo i Dokumenter\Claude, værktøjer i C:\Claude\tools
+# Run in PowerShell (not as administrator; winget asks for permission itself where needed):
+#   powershell -ExecutionPolicy Bypass -File setup_pc.ps1            # repo in Documents\Claude, tools in C:\Claude\tools
 #   powershell -ExecutionPolicy Bypass -File setup_pc.ps1 -Root D:\Claude -Tools D:\Claude\tools
 #
-# Installerer: Git, Python 3.11, CMake, Ninja, WinLibs GCC (seneste, 16.2 i nov 2026; med clang/gdb), Node.js LTS
-# (fejlrapport-sidens test), GitHub CLI, PlatformIO 6.2.0 i <Tools>\platformio, Python-venvs til
-# MQTT-test, Meshtastic/MeshCore-CLI og fontgeneratorerne, og MQTT-hjælpescripts i
-# <Tools>\mqtt. Henter repoet til <Root>\dualmesh, hvis det ikke findes, bygger firmwaren
-# (henter ESP32-værktøjskæden) og kører hosttestene. Kan køres igen uden skade.
+# Installs: Git, Python 3.11, CMake, Ninja, WinLibs GCC (latest, 16.2 in Nov 2026; with clang/gdb), Node.js LTS
+# (the bug report page's test), GitHub CLI, PlatformIO 6.2.0 in <Tools>\platformio, Python venvs for
+# MQTT tests, the Meshtastic/MeshCore CLI and the font generators, and MQTT helper scripts in
+# <Tools>\mqtt. Clones the repo to <Root>\dualmesh if it does not exist, builds the firmware
+# (fetches the ESP32 toolchain) and runs the host tests. Can be run again without harm.
 param(
   [string]$Root = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Claude'),
-  # Værktøjerne ligger for sig: kort sti og uden for OneDrive (22. nov 2026). Med Arduino-ESP32
-  # 2.0.14 får GCC flere hundrede -I-stier med PlatformIO-mappen foran; en lang sti sprænger
-  # Windows' grænse på 32 767 tegn ("CreateProcess: No such file or directory").
+  # The tools are kept separately: a short path outside OneDrive (22 Nov 2026). With Arduino-ESP32
+  # 2.0.14 GCC gets several hundred -I paths with the PlatformIO folder in front; a long path breaks
+  # Windows' limit of 32 767 characters ("CreateProcess: No such file or directory").
   [string]$Tools = 'C:\Claude\tools',
   [string]$Repo = 'https://github.com/geekgarage/dualmesh.git'
 )
 $ErrorActionPreference = 'Stop'
-# PlatformIO kan ikke lide mellemrum eller æøå i stien.
+# PlatformIO does not like spaces or non-ASCII characters in the path.
 if ($Tools -match '[^\x21-\x7E]' -or $Tools.Length -gt 30) {
-  Write-Warning "Værktøjsstien '$Tools' er for lang (> 30 tegn) eller har mellemrum/specialtegn. Brug -Tools med en anden sti."
+  Write-Warning "The tools path '$Tools' is too long (> 30 characters) or has spaces/special characters. Use -Tools with another path."
   exit 1
 }
 if ($Root -match '[^\x21-\x7E]') {
-  Write-Warning "Stien '$Root' indeholder mellemrum eller specialtegn, som PlatformIO ikke kan lide. Brug -Root med en anden sti."
+  Write-Warning "The path '$Root' contains spaces or special characters that PlatformIO does not like. Use -Root with another path."
   exit 1
 }
-# Ligger værktøjerne i OneDrive, synkroniseres flere GB og tusindvis af filer.
+# If the tools are in OneDrive, several GB and thousands of files are synced.
 if ($env:OneDrive -and $Tools.StartsWith($env:OneDrive, [StringComparison]::OrdinalIgnoreCase)) {
-  Write-Warning "Værktøjerne ville ligge i OneDrive ($Tools): ESP32-værktøjerne (flere GB) bliver synkroniseret."
-  if ((Read-Host 'Fortsæt alligevel? (j/n)') -ne 'j') { exit 1 }
+  Write-Warning "The tools would be in OneDrive ($Tools): the ESP32 tools (several GB) get synced."
+  if ((Read-Host 'Continue anyway? (y/n)') -ne 'y') { exit 1 }
 }
-Write-Host "Projekt i $Root, værktøjer i $Tools"
+Write-Host "Project in $Root, tools in $Tools"
 $Proj = Join-Path $Root 'dualmesh'
 New-Item -ItemType Directory -Force $Root, $Tools | Out-Null
 New-Item -ItemType Directory -Force $Tools | Out-Null
@@ -46,20 +46,20 @@ function RefreshPath {
 }
 function WingetInstall($id, $extra = @()) {
   $have = winget list --id $id -e --accept-source-agreements 2>$null | Select-String $id
-  if ($have) { Write-Host "$id findes allerede"; return }
+  if ($have) { Write-Host "$id already exists"; return }
   winget install --id $id -e --silent --accept-source-agreements --accept-package-agreements @extra
 }
 
-Step 'Programmer (winget)'
+Step 'Programs (winget)'
 WingetInstall 'Git.Git'
-WingetInstall 'GitHub.cli'   # gh (log ind bagefter med: gh auth login)
+WingetInstall 'GitHub.cli'   # gh (log in afterwards with: gh auth login)
 WingetInstall 'Python.Python.3.11'
 WingetInstall 'Kitware.CMake'
 WingetInstall 'Ninja-build.Ninja'
 WingetInstall 'OpenJS.NodeJS.LTS'
 WingetInstall 'BrechtSanders.WinLibs.POSIX.UCRT.LLVM' @('--location', (Join-Path $Tools 'winlibs'))
 RefreshPath
-# GCC fra WinLibs på brugerens PATH (hosttest bruger g++ og Ninja).
+# GCC from WinLibs on the user's PATH (the host tests use g++ and Ninja).
 $gccBin = Join-Path $Tools 'winlibs\mingw64\bin'
 if (Test-Path $gccBin) {
   $u = [Environment]::GetEnvironmentVariable('Path', 'User')
@@ -70,12 +70,12 @@ $py = 'python'
 if (Get-Command py -ErrorAction SilentlyContinue) { $py = 'py' }
 $pyArgs = if ($py -eq 'py') { @('-3.11') } else { @() }
 
-Step 'Repoet'
+Step 'The repo'
 if (-not (Test-Path (Join-Path $Proj '.git'))) {
   git clone $Repo $Proj
 } else {
   git -C $Proj fetch --all
-  Write-Host "Repoet findes allerede i $Proj (fetch udført)"
+  Write-Host "The repo already exists in $Proj (fetch done)"
 }
 
 Step 'PlatformIO 6.2.0'
@@ -88,7 +88,7 @@ if (-not (Test-Path (Join-Path $penv 'Scripts\python.exe'))) { & $py @pyArgs -m 
 & (Join-Path $penv 'Scripts\python.exe') -m pip install -q 'platformio==6.2.0' pyserial
 $pio = Join-Path $penv 'Scripts\pio.exe'
 
-Step 'Python-venvs'
+Step 'Python venvs'
 $venvs = [ordered]@{
   'mqtt-venv' = @('amqtt==0.12.2', 'paho-mqtt==2.2.0')
   'mtvenv'    = @('meshtastic==2.7.11', 'meshcore-cli==1.6.10', 'esptool==5.6.0', 'bleak==3.1.0', 'pyserial')
@@ -99,33 +99,34 @@ foreach ($v in $venvs.Keys) {
   if (-not (Test-Path (Join-Path $dir 'Scripts\python.exe'))) { & $py @pyArgs -m venv $dir }
   & (Join-Path $dir 'Scripts\python.exe') -m pip install -q --upgrade pip
   & (Join-Path $dir 'Scripts\python.exe') -m pip install -q @($venvs[$v])
-  Write-Host "$v klar"
+  Write-Host "$v ready"
 }
 
-Step 'MQTT-hjælpescripts'
+Step 'MQTT helper scripts'
 $mq = Join-Path $Tools 'mqtt'
 New-Item -ItemType Directory -Force $mq | Out-Null
 Copy-Item (Join-Path $Proj 'tools\dev\mqtt\*.py') $mq -Force
-Write-Host "Kopieret til $mq"
+Write-Host "Copied to $mq"
 
-Step 'Byg firmwaren (første gang hentes ESP32-værktøjskæden, flere minutter)'
+Step 'Build the firmware (the first time the ESP32 toolchain is fetched, several minutes)'
 Push-Location $Proj
-RefreshPath   # python skal findes under bygget (tools/git_rev.py)
+RefreshPath   # python must be found during the build (tools/git_rev.py)
 & $pio run -e tdeck_plus
-if ($LASTEXITCODE -ne 0) { Write-Warning 'Firmware-bygget fejlede' }
+if ($LASTEXITCODE -ne 0) { Write-Warning 'The firmware build failed' }
 
-Step 'Hosttest (simulator og test)'
+Step 'Host tests (simulator and tests)'
 cmake -S host -B build -G Ninja -DCMAKE_CXX_COMPILER=g++
 cmake --build build
-cmd /c 'build\sim.exe > build\sim_ny.txt'   # cmd: PowerShells > skriver UTF-16/BOM
-git diff --no-index --stat host/sim_resultat.txt build/sim_ny.txt
-if ($LASTEXITCODE -eq 0) { Write-Host 'Simulering uændret' } else { Write-Warning 'Simuleringen afviger fra host/sim_resultat.txt' }
+cmd /c 'build\sim.exe > build\sim_ny.txt'   # cmd: PowerShell's > writes UTF-16/BOM
+git diff --no-index --stat host/sim_results.txt build/sim_ny.txt
+if ($LASTEXITCODE -eq 0) { Write-Host 'Simulation unchanged' } else { Write-Warning 'The simulation differs from host/sim_results.txt' }
 .\build\test_phy.exe
 .\build\test_presets.exe
 .\build\test_report.exe
+.\build\test_i18n.exe
 Pop-Location
 
-Step 'Færdig'
+Step 'Done'
 Write-Host "Projekt: $Proj"
 Write-Host "PlatformIO: $pio  (PLATFORMIO_CORE_DIR=$pioCore)"
-Write-Host 'Åbn en NY terminal (så PATH og PLATFORMIO_CORE_DIR er opdateret), og start Claude Code i projektmappen.'
+Write-Host 'Open a NEW terminal (so PATH and PLATFORMIO_CORE_DIR are updated), and start Claude Code in the project folder.'

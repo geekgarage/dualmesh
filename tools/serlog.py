@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT
-"""Logger T-Deck'ens serielle output til en fil med tidsstempler.
+"""Logs the T-Deck's serial output to a file with timestamps.
 
-Brug:  python tools/serlog.py <logfil> <sekunder> [port] [start-taster] [slut-taster]
-       start-taster sendes ~20 s efter start (efter kalibrering), slut-taster 5 s
-       før slut (standard = start-taster ved lange logs), fx "a" og "m".
-       Bemærk: at åbne porten kan genstarte T-Deck'en.
-Kræver pyserial (findes i PlatformIO's Python: D:/Claude/tools/platformio/penv).
+Usage: python tools/serlog.py <logfile> <seconds> [port] [start-keys] [end-keys]
+       start-keys are sent ~20 s after the start (after calibration), end-keys 5 s
+       before the end (default = start-keys for long logs), e.g. "a" and "m".
+       Note: opening the port can restart the T-Deck.
+Requires pyserial (available in PlatformIO's Python: C:/Claude/tools/platformio/penv).
 """
 import datetime
 import sys
@@ -36,7 +36,7 @@ def main():
             s.write(keys)
             sent = True
         if not sent_end and secs > 40 and time.time() - t0 > secs - 5:
-            s.write(end_keys)  # lige før slut, fx for at se status efter en lang test
+            s.write(end_keys)  # right before the end, e.g. to see the status after a long test
             sent_end = True
         while b'\n' in buf:
             line, buf = buf.split(b'\n', 1)
