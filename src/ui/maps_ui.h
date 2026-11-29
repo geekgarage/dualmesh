@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – "Kortpakker" (kortets menu, genvej k): pakkerne i /dualmesh/maps/ med navn, zoom
-// og størrelse. Klik på en pakke = valgene "Gå til" og "Slet pakken" (to klik). Backspace =
-// tilbage. Nye pakker lægges på med USB-drevet (Indst. > System > SD som USB-drev).
-// Halvt hentede pakker (<fil>.part fra "Hent kortpakker") står nederst og kan slettes (to klik).
+// DualMesh – "Map packs" (the map's menu, shortcut k): the packs in /dualmesh/maps/ with name, zoom
+// and size. Clicking a pack = the choices "Go to" and "Delete the pack" (two clicks). Backspace =
+// back. New packs are added with the USB drive (Settings > System > SD as USB drive).
+// Partially downloaded packs (<file>.part from "Download map packs") are at the bottom and can be deleted (two clicks).
 #pragma once
 #include <Arduino.h>
 
@@ -21,7 +21,7 @@ namespace dm {
 
 class MapsUi : public Panel {
  public:
-  using GoFn = void (*)(int pack);  // vis pakken på kortet
+  using GoFn = void (*)(int pack);  // show the pack on the map
   void begin(MapView* m, GoFn go) {
     m_ = m;
     go_ = go;
@@ -36,7 +36,7 @@ class MapsUi : public Panel {
   void view(PanelView& v, int rows) override {
     v.clear();
     const int n = m_ ? m_->packCount() : 0;
-    if (act_ >= n && act_ < n + nparts_) {  // halvt hentet fil
+    if (act_ >= n && act_ < n + nparts_) {  // partially downloaded file
       const Part& pt = parts_[act_ - n];
       snprintf(v.status, sizeof(v.status), "%.60s", pt.name);
       snprintf(v.status2, sizeof(v.status2), "partial, %lu MB", (unsigned long)(pt.bytes >> 20));
@@ -129,7 +129,7 @@ class MapsUi : public Panel {
   void click() override {
     if (!m_) return;
     const int n = m_->packCount();
-    if (act_ >= n) {  // halvt hentet: slet med to klik
+    if (act_ >= n) {  // partially downloaded: delete with two clicks
       if (dl::busy()) return;
       if (!armed_) {
         armed_ = true;
@@ -183,7 +183,7 @@ class MapsUi : public Panel {
       struct stat st;
       if (stat(p.path, &st) != 0) continue;
       p.bytes = uint64_t(st.st_size);
-      snprintf(p.name, sizeof(p.name), "%.*s", int(len - 5), e->d_name);  // uden .part
+      snprintf(p.name, sizeof(p.name), "%.*s", int(len - 5), e->d_name);  // without .part
       if (char* dot = std::strstr(p.name, ".pmtiles")) *dot = 0;
       for (char* c = p.name; *c; ++c)
         if (*c == '-' || *c == '_') *c = ' ';

@@ -1,26 +1,26 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – MeshCores companion-protokol over BLE, så den officielle MeshCore-app
-// kan bruge T-Deck'en som radio. Rammeformater og koder er taget fra MeshCores
+// DualMesh – MeshCore's companion protocol over BLE, so the official MeshCore app
+// can use the T-Deck as a radio. Frame formats and codes are taken from MeshCore's
 // examples/companion_radio (v1.18.0, MIT, Copyright (c) 2025 Scott Powell /
-// rippleradios.com); implementeringen her er vores egen og dækker det, appen
-// bruger til daglig:
-//   DEVICE_QUERY, APP_START, kontakter (hent/tilføj/opdatér/fjern/nulstil sti),
-//   DM'er og kanalbeskeder (send/modtag, kø til appen), kanaler (hent/sæt),
-//   adverts, tid (hent/sæt), batteri, navn, del-position, PIN, genstart.
-// Også: eksport/import af identitetsnøglen (import gemmes krypteret og giver genstart),
-// auto-tilføj (vi tilføjer alle kontakter), custom vars (ingen), repeater-frekvenser
-// (ingen: T-Deck'en er klient).
-// Fra 17. nov 2026 også resten af den officielle companion (handlerne er tilpasset fra
+// rippleradios.com); the implementation here is our own and covers what the app
+// uses day to day:
+//   DEVICE_QUERY, APP_START, contacts (get/add/update/remove/reset path),
+//   DMs and channel messages (send/receive, queue for the app), channels (get/set),
+//   adverts, time (get/set), battery, name, share position, PIN, restart.
+// Also: export/import of the identity key (import is saved encrypted and gives a restart),
+// auto add (we add all contacts), custom vars (none), repeater frequencies
+// (none: the T-Deck is a client).
+// From 17 Nov 2026 also the rest of the official companion (the handlers are adapted from
 // MeshCores companion_radio/MyMesh.cpp, MIT, Copyright (c) 2025 Scott Powell / rippleradios.com):
-// login/logout/status hos repeatere og rumservere, binære og anonyme forespørgsler, telemetri
-// fra andre noder, find sti, trace, del/eksportér/importér kontakt, advert-sti, statistik,
-// signering med nodens nøgle, kanal-/rå-/kontroldata, rå pakker, tuning og fabriksnulstilling
-// (= "Nulstil DualMesh": kun /dualmesh/ på SD).
-// Radio: vælger appen samme radio som nu, svares OK; en anden radio gemmes i
-// settings.ini (preset eller "egne radioværdier"), og T-Deck'en genstarter, fordi
-// scheduleren læser radioen ved opstart. Sendeeffekt fra appen ignoreres (regionens
-// grænse gælder). Repeater-tilstand afvises (T-Deck'en er klient).
-// Privatliv: appen får kun vores position, hvis "Del position" (MeshCore) er slået til.
+// login/logout/status on repeaters and room servers, binary and anonymous requests, telemetry
+// from other nodes, find path, trace, share/export/import contact, advert path, statistics,
+// signing with the node's key, channel/raw/control data, raw packets, tuning and factory reset
+// (= "Reset DualMesh": only /dualmesh/ on SD).
+// Radio: if the app chooses the same radio as now, OK is answered; another radio is saved in
+// settings.ini (preset or "custom radio values"), and the T-Deck restarts, because
+// the scheduler reads the radio at boot. Transmit power from the app is ignored (the region's
+// limit applies). Repeater mode is rejected (the T-Deck is a client).
+// Privacy: the app only gets our position if "Share position" (MeshCore) is turned on.
 #pragma once
 #include <cstddef>
 #include <cstdint>
@@ -34,31 +34,31 @@ class McCompanion : public McListener {
  public:
   struct Hooks {
     uint16_t (*batt_mv)() = nullptr;
-    void (*set_name)(const char* name) = nullptr;     // gem som meshcore_name
+    void (*set_name)(const char* name) = nullptr;     // save as meshcore_name
     void (*set_share)(bool on) = nullptr;             // meshcore_share_position
     bool (*share_on)() = nullptr;
-    bool (*position)(double& lat, double& lon) = nullptr;  // delt position (eller false)
-    // Aktuel MeshCore-radio: frekvens i kHz, båndbredde i Hz, SF, CR, effekt (dBm).
+    bool (*position)(double& lat, double& lon) = nullptr;  // shared position (or false)
+    // Current MeshCore radio: frequency in kHz, bandwidth in Hz, SF, CR, power (dBm).
     void (*radio)(uint32_t& freq_khz, uint32_t& bw_hz, uint8_t& sf, uint8_t& cr, int8_t& dbm) = nullptr;
-    void (*set_pin)(uint32_t pin) = nullptr;           // gem som ble_pin
-    // Appen vælger radio (frekvens kHz, båndbredde Hz, SF, CR): 0 = som nu,
-    // 1 = gemt (T-Deck'en genstarter), -1 = ugyldig.
+    void (*set_pin)(uint32_t pin) = nullptr;           // save as the BLE PIN (encrypted)
+    // The app chooses a radio (frequency kHz, bandwidth Hz, SF, CR): 0 = as now,
+    // 1 = saved (the T-Deck restarts), -1 = invalid.
     int (*set_radio)(uint32_t freq_khz, uint32_t bw_hz, uint8_t sf, uint8_t cr) = nullptr;
-    void (*restart)(uint32_t delay_ms) = nullptr;  // fx efter import af identitet
-    // Ekstra CLI-kommandoer (fx "get wifi.pwd"): true = kendt, svaret står i reply.
+    void (*restart)(uint32_t delay_ms) = nullptr;  // e.g. after importing an identity
+    // Extra CLI commands (e.g. "get wifi.pwd"): true = known, the answer is in reply.
     bool (*run_cli)(const char* cmd, char* reply, size_t n) = nullptr;
-    // GPS som MeshCores "custom var" gps (0/1): -1 = ingen GPS.
+    // GPS as MeshCore's "custom var" gps (0/1): -1 = no GPS.
     int (*gps_get)() = nullptr;
-    // Telemetri-tilstande som MeshCore: bit 0-1 svar, 2-3 position, 4-5 miljø
-    // (0 = nej, 1 = kontakter med tilladelse, 2 = alle/ja).
+    // Telemetry modes as MeshCore: bit 0-1 answer, 2-3 position, 4-5 environment
+    // (0 = no, 1 = contacts with permission, 2 = all/yes).
     uint8_t (*telem_modes)() = nullptr;
     void (*set_telem_modes)(uint8_t modes) = nullptr;
-    // Aktuel GPS-position til appens egen telemetri (false = intet fix).
+    // Current GPS position for the app's own telemetry (false = no fix).
     bool (*gps_pos)(double& lat, double& lon, double& alt_m) = nullptr;
     void (*gps_set)(bool on) = nullptr;
-    // Radiostatistik for MeshCore (modtaget, sendt, fejl, støjgulv i dBm).
+    // Radio statistics for MeshCore (received, sent, errors, noise floor in dBm).
     void (*radio_stats)(uint32_t& recv, uint32_t& sent, uint32_t& errors, int16_t& noise) = nullptr;
-    // Fabriksnulstilling fra appen: slet /dualmesh/ på SD og genstart. false = fejl.
+    // Factory reset from the app: delete /dualmesh/ on SD and restart. false = error.
     bool (*factory_reset)() = nullptr;
   };
 
@@ -115,17 +115,17 @@ class McCompanion : public McListener {
   uint32_t iter_since_ = 0, iter_recent_ = 0;
   Ack acks_[kAcks] = {};
   int next_ack_ = 0;
-  // Ventende forespørgsler (som MeshCore: én ad gangen; login/status matches på nøglens 4
-  // første byte, resten på tag).
+  // Pending requests (as MeshCore: one at a time; login/status are matched on the key's 4
+  // first bytes, the rest on the tag).
   uint32_t pending_login_ = 0, pending_status_ = 0, pending_telemetry_ = 0, pending_discovery_ = 0,
            pending_req_ = 0;
   void clearPending() { pending_login_ = pending_status_ = pending_telemetry_ = pending_discovery_ = pending_req_ = 0; }
   void sent(int result, uint32_t tag, uint32_t est_timeout);  // RESP_SENT
-  bool handleExtra(uint8_t c, size_t len);  // de kommandoer, der kom til 17. nov 2026
-  uint8_t* sign_ = nullptr;  // data til signering (PSRAM, højst kMaxSign)
+  bool handleExtra(uint8_t c, size_t len);  // the commands added 17 Nov 2026
+  uint8_t* sign_ = nullptr;  // data for signing (PSRAM, at most kMaxSign)
   size_t sign_len_ = 0;
   static constexpr size_t kMaxSign = 8 * 1024;
-  uint32_t rx_delay_ = 0, airtime_factor_ = 1000;  // tuning (×1000); gemmes kun i RAM
+  uint32_t rx_delay_ = 0, airtime_factor_ = 1000;  // tuning (×1000); kept only in RAM
 };
 
 }  // namespace dm

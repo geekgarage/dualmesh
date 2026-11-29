@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – lille base64-koder/-afkoder (standardalfabet, med '=' til sidst).
-// densaugeo/base64 kan kun inkluderes i én oversættelsesenhed (definitioner i .hpp).
+// DualMesh – small base64 encoder/decoder (standard alphabet, with '=' padding).
+// densaugeo/base64 can only be included in one translation unit (definitions in .hpp).
 #pragma once
 #include <cstddef>
 #include <cstdint>
@@ -23,7 +23,7 @@ inline size_t b64Encode(const uint8_t* in, size_t n, char* out, size_t cap) {
   return o;
 }
 
-// Returnerer antal bytes, eller -1 ved ugyldige tegn / for lille buffer.
+// Returns the number of bytes, or -1 for invalid characters / a buffer that is too small.
 inline int b64Decode(const char* in, uint8_t* out, size_t cap) {
   uint32_t v = 0;
   int bits = 0;

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – eksport/import af profilen (Indst. > Profil). Se storage/profile_io.h.
-//   Eksport: advarsel (denne enhed får en NY profil bagefter) -> Enter -> skriv en
-//   adgangskode (mindst 6 tegn) to gange -> fil på SD-kortet, kontrolleret ved at læse
-//   den tilbage -> identitet og navne slettes -> genstart med ny profil.
-//   Import: vælg en .dmp-fil, skriv adgangskoden, se indholdet, bekræft med Enter
-//   -> profilen erstattes, og T-Deck'en genstarter.
+// DualMesh – export/import of the profile (Settings > Profile). See storage/profile_io.h.
+//   Export: warning (this device gets a NEW profile afterwards) -> Enter -> type a
+//   password (at least 6 characters) twice -> file on the SD card, checked by reading
+//   it back -> identity and names are deleted -> restart with a new profile.
+//   Import: choose a .dmp file, type the password, see the contents, confirm with Enter
+//   -> the profile is replaced, and the T-Deck restarts.
 #pragma once
 #include <Arduino.h>
 
@@ -53,7 +53,7 @@ class ProfileUi : public Panel {
   char result_[96] = "";
   char note_[48] = "";
   uint32_t note_ms_ = 0;
-  uint32_t done_ms_ = 0;  // eksport færdig: genstart efter et øjeblik
+  uint32_t done_ms_ = 0;  // export finished: restart after a moment
 };
 
 }  // namespace dm

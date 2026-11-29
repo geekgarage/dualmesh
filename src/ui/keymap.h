@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – specialtegn pr. fysisk tast fra tastaturlayouts.
+// DualMesh – special characters per physical key from keyboard layouts.
 //
-// Layouts (keyboards/*.kbd i repoet) er bygget ind i firmwaren. Installerede
-// layouts ligger på SD i /sd/dualmesh/keyboards/<id>.kbd og går forud for de
-// indbyggede med samme id. settings.ini: keyboard_layouts = da,latin (rækkefølge
-// = rækkefølgen i overlayet). Hentning fra GitHub kommer, når WiFi findes.
+// Layouts (keyboards/*.kbd in the repo) are built into the firmware. Installed
+// layouts are on SD in /sd/dualmesh/keyboards/<id>.kbd and take precedence over the
+// built-in ones with the same id. settings.ini: keyboard_layouts = da,latin (order
+// = the order in the overlay). They can be downloaded over WiFi (Settings > Keyboard).
 #pragma once
 #include <cstdint>
 
@@ -14,12 +14,12 @@ class KeyMap {
  public:
   static constexpr int kMaxVariants = 16;
 
-  // active_csv: fx "da,latin". Returnerer antal layouts, der blev fundet.
+  // active_csv: e.g. "da,latin". Returns the number of layouts found.
   int begin(const char* active_csv, bool sd_ok);
-  // Varianter for en fysisk tast (fx 'a' -> "å","æ",...). Returnerer antal.
+  // Variants for a physical key (e.g. 'a' -> "å","æ",...). Returns the count.
   int variants(char key, const char* out[], int max) const;
   const char* loadedSummary() const { return summary_; }
-  // Er layoutet bygget ind i firmwaren (keyboards/*.kbd ved bygning)?
+  // Is the layout built into the firmware (keyboards/*.kbd at build time)?
   static bool hasBuiltin(const char* id);
 
  private:

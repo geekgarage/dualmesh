@@ -38,7 +38,7 @@ bool MapView::openPack(int i) {
       open_used_[k] = ++tick_;
       return packs_[i]->isOpen() || packs_[i]->ensureOpen();
     }
-  int slot = 0;  // ledig plads, ellers den længst ubrugte
+  int slot = 0;  // free slot, otherwise the least recently used
   for (int k = 0; k < kOpen; ++k) {
     if (open_[k] < 0) {
       slot = k;
@@ -58,12 +58,12 @@ void MapView::scan(bool sd) {
   if (!packs_) packs_ = static_cast<PmTiles**>(heap_caps_calloc(kMaxPacks, sizeof(PmTiles*), MALLOC_CAP_SPIRAM));
   if (!packs_) return;
   if (!sd) {
-    DLOG.println("[KORT] intet SD-kort: ingen kort");
+    DLOG.println("[MAP] no SD card: no maps");
     return;
   }
   DIR* d = opendir(kDir);
   if (!d) {
-    DLOG.printf("[KORT] ingen kortmappe (%s)\n", kDir);
+    DLOG.printf("[MAP] no map folder (%s)\n", kDir);
     return;
   }
   min_z_ = 99;
@@ -76,8 +76,8 @@ void MapView::scan(bool sd) {
     void* mem = heap_caps_malloc(sizeof(PmTiles), MALLOC_CAP_SPIRAM);  // mange pakker: PSRAM
     if (!mem) break;
     PmTiles* p = new (mem) PmTiles;
-    if (!p->probe(path) || p->tileType() != 2) {  // kun PNG-rasterfliser
-      if (p->tileType() && p->tileType() != 2) DLOG.printf("[KORT] %s: kun PNG-fliser understoettes\n", path);
+    if (!p->probe(path) || p->tileType() != 2) {  // only PNG raster tiles
+      if (p->tileType() && p->tileType() != 2) DLOG.printf("[MAP] %s: only PNG tiles are supported\n", path);
       p->~PmTiles();
       heap_caps_free(mem);
       continue;
@@ -86,16 +86,16 @@ void MapView::scan(bool sd) {
     if (p->minZoom() < min_z_) min_z_ = p->minZoom();
     if (p->maxZoom() > max_z_) max_z_ = p->maxZoom();
     if (n_packs_ <= 20)
-      DLOG.printf("[KORT] pakke \"%s\": zoom %u-%u, %lu KB\n", p->name(), p->minZoom(), p->maxZoom(),
+      DLOG.printf("[MAP] pakke \"%s\": zoom %u-%u, %lu KB\n", p->name(), p->minZoom(), p->maxZoom(),
                   (unsigned long)(p->fileSize() / 1024));
   }
   closedir(d);
-  DLOG.printf("[KORT] %d kortpakke(r) i %s (hoejst %d aabne ad gangen)\n", n_packs_, kDir, kOpen);
+  DLOG.printf("[MAP] %d map pack(s) in %s (at most %d open at a time)\n", n_packs_, kDir, kOpen);
   if (!n_packs_) {
     min_z_ = max_z_ = 0;
     return;
   }
-  if (!centered_) {  // start i den første pakkes centrum
+  if (!centered_) {  // start at the first pack's center
     z_ = packs_[0]->centerZoom();
     if (z_ < min_z_ || z_ > max_z_) z_ = (min_z_ + max_z_) / 2;
     setCenter(packs_[0]->centerLat(), packs_[0]->centerLon());
@@ -108,7 +108,7 @@ void MapView::goToPack(int i) {
   const PmTiles* p = packs_[i];
   int z = p->centerZoom();
   if (z < p->minZoom() || z > p->maxZoom()) z = (p->minZoom() + p->maxZoom()) / 2;
-  if (z > 13) z = 13;  // et overblik over området
+  if (z > 13) z = 13;  // an overview of the area
   setZoom(z);
   setCenter(p->centerLat(), p->centerLon());
 }
@@ -117,11 +117,11 @@ bool MapView::removePack(int i) {
   if (i < 0 || i >= n_packs_) return false;
   char path[96];
   snprintf(path, sizeof(path), "%s", packs_[i]->path());
-  clearPacks();  // lukker alle filer først
+  clearPacks();  // closes all files first
   const bool ok = ::remove(path) == 0;
-  DLOG.printf("[KORT] %s %s\n", ok ? "slettet" : "kunne ikke slette", path);
+  DLOG.printf("[MAP] %s %s\n", ok ? "deleted" : "could not delete", path);
   const bool was_centered = centered_;
-  scan(true);  // (finder de øvrige igen; flisecachen tømmes)
+  scan(true);  // (finds the others again; the tile cache is emptied)
   centered_ = was_centered;
   return ok;
 }
@@ -211,7 +211,7 @@ const uint16_t* MapView::tile(int z, int32_t x, int32_t y, int& state) {
 }
 
 bool MapView::load(Slot& s) {
-  // Flisens område i grader: kun pakker, der dækker det, åbnes og spørges.
+  // The tile's area in degrees: only packs that cover it are opened and asked.
   const double n = double(1u << s.z);
   const double lon0 = s.x / n * 360.0 - 180.0, lon1 = (s.x + 1) / n * 360.0 - 180.0;
   auto lat = [n](double y) { return 180.0 / kPi * std::atan(std::sinh(kPi * (1.0 - 2.0 * y / n))); };
@@ -228,7 +228,7 @@ bool MapView::load(Slot& s) {
     const bool ok = s.px && png::decode565(data, len, s.px, kTile, kTile);
     free(data);
     if (ok) return true;
-    DLOG.printf("[KORT] flise %d/%ld/%ld kunne ikke afkodes\n", s.z, (long)s.x, (long)s.y);
+    DLOG.printf("[MAP] tile %d/%ld/%ld could not be decoded\n", s.z, (long)s.x, (long)s.y);
   }
   return false;
 }
@@ -236,7 +236,7 @@ bool MapView::load(Slot& s) {
 bool MapView::pump(int max) {
   bool any = false;
   while (max-- > 0) {
-    // Nyest brugte tomme plads først (det, der er på skærmen nu).
+    // Most recently used empty slot first (what is on the screen now).
     Slot* pick = nullptr;
     for (Slot& s : cache_)
       if (s.z >= 0 && s.state == 0 && (!pick || s.used > pick->used)) pick = &s;

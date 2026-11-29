@@ -77,7 +77,7 @@ void ChannelsUi::view(View& v, int rows) {
   if (top_ > 0 && top_ > n - rows) top_ = n > rows ? n - rows : 0;
 
   v.single_net = !bothNets();
-  if (v.single_net)  // kun ét net slået til: intet filter
+  if (v.single_net)  // only one network turned on: no filter
     snprintf(v.filter, sizeof(v.filter), "Only %s (%s is turned off)", mc_on_ ? "MeshCore" : "Meshtastic",
              mc_on_ ? "Meshtastic" : "MeshCore");
   else if (filter_edit_) snprintf(v.filter, sizeof(v.filter), "Show: < %s >", filterName(filter_));
@@ -126,7 +126,7 @@ void ChannelsUi::view(View& v, int rows) {
     }
   }
 
-  // Detaljer: spørgsmål, note eller om den valgte.
+  // Details: question, note or about the selected one.
   v.detail_fg = color::Gray;
   if (input_step_) {
     v.detail_fg = color::White;
@@ -153,7 +153,7 @@ void ChannelsUi::view(View& v, int rows) {
     snprintf(v.detail, sizeof(v.detail), "Green = ours, [n] = new messages");
   }
 
-  // Indtastning eller hjælp.
+  // Input or help.
   v.input = input_step_ != 0;
   if (input_step_) {
     const char* s = input_step_ == 1 ? in_name_ : in_key_;
@@ -181,7 +181,7 @@ void ChannelsUi::finishInput() {
     if (idx > 0) {
       ChannelDetails cd;
       node_->channelAt(idx, cd);
-      // Ny tilfældig nøgle: vis den, så den kan deles med de andre på kanalen.
+      // New random key: show it, so it can be shared with the others on the channel.
       if (!in_key_[0] && cd.name[0] != '#') {
         char b64[48];
         McNode::channelKeyB64(cd.channel, b64, sizeof(b64));
@@ -209,7 +209,7 @@ void ChannelsUi::key(char c) {
     if (c == '\r' || c == '\n') {
       if (input_step_ == 1) {
         if (!n) return;
-        // Hashtag-kanal (MC) eller tom nøgle mulig: spring nøglen over for "#navn".
+        // Hashtag channel (MC) or empty key possible: skip the key for "#name".
         if (input_net_ == 0 && buf[0] == '#') return finishInput();
         input_step_ = 2;
         in_key_[0] = 0;
@@ -217,9 +217,9 @@ void ChannelsUi::key(char c) {
         finishInput();
       }
     } else if (c == 0x08 || c == 0x7F) {
-      while (n && (uint8_t(buf[n - 1]) & 0xC0) == 0x80) --n;  // hele tegnet (UTF-8)
+      while (n && (uint8_t(buf[n - 1]) & 0xC0) == 0x80) --n;  // the whole character (UTF-8)
       if (n) buf[n - 1] = 0;
-      else if (input_step_ == 2) input_step_ = 1;  // tilbage til navnet
+      else if (input_step_ == 2) input_step_ = 1;  // back to the name
       else input_step_ = 0;                        // fortryd
     } else if (c >= 0x20 && c < 0x7F && n + 1 < cap && (input_step_ == 2 || n < 31)) {
       buf[n] = c;
@@ -231,8 +231,8 @@ void ChannelsUi::key(char c) {
   else if (c == 0x08 || c == 0x7F) removeSelected();
 }
 
-// Backspace på en kanal: første gang spørges, anden gang slettes (Public og Meshtastics
-// primære kanal kan ikke slettes). Beskederne i samtalen bliver liggende på SD.
+// Backspace on a channel: the first time asks, the second time deletes (Public and Meshtastic's
+// primary channel cannot be deleted). The messages in the conversation stay on SD.
 void ChannelsUi::removeSelected() {
   static Item items[kMaxItems];
   const int n = collect(items, kMaxItems);

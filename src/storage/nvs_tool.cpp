@@ -68,7 +68,7 @@ bool eraseNamespace(const char* ns) {
   if (nvs_open(ns, NVS_READWRITE, &h) != ESP_OK) return false;
   const bool ok = nvs_erase_all(h) == ESP_OK && nvs_commit(h) == ESP_OK;
   nvs_close(h);
-  DLOG.printf("[NVS] navnerum \"%s\" ryddet af brugeren: %s\n", ns, ok ? "OK" : "FEJL");
+  DLOG.printf("[NVS] namespace \"%s\" cleared by the user: %s\n", ns, ok ? "OK" : "ERROR");
   return ok;
 }
 
@@ -76,7 +76,7 @@ bool eraseAll() {
   nvs_flash_deinit();
   const esp_err_t e = nvs_flash_erase();
   nvs_flash_init();
-  DLOG.printf("[NVS] HELE den interne NVS ryddet af brugeren: %s\n", e == ESP_OK ? "OK" : esp_err_to_name(e));
+  DLOG.printf("[NVS] ALL of the internal NVS cleared by the user: %s\n", e == ESP_OK ? "OK" : esp_err_to_name(e));
   return e == ESP_OK;
 }
 
@@ -89,11 +89,11 @@ const Launcher& launcher() {
   if (run) snprintf(l.running, sizeof(l.running), "%s", run->label);
   esp_app_desc_t self{};
   if (run) esp_ota_get_partition_description(run, &self);
-  // En anden app i en factory- eller test-partition (bmorcelli's Launcher ligger i app0 med
-  // subtype test, målt 23. nov 2026), eller en app med "launch" i navnet i en anden app-
-  // partition, regnes for en launcher. Projektnavnet kan ikke bruges til at skelne: alle
-  // Arduino-byggede apps (også DualMesh og Launcher) hedder "arduino-lib-builder". En gammel
-  // DualMesh i den anden OTA-partition (app0/app1) tæller ikke.
+  // Another app in a factory or test partition (bmorcelli's Launcher is in app0 with
+  // subtype test, measured 23 Nov 2026), or an app with "launch" in its name in another app
+  // partition, counts as a launcher. The project name cannot be used to tell them apart: all
+  // Arduino-built apps (also DualMesh and Launcher) are called "arduino-lib-builder". An old
+  // DualMesh in the other OTA partition (app0/app1) does not count.
   esp_partition_iterator_t it = esp_partition_find(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_ANY, nullptr);
   for (; it && !l.found; it = esp_partition_next(it)) {
     const esp_partition_t* p = esp_partition_get(it);
@@ -110,8 +110,8 @@ const Launcher& launcher() {
     }
   }
   if (it) esp_partition_iterator_release(it);
-  // Kører vi fra en partition, der ikke er vores egen tabels app0/app1 (fx "dualme", som
-  // Launcher kalder den), har en launcher lagt os dér.
+  // If we run from a partition that is not our own table's app0/app1 (e.g. "dualme", as
+  // Launcher calls it), a launcher has put us there.
   if (!l.found && run && strcmp(run->label, "app0") && strcmp(run->label, "app1")) {
     l.found = true;
     snprintf(l.name, sizeof(l.name), "launcher");

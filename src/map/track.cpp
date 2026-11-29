@@ -26,7 +26,7 @@ void path(char* out, size_t n, const char* name, const char* ext) {
   snprintf(out, n, "%s/%s.%s", kDir, name, ext);
 }
 
-// Afstand i meter (fladjordsformel; fint til korte skridt).
+// Distance in meters (flat-earth formula; fine for short steps).
 double meters(double la0, double lo0, double la1, double lo1) {
   const double k = 111320.0;
   const double dx = (lo1 - lo0) * k * std::cos((la0 + la1) * 0.5 * kPi / 180.0);
@@ -38,7 +38,7 @@ double meters(double la0, double lo0, double la1, double lo1) {
 void Track::add(double lat, double lon) {
   if (!pts_) pts_ = static_cast<TrackPt*>(heap_caps_malloc(sizeof(TrackPt) * kMax, MALLOC_CAP_SPIRAM));
   if (!pts_) return;
-  if (n_ == kMax) {  // fuld: behold hvert andet punkt (kortet; filen har dem alle)
+  if (n_ == kMax) {  // full: keep every other point (the map; the file has them all)
     for (int i = 0; i < kMax / 2; ++i) pts_[i] = pts_[2 * i];
     n_ = kMax / 2;
   }
@@ -72,7 +72,7 @@ void TrackLog::begin(bool sd, const char* resume, PersistFn persist) {
   sd_ = sd;
   persist_ = persist;
   if (!sd || !resume || !*resume) return;
-  // En optagelse var i gang før genstarten: læs punkterne ind igen og fortsæt i samme fil.
+  // A recording was in progress before the restart: read the points back in and continue in the same file.
   snprintf(name_, sizeof(name_), "%s", resume);
   char p[64];
   path(p, sizeof(p), name_, "csv");
@@ -89,7 +89,7 @@ void TrackLog::begin(bool sd, const char* resume, PersistFn persist) {
   }
   rec_ = true;
   ++version_;
-  DLOG.printf("[SPOR] fortsaetter optagelsen %s (%d punkter)\n", name_, live_.count());
+  DLOG.printf("[TRACK] fortsaetter optagelsen %s (%d punkter)\n", name_, live_.count());
 }
 
 bool TrackLog::start() {
@@ -98,7 +98,7 @@ bool TrackLog::start() {
   mkdir("/sd/dualmesh", 0775);
   mkdir(kDir, 0775);
   const time_t t = time(nullptr);
-  if (t > 1735689600) {  // klokken kendes (efter 2025)
+  if (t > 1735689600) {  // the clock is known (after 2025)
     struct tm tm;
     localtime_r(&t, &tm);
     strftime(name_, sizeof(name_), "%Y%m%d-%H%M%S", &tm);
@@ -112,7 +112,7 @@ bool TrackLog::start() {
   rec_ = true;
   ++version_;
   if (persist_) persist_(name_);
-  DLOG.printf("[SPOR] optagelse startet: %s\n", name_);
+  DLOG.printf("[TRACK] optagelse startet: %s\n", name_);
   return true;
 }
 
@@ -122,7 +122,7 @@ void TrackLog::stop() {
   writeGpx();
   rec_ = false;
   if (persist_) persist_("");
-  DLOG.printf("[SPOR] optagelse stoppet: %s (%d punkter)\n", name_, live_.count());
+  DLOG.printf("[TRACK] optagelse stoppet: %s (%d punkter)\n", name_, live_.count());
   live_.clear();
   ++version_;
 }
@@ -155,7 +155,7 @@ void TrackLog::flush() {
     fwrite(pend_, 1, pend_n_, f);
     fclose(f);
   } else {
-    DLOG.printf("[SPOR] kunne ikke skrive %s\n", p);
+    DLOG.printf("[TRACK] could not write %s\n", p);
   }
   pend_n_ = 0;
 }
@@ -202,12 +202,12 @@ void TrackLog::writeGpx() {
 
 int TrackLog::list(char names[][28], int max) const {
   if (!sd_) {
-    DLOG.println("[SPOR] liste: intet SD-kort");
+    DLOG.println("[TRACK] list: no SD card");
     return 0;
   }
   DIR* d = opendir(kDir);
   if (!d) {
-    DLOG.printf("[SPOR] liste: kan ikke aabne %s\n", kDir);
+    DLOG.printf("[TRACK] list: cannot open %s\n", kDir);
     return 0;
   }
   int n = 0, seen = 0;
@@ -217,8 +217,8 @@ int TrackLog::list(char names[][28], int max) const {
     if (l < 5 || l > 30 || strcasecmp(e->d_name + l - 4, ".csv") != 0) continue;
     char nm[28];
     snprintf(nm, sizeof(nm), "%.*s", int(l - 4), e->d_name);
-    if (rec_ && !std::strcmp(nm, name_)) continue;  // den aktive optagelse
-    // Indsæt sorteret, nyeste (største navn) først.
+    if (rec_ && !std::strcmp(nm, name_)) continue;  // the active recording
+    // Insert sorted, newest (largest name) first.
     int pos = n < max ? n : max - 1;
     if (n >= max && std::strcmp(nm, names[max - 1]) < 0) continue;
     while (pos > 0 && std::strcmp(nm, names[pos - 1]) > 0) {
@@ -229,7 +229,7 @@ int TrackLog::list(char names[][28], int max) const {
     if (n < max) ++n;
   }
   closedir(d);
-  DLOG.printf("[SPOR] liste: %d spor (%d filer i mappen)\n", n, seen);
+  DLOG.printf("[TRACK] liste: %d spor (%d filer i mappen)\n", n, seen);
   return n;
 }
 
@@ -247,7 +247,7 @@ bool TrackLog::show(const char* name) {
   fclose(f);
   snprintf(shown_name_, sizeof(shown_name_), "%s", name);
   ++version_;
-  DLOG.printf("[SPOR] viser %s (%d punkter)\n", name, shown_.count());
+  DLOG.printf("[TRACK] showing %s (%d points)\n", name, shown_.count());
   return shown_.count() > 0;
 }
 
@@ -259,7 +259,7 @@ bool TrackLog::remove(const char* name) {
   ::remove(p);
   if (!std::strcmp(shown_name_, name)) hide();
   ++version_;
-  DLOG.printf("[SPOR] slettet %s\n", name);
+  DLOG.printf("[TRACK] deleted %s\n", name);
   return ok;
 }
 

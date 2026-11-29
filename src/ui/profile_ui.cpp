@@ -122,7 +122,7 @@ void ProfileUi::view(PanelView& v, int rows) {
 
 void ProfileUi::tapRow(int i) {
   if (step_ != Pick || !n_files_ || i < 0) return;
-  const int top = sel_ >= 7 ? sel_ - 7 + 1 : 0;  // som i view() med AppUi::kPanelRows
+  const int top = sel_ >= 7 ? sel_ - 7 + 1 : 0;  // as in view() with AppUi::kPanelRows
   if (top + i >= n_files_) return;
   sel_ = top + i;
   enter();
@@ -167,7 +167,7 @@ void ProfileUi::enter() {
         note("The passwords differ");
         step_ = Pass;
       } else if (profile_io::exportTo(store_, pass_, result_, sizeof(result_), err, sizeof(err))) {
-        // Kontrol: filen skal kunne læses med koden, før identiteten her slettes.
+        // Check: the file must be readable with the passphrase before the identity here is deleted.
         profile_io::Info chk;
         if (!profile_io::peek(result_, pass_, chk, err, sizeof(err)) || !chk.identity) {
           note("Check failed - nothing deleted");
@@ -176,7 +176,7 @@ void ProfileUi::enter() {
           profile_io::retireIdentity(store_);
           step_ = Done;
           done_ms_ = millis();
-          if (restart_) restart_(8000);  // genstart om 8 s (også hvis skærmen lukkes)
+          if (restart_) restart_(8000);  // restart in 8 s (also if the screen is closed)
           note("Exported and checked");
         }
       } else {
@@ -194,7 +194,7 @@ void ProfileUi::enter() {
       }
       break;
     case Done:
-      if (restart_) restart_(0);  // ny profil kræver genstart
+      if (restart_) restart_(0);  // a new profile requires a restart
       break;
   }
   wipe(buf_, sizeof(buf_));

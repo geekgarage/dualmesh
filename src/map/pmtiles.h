@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – læser PMTiles v3-kortpakker fra SD-kortet (fase 7). Skrevet ud fra den offentlige
-// PMTiles-specifikation (github.com/protomaps/PMTiles, spec/v3): 127 byte header, rodmappe,
-// bladmapper og fliser; mapper er varint-kodede og normalt gzip-komprimerede (pakkes ud med
-// ESP32-S3'ens ROM-inflate). Pakkerne laves med tools/maps/make_map.py.
+// DualMesh – reads PMTiles v3 map packs from the SD card (phase 7). Written from the public
+// PMTiles specification (github.com/protomaps/PMTiles, spec/v3): 127 byte header, root directory,
+// leaf directories and tiles; directories are varint-encoded and usually gzip-compressed (unpacked with
+// the ESP32-S3's ROM inflate). The packs are made with tools/maps/make_map.py.
 #pragma once
 #include <cstddef>
 #include <cstdint>
@@ -13,19 +13,19 @@ namespace dm {
 class PmTiles {
  public:
   ~PmTiles();
-  // Læs kun headeren (område, zoom, navn, størrelse) og luk filen igen: sådan kendes alle pakker
-  // på kortet uden at holde dem åbne. false ved fejl (forkert format, ukendt komprimering).
+  // Read only the header (area, zoom, name, size) and close the file again: this way all packs on
+  // the card are known without keeping them open. false on error (wrong format, unknown compression).
   bool probe(const char* path);
-  // Åbn filen og læs rodmappen (kaldes af get efter behov). false ved fejl.
+  // Open the file and read the root directory (called by get when needed). false on error.
   bool ensureOpen();
-  // Luk filen og frigiv mapperne; headeren bevares, så pakken kan åbnes igen.
+  // Close the file and free the directories; the header is kept, so the pack can be opened again.
   void close();
   bool isOpen() const { return f_ != nullptr; }
-  // Overlapper pakkens område det givne (grader)?
+  // Does the pack's area overlap the given one (degrees)?
   bool overlaps(double lat0, double lat1, double lon0, double lon1) const;
 
-  // Hent en flise (z/x/y, XYZ-skema). Data lægges i PSRAM og skal frigives med free(). nullptr =
-  // findes ikke i pakken.
+  // Fetch a tile (z/x/y, XYZ scheme). The data is put in PSRAM and must be freed with free(). nullptr =
+  // not in the pack.
   uint8_t* get(int z, uint32_t x, uint32_t y, size_t& len);
 
   uint8_t minZoom() const { return min_z_; }
@@ -48,15 +48,15 @@ class PmTiles {
     uint32_t length;
     uint32_t run;
   };
-  // Indlæst mappe (rod eller blad) i PSRAM.
+  // Loaded directory (root or leaf) in PSRAM.
   struct Dir {
-    uint64_t offset = 0;  // hvor den lå i filen (nøgle i cachen)
+    uint64_t offset = 0;  // where it was in the file (key in the cache)
     Entry* e = nullptr;
     uint32_t n = 0;
-    uint32_t used = 0;    // LRU-tæller
+    uint32_t used = 0;    // LRU counter
   };
   bool readAt(uint64_t off, void* buf, size_t n);
-  uint8_t* readBlock(uint64_t off, uint32_t len, size_t& out_len);  // pakker ud efter behov
+  uint8_t* readBlock(uint64_t off, uint32_t len, size_t& out_len);  // unpacks when needed
   bool parseDir(const uint8_t* p, size_t n, Dir& d);
   Dir* leaf(uint64_t off, uint32_t len);
   static const Entry* find(const Dir& d, uint64_t id);

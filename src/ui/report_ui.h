@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – "Fejlrapport" (Indst. > System, brugerens ønske 17. nov 2026).
+// DualMesh – "Bug report" (Settings > System, the user's wish 17 Nov 2026).
 //
-// Side 1: version, denne opstarts årsag og det seneste gemte nedbrud (core dump i flash) samt
-// hvordan man sender den fulde log (websiden docs/rapport/ over USB, rensning på egen PC).
-// Side 2 (Enter/klik): en stor QR-kode med et udfyldt GitHub-issue (diag::buildIssueUrl). Linket
-// har kun version, opstartsårsag og nedbrudsadresser – ingen navne, nøgler, positioner eller
-// beskeder. "x" to gange (inden 4 s) sletter det gemte nedbrud.
+// Page 1: version, this boot's reason and the latest saved crash (core dump in flash) and
+// how to send the full log (the web page docs/rapport/ over USB, scrubbing on your own PC).
+// Page 2 (Enter/click): a large QR code with a prefilled GitHub issue (diag::buildIssueUrl). The link
+// has only version, boot reason and crash addresses – no names, keys, positions or
+// messages. "x" twice (within 4 s) deletes the saved crash.
 #pragma once
 #include <Arduino.h>
 
@@ -22,7 +22,7 @@ namespace dm {
 
 class ReportUi : public Panel {
  public:
-  // reset_text: denne opstarts årsag på dansk (som i loggen).
+  // reset_text: this boot's reason in words (as in the log).
   void begin(const char* board, const char* reset_text) {
     board_ = board;
     reset_text_ = reset_text;
@@ -35,15 +35,15 @@ class ReportUi : public Panel {
     refresh();
   }
   const char* qrText() const override { return page_ == 1 && url_[0] ? url_ : nullptr; }
-  int qrSize() const override { return 210; }  // version 12 med 3 px pr. modul (195 px)
+  int qrSize() const override { return 210; }  // version 12 with 3 px per module (195 px)
 
-  // Side 1: nedbrud og forklaring. Side 2: stor QR-kode til venstre og kort tekst til højre.
+  // Page 1: crash and explanation. Page 2: large QR code on the left and short text on the right.
   void view(PanelView& v, int) override {
     v.clear();
     if (page_ == 1) {
-      // Ved siden af den store kode: forklaring (hvid), advarsel (note, gul) og hjælp (grå).
+      // Next to the large code: explanation (white), warning (note, yellow) and help (gray).
       snprintf(v.side, sizeof(v.side), "Scan with your phone. Opens a filled-in GitHub issue.");
-      snprintf(v.note, sizeof(v.note), "Opens the GitHub app: tap Bug report");  // appen viser skabelonvalget først
+      snprintf(v.note, sizeof(v.note), "Opens the GitHub app: tap Bug report");  // the app shows the template choice first
       v.note_fg = color::Yellow;
       snprintf(v.hint, sizeof(v.hint), "Backspace: back");
       return;
@@ -79,7 +79,7 @@ class ReportUi : public Panel {
     return;
   }
   void tapRow(int i) override {
-    if (i >= 0 && i < PanelView::kMaxRows) click();  // kun QR-rækken kan vælges
+    if (i >= 0 && i < PanelView::kMaxRows) click();  // only the QR row can be selected
   }
 
   void key(char c) override {
@@ -106,7 +106,7 @@ class ReportUi : public Panel {
   void stepY(int) override {}
   void click() override { page_ ^= 1; }
   bool needsRedraw() const override {
-    // Bekræftelsen "Tryk x igen" forsvinder af sig selv efter 4 s (én ny tegning).
+    // The confirmation "Press x again" disappears by itself after 4 s (one new draw).
     if (confirm_ms_ && millis() - confirm_ms_ >= 4000) {
       confirm_ms_ = 0;
       return true;

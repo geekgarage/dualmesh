@@ -16,6 +16,7 @@
 #include "net/mt_pki.h"
 #include "net/mt_tx.h"
 #include "storage/sd_log.h"
+#include "i18n.h"
 #include "util/wall_clock.h"
 
 namespace dm {
@@ -42,7 +43,7 @@ uint32_t le32(const uint8_t* p) {
   return uint32_t(p[0]) | uint32_t(p[1]) << 8 | uint32_t(p[2]) << 16 | uint32_t(p[3]) << 24;
 }
 
-// Minimal protobuf-læser: felter i rækkefølge; ukendte springes over.
+// Minimal protobuf reader: fields in order; unknown ones are skipped.
 struct Pb {
   const uint8_t* p;
   size_t n, i = 0;
@@ -56,7 +57,7 @@ struct Pb {
     }
     return false;
   }
-  // Næste felt; false ved slut eller fejl.
+  // Next field; false at the end or on error.
   bool next(uint32_t& field, uint8_t& wt) {
     if (i >= n) return false;
     uint64_t key;
@@ -97,9 +98,9 @@ void copyStr(char* out, size_t cap, const uint8_t* s, size_t n) {
   size_t k = 0;
   for (size_t j = 0; j < n && k + 1 < cap; ++j) {
     const char c = char(s[j]);
-    out[k++] = (c == '\t' || c == '\n' || c == '\r') ? ' ' : c;  // ikke i vores filformat
+    out[k++] = (c == '\t' || c == '\n' || c == '\r') ? ' ' : c;  // not in our file format
   }
-  // Skær et halvt UTF-8-tegn af.
+  // Cut off a half UTF-8 character.
   while (k > 0 && (uint8_t(out[k - 1]) & 0xC0) == 0x80) {
     size_t s = k - 1;
     while (s > 0 && (uint8_t(out[s]) & 0xC0) == 0x80) --s;
@@ -139,14 +140,14 @@ void MtNode::dmConvId(uint32_t num, char* out, size_t n) {
 
 const char* MtNode::hwName(uint8_t hw) {
   switch (hw) {
-    case 0: return "ukendt";
+    case 0: return "unknown";
     case 4: return "T-Beam";
     case 9: return "RAK4631";
     case 43: return "Heltec V3";
     case 44: return "Heltec WSL V3";
     case 50: return "T-Deck";
-    case 255: return "privat";
-    default: return "andet";
+    case 255: return "private";
+    default: return "other";
   }
 }
 
@@ -164,7 +165,7 @@ void MtNode::begin(ChannelScan* scan, MsgStore* store, bool sd) {
     nodes_ = static_cast<MtNodeEntry*>(heap_caps_calloc(kMax, sizeof(MtNodeEntry), MALLOC_CAP_SPIRAM));
   if (sd_) load();
   if (mt_pki::begin(sd_)) mt_tx::setNodeNum(mt_pki::nodeNum());
-  DLOG.printf("[MT] node !%08lx klar, %d kendte noder fra SD\n", (unsigned long)mt_tx::nodeNum(), n_);
+  DLOG.printf("[MT] node !%08lx ready, %d known nodes from SD\n", (unsigned long)mt_tx::nodeNum(), n_);
 }
 
 const MtNodeEntry* MtNode::find(uint32_t num) const {
@@ -181,7 +182,7 @@ const char* MtNode::nameOf(uint32_t num, char* buf, size_t n) const {
   return buf;
 }
 
-// Find/opret noden og flyt den forrest (nyeste først).
+// Find/create the node and move it to the front (newest first).
 MtNodeEntry* MtNode::touch(uint32_t num, int16_t rssi, int8_t snr_q4, uint8_t hops, uint32_t t_ms) {
   if (!nodes_) return nullptr;
   int i = 0;
@@ -192,7 +193,7 @@ MtNodeEntry* MtNode::touch(uint32_t num, int16_t rssi, int8_t snr_q4, uint8_t ho
   } else {
     e.num = num;
     if (n_ < kMax) ++n_;
-    i = n_ - 1;  // den ældste overskrives, hvis databasen er fuld
+    i = n_ - 1;  // the oldest is overwritten if the database is full
   }
   memmove(&nodes_[1], &nodes_[0], sizeof(MtNodeEntry) * size_t(i));
   e.rssi = rssi;
@@ -217,7 +218,7 @@ bool MtNode::seen(uint32_t from, uint32_t id) {
 }
 
 bool MtNode::parseData(const uint8_t* p, size_t n, DataMsg& d) {
-  if (!n || p[0] != 0x08) return false;  // gyldig Data starter med portnum (felt 1, varint)
+  if (!n || p[0] != 0x08) return false;  // valid Data starts with portnum (field 1, varint)
   Pb pb(p, n);
   uint32_t field;
   uint8_t wt;
@@ -245,8 +246,8 @@ bool MtNode::parseData(const uint8_t* p, size_t n, DataMsg& d) {
   return ok && d.port && d.port <= 1024;
 }
 
-// XEdDSA (docs/meshtastic_protokol.md afsnit 6): en forkert signatur forkaster pakken; en
-// NodeInfo ved første kontakt verificeres med nøglen i den selv (CRC-32 = afsender).
+// XEdDSA (docs/meshtastic_protokol.md section 6): a wrong signature discards the packet; a
+// NodeInfo at first contact is verified with the key in it (CRC-32 = sender).
 bool MtNode::checkSignature(const DataMsg& d, uint32_t from, uint32_t to, uint32_t id, bool& signed_ok) {
   signed_ok = false;
   if (!d.sig || d.port == kPortTraceroute) return true;
@@ -267,7 +268,7 @@ bool MtNode::checkSignature(const DataMsg& d, uint32_t from, uint32_t to, uint32
   if (e && e->has_key) {
     signed_ok = mt_pki::verify(e->pubkey, f, d.sig);
   } else if (d.port == kPortNodeInfo && d.payload) {
-    // Nøglen fra selve NodeInfo (User felt 8).
+    // The key from the NodeInfo itself (User field 8).
     Pb pb(d.payload, d.plen);
     uint32_t field;
     uint8_t wt;
@@ -286,9 +287,9 @@ bool MtNode::checkSignature(const DataMsg& d, uint32_t from, uint32_t to, uint32
     if (!key || mt_pki::crc32(key, 32) != from) return false;
     signed_ok = mt_pki::verify(key, f, d.sig);
   } else {
-    return true;  // ukendt nøgle: kan ikke tjekkes (som Meshtastics standardpolitik)
+    return true;  // unknown key: cannot be checked (as Meshtastic's default policy)
   }
-  if (!signed_ok) DLOG.printf("[MT] forkert XEdDSA-signatur fra !%08lx - pakken forkastes\n", (unsigned long)from);
+  if (!signed_ok) DLOG.printf("[MT] wrong XEdDSA signature from !%08lx - the packet is discarded\n", (unsigned long)from);
   return signed_ok;
 }
 
@@ -302,25 +303,25 @@ void MtNode::onPacket(const uint8_t* raw, size_t len, int16_t rssi, int8_t snr_q
   rx_hop_limit_ = flags & 7;
   rx_rssi_ = rssi;
   rx_snr_q4_ = snr_q4;
-  // Sendt til os via next-hop-routing: afsenderen gensender, til vi kvitterer (også uden want_ack).
+  // Sent to us via next-hop routing: the sender retransmits until we acknowledge (also without want_ack).
   const bool next_hop_us = to == self && raw[14] == uint8_t(self & 0xFF) && (flags & 7) > 0;
-  if (from == self) {  // vores egen pakke, sendt videre af en anden
+  if (from == self) {  // our own packet, relayed by another node
     onOwnEcho(id);
     if (phone_) phone_->onImplicitAck(id);
     return;
   }
-  if (seen(from, id)) {  // samme pakke gentaget af en anden node
+  if (seen(from, id)) {  // the same packet repeated by another node
     ++st_.dupes;
     const uint8_t hl = flags & 7;
-    const bool repeated = (flags >> 5) != 0 && (flags >> 5) == hl;  // afsenderen gentager selv (0 hop)
+    const bool repeated = (flags >> 5) != 0 && (flags >> 5) == hl;  // the sender repeats itself (0 hops)
     if (Relay* r = findRelay(from, id)) {
-      if (hl > (r->pkt[12] & 7) + 1) {  // kopi med flere hop tilbage: brug den
+      if (hl > (r->pkt[12] & 7) + 1) {  // a copy with more hops left: use it
         r->pkt[12] = uint8_t((raw[12] & ~7) | ((hl - 1) & 7));
       } else if (!repeated) {
-        cancelRelay(from, id, "hoert sendt af en anden");
+        cancelRelay(from, id, "heard sent by another node");
       }
     } else if (repeated && !testing_) {
-      if (to == self && ((flags & 0x08) || next_hop_us)) {  // vores ACK gik tabt: send den igen
+      if (to == self && ((flags & 0x08) || next_hop_us)) {  // our ACK was lost: send it again
         for (const AckMemo& a : acks_)
           if (a.from == from && a.id == id) sendRouting(from, id, 0, a.chan, a.hop);
       } else {
@@ -335,7 +336,7 @@ void MtNode::onPacket(const uint8_t* raw, size_t len, int16_t rssi, int8_t snr_q
   const size_t n = len - 16;
   static uint8_t plain[256];
 
-  // PKI-krypteret DM til os (kanal-hash 0): X25519 + AES-256-CCM med afsenderens nøgle.
+  // PKI-encrypted DM to us (channel hash 0): X25519 + AES-256-CCM with the sender's key.
   if (hash == 0 && to == self && n > 12) {
     const MtNodeEntry* e = find(from);
     const int m = e && e->has_key ? mt_pki::decrypt(e->pubkey, from, id, raw + 16, n, plain) : -1;
@@ -349,11 +350,11 @@ void MtNode::onPacket(const uint8_t* raw, size_t len, int16_t rssi, int8_t snr_q
     }
     ++st_.undecoded;
     touch(from, rssi, snr_q4, hops, t_ms);
-    DLOG.printf("[MT] PKI-DM fra !%08lx kunne ikke laeses (%s)\n", (unsigned long)from,
-                e && e->has_key ? "forkert noegle?" : "afsenderens noegle ukendt");
+    DLOG.printf("[MT] PKI DM from !%08lx could not be read (%s)\n", (unsigned long)from,
+                e && e->has_key ? "wrong key?" : "the sender's key is unknown");
     if (want_ack && !testing_) sendRouting(from, id, 35, 0);  // PKI_UNKNOWN_PUBKEY
-    // Kender vi ikke afsenderens nøgle, beder vi om dens NodeInfo (med nøglen), så næste
-    // forsøg kan læses. Højst én gang pr. node hvert 5. minut.
+    // If we do not know the sender's key, we ask for its NodeInfo (with the key), so the next
+    // attempt can be read. At most once per node every 5 minutes.
     static uint32_t asked_num = 0, asked_ms = 0;
     if (!testing_ && !(e && e->has_key) && (asked_num != from || t_ms - asked_ms > 300000u)) {
       asked_num = from;
@@ -362,7 +363,7 @@ void MtNode::onPacket(const uint8_t* raw, size_t len, int16_t rssi, int8_t snr_q
     }
     return;
   }
-  // Kanalpakke: AES-CTR med kanalens nøgle. Nonce: pakke-id (64 bit), afsender (32 bit), tæller.
+  // Channel packet: AES-CTR with the channel's key. Nonce: packet id (64 bit), sender (32 bit), counter.
   uint8_t nonce[16] = {};
   memcpy(nonce, raw + 8, 4);
   memcpy(nonce + 8, raw + 4, 4);
@@ -393,9 +394,9 @@ void MtNode::onPacket(const uint8_t* raw, size_t len, int16_t rssi, int8_t snr_q
     maybeRelay(raw, len, snr_q4, true);
     return;
   }
-  ++st_.undecoded;  // ingen af vores kanaler passede (kanalscanneren viser den som hørt)
+  ++st_.undecoded;  // none of our channels matched
   if (want_ack && to == self && !testing_) sendRouting(from, id, 6, 0);  // NO_CHANNEL
-  // PKI-DM mellem to andre noder: "læselig" i tilstand 1, når vi kender en af dem.
+  // PKI DM between two other nodes: "readable" in mode 1 when we know one of them.
   maybeRelay(raw, len, snr_q4, hash == 0 && to != kBroadcast && (find(from) || find(to)));
 }
 
@@ -405,37 +406,37 @@ void MtNode::dispatch(const DataMsg& d, uint32_t from, uint32_t to, uint32_t id,
   if (!checkSignature(d, from, to, id, signed_ok)) return;
   MtNodeEntry* e = touch(from, rssi, snr_q4, hops, t_ms);
   const uint32_t self = mt_tx::nodeNum();
-  // ACK til afsenderen, når den beder om det (på kanalen; Routing sendes aldrig med PKI). Også
-  // for Routing: en NAK (fx 37 på en admin-forespørgsel) kommer med want_ack og gentages, til den
-  // kvitteres. En almindelig ACK har aldrig want_ack, så det giver ingen løkke.
+  // ACK to the sender when it asks for one (on the channel; Routing is never sent with PKI). Also
+  // for Routing: a NAK (e.g. 37 on an admin request) comes with want_ack and is repeated until it
+  // is acknowledged. An ordinary ACK never has want_ack, so there is no loop.
   if (want_ack && to == self && !testing_) {
     const uint8_t hop = uint8_t(hops + 2 < cfg_.hop_limit ? hops + 2 : cfg_.hop_limit);
     acks_[ack_i_] = AckMemo{from, id, uint8_t(chan < 0 ? 0 : chan), hop};
     ack_i_ = (ack_i_ + 1) % 8;
     sendRouting(from, id, 0, chan < 0 ? 0 : chan, hop);
   } else if (to == self && !testing_ && rx_next_hop_ == uint8_t(self & 0xFF) && rx_hop_limit_ > 0) {
-    // Next-hop-routing uden want_ack (fx svaret på vores telemetri-forespørgsel): afsenderen
-    // gensender, til den hører en ACK. Kvittér med hop_limit 0 (docs/meshtastic_protokol.md afsnit 7).
+    // Next-hop routing without want_ack (e.g. the answer to our telemetry request): the sender
+    // retransmits until it hears an ACK. Acknowledge with hop_limit 0 (docs/meshtastic_protokol.md section 7).
     acks_[ack_i_] = AckMemo{from, id, uint8_t(chan < 0 ? 0 : chan), 0};
     ack_i_ = (ack_i_ + 1) % 8;
     sendRouting(from, id, 0, chan < 0 ? 0 : chan, 0);
   }
-  // Svar/ACK på en DM mellem to andre: den oprindelige DM skal ikke sendes videre længere.
+  // Answer/ACK to a DM between two others: the original DM should not be relayed any longer.
   if ((d.request_id || d.reply_id) && to != self && to != kBroadcast)
-    cancelRelay(to, d.request_id ? d.request_id : d.reply_id, "svar hoert");
-  // Forespørgsler til os (want_response): NodeInfo besvares altid (indeholder ingen
-  // position); Position kun hvis "Del position" for Meshtastic tillader det.
+    cancelRelay(to, d.request_id ? d.request_id : d.reply_id, "answer heard");
+  // Requests to us (want_response): NodeInfo is always answered (contains no
+  // position); Position only if "Share position" for Meshtastic allows it.
   if (d.want_response && to == self && !testing_) {
-    const int rc = chan < 0 ? 0 : chan;  // svar på samme kanal (PKI: den primære)
+    const int rc = chan < 0 ? 0 : chan;  // answer on the same channel (PKI: the primary one)
     if (d.port == kPortNodeInfo) sendNodeInfo(from, id, false, rc);
     else if (d.port == kPortPosition && !sendPosition(from, id, rc))
-      DLOG.printf("[MT] !%08lx bad om vores position - ikke delt (privatliv)\n", (unsigned long)from);
+      DLOG.printf("[MT] !%08lx asked for our position - not shared (privacy)\n", (unsigned long)from);
     else if (d.port == kPortTelemetry && !(cfg_.telemetry_min && sendTelemetry(from, id, rc)))
-      DLOG.printf("[MT] !%08lx bad om telemetri - ikke slaaet til\n", (unsigned long)from);
+      DLOG.printf("[MT] !%08lx asked for telemetry - not turned on\n", (unsigned long)from);
   }
-  // Ukendt afsender (intet navn eller nøgle endnu): send vores NodeInfo med want_response, så
-  // vi får dens User og nøgle nu i stedet for om op til 3 timer. Højst én gang pr. node pr. 12 t
-  // og én forespørgsel pr. 5 min i alt (sendetid); på den kanal pakken kom fra.
+  // Unknown sender (no name or key yet): send our NodeInfo with want_response, so
+  // we get its User and key now instead of in up to 3 hours. At most once per node per 12 h
+  // and one request per 5 min in all (airtime); on the channel the packet came from.
   if (e && !e->long_name[0] && !e->has_key && d.port != kPortNodeInfo && from != self && !testing_)
     askNodeInfo(from, chan < 0 ? 0 : chan, t_ms);
   switch (d.port) {
@@ -469,11 +470,11 @@ void MtNode::dispatch(const DataMsg& d, uint32_t from, uint32_t to, uint32_t id,
       break;
     default:
       ++st_.other;
-      DLOG.printf("[MT] port %lu fra !%08lx (%u byte, ikke brugt endnu)\n", (unsigned long)d.port,
+      DLOG.printf("[MT] port %lu from !%08lx (%u bytes, not used yet)\n", (unsigned long)d.port,
                   (unsigned long)from, unsigned(d.plen));
       break;
   }
-  // Svar på en forespørgsel fra tandhjulsmenuen (requestInfo): resultatet står i DM'en.
+  // Answer to a request from the gear menu (requestInfo): the result is in the DM.
   if (req_to_ && from == req_to_ && to == self && d.port == req_port_ && t_ms - req_ms_ < kReqWindowMs)
     requestResult(e);
 }
@@ -488,17 +489,20 @@ void MtNode::handleText(uint32_t from, uint32_t to, int chan, const uint8_t* p, 
   char name[40], text[150];
   nameOf(from, name, sizeof(name));
   copyStr(text, sizeof(text), p, n);
-  if (emoji && n <= 8) {  // reaktion (tapback) på en anden besked
+  if (emoji && n <= 8) {  // reaction (tapback) to another message
     char t[160];
-    snprintf(t, sizeof(t), "reagerede med %s", text);
+    char tt[160];
+    snprintf(tt, sizeof(tt), "reacted with %s", text);
+    const char* r = dm::i18n::tr(tt, t, sizeof(t));  // stored in the selected language
+    if (r != t) snprintf(t, sizeof(t), "%s", r);
     snprintf(text, sizeof(text), "%s", t);
   }
   Msg m;
   m.rx_ms = t_ms;
-  m.ts = wallclock::now();  // 0 = uret er ikke sat endnu (vises så ud fra oppetiden)
+  m.ts = wallclock::now();  // 0 = the clock is not set yet (then shown from the uptime)
   m.net = 2;
   m.hops = hops;
-  if (!testing_) {  // signalet fra pakken, der er ved at blive behandlet (onPacket)
+  if (!testing_) {  // the signal from the packet being handled (onPacket)
     m.has_sig = true;
     m.rssi = rx_rssi_;
     m.snr_q4 = rx_snr_q4_;
@@ -509,20 +513,20 @@ void MtNode::handleText(uint32_t from, uint32_t to, int chan, const uint8_t* p, 
     snprintf(m.conv, sizeof(m.conv), "%s", ch.conv);
     snprintf(m.peer, sizeof(m.peer), "%s", ch.name);
     snprintf(m.text, sizeof(m.text), "%s: %s", name, text);
-    DLOG.printf("[MT] kanal %s: %s\n", ch.name, m.text);  // "kanal" gør linjen genkendelig for fejlrapportens rensning
+    DLOG.printf("[MT] channel %s: %s\n", ch.name, m.text);  // "channel" makes the line recognizable to the bug report's scrubbing
   } else if (to == mt_tx::nodeNum()) {
-    m.kind = Msg::DirectIn;  // DM (PKI, eller kanalnøglen fra ældre klienter)
+    m.kind = Msg::DirectIn;  // DM (PKI, or the channel key from older clients)
     dmConvId(from, m.conv, sizeof(m.conv));
     snprintf(m.peer, sizeof(m.peer), "%s", name);
     snprintf(m.text, sizeof(m.text), "%s", text);
-    DLOG.printf("[MT] DM fra %s (%s): %s\n", name, chan < 0 ? "PKI" : "kanalnoegle", text);
+    DLOG.printf("[MT] DM from %s (%s): %s\n", name, chan < 0 ? "PKI" : "channel key", text);
   } else {
-    return;  // DM mellem andre
+    return;  // DM between others
   }
   store_->push(m);
 }
 
-// Waypoint (afsnit 13): 1 id, 2/3 bredde/længde (sfixed32, x 1e7), 4 expire, 6 name, 7 description.
+// Waypoint (section 13): 1 id, 2/3 latitude/longitude (sfixed32, x 1e7), 4 expire, 6 name, 7 description.
 void MtNode::handleWaypoint(uint32_t from, int chan, const uint8_t* p, size_t n) {
   Pb pb(p, n);
   uint32_t field, v32 = 0;
@@ -549,8 +553,8 @@ void MtNode::handleWaypoint(uint32_t from, int chan, const uint8_t* p, size_t n)
   w.lon = lo / 1e7;
   char nm[40];
   nameOf(from, nm, sizeof(nm));
-  DLOG.printf("[MT] waypoint %lu \"%s\" fra %s%s\n", (unsigned long)w.id, w.name, nm,
-              w.expire && w.expire < wallclock::now() ? " (slettet)" : "");
+  DLOG.printf("[MT] waypoint %lu \"%s\" from %s%s\n", (unsigned long)w.id, w.name, nm,
+              w.expire && w.expire < wallclock::now() ? " (deleted)" : "");
   if (!has_lat && !(w.expire && w.expire < wallclock::now())) return;
   if (waypoint_fn_) waypoint_fn_(w);
 }
@@ -570,7 +574,7 @@ void MtNode::handlePosition(MtNodeEntry* e, const uint8_t* p, size_t n) {
   }
   if (got && (e->lat_e7 || e->lon_e7)) {
     e->has_pos = true;
-    DLOG.printf("[MT] position fra !%08lx: %.5f,%.5f\n", (unsigned long)e->num, e->lat_e7 / 1e7,
+    DLOG.printf("[MT] position from !%08lx: %.5f,%.5f\n", (unsigned long)e->num, e->lat_e7 / 1e7,
                 e->lon_e7 / 1e7);
   }
 }
@@ -591,9 +595,9 @@ void MtNode::handleUser(MtNodeEntry* e, const uint8_t* p, size_t n, bool signed_
     else if (field == 8 && wt == 2) {
       ok = pb.bytes(b, l);
       if (ok && l == 32) {
-        // En kendt node, der pludselig har en anden nøgle, gemmes ikke (som Meshtastic).
+        // A known node that suddenly has another key is not saved (as Meshtastic).
         if (e->has_key && memcmp(e->pubkey, b, 32) != 0) {
-          DLOG.printf("[MT] !%08lx har en ny offentlig noegle - ignoreret\n", (unsigned long)e->num);
+          DLOG.printf("[MT] !%08lx has a new public key - ignored\n", (unsigned long)e->num);
         } else {
           memcpy(e->pubkey, b, 32);
           e->has_key = true;
@@ -604,8 +608,8 @@ void MtNode::handleUser(MtNodeEntry* e, const uint8_t* p, size_t n, bool signed_
     }
   }
   DLOG.printf("[MT] nodeinfo !%08lx: \"%s\" (%s) %s, %s%s%s\n", (unsigned long)e->num, e->long_name,
-              e->short_name, hwName(e->hw), roleName(e->role), e->has_key ? ", PKI-noegle" : "",
-              signed_ok ? ", signeret" : "");
+              e->short_name, hwName(e->hw), roleName(e->role), e->has_key ? ", PKI key" : "",
+              signed_ok ? ", signed" : "");
 }
 
 void MtNode::handleTelemetry(MtNodeEntry* e, const uint8_t* p, size_t n) {
@@ -653,21 +657,21 @@ void MtNode::handleRouting(uint32_t from, uint32_t request_id, const uint8_t* p,
       else ok = pb.skip(wt);
     }
   }
-  DLOG.printf("[MT] routing fra !%08lx: %s (%lu) for pakke %08lx\n", (unsigned long)from,
+  DLOG.printf("[MT] routing from !%08lx: %s (%lu) for packet %08lx\n", (unsigned long)from,
               err ? "NAK" : "ACK", (unsigned long)err, (unsigned long)request_id);
   if (err && req_to_ && from == req_to_ && request_id == req_id_) {
     char t[80];
-    snprintf(t, sizeof(t), "Intet svar på %s (fejl %lu: %s)", reqName(req_port_), (unsigned long)err,
-             err == 8 ? "noden har det ikke eller deler det ikke" : "afvist");
+    snprintf(t, sizeof(t), "No answer to %s (error %lu: %s)", reqName(req_port_), (unsigned long)err,
+             err == 8 ? "the node does not have it or does not share it" : "refused");
     noteInDm(from, t);
     req_to_ = 0;
   }
   for (PendingDm& p : dms_)
     if (p.id && p.id == request_id) {
-      if (!err && from == p.to) dmFinal(p, true, "ACK fra modtageren");
+      if (!err && from == p.to) dmFinal(p, true, "ACK from the recipient");
       else if (err) {
         char why[40];
-        snprintf(why, sizeof(why), "NAK %lu fra !%08lx", (unsigned long)err, (unsigned long)from);
+        snprintf(why, sizeof(why), "NAK %lu from !%08lx", (unsigned long)err, (unsigned long)from);
         dmFinal(p, false, why);
       }
     }
@@ -725,8 +729,8 @@ bool MtNode::sendWaypoint(int chan, double lat, double lon, const char* name, co
   if (signOwn(kPortWaypoint, o, pl, k, sig)) o.signature = sig;
   const size_t n = mt_tx::buildData(scan_->mtChannel(chan), kPortWaypoint, pl, k, o, nullptr, pkt, sizeof(pkt));
   const bool ok = n && sendRaw(pkt, n);
-  DLOG.printf("[MT] waypoint %lu \"%s\" paa %s: %s\n", (unsigned long)id, name ? name : "",
-              scan_->mtChannel(chan).name, ok ? "sat i koe" : "IKKE sendt");
+  DLOG.printf("[MT] waypoint %lu \"%s\" on %s: %s\n", (unsigned long)id, name ? name : "",
+              scan_->mtChannel(chan).name, ok ? "queued" : "NOT sent");
   return ok;
 }
 
@@ -736,17 +740,17 @@ bool MtNode::sendRaw(const uint8_t* pkt, size_t len) {
 }
 
 void MtNode::onOwnEcho(uint32_t id) {
-  for (PendingDm& p : dms_)  // vores DM sendt videre af en anden: stop gensendelser, vent på ACK
+  for (PendingDm& p : dms_)  // our DM relayed by another node: stop retransmissions, wait for the ACK
     if (p.id == id && !p.relayed) {
       p.relayed = true;
       p.next_ms = uint32_t(millis()) + 30000;
-      DLOG.printf("[MT] DM %08lx hoert sendt videre - venter paa ACK fra modtageren\n", (unsigned long)id);
+      DLOG.printf("[MT] DM %08lx heard relayed - waiting for the ACK from the recipient\n", (unsigned long)id);
       return;
     }
   for (Pending& p : pending_)
     if (p.id == id && p.seq) {
       if (store_) store_->setStatus(p.seq, Msg::Delivered, true);
-      DLOG.printf("[MT] egen besked %08lx hoert sendt videre - leveret\n", (unsigned long)id);
+      DLOG.printf("[MT] own message %08lx heard relayed - delivered\n", (unsigned long)id);
       p = Pending{};
       return;
     }
@@ -784,12 +788,12 @@ bool MtNode::sendText(int chan, const char* text) {
     }
   }
   if (ok) ccPhone(kBroadcast, id, chan, false, text, tl, false);
-  DLOG.printf("[MT] tekst til %s: %s (%s)\n", ch.name, text, ok ? "sat i koe" : cfg_.tx ? "FEJL" : "afsendelse er FRA");
+  DLOG.printf("[MT] text to %s: %s (%s)\n", ch.name, text, ok ? "queued" : cfg_.tx ? "ERROR" : "sending is OFF");
   return ok;
 }
 
-// Tekst skrevet på T-Deck'en sendes også til Meshtastic-appen (som afsendt af os), så samtalerne
-// er ens begge steder. Appen får status via de ACK'er, der sendes videre til den.
+// Text typed on the T-Deck is also sent to the Meshtastic app (as sent by us), so the conversations
+// are the same in both places. The app gets the status via the ACKs relayed to it.
 void MtNode::ccPhone(uint32_t to, uint32_t id, int chan, bool pki, const char* text, size_t tl, bool want_ack) {
   if (!phone_) return;
   mt_tx::Opts o;
@@ -803,13 +807,13 @@ void MtNode::ccPhone(uint32_t to, uint32_t id, int chan, bool pki, const char* t
                          k);
 }
 
-// ---- Forespørgsler fra tandhjulsmenuen ---------------------------------------------------
-// Position, telemetri eller NodeInfo fra én node (want_response). Svaret (eller NAK) skrives
-// som en linje i DM'en med noden. Position: vi sender en tom Position (vores egen deles kun
-// efter "Del position", privatlivsreglen).
+// ---- Requests from the gear menu ---------------------------------------------------
+// Position, telemetry or NodeInfo from one node (want_response). The answer (or NAK) is written
+// as a line in the DM with the node. Position: we send an empty Position (our own is only shared
+// after "Share position", the privacy rule).
 
 const char* MtNode::reqName(uint32_t port) {
-  return port == kPortPosition ? "position" : port == kPortTelemetry ? "telemetri" : "NodeInfo";
+  return port == kPortPosition ? "position" : port == kPortTelemetry ? "telemetry" : "NodeInfo";
 }
 
 bool MtNode::requestInfo(uint32_t to, uint32_t port) {
@@ -821,12 +825,12 @@ bool MtNode::requestInfo(uint32_t to, uint32_t port) {
   } else if (port == kPortPosition || port == kPortTelemetry) {
     uint8_t pl[4];
     size_t pn = 0;
-    if (port == kPortTelemetry) pn = pbBytes(pl, 2, pl, 0);  // device_metrics (tom) = bed om enhedsdata
+    if (port == kPortTelemetry) pn = pbBytes(pl, 2, pl, 0);  // device_metrics (empty) = ask for device data
     mt_tx::Opts o;
     o.to = to;
     o.id = id;
     o.want_response = true;
-    uint8_t data[160];  // encodeData kræver plads til payload + 100 (signatur m.m.)
+    uint8_t data[160];  // encodeData needs room for the payload + 100 (signature etc.)
     const size_t k = mt_tx::encodeData(port, pl, pn, o, data, sizeof(data));
     ok = k && sendFromApp(to, 0, data, k, false, id, 0);
   } else {
@@ -838,7 +842,7 @@ bool MtNode::requestInfo(uint32_t to, uint32_t port) {
     req_id_ = id;
     req_ms_ = uint32_t(millis());
   }
-  DLOG.printf("[MT] beder !%08lx om %s: %s\n", (unsigned long)to, reqName(port), ok ? "sat i koe" : "IKKE sendt");
+  DLOG.printf("[MT] asking !%08lx for %s: %s\n", (unsigned long)to, reqName(port), ok ? "queued" : "NOT sent");
   return ok;
 }
 
@@ -848,18 +852,18 @@ void MtNode::requestResult(const MtNodeEntry* e) {
   if (req_port_ == kPortPosition && e->has_pos)
     snprintf(t, sizeof(t), "Position: %.5f, %.5f, %ld m", e->lat_e7 / 1e7, e->lon_e7 / 1e7, (long)e->alt_m);
   else if (req_port_ == kPortTelemetry && e->batt > 100)
-    snprintf(t, sizeof(t), "Telemetri: på strøm, %.2f V", e->mv / 1000.0);
+    snprintf(t, sizeof(t), "Telemetry: on power, %.2f V", e->mv / 1000.0);
   else if (req_port_ == kPortTelemetry)
-    snprintf(t, sizeof(t), "Telemetri: batteri %u %%, %.2f V", unsigned(e->batt), e->mv / 1000.0);
+    snprintf(t, sizeof(t), "Telemetry: battery %u %%, %.2f V", unsigned(e->batt), e->mv / 1000.0);
   else if (req_port_ == kPortNodeInfo)
-    snprintf(t, sizeof(t), "NodeInfo: %s (%s)%s", e->long_name, e->short_name, e->has_key ? ", PKI-nøgle" : "");
+    snprintf(t, sizeof(t), "NodeInfo: %s (%s)%s", e->long_name, e->short_name, e->has_key ? ", PKI key" : "");
   else
-    snprintf(t, sizeof(t), "Svar på %s modtaget", reqName(req_port_));
+    snprintf(t, sizeof(t), "Answer to %s received", reqName(req_port_));
   noteInDm(e->num, t);
   req_to_ = 0;
 }
 
-// En linje fra os selv i DM'en med en node (resultat af traceroute/forespørgsel).
+// A line from ourselves in the DM with a node (result of a traceroute/request), in the selected language.
 void MtNode::noteInDm(uint32_t num, const char* text) {
   DLOG.printf("[MT] %s\n", text);
   if (!store_) return;
@@ -870,7 +874,8 @@ void MtNode::noteInDm(uint32_t num, const char* text) {
   msg.kind = Msg::DirectIn;
   dmConvId(num, msg.conv, sizeof(msg.conv));
   nameOf(num, msg.peer, sizeof(msg.peer));
-  snprintf(msg.text, sizeof(msg.text), "%s", text);
+  const char* out = dm::i18n::tr(text, msg.text, sizeof(msg.text));
+  if (out != msg.text) snprintf(msg.text, sizeof(msg.text), "%s", out);
   store_->push(msg);
 }
 
@@ -882,7 +887,7 @@ void MtNode::askNodeInfo(uint32_t num, int chan, uint32_t t_ms) {
   ask_any_ms_ = t_ms ? t_ms : 1;
   asks_[ask_i_] = AskMemo{num, ask_any_ms_};
   ask_i_ = (ask_i_ + 1) % kAsks;
-  DLOG.printf("[MT] ukendt node !%08lx hoert - beder om dens NodeInfo\n", (unsigned long)num);
+  DLOG.printf("[MT] unknown node !%08lx heard - asking for its NodeInfo\n", (unsigned long)num);
   sendNodeInfo(num, 0, true, chan);
 }
 
@@ -907,8 +912,8 @@ bool MtNode::sendNodeInfo(uint32_t to, uint32_t request_id, bool want_response, 
   k += pbBytes(pl + k, 2, ln, strlen(ln));
   k += pbBytes(pl + k, 3, sn, strlen(sn));
   k += pbU(pl + k, 5, 50);  // hw_model: T-Deck
-  if (!cfg_.relay) k += pbU(pl + k, 7, 1);  // rolle: CLIENT_MUTE; CLIENT (0) er standard og udelades
-  if (mt_pki::ready()) k += pbBytes(pl + k, 8, mt_pki::publicKey(), 32);  // til PKI-DM'er
+  if (!cfg_.relay) k += pbU(pl + k, 7, 1);  // role: CLIENT_MUTE; CLIENT (0) is the default and left out
+  if (mt_pki::ready()) k += pbBytes(pl + k, 8, mt_pki::publicKey(), 32);  // for PKI DMs
   uint8_t pkt[256];
   mt_tx::Opts o;
   o.to = to;
@@ -923,8 +928,8 @@ bool MtNode::sendNodeInfo(uint32_t to, uint32_t request_id, bool want_response, 
   char dst[12] = "";
   if (to != kBroadcast) snprintf(dst, sizeof(dst), "!%08lx", (unsigned long)to);
   DLOG.printf("[MT] nodeinfo \"%s\" (%s) %s%s%s: %s\n", ln, sn,
-              to == kBroadcast ? "til alle" : want_response ? "til " : "som svar til ", dst,
-              want_response ? " (beder om dens)" : "", ok ? "sat i koe" : "IKKE sendt");
+              to == kBroadcast ? "to all" : want_response ? "to " : "in answer to ", dst,
+              want_response ? " (asking for its own)" : "", ok ? "queued" : "NOT sent");
   return ok;
 }
 
@@ -932,7 +937,7 @@ bool MtNode::sendPosition(uint32_t to, uint32_t request_id, int chan) {
   int32_t la = 0, lo = 0, alt = 0;
   uint32_t prec = 32;
   if (!scan_ || scan_->mtChannelCount() == 0 || !cfg_.position || !cfg_.position(la, lo, alt, prec)) return false;
-  if (prec < 32) {  // omtrentlig: nederste bits nulstilles og midten af feltet bruges
+  if (prec < 32) {  // approx.: the lowest bits are cleared and the middle of the cell is used
     const uint32_t mask = ~((1u << (32 - prec)) - 1);
     la = int32_t((uint32_t(la) & mask) + (1u << (31 - prec)));
     lo = int32_t((uint32_t(lo) & mask) + (1u << (31 - prec)));
@@ -953,12 +958,12 @@ bool MtNode::sendPosition(uint32_t to, uint32_t request_id, int chan) {
   if (signOwn(kPortPosition, o, pl, k, sig)) o.signature = sig;
   const size_t n = mt_tx::buildData(scan_->mtChannel(chanOr0(chan)), kPortPosition, pl, k, o, nullptr, pkt, sizeof(pkt));
   const bool ok = n && sendRaw(pkt, n);
-  DLOG.printf("[MT] position (%s) %s: %s\n", prec >= 32 ? "praecis" : "omtrent",
-              to == kBroadcast ? "til alle" : "som svar", ok ? "sat i koe" : "IKKE sendt");
+  DLOG.printf("[MT] position (%s) %s: %s\n", prec >= 32 ? "exact" : "approx.",
+              to == kBroadcast ? "to all" : "as an answer", ok ? "queued" : "NOT sent");
   return ok;
 }
 
-// XEdDSA-signatur af en egen pakke (docs/meshtastic_protokol.md afsnit 6).
+// XEdDSA signature of an own packet (docs/meshtastic_protokol.md section 6).
 bool MtNode::signOwn(uint32_t port, const mt_tx::Opts& o, const uint8_t* payload, size_t n, uint8_t sig[64]) {
   if (!mt_pki::ready()) return false;
   mt_pki::SignFields f{};
@@ -968,19 +973,19 @@ bool MtNode::signOwn(uint32_t port, const mt_tx::Opts& o, const uint8_t* payload
   f.portnum = port;
   f.request_id = o.request_id;
   f.want_response = o.want_response;
-  f.has_bitfield = true;  // encodeData sender altid bitfield
+  f.has_bitfield = true;  // encodeData always sends bitfield
   f.bitfield = mt_tx::bitfieldOf(o);
   f.payload = payload;
   f.payload_len = n;
   return mt_pki::sign(f, sig);
 }
 
-// ACK (err 0) eller NAK til `to` for pakken request_id, på kanal nr. chan.
+// ACK (err 0) or NAK to `to` for the packet request_id, on channel no. chan.
 void MtNode::sendRouting(uint32_t to, uint32_t request_id, uint32_t err, int chan, uint8_t hop) {
   if (!scan_ || chan < 0 || chan >= scan_->mtChannelCount()) return;
   uint8_t pl[8];
   size_t k = 0;
-  if (err) k = pbU(pl, 3, err);  // Routing.error_reason; ACK = tom Routing
+  if (err) k = pbU(pl, 3, err);  // Routing.error_reason; ACK = empty Routing
   uint8_t pkt[256];
   mt_tx::Opts o;
   o.to = to;
@@ -988,8 +993,8 @@ void MtNode::sendRouting(uint32_t to, uint32_t request_id, uint32_t err, int cha
   o.request_id = request_id;
   const size_t n = mt_tx::buildData(scan_->mtChannel(chan), kPortRouting, pl, k, o, nullptr, pkt, sizeof(pkt));
   const bool ok = n && sendRaw(pkt, n);
-  DLOG.printf("[MT] %s %lu til !%08lx for %08lx: %s\n", err ? "NAK" : "ACK", (unsigned long)err, (unsigned long)to,
-              (unsigned long)request_id, ok ? "sat i koe" : "IKKE sendt");
+  DLOG.printf("[MT] %s %lu to !%08lx for %08lx: %s\n", err ? "NAK" : "ACK", (unsigned long)err, (unsigned long)to,
+              (unsigned long)request_id, ok ? "queued" : "NOT sent");
 }
 
 size_t MtNode::telemetryPayload(uint8_t* pl, uint8_t& level, float& volts) {
@@ -1025,8 +1030,8 @@ bool MtNode::sendTelemetry(uint32_t to, uint32_t request_id, int chan) {
   if (signOwn(kPortTelemetry, o, pl, k, sig)) o.signature = sig;
   const size_t n = mt_tx::buildData(scan_->mtChannel(chanOr0(chan)), kPortTelemetry, pl, k, o, nullptr, pkt, sizeof(pkt));
   const bool ok = n && sendRaw(pkt, n);
-  DLOG.printf("[MT] telemetri (batteri %u%%, %.2f V) %s: %s\n", level, volts,
-              to == kBroadcast ? "til alle" : "som svar", ok ? "sat i koe" : "IKKE sendt");
+  DLOG.printf("[MT] telemetry (battery %u%%, %.2f V) %s: %s\n", level, volts,
+              to == kBroadcast ? "to all" : "as an answer", ok ? "queued" : "NOT sent");
   return ok;
 }
 
@@ -1042,12 +1047,12 @@ void MtNode::cancelRelay(uint32_t from, uint32_t id, const char* why) {
   Relay* r = findRelay(from, id);
   if (!r) return;
   ++st_.relay_canceled;
-  DLOG.printf("[MT] videresendelse af !%08lx %08lx aflyst (%s)\n", (unsigned long)from, (unsigned long)id, why);
+  DLOG.printf("[MT] relay of !%08lx %08lx cancelled (%s)\n", (unsigned long)from, (unsigned long)id, why);
   *r = Relay{};
 }
 
-// Ventetid som en CLIENT: et fast stykke (2 x CWmax slots), så ROUTER-noder kommer først, plus
-// et tilfældigt antal slots i et vindue, der vokser med SNR (svagt signal = sender tidligt).
+// Wait time as a CLIENT: a fixed part (2 x CWmax slots), so ROUTER nodes go first, plus
+// a random number of slots in a window that grows with SNR (weak signal = sends early).
 uint32_t MtNode::relayDelayMs(int8_t snr_q4) const {
   constexpr int kCwMin = 3, kCwMax = 8, kSnrMin = -20, kSnrMax = 10;
   int snr = snr_q4 / 4;
@@ -1064,14 +1069,14 @@ void MtNode::maybeRelay(const uint8_t* raw, size_t len, int8_t snr_q4, bool read
   const uint32_t self = mt_tx::nodeNum();
   const uint8_t hl = raw[12] & 7, next_hop = raw[14];
   if (to == self || from == self || !id || hl == 0) return;
-  if (next_hop && next_hop != uint8_t(self & 0xFF)) return;  // en anden node er valgt som næste hop
+  if (next_hop && next_hop != uint8_t(self & 0xFF)) return;  // another node is chosen as the next hop
   if (cfg_.relay == 1 && !readable) return;
   if (findRelay(from, id)) return;
   Relay* slot = nullptr;
   for (Relay& r : relay_)
     if (!r.id) slot = &r;
   if (!slot) {
-    DLOG.printf("[MT] videresendelse af !%08lx %08lx sprunget over (koeen er fuld)\n", (unsigned long)from,
+    DLOG.printf("[MT] relay of !%08lx %08lx skipped (the queue is full)\n", (unsigned long)from,
                 (unsigned long)id);
     return;
   }
@@ -1079,12 +1084,12 @@ void MtNode::maybeRelay(const uint8_t* raw, size_t len, int8_t snr_q4, bool read
   slot->id = id;
   slot->len = uint8_t(len);
   memcpy(slot->pkt, raw, len);
-  slot->pkt[12] = uint8_t((raw[12] & ~7) | (hl - 1));  // hop_limit - 1; hop_start, want_ack, via_mqtt uændret
-  slot->pkt[14] = 0;                                    // næste hop: ingen præference (flood)
+  slot->pkt[12] = uint8_t((raw[12] & ~7) | (hl - 1));  // hop_limit - 1; hop_start, want_ack, via_mqtt unchanged
+  slot->pkt[14] = 0;                                    // next hop: no preference (flood)
   slot->pkt[15] = uint8_t(self & 0xFF);                 // relay_node = os
   const uint32_t wait = relayDelayMs(snr_q4);
   slot->due_ms = uint32_t(millis()) + wait;
-  DLOG.printf("[MT] sender !%08lx %08lx videre om %lu ms (hop_limit %u)\n", (unsigned long)from, (unsigned long)id,
+  DLOG.printf("[MT] relaying !%08lx %08lx in %lu ms (hop_limit %u)\n", (unsigned long)from, (unsigned long)id,
               (unsigned long)wait, hl - 1);
 }
 
@@ -1100,7 +1105,7 @@ struct RouteDisc {
   RouteList towards, back;
 };
 
-// Gentagne tal: enten "packed" (wt 2) eller enkeltvis (wt 0 / wt 5).
+// Repeated numbers: either "packed" (wt 2) or one by one (wt 0 / wt 5).
 void readNodes(Pb& pb, uint8_t wt, RouteList& l) {
   if (wt == 5) {
     uint32_t v;
@@ -1163,8 +1168,8 @@ size_t encodeRoute(uint8_t* p, const RouteDisc& r) {
   k += packSnrs(p + k, 4, r.back);
   return k;
 }
-// Udfyld "ukendte hop", så listen har én post pr. hop pakken har taget, og tilføj vores SNR
-// (og vores nummer, medmindre vi er målet/afsenderen).
+// Fill in "unknown hops", so the list has one entry per hop the packet has taken, and add our SNR
+// (and our number, unless we are the target/sender).
 void appendHop(RouteList& l, uint8_t hops, int8_t snr_q4, uint32_t self, bool snr_only) {
   while (l.nn < hops && l.nn < 8) l.node[l.nn++] = 0xFFFFFFFFu;
   while (l.ns < l.nn && l.ns < 8) l.snr[l.ns++] = -128;
@@ -1189,20 +1194,20 @@ bool MtNode::sendTraceroute(uint32_t to) {
   }
   char name[40];
   nameOf(to, name, sizeof(name));
-  DLOG.printf("[MT] traceroute til %s: %s\n", name, ok ? "sendt" : "IKKE sendt");
+  DLOG.printf("[MT] traceroute to %s: %s\n", name, ok ? "sent" : "NOT sent");
   return ok;
 }
 
 void MtNode::handleTraceroute(const uint8_t* p, size_t n, bool want_response, uint32_t request_id, uint32_t from,
                               uint32_t to, uint32_t id, int chan, uint8_t hops, int8_t snr_q4) {
   const uint32_t self = mt_tx::nodeNum();
-  if (to != self || testing_) return;  // (videresendte traceroutes ændres ikke: vi vises som "?")
+  if (to != self || testing_) return;  // (relayed traceroutes are not changed: we are shown as "?")
   RouteDisc r = parseRoute(p, n);
   char from_name[40];
   nameOf(from, from_name, sizeof(from_name));
   if (!request_id) {
     if (!want_response) return;
-    // Forespørgsel til os: tilføj vores SNR mod målet og svar med ruten.
+    // A request to us: add our SNR toward the target and answer with the route.
     appendHop(r.towards, hops, snr_q4, self, true);
     uint8_t pl[160];
     const size_t k = encodeRoute(pl, r);
@@ -1215,13 +1220,13 @@ void MtNode::handleTraceroute(const uint8_t* p, size_t n, bool want_response, ui
     const int c = chan < 0 ? 0 : chan;
     const size_t m = scan_ ? mt_tx::buildData(scan_->mtChannel(c), kPortTraceroute, pl, k, o, nullptr, pkt, sizeof(pkt)) : 0;
     const bool ok = m && sendRaw(pkt, m);
-    DLOG.printf("[MT] traceroute fra %s besvaret (%d hop): %s\n", from_name, int(hops), ok ? "sat i koe" : "IKKE sendt");
+    DLOG.printf("[MT] traceroute from %s answered (%d hops): %s\n", from_name, int(hops), ok ? "queued" : "NOT sent");
     return;
   }
   if (request_id != trace_id_ || from != trace_to_) return;
   trace_id_ = 0;
   appendHop(r.back, hops, snr_q4, self, true);
-  // "Os → A (snr) → B (snr) → mål (snr)  tilbage: mål → ... → os (snr)"
+  // "Us → A (snr) → B (snr) → target (snr)  back: target → ... → us (snr)"
   char out[150];
   size_t k = 0;
   auto add = [&](const char* fmt, auto... a) {
@@ -1236,7 +1241,7 @@ void MtNode::handleTraceroute(const uint8_t* p, size_t n, bool want_response, ui
     else snprintf(buf, sz, "%.1f", q4 / 4.0f);
   };
   char nm[40], sn[12];
-  add("Traceroute: os");
+  add("Traceroute: us");
   for (int i = 0; i < r.towards.nn; ++i) {
     hopName(r.towards.node[i], nm, sizeof(nm));
     snrTxt(i < r.towards.ns ? r.towards.snr[i] : -128, sn, sizeof(sn));
@@ -1245,13 +1250,13 @@ void MtNode::handleTraceroute(const uint8_t* p, size_t n, bool want_response, ui
   snrTxt(r.towards.ns > r.towards.nn ? r.towards.snr[r.towards.nn] : -128, sn, sizeof(sn));
   add(" > %.14s (%s dB)", from_name, sn);
   if (r.back.nn || r.back.ns) {
-    add(" | tilbage:");
+    add(" | back:");
     for (int i = 0; i < r.back.nn; ++i) {
       hopName(r.back.node[i], nm, sizeof(nm));
       add(" %.12s", nm);
     }
     snrTxt(r.back.ns ? r.back.snr[r.back.ns - 1] : -128, sn, sizeof(sn));
-    add(" > os (%s dB)", sn);
+    add(" > us (%s dB)", sn);
   }
   DLOG.printf("[MT] %s\n", out);
   if (store_) {
@@ -1272,7 +1277,7 @@ bool MtNode::sendFromApp(uint32_t to, int chan, const uint8_t* data, size_t len,
   if (!scan_ || !len || len > 233) return false;
   DataMsg d;
   if (!parseData(data, len, d)) return false;
-  // Som Meshtastic-firmwaren: lokale pakker har altid bitfield (bit 1 = want_response).
+  // As the Meshtastic firmware: local packets always have bitfield (bit 1 = want_response).
   uint8_t withbf[240];
   if (!d.has_bitfield && len + 2 <= sizeof(withbf)) {
     memcpy(withbf, data, len);
@@ -1319,7 +1324,7 @@ bool MtNode::sendFromApp(uint32_t to, int chan, const uint8_t* data, size_t len,
   }
   if (!n || n > 255 || !sendRaw(pkt, n)) return false;
   seen(self, id);
-  // DM med want_ack: gensend som vores egne (3 forsøg); fejl meldes til appen i dmFinal.
+  // DM with want_ack: retransmit like our own (3 attempts); errors are reported to the app in dmFinal.
   PendingDm* slot = nullptr;
   if (want_ack && to != kBroadcast) {
     for (PendingDm& p : dms_)
@@ -1335,8 +1340,8 @@ bool MtNode::sendFromApp(uint32_t to, int chan, const uint8_t* data, size_t len,
         break;
       }
   }
-  // Tekst fra appen vises også i T-Deck'ens Chat, og status (leveret/FEJL) følger med: DM'er via
-  // dmFinal (gemmes, når status er endelig), kanalbeskeder, når vi hører dem sendt videre.
+  // Text from the app is also shown in the T-Deck's Chat, and the status (delivered/ERROR) follows: DMs via
+  // dmFinal (saved when the status is final), channel messages when we hear them relayed.
   if (d.port == kPortText && d.payload && store_) {
     Msg m;
     m.rx_ms = millis();
@@ -1361,27 +1366,27 @@ bool MtNode::sendFromApp(uint32_t to, int chan, const uint8_t* data, size_t len,
       pending_i_ = (pending_i_ + 1) % 16;
     }
   }
-  DLOG.printf("[MT] fra appen: port %lu til !%08lx (%s, %u byte)\n", (unsigned long)d.port, (unsigned long)to,
-              pki ? "PKI" : "kanal", unsigned(n));
+  DLOG.printf("[MT] from the app: port %lu to !%08lx (%s, %u bytes)\n", (unsigned long)d.port, (unsigned long)to,
+              pki ? "PKI" : "channel", unsigned(n));
   return true;
 }
 
 int MtNode::sendDm(uint32_t to, const char* text) {
   if (!text || !*text || !mt_pki::ready()) return 0;
   const MtNodeEntry* e = find(to);
-  // Ældre firmware (før PKI) sender NodeInfo uden offentlig nøgle. Kender vi nodens NodeInfo,
-  // men ingen nøgle, krypteres DM'en med den primære kanals nøgle (som Meshtastic selv gør).
+  // Older firmware (before PKI) sends NodeInfo without a public key. If we know the node's NodeInfo
+  // but no key, the DM is encrypted with the primary channel's key (as Meshtastic itself does).
   const bool legacy = e && !e->has_key && e->long_name[0];
   if (!e || (!e->has_key && !legacy)) {
-    // Uden modtagerens nøgle kan der ikke krypteres: bed om dens NodeInfo (med nøglen).
+    // Without the recipient's key nothing can be encrypted: ask for its NodeInfo (with the key).
     sendNodeInfo(to, 0, true);
-    DLOG.printf("[MT] DM til !%08lx: noeglen kendes ikke - har bedt om NodeInfo\n", (unsigned long)to);
+    DLOG.printf("[MT] DM to !%08lx: the key is not known - asked for NodeInfo\n", (unsigned long)to);
     return -1;
   }
   PendingDm* slot = nullptr;
   for (PendingDm& p : dms_)
     if (!p.id) slot = &p;
-  if (!slot) return 0;  // for mange DM'er i luften
+  if (!slot) return 0;  // too many DMs in the air
   size_t tl = strlen(text);
   if (tl > 160) tl = 160;
   mt_tx::Opts o;
@@ -1403,7 +1408,7 @@ int MtNode::sendDm(uint32_t to, const char* text) {
     uint8_t plain[240];
     const size_t k =
         mt_tx::encodeData(kPortText, reinterpret_cast<const uint8_t*>(text), tl, o, plain, sizeof(plain));
-    mt_tx::header(pkt, to, o.id, o.hop_limit, true, 0);  // kanal-hash 0 = PKI
+    mt_tx::header(pkt, to, o.id, o.hop_limit, true, 0);  // channel hash 0 = PKI
     c = k ? mt_pki::encrypt(e->pubkey, mt_tx::nodeNum(), o.id, plain, k, pkt + 16) : 0;
   }
   const bool ok = c && 16 + c <= 255 && sendRaw(pkt, 16 + c);
@@ -1416,7 +1421,7 @@ int MtNode::sendDm(uint32_t to, const char* text) {
   dmConvId(to, m.conv, sizeof(m.conv));
   nameOf(to, m.peer, sizeof(m.peer));
   snprintf(m.text, sizeof(m.text), "%s", text);
-  const uint32_t seq = store_ ? store_->push(m, !ok) : 0;  // gemmes, når status er endelig
+  const uint32_t seq = store_ ? store_->push(m, !ok) : 0;  // saved when the status is final
   if (ok) {
     *slot = PendingDm{};
     slot->id = o.id;
@@ -1428,22 +1433,22 @@ int MtNode::sendDm(uint32_t to, const char* text) {
     slot->next_ms = uint32_t(millis()) + kDmRetryMs;
     ccPhone(to, o.id, 0, !legacy, text, tl, true);
   }
-  DLOG.printf("[MT] DM til %s (%s): %s (%s)\n", m.peer, legacy ? "kanalnoegle, aeldre node uden PKI" : "PKI", text, ok ? "sat i koe" : cfg_.tx ? "FEJL" : "afsendelse er FRA");
+  DLOG.printf("[MT] DM to %s (%s): %s (%s)\n", m.peer, legacy ? "channel key, older node without PKI" : "PKI", text, ok ? "queued" : cfg_.tx ? "ERROR" : "sending is OFF");
   return ok ? 1 : 0;
 }
 
 void MtNode::dmFinal(PendingDm& p, bool delivered, const char* why) {
   if (store_ && p.seq) store_->setStatus(p.seq, delivered ? Msg::Delivered : Msg::Failed, true);
   if (!delivered && phone_) phone_->onSendFailed(p.id, 5);  // MAX_RETRANSMIT
-  DLOG.printf("[MT] DM %08lx til !%08lx: %s (%s)\n", (unsigned long)p.id, (unsigned long)p.to,
-              delivered ? "LEVERET" : "FEJLEDE", why);
+  DLOG.printf("[MT] DM %08lx to !%08lx: %s (%s)\n", (unsigned long)p.id, (unsigned long)p.to,
+              delivered ? "DELIVERED" : "FAILED", why);
   p = PendingDm{};
 }
 
-// ---- Selvtest -------------------------------------------------------------------------
+// ---- Self-test -------------------------------------------------------------------------
 
 namespace {
-// Krypteret pakke fra `from` på kanal ch med Data{port, payload}.
+// Encrypted packet from `from` on channel ch with Data{port, payload}.
 size_t testPacket(const MtChannel& ch, uint32_t from, uint32_t id, uint32_t port, const uint8_t* pl, size_t pn,
                   uint8_t* out) {
   uint8_t data[220];
@@ -1487,17 +1492,17 @@ bool MtNode::selfTest() {
   test_text_[0] = 0;
   const Stats before = st_;
   uint8_t pl[200], pkt[256];
-  // NodeInfo (User): id, langt navn, kort navn, hw_model, rolle, offentlig nøgle.
-  // Den opdigtede nodes nøgle = vores egen (X25519 er symmetrisk), så en PKI-DM "fra" den kan
-  // dekrypteres her.
+  // NodeInfo (User): id, long name, short name, hw_model, role, public key.
+  // The made-up node's key = our own (X25519 is symmetric), so a PKI DM "from" it can
+  // be decrypted here.
   const uint8_t* key = mt_pki::publicKey();
   size_t k = pbBytes(pl, 1, "!7e57d00d", 9);
-  k += pbBytes(pl + k, 2, "Selvtest Æøå", strlen("Selvtest Æøå"));
+  k += pbBytes(pl + k, 2, "Self-test Æøå", strlen("Self-test Æøå"));
   k += pbBytes(pl + k, 3, "TST", 3);
   k += pbU(pl + k, 5, 43);
   k += pbU(pl + k, 7, 0);
   k += pbBytes(pl + k, 8, key, 32);
-  k += pbU(pl + k, 99, 12345);  // ukendt felt: skal springes over
+  k += pbU(pl + k, 99, 12345);  // unknown field: must be skipped
   onPacket(pkt, testPacket(ch, from, 0x1001, kPortNodeInfo, pl, k, pkt), -80, 20, 1);
   // Position
   k = pbFixed32(pl, 1, uint32_t(int32_t(556761234)));
@@ -1515,15 +1520,15 @@ bool MtNode::selfTest() {
   k = pbFixed32(pl, 1, 1763300000u);
   k += pbBytes(pl + k, 2, dmx, d);
   onPacket(pkt, testPacket(ch, from, 0x1003, kPortTelemetry, pl, k, pkt), -80, 20, 3);
-  // Tekst (to gange: anden gang er en gentagelse fra en anden node)
-  const char* txt = "Hej fra selvtesten 😀";
+  // Text (twice: the second time is a repeat from another node)
+  const char* txt = "Hello from the self-test 😀";
   const size_t tn = testPacket(ch, from, 0x1004, kPortText, reinterpret_cast<const uint8_t*>(txt), strlen(txt), pkt);
   onPacket(pkt, tn, -80, 20, 4);
   onPacket(pkt, tn, -90, 8, 5);
   const bool txt_seen = !strcmp(test_text_, txt);
-  // PKI-DM (X25519 + AES-256-CCM) fra den opdigtede node til os.
+  // PKI DM (X25519 + AES-256-CCM) from the made-up node to us.
   test_text_[0] = 0;
-  const char* dm_txt = "Hemmelig PKI-DM æøå";
+  const char* dm_txt = "Secret PKI DM æøå";
   {
     mt_tx::Opts o;
     o.to = mt_tx::nodeNum();
@@ -1547,14 +1552,14 @@ bool MtNode::selfTest() {
   testing_ = false;
 
   const MtNodeEntry* e = find(from);
-  const bool ok_info = e && !strcmp(e->long_name, "Selvtest Æøå") && !strcmp(e->short_name, "TST") &&
+  const bool ok_info = e && !strcmp(e->long_name, "Self-test Æøå") && !strcmp(e->short_name, "TST") &&
                        e->hw == 43 && e->has_key && memcmp(e->pubkey, key, 32) == 0;
   const bool ok_pos = e && e->has_pos && e->lat_e7 == 556761234 && e->lon_e7 == 125683210 && e->alt_m == 42;
   const bool ok_tel = e && e->batt == 87 && e->mv >= 3940 && e->mv <= 3960;
   const bool ok_txt = !strcmp(test_text_, txt);
   const bool ok_dup = st_.dupes == before.dupes + 1;
-  // Videresendelse: en pakke fra den opdigtede node lægges i køen med hop_limit - 1 og os som
-  // relay_node; en kopi hørt fra en anden node aflyser den igen (intet sendes).
+  // Relaying: a packet from the made-up node is put in the queue with hop_limit - 1 and us as
+  // relay_node; a copy heard from another node cancels it again (nothing is sent).
   bool ok_relay = false;
   {
     const Config saved = cfg_;
@@ -1576,18 +1581,18 @@ bool MtNode::selfTest() {
     ok_relay = r && (r->pkt[12] & 7) == 2 && (r->pkt[12] >> 5) == 3 && r->pkt[15] == uint8_t(mt_tx::nodeNum()) &&
                r->len == 36 && memcmp(r->pkt + 16, pkt + 16, 20) == 0 && d_lo >= 16 * slot && d_lo < 24 * slot &&
                d_hi >= 16 * slot && d_hi < (16 + 256) * slot;
-    pkt[12] = uint8_t(2 | (3 << 5));  // samme pakke, sendt videre af en anden
+    pkt[12] = uint8_t(2 | (3 << 5));  // the same packet, relayed by another node
     seen(from, rid);
     const uint32_t c0 = st_.relay_canceled;
     onPacket(pkt, 36, -90, 0, 7);
     ok_relay = ok_relay && !findRelay(from, rid) && st_.relay_canceled == c0 + 1;
     cfg_ = saved;
   }
-  // Traceroute: rute med ukendte hop og negative SNR'er kodes og læses tilbage uændret.
+  // Traceroute: a route with unknown hops and negative SNRs is encoded and read back unchanged.
   bool ok_trace = false;
   {
     RouteDisc r;
-    appendHop(r.towards, 2, -50, 0x11223344u, false);  // 1 ukendt hop + os
+    appendHop(r.towards, 2, -50, 0x11223344u, false);  // 1 unknown hop + us
     appendHop(r.back, 0, 13, 0, true);
     uint8_t buf[160];
     const size_t k = encodeRoute(buf, r);
@@ -1597,12 +1602,12 @@ bool MtNode::selfTest() {
                q.back.ns == 1 && q.back.snr[0] == 13;
   }
   const bool ok = ok_info && ok_pos && ok_tel && ok_txt && ok_dup && ok_pki && ok_relay && ok_trace;
-  DLOG.printf("[MT] selvtest paa %s: nodeinfo %s, position %s, telemetri %s, tekst %s, gentagelse %s, PKI-DM %s, "
-              "videresendelse %s, traceroute %s -> %s\n",
-              ch.name, ok_info ? "OK" : "FEJL", ok_pos ? "OK" : "FEJL", ok_tel ? "OK" : "FEJL",
-              ok_txt ? "OK" : "FEJL", ok_dup ? "OK" : "FEJL", ok_pki ? "OK" : "FEJL", ok_relay ? "OK" : "FEJL",
-              ok_trace ? "OK" : "FEJL", ok ? "BESTAAET" : "FEJLEDE");
-  // Fjern den opdigtede node igen (uden at gemme: den har aldrig været på SD).
+  DLOG.printf("[MT] self-test on %s: nodeinfo %s, position %s, telemetry %s, text %s, repeat %s, PKI DM %s, "
+              "relay %s, traceroute %s -> %s\n",
+              ch.name, ok_info ? "OK" : "ERROR", ok_pos ? "OK" : "ERROR", ok_tel ? "OK" : "ERROR",
+              ok_txt ? "OK" : "ERROR", ok_dup ? "OK" : "ERROR", ok_pki ? "OK" : "ERROR", ok_relay ? "OK" : "ERROR",
+              ok_trace ? "OK" : "ERROR", ok ? "PASSED" : "FAILED");
+  // Remove the made-up node again (without saving: it has never been on SD).
   const bool was_dirty = dirty_;
   removeNode(from);
   dirty_ = was_dirty;
@@ -1616,7 +1621,7 @@ bool MtNode::removeNode(uint32_t num) {
       memmove(&nodes_[i], &nodes_[i + 1], sizeof(MtNodeEntry) * size_t(n_ - i - 1));
       --n_;
       ++version_;
-      dirty_ = true;  // gemmes ved næste tick
+      dirty_ = true;  // saved at the next tick
       return true;
     }
   return false;
@@ -1671,7 +1676,7 @@ void MtNode::save() {
   mkdir("/sd/dualmesh/meshtastic", 0775);
   FILE* f = fopen(kTmp, "w");
   if (!f) return;
-  fprintf(f, "; DualMesh Meshtastic-noder: id navn kort hw rolle noegle lat lon hoejde postid sidst rssi snr hop batt mV pakker\n");
+  fprintf(f, "; DualMesh Meshtastic nodes: id name short hw role key lat lon alt postid last rssi snr hop batt mV packets\n");
   char hex[65];
   for (int i = 0; i < n_; ++i) {
     const MtNodeEntry& e = nodes_[i];
@@ -1690,11 +1695,11 @@ void MtNode::save() {
 }
 
 void MtNode::tick(uint32_t now_ms) {
-  // Gensend DM'er uden ACK (3 forsøg i alt); hørt sendt videre = vent kun på ACK.
+  // Retransmit DMs without an ACK (3 attempts in all); heard relayed = only wait for the ACK.
   for (PendingDm& p : dms_) {
     if (!p.id || int32_t(now_ms - p.next_ms) < 0) continue;
     if (p.relayed || p.tries >= 3) {
-      dmFinal(p, false, p.relayed ? "sendt videre, men ingen ACK" : "ingen ACK efter 3 forsoeg");
+      dmFinal(p, false, p.relayed ? "relayed, but no ACK" : "no ACK after 3 attempts");
       continue;
     }
     ++p.tries;
@@ -1707,27 +1712,27 @@ void MtNode::tick(uint32_t now_ms) {
     if (!r.id || int32_t(now_ms - r.due_ms) < 0) continue;
     const bool ok = cfg_.relay && sendRaw(r.pkt, r.len);
     if (ok) ++st_.relayed;
-    DLOG.printf("[MT] videresendt !%08lx %08lx (hop_limit %u): %s\n", (unsigned long)r.from, (unsigned long)r.id,
-                r.pkt[12] & 7, ok ? "sat i koe" : "IKKE sendt");
+    DLOG.printf("[MT] relayed !%08lx %08lx (hop_limit %u): %s\n", (unsigned long)r.from, (unsigned long)r.id,
+                r.pkt[12] & 7, ok ? "queued" : "NOT sent");
     r = Relay{};
   }
   if (cfg_.tx && cfg_.telemetry_min && int32_t(now_ms - next_telemetry_ms_) >= 0) {
     const int dc = dataChannel();
     if (dc >= 0) sendTelemetry(kBroadcast, 0, dc);
-    else DLOG.printf("[MT] telemetri ikke sendt: kanalen \"%s\" findes ikke\n", cfg_.data_channel);
+    else DLOG.printf("[MT] telemetry not sent: the channel \"%s\" does not exist\n", cfg_.data_channel);
     next_telemetry_ms_ = now_ms + uint32_t(cfg_.telemetry_min) * 60000u;
   }
-  // Egen NodeInfo og Position med jævne mellemrum (første efter 1 og 2 min).
+  // Own NodeInfo and Position at regular intervals (the first after 1 and 2 min).
   if (cfg_.tx && int32_t(now_ms - next_nodeinfo_ms_) >= 0) {
     sendNodeInfo();
     next_nodeinfo_ms_ = now_ms + (cfg_.nodeinfo_h ? uint32_t(cfg_.nodeinfo_h) * 3600000u : 0x7FFFFFFFu);
   }
   if (cfg_.tx && cfg_.position_min && int32_t(now_ms - next_position_ms_) >= 0) {
-    const int dc = dataChannel();  // sender kun, hvis "Del position" tillader det
+    const int dc = dataChannel();  // sends only if "Share position" allows it
     const bool sent = dc >= 0 && sendPosition(kBroadcast, 0, dc);
-    if (dc < 0) DLOG.printf("[MT] position ikke sendt: kanalen \"%s\" findes ikke\n", cfg_.data_channel);
-    // Ikke sendt (deling fra, intet fix, ...): tjek igen om 1 min, så en ny "Del position"
-    // virker med det samme i stedet for efter et helt interval.
+    if (dc < 0) DLOG.printf("[MT] position not sent: the channel \"%s\" does not exist\n", cfg_.data_channel);
+    // Not sent (sharing off, no fix, ...): check again in 1 min, so a new "Share position"
+    // works at once instead of after a whole interval.
     next_position_ms_ = now_ms + (sent ? uint32_t(cfg_.position_min) * 60000u : 60000u);
   }
   if (!dirty_ || !sd_ || now_ms - saved_ms_ < kSaveEveryMs) return;

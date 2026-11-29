@@ -15,7 +15,7 @@
 #include "mbedtls/platform.h"
 #include "storage/sd_log.h"
 
-// ESP-IDF's indbyggede rodcertifikater (Arduinos egen esp_crt_bundle.h skygger for IDF's).
+// ESP-IDF's built-in root certificates (Arduino's own esp_crt_bundle.h shadows IDF's).
 extern "C" esp_err_t esp_crt_bundle_attach(void* conf);
 
 namespace dm {
@@ -30,8 +30,8 @@ volatile State g_state = State::Idle;
 char g_msg[64] = "";
 char g_url[1024];
 
-// Alle mbedtls-blokke i PSRAM (som net/dl): intern RAM er knap, og hardware-AES/SHA skal kunne
-// få sine DMA-buffere dér.
+// All mbedtls blocks in PSRAM (as net/dl): internal RAM is scarce, and hardware AES/SHA must be able
+// to get their DMA buffers there.
 void* tlsCalloc(size_t n, size_t size) {
   if (void* p = heap_caps_calloc(n, size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)) return p;
   return heap_caps_calloc(n, size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
@@ -50,7 +50,7 @@ void urlenc(const char* s, char* out, size_t n) {
   out[w] = 0;
 }
 
-// --- en lille JSON-læser til OKAPI's svar: {"KODE": {"felt": værdi, ...}, ...} ---
+// --- a small JSON reader for OKAPI's answer: {"CODE": {"field": value, ...}, ...} ---
 struct Json {
   const char* p;
   const char* end;
@@ -65,7 +65,7 @@ struct Json {
     }
     return false;
   }
-  // Streng til out (UTF-8, \uXXXX afkodet). false ved fejl.
+  // String into out (UTF-8, \uXXXX decoded). false on error.
   bool str(char* out, size_t n) {
     ws();
     if (p >= end || *p != '"') return false;
@@ -107,7 +107,7 @@ struct Json {
     ++p;
     return true;
   }
-  // En værdi som tekst (streng, tal, true/false/null); objekter/lister springes over.
+  // A value as text (string, number, true/false/null); objects/lists are skipped.
   bool value(char* out, size_t n) {
     ws();
     if (p >= end) return false;
@@ -148,7 +148,7 @@ void xml(FILE* f, const char* s) {
   }
 }
 
-// OKAPI-svaret -> GPX med Groundspeak-felter (samme som en Pocket Query). Antal caches eller -1.
+// The OKAPI answer -> GPX with Groundspeak fields (same as a Pocket Query). Number of caches or -1.
 int toGpx(const char* buf, size_t len, char* err, size_t errn) {
   Json j{buf, buf + len};
   if (!j.lit('{')) return -1;
@@ -179,7 +179,7 @@ int toGpx(const char* buf, size_t len, char* err, size_t errn) {
       remove(kTmp);
       return -1;
     }
-    if (!j.lit('{')) {  // null (ukendt kode) o.l.
+    if (!j.lit('{')) {  // null (unknown code) or similar
       j.value(val, sizeof(val));
       continue;
     }
@@ -292,7 +292,7 @@ bool start(const char* site, const char* key, double lat, double lon, int radius
            site, spe, rpe, keye);
   mbedtls_platform_set_calloc_free(tlsCalloc, tlsFree);
   g_state = State::Busy;
-  DLOG.printf("[OKAPI] henter caches inden for %d km fra %s\n", radius_km, site);  // (nøglen logges ikke)
+  DLOG.printf("[OKAPI] fetching caches within %d km of %s\n", radius_km, site);  // (the key is not logged)
   if (xTaskCreatePinnedToCore(task, "okapi", 12288, nullptr, 2, nullptr, 0) != pdPASS) {
     snprintf(g_msg, sizeof(g_msg), "Could not start the fetch");
     g_state = State::Failed;

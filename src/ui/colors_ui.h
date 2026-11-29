@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // DualMesh – kontaktfarver (Indst. > Beskeder > Kontaktfarver). Se ui/contact_colors.h.
-//   Op/ned: vælg kontakt (nyeste først).  Venstre/højre: skift farve (gemmes straks).
-//   Backspace: tilbage til automatisk farve.  Klik/Enter: tilbage til menuen.
+//   Up/down: select contact (newest first).  Left/right: change color (saved at once).
+//   Backspace: back to the automatic color.  Click/Enter: back to the menu.
 #pragma once
 #include <cstdint>
 

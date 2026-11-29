@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – MeshCore-klient bygget på MeshCores BaseChatMesh (MIT).
+// DualMesh – MeshCore client built on MeshCore's BaseChatMesh (MIT).
 //
-// Fase 2, trin 1: modtager adverts (kontakter), beskeder på den offentlige
-// kanal og DM'er. Identiteten (Ed25519-nøglepar) gemmes på SD i
-// /sd/dualmesh/meshcore/identity.txt. Kører i loop()-tasken.
+// Receives adverts (contacts), channel messages and DMs and sends
+// them. The identity (Ed25519 key pair) is saved on SD in
+// /sd/dualmesh/meshcore/identity.txt. Runs in the loop() task.
 #pragma once
 #include <helpers/ArduinoHelpers.h>
 #include <helpers/BaseChatMesh.h>
@@ -15,13 +15,13 @@
 
 namespace dm {
 
-// Kryptografisk tilfældighed fra ESP32's hardware-RNG (nøgler må ikke komme fra random()).
+// Cryptographic randomness from the ESP32's hardware RNG (keys must not come from random()).
 class EspRng : public mesh::RNG {
  public:
   void random(uint8_t* dest, size_t sz) override;
 };
 
-// Lytter på MeshCore-hændelser (bruges af companion-protokollen til appen over BLE).
+// Listens for MeshCore events (used by the companion protocol for the app over BLE).
 class McListener {
  public:
   virtual ~McListener() = default;
@@ -29,17 +29,17 @@ class McListener {
   virtual void onChannelRecv(int, mesh::Packet*, uint32_t, const char*) {}
   virtual void onAdvertRecv(const ContactInfo&, bool) {}
   virtual void onPathUpdated(const ContactInfo&) {}
-  // Kvittering for en DM, appen har sendt: returnér kontakten (ellers nullptr).
+  // Acknowledgment of a DM the app has sent: return the contact (otherwise nullptr).
   virtual ContactInfo* onAckRecv(const uint8_t*) { return nullptr; }
-  // Svar på en forespørgsel (login, status, telemetri, binær): data starter med tag (4 byte).
+  // Answer to a request (login, status, telemetry, binary): the data starts with a tag (4 bytes).
   virtual void onResponse(const ContactInfo&, const uint8_t*, uint8_t) {}
-  // Sti modtaget (fx svar på "find sti"): true = håndteret, svar IKKE med vores sti.
+  // Path received (e.g. the answer to "find path"): true = handled, do NOT answer with our path.
   virtual bool onPathRecv(ContactInfo&, const uint8_t*, uint8_t, const uint8_t*, uint8_t, uint8_t,
                           const uint8_t*, uint8_t) { return false; }
   virtual void onTrace(mesh::Packet*, uint32_t, uint32_t, uint8_t, const uint8_t*, const uint8_t*, uint8_t) {}
   virtual void onControlData(mesh::Packet*) {}
   virtual void onRawData(mesh::Packet*) {}
-  // Hver modtagen pakke, rå (appens "Rx Log").
+  // Every received packet, raw (the app's "Rx Log").
   virtual void onRxRaw(float, float, const uint8_t*, int) {}
   virtual void onChannelData(int, mesh::Packet*, uint16_t, const uint8_t*, size_t) {}
 };
@@ -54,66 +54,66 @@ class McNode : public BaseChatMesh {
          mesh::PacketManager& mgr, mesh::MeshTables& tables)
       : BaseChatMesh(radio, ms, rng, rtc, mgr, tables), rng_(rng) {}
 
-  // sd_ok: identiteten kan gemmes/hentes. name: tom = "DualMesh-XXXX".
+  // sd_ok: the identity can be saved/loaded. name: empty = "DualMesh-XXXX".
   void start(bool sd_ok, const char* name);
   const char* nodeName() const { return name_; }
-  // Nyt navn (bruges i næste advert og i kanalbeskeder). Tom = "DualMesh-XXXX".
+  // New name (used in the next advert and in channel messages). Empty = "DualMesh-XXXX".
   void setName(const char* name);
   const char* identityNote() const { return id_note_; }
   const McNodeStats& nodeStats() const { return stats_; }
   int contactCount() const { return getNumContacts(); }
 
-  // Afsendelse (fase 2 trin 2). Adverts har kun position, hvis PosFn giver en
-  // (privatlivskrav: main.cpp giver den kun, når brugeren har slået deling til,
-  // eller når SOS er aktiv).
+  // Sending. Adverts only have a position if PosFn gives one
+  // (privacy requirement: main.cpp only gives it when the user has turned sharing on,
+  // or when SOS is active).
   using PosFn = bool (*)(double& lat, double& lon);
   void setPositionFn(PosFn f) { pos_fn_ = f; }
-  // Telemetri til en anden node: skriver Cayenne LPP i out og returnerer længden, eller 0
-  // = intet svar (ikke tilladt). inv_mask = forespørgslens "vil ikke have"-bits.
+  // Telemetry for another node: writes Cayenne LPP in out and returns the length, or 0
+  // = no answer (not allowed). inv_mask = the request's "do not want" bits.
   using TelemFn = uint8_t (*)(const ContactInfo& c, uint8_t inv_mask, uint8_t* out, uint8_t max);
   void setTelemetryFn(TelemFn f) { telem_fn_ = f; }
   bool sendAdvert();
-  bool sendAdvertMode(bool flood);  // flood = som sendAdvert, ellers kun direkte naboer
+  bool sendAdvertMode(bool flood);  // flood = as sendAdvert, otherwise only direct neighbors
   void setListener(McListener* l) { listener_ = l; }
   const uint8_t* selfPubKey() const { return self_id.pub_key; }
   bool saveChannelsNow() { return saveChannels(); }
-  // Identitetsnøglen til/fra MeshCore-appen (64 byte privat nøgle, MeshCores format).
+  // The identity key to/from the MeshCore app (64 byte private key, MeshCore's format).
   void exportPrivateKey(uint8_t out[64]) { self_id.writeTo(out, 64); }
-  // Gemmer en ny identitet (krypteret på SD). Kræver genstart bagefter. false = ugyldig/ikke gemt.
+  // Saves a new identity (encrypted on SD). Requires a restart afterwards. false = invalid/not saved.
   bool importPrivateKey(const uint8_t prv[64]);
   void markContactsDirty() { contacts_dirty_ = true; }
-  // Fra appen (vises også i T-Deck'ens samtaler).
+  // From the app (also shown in the T-Deck's conversations).
   int sendDirectFromApp(const ContactInfo& to, uint32_t ts, uint8_t attempt, const char* text,
                         uint32_t& ack, uint32_t& timeout);
   bool sendChannelFromApp(int idx, uint32_t ts, const char* text);
-  // record = vis/gem den i samtalen (testbeskeden gemmes ikke).
+  // record = show/save it in the conversation (the test message is not saved).
   bool sendPublic(const char* text, bool record = true) { return sendChannel(0, text, record); }
   bool sendChannel(int idx, const char* text, bool record = true);
 
-  // Kanaler: 0 = Public (fast); de øvrige gemmes på SD (/sd/dualmesh/meshcore/channels.txt,
-  // "navn<TAB>nøgle-base64"). Navn "#navn" = hashtag-kanal (nøgle = SHA-256("#navn")[0:16]).
+  // Channels: 0 = Public (fixed); the others are saved on SD (/sd/dualmesh/meshcore/channels.txt,
+  // "name<TAB>key-base64"). Name "#name" = hashtag channel (key = SHA-256("#name")[0:16]).
   int channelCount();
   bool channelAt(int idx, ChannelDetails& out) { return getChannel(idx, out); }
-  // Tilføj: psk_b64 tom = hashtag (ved "#navn") eller ny tilfældig nøgle. Returnerer
-  // indeks (også hvis kanalen findes i forvejen) eller -1; *note = kort forklaring.
+  // Add: psk_b64 empty = hashtag (for "#name") or a new random key. Returns the
+  // index (also if the channel already exists) or -1; *note = short explanation.
   int addUserChannel(const char* name, const char* psk_b64, const char** note);
-  // Slet kanal nr. idx (ikke Public) og gem. De efterfølgende rykker én plads op.
+  // Delete channel no. idx (not Public) and save. The following ones move up one place.
   bool removeChannel(int idx);
-  // Saml kanalerne uden huller (appen sletter ved at give en plads et tomt navn).
+  // Compact the channels without holes (the app deletes by giving a slot an empty name).
   void compactChannels();
   static void channelConvId(const mesh::GroupChannel& ch, char* out, size_t n);
   static void dmConvId(const uint8_t* pub, char* out, size_t n);
-  // Nøglen som base64 (16 byte, eller 32 hvis den er så lang), til deling.
+  // The key as base64 (16 bytes, or 32 if it is that long), for sharing.
   static void channelKeyB64(const mesh::GroupChannel& ch, char* out, size_t n);
-  // DM til en kontakt; følges til kvittering (Msg::Delivered/Failed i lageret).
+  // DM to a contact; followed until acknowledged (Msg::Delivered/Failed in the store).
   bool sendDirect(const ContactInfo& to, const char* text);
 
   void setStore(MsgStore* s) { store_ = s; }
-  // Kontakter på SD (/sd/dualmesh/meshcore/contacts.txt). Gem kaldes jævnligt
-  // fra loop(); skriver kun, når noget er ændret.
+  // Contacts on SD (/sd/dualmesh/meshcore/contacts.txt). Save is called regularly
+  // from loop(); writes only when something has changed.
   int loadContacts();
   bool saveContactsIfDirty(uint32_t min_interval_ms = 60000);
-  // Senest modtagne advert-stier (som MeshCores companion, til appens "advert path").
+  // The latest received advert paths (as MeshCore's companion, for the app's "advert path").
   struct AdvertPathRec {
     uint8_t prefix[7];
     uint8_t path_len;
@@ -121,22 +121,22 @@ class McNode : public BaseChatMesh {
     uint8_t path[MAX_PATH_SIZE];
   };
   const AdvertPathRec* findAdvertPath(const uint8_t* pub_prefix) const;
-  // Forbindelser til rumservere/repeatere efter login (BaseChatMesh har dem som protected).
+  // Connections to room servers/repeaters after login (BaseChatMesh has them as protected).
   bool connStart(const ContactInfo& c, uint16_t keep_alive_secs) { return startConnection(c, keep_alive_secs); }
   void connStop(const uint8_t* pub_key) { stopConnection(pub_key); }
   bool connHas(const uint8_t* pub_key) { return hasConnectionTo(pub_key); }
   int outboundTotal() const { return _mgr->getOutboundTotal(); }
   float radioRssi() const { return _radio->getLastRSSI(); }
   float radioSnr() const { return _radio->getLastSNR(); }
-  // Signér data med nodens Ed25519-nøgle (appens "sign"), 64 byte signatur.
+  // Sign data with the node's Ed25519 key (the app's "sign"), 64 byte signature.
   void signData(uint8_t* sig, const uint8_t* data, size_t len) { self_id.sign(sig, data, int(len)); }
-  // Kopi af kontakterne til UI'et, nyeste først (sidst hørt). Returnerer antal.
+  // Copy of the contacts for the UI, newest first (last heard). Returns the count.
   int contactsSnapshot(ContactInfo* out, int max);
   bool clockSet() const { return clock_set_; }
-  // Rigtig tid kendt (fælles ur, se util/wall_clock.h)? Fra mesh sættes den, når mindst
-  // 3 forskellige afsendere (adverts, DM'er, kanalbeskeder) er enige inden for 2 min.
+  // Real time known (shared clock, see util/wall_clock.h)? From the mesh it is set when at least
+  // 3 different senders (adverts, DMs, channel messages) agree within 2 min.
   bool timeValid() const;
-  // Unix-tid nu, eller 0 hvis den rigtige tid ikke kendes endnu.
+  // Unix time now, or 0 if the real time is not known yet.
   uint32_t nowTs() const;
 
  protected:
@@ -167,7 +167,7 @@ class McNode : public BaseChatMesh {
                          uint8_t out_path_len, uint8_t extra_type, uint8_t* extra, uint8_t extra_len) override {
     if (listener_ && listener_->onPathRecv(from, in_path, in_path_len, out_path, out_path_len, extra_type, extra,
                                             extra_len))
-      return false;  // svar på "find sti": send ikke vores sti tilbage
+      return false;  // answer to "find path": do not send our path back
     return BaseChatMesh::onContactPathRecv(from, in_path, in_path_len, out_path, out_path_len, extra_type, extra,
                                            extra_len);
   }
@@ -203,8 +203,8 @@ class McNode : public BaseChatMesh {
   TelemFn telem_fn_ = nullptr;
   McListener* listener_ = nullptr;
   struct TimeCand {
-    int64_t off;   // afsenderens tid - vores oppetid (s)
-    uint32_t src;  // hvem (hash), så én node ikke tæller flere gange
+    int64_t off;   // the sender's time - our uptime (s)
+    uint32_t src;  // who (hash), so one node does not count several times
   };
   static constexpr int kTimeCands = 8;
   TimeCand tcand_[kTimeCands] = {};
@@ -215,14 +215,14 @@ class McNode : public BaseChatMesh {
   AdvertPathRec advert_paths_[16] = {};
   uint32_t last_contacts_save_ms_ = 0;
   bool loadChannels();
-  // Læg en kanal på første ledige plads (setChannel, ikke MeshCores addChannel, hvis
-  // interne tæller ikke kender til sletninger). -1 = fuld eller forkert nøgle.
+  // Put a channel in the first free slot (setChannel, not MeshCore's addChannel, whose
+  // internal counter does not know about deletions). -1 = full or wrong key.
   int putChannel(const char* name, const char* psk_b64);
   bool saveChannels();
   // Ventende DM-kvittering (én ad gangen i fase 2).
   uint32_t pending_ack_ = 0;
   uint8_t pending_pub_[PUB_KEY_SIZE] = {};
-  uint32_t pending_seq_ = 0;  // beskedens løbenummer i MsgStore
+  uint32_t pending_seq_ = 0;  // the message's sequence number in MsgStore
 };
 
 }  // namespace dm

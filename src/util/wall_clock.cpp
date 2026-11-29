@@ -32,13 +32,13 @@ bool set(uint32_t unix, Source src) {
   const bool first = g_src == None || src != g_src;
   g_src = src;
   g_set_ms = millis();
-  // Log kun første gang pr. kilde eller ved større spring (GPS sætter jævnligt).
+  // Log only the first time per source or on larger jumps (the GPS sets it regularly).
   const long jump = before ? long(int64_t(unix) - int64_t(before)) : 0;
   if (first || jump > 2 || jump < -2) {
     time_t t = unix;
     struct tm tm;
     gmtime_r(&t, &tm);
-    DLOG.printf("[UR] tid sat fra %s: %04d-%02d-%02d %02d:%02d:%02d UTC (spring %+ld s)\n",
+    DLOG.printf("[CLOCK] time set from %s: %04d-%02d-%02d %02d:%02d:%02d UTC (jump %+ld s)\n",
                 sourceName(src), tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday, tm.tm_hour,
                 tm.tm_min, tm.tm_sec, jump);
   }
@@ -57,7 +57,7 @@ const char* sourceName(Source s) {
     case App: return "app";
     case Ntp: return "NTP";
     case Gps: return "GPS";
-    default: return "ukendt";
+    default: return "unknown";
   }
 }
 

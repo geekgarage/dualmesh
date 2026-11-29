@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – Nulstil DualMesh (Indst. > System). Sletter alt i /dualmesh/ på SD-kortet
-// UNDTAGEN eksporterede profiler (/dualmesh/eksport/). Launcher, andre mapper og den
-// interne NVS røres ikke.
-//   Vælg "Eksportér profil og nulstil" (adgangskode to gange; filen kontrolleres) eller
-//   "Nulstil uden eksport". Bekræft med NULSTIL + Enter. Derefter genstart.
+// DualMesh – Reset DualMesh (Settings > System). Deletes everything in /dualmesh/ on the SD card
+// EXCEPT exported profiles (/dualmesh/eksport/). The launcher, other folders and the
+// internal NVS are not touched.
+//   Choose "Export profile and reset" (password twice; the file is checked) or
+//   "Reset without export". Confirm with RESET + Enter. Then restart.
 #pragma once
 #include <Arduino.h>
 

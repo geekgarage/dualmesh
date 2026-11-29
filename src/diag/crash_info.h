@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – seneste nedbrud fra ESP-IDF's core dump i flash (partitionen "coredump" i
-// default_16MB.csv; core dump til flash er slået til i Arduino-ESP32 2.0.x's sdkconfig).
+// DualMesh – the latest crash from ESP-IDF's core dump in flash (the partition "coredump" in
+// default_16MB.csv; core dump to flash is enabled in Arduino-ESP32 2.0.x's sdkconfig).
 //
-// Ved et nedbrud (panic, interrupt-watchdog) skriver ESP-IDF selv et core dump, før chippen
-// genstarter. Ved næste opstart skriver logAtBoot() et resumé med [CRASH] i loggen (og dermed
-// på SD), så nedbruddet kan ses, selvom ingen PC var tilsluttet. Dumpet bliver liggende, indtil
-// brugeren sletter det (Indst. > System > Fejlrapport) eller et nyt nedbrud overskriver det.
+// On a crash (panic, interrupt watchdog) ESP-IDF itself writes a core dump before the chip
+// restarts. At the next boot logAtBoot() writes a summary with [CRASH] in the log (and thus
+// on SD), so the crash can be seen even if no PC was connected. The dump stays until
+// the user deletes it (Settings > System > Bug report) or a new crash overwrites it.
 #pragma once
 #include <Print.h>
 
@@ -14,21 +14,21 @@
 namespace dm {
 namespace crashinfo {
 
-// Læser resuméet af det gemte core dump. false = intet (gyldigt) dump.
+// Reads the summary of the saved core dump. false = no (valid) dump.
 bool read(diag::CrashSummary& out);
 
-// true, hvis nedbruddet kom fra et andet build end det, der kører nu (ELF-hash).
+// true if the crash came from another build than the one running now (ELF hash).
 bool fromOtherBuild(const diag::CrashSummary& c);
 
-// Kaldes én gang ved opstart, når loggen kører: skriver [CRASH]-linjer, hvis denne opstart
-// skyldes et nedbrud (ESP_RST_PANIC / ESP_RST_INT_WDT), og et dump findes.
+// Called once at boot when the log is running: writes [CRASH] lines if this boot
+// was caused by a crash (ESP_RST_PANIC / ESP_RST_INT_WDT) and a dump exists.
 void logAtBoot(Print& log);
 
-// Sletter det gemte dump (64 KB flash: ca. 0,5-1 s, hvor flash-cachen er slået fra – radioen
-// kan miste en pakke). true = slettet.
+// Deletes the saved dump (64 KB flash: about 0.5-1 s with the flash cache disabled – the radio
+// may miss a packet). true = deleted.
 bool erase();
 
-// Kort ASCII-kode for denne opstarts årsag (til rapport-linket), fx "PANIC", "TASK_WDT".
+// Short ASCII code for this boot's reason (for the report link), e.g. "PANIC", "TASK_WDT".
 const char* resetCode();
 
 }  // namespace crashinfo

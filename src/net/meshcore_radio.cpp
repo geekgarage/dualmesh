@@ -23,7 +23,7 @@ bool McRadio::pushRx(const RxPacket& p) {
   f.rssi_dbm = p.rssi_dbm;
   f.snr_q4 = p.snr_q4;
   std::memcpy(f.data, p.data, p.len);
-  if (xQueueSend(rx_q_, &f, 0) != pdTRUE) {  // aldrig blokere radio-tasken
+  if (xQueueSend(rx_q_, &f, 0) != pdTRUE) {  // never block the radio task
     rx_dropped_ = rx_dropped_ + 1;
     return false;
   }
@@ -48,8 +48,8 @@ uint32_t McRadio::getEstAirtimeFor(int len_bytes) {
   return phy::airtimeUs(profile_, uint16_t(len_bytes)) / 1000 + 1;
 }
 
-// Samme vurdering som MeshCores RadioLibWrapper (MIT): hvor sikkert en pakke med
-// denne SNR og længde kan modtages; bruges til at vælge videresendelsesforsinkelse.
+// Same estimate as MeshCore's RadioLibWrapper (MIT): how reliably a packet with
+// this SNR and length can be received; used to choose the relay delay.
 float McRadio::packetScore(float snr, int packet_len) {
   static const float kSnrThreshold[] = {-7.5f, -10.f, -12.5f, -15.f, -17.5f, -20.f};  // SF7..SF12
   const int sf = profile_.sf;

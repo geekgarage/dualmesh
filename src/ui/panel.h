@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – et "panel" er en underskærm, der åbnes fra Indst. (fx WiFi, GPS,
-// Bluetooth). Det beskriver sit indhold som en datamodel (PanelView), som AppUi tegner med
-// LVGL, og får alle taster. Trackball venstre (et tydeligt ryk) lukker panelet, medmindre
-// det selv bruger venstre/højre (wantsX). Tom Backspace/Esc beder normalt om at lukke
-// (wantsClose). Alt tegnes med LVGL (krav 22. nov 2026: intet tekstgitter).
+// DualMesh – a "panel" is a subscreen opened from Settings (e.g. WiFi, GPS,
+// Bluetooth). It describes its content as a data model (PanelView), which AppUi draws with
+// LVGL, and gets all keys. Trackball left (a clear jerk) closes the panel unless
+// it uses left/right itself (wantsX). Empty Backspace/Esc normally asks to close
+// (wantsClose). Everything is drawn with LVGL (requirement 22 Nov 2026: no text grid).
 #pragma once
 #include <cstdarg>
 #include <cstdint>
@@ -13,22 +13,22 @@
 
 namespace dm {
 
-// Fælles datamodel for underskærme i LVGL (valgt 22. nov 2026): panelet beskriver sine rækker,
-// og AppUi tegner dem i samme stil som Indst.
+// Shared data model for subscreens in LVGL (chosen 22 Nov 2026): the panel describes its rows,
+// and AppUi draws them in the same style as Settings.
 struct PanelRow {
   enum Kind : uint8_t { Blank, Header, Item, Info };
   Kind kind = Blank;
   char label[48] = "";
   char value[40] = "";
-  uint16_t fg = color::White;   // etiketten (Header: bjælkens farve)
-  uint16_t vfg = color::Gray;   // værdien til højre
-  bool sel = false;             // valgbjælken
-  bool confirm = false;         // venter på andet klik/Backspace (gul bjælke)
+  uint16_t fg = color::White;   // the label (Header: the bar's color)
+  uint16_t vfg = color::Gray;   // the value on the right
+  bool sel = false;             // the selection bar
+  bool confirm = false;         // waiting for a second click/Backspace (yellow bar)
 };
 
 struct PanelView {
-  static constexpr int kMaxRows = 20;  // Status har ~17 rækker (rulles); andre bruger højst 7
-  // Nulstil uden en midlertidig kopi på stakken (modellen fylder ~2 KB).
+  static constexpr int kMaxRows = 20;  // Status has ~17 rows (scrolls); others use at most 7
+  // Reset without a temporary copy on the stack (the model takes ~2 KB).
   void clear() {
     title[0] = status[0] = status2[0] = status3[0] = note[0] = input_text[0] = hint[0] = side[0] = 0;
     status_fg = color::White;
@@ -36,24 +36,24 @@ struct PanelView {
     nrows = 0;
     scroll_up = scroll_down = input = false;
   }
-  char title[40] = "";           // titelbjælken (tom = panelets title())
-  char status[64] = "";          // øverste linje (fx "Forbundet: Hjemme")
+  char title[40] = "";           // the title bar (empty = the panel's title())
+  char status[64] = "";          // top line (e.g. "Connected: Home")
   uint16_t status_fg = color::White;
-  char status2[64] = "";         // anden linje (12 px), fx IP og signal
-  char status3[64] = "";         // højre side af titelbjælken (12 px), fx tid
+  char status2[64] = "";         // second line (12 px), e.g. IP and signal
+  char status3[64] = "";         // right side of the title bar (12 px), e.g. time
   PanelRow rows[kMaxRows];
   int nrows = 0;
-  bool scroll_up = false, scroll_down = false;  // flere rækker over/under
-  char note[64] = "";            // linjen under listen (besked, spørgsmål eller forklaring)
+  bool scroll_up = false, scroll_down = false;  // more rows above/below
+  char note[64] = "";            // the line below the list (message, question or explanation)
   uint16_t note_fg = color::Gray;
-  bool input = false;            // gul indtastningslinje i stedet for hjælpen
+  bool input = false;            // yellow input line instead of the help
   char input_text[80] = "";
-  char hint[64] = "";            // hjælpelinjen nederst
-  // Stor QR-kode (qrSize() > 104): koden fylder venstre side, og til højre vises kun denne
-  // tekst (hvid), derunder `note` (i note_fg) og nederst `hint` (grå), alle ombrudt.
+  char hint[64] = "";            // the help line at the bottom
+  // Large QR code (qrSize() > 104): the code fills the left side, and on the right only this
+  // text is shown (white), below it `note` (in note_fg) and at the bottom `hint` (gray), all wrapped.
   char side[240] = "";
 
-  // Tilføj en række (nullptr, når der ikke er plads). Værdien er printf-formateret.
+  // Add a row (nullptr when there is no room). The value is printf-formatted.
   PanelRow* add(PanelRow::Kind k, uint16_t fg, const char* label, uint16_t vfg = color::White,
                 const char* vfmt = nullptr, ...) {
     if (nrows >= kMaxRows) return nullptr;
@@ -71,7 +71,7 @@ struct PanelView {
     }
     return &r;
   }
-  // Etiket (grå) + værdi (hvid) som ren visning.
+  // Label (gray) + value (white) as plain display.
   template <typename... A>
   PanelRow* info(const char* label, const char* vfmt, A... a) {
     return add(PanelRow::Info, color::Gray, label, color::White, vfmt, a...);
@@ -81,9 +81,9 @@ struct PanelView {
 class Panel {
  public:
   virtual ~Panel() = default;
-  // Datamodellen til LVGL (højst `rows` listerækker vises).
+  // The data model for LVGL (at most `rows` list rows are shown).
   virtual void view(PanelView& v, int rows) = 0;
-  // Tryk på listerække nr. i (indeks i PanelView::rows).
+  // Tap on list row no. i (index in PanelView::rows).
   virtual void tapRow(int) {}
   virtual const char* title() const = 0;
   virtual void onOpen() {}
@@ -93,11 +93,11 @@ class Panel {
   virtual void stepX(int) {}
   virtual void click() = 0;
   virtual bool needsRedraw() const { return false; }
-  // Tekst, der vises som QR-kode, eller nullptr. Op til 104 px: til højre for listen.
+  // Text shown as a QR code, or nullptr. Up to 104 px: to the right of the list.
   virtual const char* qrText() const { return nullptr; }
-  // QR-kodens størrelse i px. Over 104 fylder den venstre side, og kun PanelView::side vises.
+  // The QR code's size in px. Over 104 it fills the left side, and only PanelView::side is shown.
   virtual int qrSize() const { return 104; }
-  // Panelet vil lukkes (fx tom Backspace). Nulstilles af AppUi ved lukning.
+  // The panel wants to close (e.g. empty Backspace). Reset by AppUi on close.
   bool wantsClose() const { return close_; }
   void clearClose() { close_ = false; }
 

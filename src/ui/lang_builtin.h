@@ -245,8 +245,6 @@ gold	guld
 peach	fersken
 sky blue	himmelblå
 white	hvid
-; DualMesh contact colors: key (6 byte hex)<TAB>color number 0-%d\n	; DualMesh kontaktfarver: noegle (6 byte hex)<TAB>farvenummer 0-%d\n
-%02x%02x%02x%02x%02x%02x\t%d\n	%02x%02x%02x%02x%02x%02x\t%d\n
 USE EFUSE	BRUG EFUSE
 off      plain text	fra      almindelig tekst
 The files are stored unencrypted.	Filerne gemmes ukrypteret.
@@ -324,8 +322,6 @@ Another download is already running	En anden hentning kører allerede
 %s%s/index.txt	%s%s/index.txt
 %smaps/%s	%smaps/%s
 Could not get the catalogue	Kataloget kunne ikke hentes
-> %63s %n	> %63s %n
-%63s %llu %7s %199s %n	%63s %llu %7s %199s %n
 %s%s/%s%s	%s%s/%s%s
 %s.part	%s.part
 installed, %lu MB	installeret, %lu MB
@@ -336,7 +332,6 @@ available	kan hentes
 Could not start the fetch	Kunne ikke starte hentningen
 %.40s is deleted	%.40s er slettet
 %s.tmp	%s.tmp
-%s %s\n	%s %s\n
 GPS: %s	GPS: %s
 Module: %lu baud, %lu sentences	Modul: %lu baud, %lu sætninger
 Module: searching for baud and pins ...	Modul: leder efter baud og pinde ...
@@ -727,7 +722,6 @@ Meshtastic is turned off	Meshtastic er slået fra
 No changes to save	Ingen ændringer at gemme
 The MT region does not exist	MT-regionen findes ikke
 The MT preset does not work in the region	MT-preset virker ikke i regionen
-%lu,%lu,%u,%u	%lu,%lu,%u,%u
 MC own radio: Hz,bw,sf,cr	MC egen radio: Hz,bw,sf,cr
 NOT saved (no SD) - radio unchanged	IKKE gemt (intet SD) - radio uændret
 Applies until restart (no SD)	Gælder til genstart (intet SD)
@@ -812,6 +806,7 @@ adapting CAD	tilpasser CAD
 stable	stabil
 charging	lader
 battery	batteri
+%lu,%lu,%u,%u	%lu,%lu,%u,%u
 > wifi.ssid is now %s (set wifi.pwd too)	> wifi.ssid is now %s (set wifi.pwd too)
 > wifi.enabled is now %d	> wifi.enabled is now %d
 > %d	> %d
@@ -877,10 +872,6 @@ Fetching caches from Opencaching ...	Henter caches fra Opencaching ...
 No SD card: no log to clear	Intet SD-kort: ingen log at rydde
 Log cleared: %d files deleted	Log ryddet: %d filer slettet
 Unknown action	Ukendt handling
-; DualMesh Bluetooth (SECRET)\n	; DualMesh Bluetooth (HEMMELIG)\n
-pin=%s\n	pin=%s\n
-; DualMesh MQTT (SECRET)\n	; DualMesh MQTT (HEMMELIG)\n
-pass=%s\n	pass=%s\n
 "name":"%s","batt_v":%.2f,"usb":%s,"gps_fix":%s,"meshcore":%s,"meshtastic":%s	"name":"%s","batt_v":%.2f,"usb":%s,"gps_fix":%s,"meshcore":%s,"meshtastic":%s
 ,"lat":%.5f,"lon":%.5f	,"lat":%.5f,"lon":%.5f
 MeshCore: sending is off	MeshCore: Må sende er fra
@@ -898,8 +889,6 @@ none	ingen
 test from the monitor	test fra monitoren
 %skeyboards/index.txt	%skeyboards/index.txt
 wrong-password	forkert-kode
-; DualMesh WiFi networks (SECRET): ssid<TAB>password<TAB>hidden\n	; DualMesh WiFi-netvaerk (HEMMELIG): ssid<TAB>kode<TAB>skjult\n
-%s\t%s\t%d\n	%s\t%s\t%d\n
 Wrong password (authentication failed)	Forkert kode (godkendelse fejlede)
 The network was not found	Netværket blev ikke fundet
 The router refused association	Routeren afviste tilknytning
@@ -928,7 +917,6 @@ DUALMESH-PROFIL 1\nnavn=%s\nkortnavn=%s\n	DUALMESH-PROFIL 1\nnavn=%s\nkortnavn=%
 The profile is too large	Profilen er for stor
 %s/%s%s.dmp	%s/%s%s.dmp
 Cannot write the file	Kan ikke skrive filen
-; DualMesh SD encryption (passphrase mode): salt and check value, NO key\nsalt=%s\ncheck=%s\nkdf=%d\n	; DualMesh SD-kryptering (kode-tilstand): salt og kontroltal, INGEN noegle\nsalt=%s\ncheck=%s\nkdf=%d\n
 %s, LOCKED	%s, LÅST
 Unlock first	Lås op først
 Cannot read %s	Kan ikke læse %s
@@ -959,13 +947,9 @@ small	lille
 regular	mellem
 large	stor
 other	anden
-%15[^\t]\t%lu\t%c	%15[^\t]\t%lu\t%c
-%s\t%lu\t%c\t\n	%s\t%lu\t%c\t\n
 %Y-%m-%dT%H:%MZ	%Y-%m-%dT%H:%MZ
 %s,%s,%s,""\\r\n	%s,%s,%s,""\\r\n
 Cannot write to SD	Kan ikke skrive på SD
-<wpt lat="%.*s" lon="%s"><name>	<wpt lat="%.*s" lon="%s"><name>
-</groundspeak:container><groundspeak:difficulty>%s</groundspeak:difficulty><groundspeak:terrain>%s</groundspeak:terrain><groundspeak:encoded_hints>	</groundspeak:container><groundspeak:difficulty>%s</groundspeak:difficulty><groundspeak:terrain>%s</groundspeak:terrain><groundspeak:encoded_hints>
 No connection to Opencaching	Ingen forbindelse til Opencaching
 %d caches fetched from Opencaching	%d caches hentet fra Opencaching
 Error from Opencaching (HTTP %d)	Fejl fra Opencaching (HTTP %d)
@@ -1001,6 +985,88 @@ The firmware is installed; restarting	Firmwaren er installeret; genstarter
 Not enough memory right now; try again	For lidt hukommelse lige nu; prøv igen
 Invalid version.txt (size/SHA-256)	Ugyldig version.txt (størrelse/SHA-256)
 %d:	%d:
+Name: 1-11 characters	Navn: 1-11 tegn
+PSK: base64 of 1, 16 or 32 bytes	PSK: base64 af 1, 16 eller 32 byte
+mtc_%08lx	mtc_%08lx
+The channel already exists	Kanalen findes allerede
+At most 8 Meshtastic channels	Højst 8 Meshtastic-kanaler
+Added (not saved: no SD)	Tilføjet (gemmes ikke: intet SD)
+Channel added and saved	Kanal tilføjet og gemt
+Added, but NOT saved	Tilføjet, men IKKE gemt
+DualMesh-%02X%02X	DualMesh-%02X%02X
+loaded from SD	hentet fra SD
+TEMPORARY (saved identity cannot be decrypted)	MIDLERTIDIG (gemt identitet kan ikke dekrypteres)
+temporary (no SD card)	midlertidig (intet SD-kort)
+new, saved on SD	ny, gemt på SD
+new, COULD NOT be saved	ny, KUNNE IKKE gemmes
+mcc_%08lx	mcc_%08lx
+mcd_%02x%02x%02x%02x%02x%02x	mcd_%02x%02x%02x%02x%02x%02x
+The name is missing	Navnet mangler
+The key must be 16/32 bytes base64	Nøglen skal være 16/32 byte base64
+Type a name after #	Skriv et navn efter #
+Too many channels	For mange kanaler
+Could not add the channel	Kunne ikke tilføje kanalen
+%s: %s	%s: %s
+oem='%.8s' %s, %u B/sector, %u KB clusters, %lu clusters	oem='%.8s' %s, %u B/sektor, %u KB klynger, %lu klynger
+FAT32 with too few clusters (mkdosfs)	FAT32 med for få klynger (mkdosfs)
+FAT, but cannot be mounted	FAT, men kan ikke monteres
+empty	tomt
+MBR type 0x%02X start %lu; 	MBR type 0x%02X start %lu; 
+OK (formatted)	OK (formateret)
+no card	intet kort
+unknown format	ukendt format
+error	fejl
+starting	starter
+\\u%04x	\\u%04x
+no broker	ingen broker
+waiting for WiFi	venter på WiFi
+stopped	stoppet
+dualmesh/%02x%02x%02x	dualmesh/%02x%02x%02x
+%s/status	%s/status
+dualmesh-%02x%02x%02x	dualmesh-%02x%02x%02x
+{"online":true,"uptime_s":%lu,"tx_allowed":%s%s%s}	{"online":true,"uptime_s":%lu,"tx_allowed":%s%s%s}
+%s/tx/#	%s/tx/#
+{"ok":true,"topic":"%s"}	{"ok":true,"topic":"%s"}
+{"ok":false,"topic":"%s","error":"%s"}	{"ok":false,"topic":"%s","error":"%s"}
+%s/result	%s/result
+the topic must be tx/<net>/<chan|dm>/<target>	emnet skal være tx/<net>/<chan|dm>/<mål>
+sending from MQTT is turned off (Settings > MQTT)	afsendelse fra MQTT er slået fra (Indst. > MQTT)
+too fast: at most one per 10 s	for hurtigt: højst én pr. 10 s
+JSON without "text"	JSON uden "text"
+empty text	tom tekst
+not sent	ikke sendt
+%s/rx/%s/%s/%s	%s/rx/%s/%s/%s
+{"net":"%s","type":"%s"	{"net":"%s","type":"%s"
+,"channel":"%s"	,"channel":"%s"
+,"from":"%s"	,"from":"%s"
+,"from_name":"%s"	,"from_name":"%s"
+,"text":"%s","hops":%u	,"text":"%s","hops":%u
+,"ts":%lu	,"ts":%lu
+,"rssi":%d,"snr":%.2f	,"rssi":%d,"snr":%.2f
+mtd_%08lx	mtd_%08lx
+private	privat
+heard sent by another node	hørt sendt af en anden
+answer heard	svar hørt
+reacted with %s	reagerede med %s
+No answer to %s (error %lu: %s)	Intet svar på %s (fejl %lu: %s)
+the node does not have it or does not share it	noden har det ikke eller deler det ikke
+refused	afvist
+ACK from the recipient	ACK fra modtageren
+NAK %lu from !%08lx	NAK %lu fra !%08lx
+position	position
+telemetry	telemetri
+Position: %.5f, %.5f, %ld m	Position: %.5f, %.5f, %ld m
+Telemetry: on power, %.2f V	Telemetri: på strøm, %.2f V
+Telemetry: battery %u %%, %.2f V	Telemetri: batteri %u %%, %.2f V
+NodeInfo: %s (%s)%s	NodeInfo: %s (%s)%s
+, PKI key	, PKI-nøgle
+Answer to %s received	Svar på %s modtaget
+Traceroute: us	Traceroute: os
+ > %.12s (%s)	 > %.12s (%s)
+ > %.14s (%s dB)	 > %.14s (%s dB)
+ > us (%s dB)	 > us (%s dB)
+relayed, but no ACK	sendt videre, men ingen ACK
+no ACK after 3 attempts	ingen ACK efter 3 forsøg
 )DMLANG";
 static const Builtin kBuiltin[] = {
     {"da", kText_da},

@@ -19,12 +19,12 @@ void IRAM_ATTR isrLeft() { g_left = g_left + 1; }
 void IRAM_ATTR isrDown() { g_down = g_down + 1; }
 }  // namespace
 
-// Tastmatrix fra LilyGos tastaturfirmware (Keyboard_ESP32C3): [kolonne][række].
-// 0 = ingen tegn (modifier eller specialtast).
+// Key matrix from LilyGo's keyboard firmware (Keyboard_ESP32C3): [column][row].
+// 0 = no character (modifier or special key).
 static const char kKeys[5][7] = {
     {'q', 'w', 0, 'a', 0, ' ', 0},      // [0][2] Sym, [0][4] Alt, [0][6] Mic
-    {'e', 's', 'd', 'p', 'x', 'z', 0},  // [1][6] venstre Shift
-    {'r', 'g', 't', 0, 'v', 'c', 'f'},  // [2][3] højre Shift
+    {'e', 's', 'd', 'p', 'x', 'z', 0},  // [1][6] left Shift
+    {'r', 'g', 't', 0, 'v', 'c', 'f'},  // [2][3] right Shift
     {'u', 'h', 'y', 0, 'b', 'n', 'j'},  // [3][3] Enter
     {'o', 'l', 'i', 0, '$', 'm', 'k'},  // [4][3] Backspace
 };
@@ -56,9 +56,9 @@ char Keyboard::mapKey(int col, int row) const {
   if (col == 4 && row == 3) return 0x08;  // Backspace
   const bool sym = prev_[0] & (1u << 2);
   const bool shift = (prev_[1] & (1u << 6)) || (prev_[2] & (1u << 3));
-  if (col == 0 && row == 6 && !sym) return 0x1E;  // Mic (uden Sym): emoji-vælgeren
+  if (col == 0 && row == 6 && !sym) return 0x1E;  // Mic (without Sym): the emoji picker
   char c = sym ? kSymbols[col][row] : kKeys[col][row];
-  if (!c && sym) c = kKeys[col][row];  // fx mellemrum med Sym holdt nede
+  if (!c && sym) c = kKeys[col][row];  // e.g. space with Sym held down
   if (shift && c >= 'a' && c <= 'z') c = char(c - 32);
   return c;
 }
@@ -76,22 +76,22 @@ char Keyboard::poll() {
     if (Wire.requestFrom(int(addr_), 5) != 5) return 0;
     uint8_t raw_bytes[5];
     for (int i = 0; i < 5; ++i) raw_bytes[i] = uint8_t(Wire.read());
-    // Ældre tastaturfirmware uden rå tilstand svarer kun med én byte; resten
-    // læses som 0xFF (= alle syv taster i en kolonne trykket, fysisk umuligt).
+    // Older keyboard firmware without raw mode answers with only one byte; the rest
+    // is read as 0xFF (= all seven keys in a column pressed, physically impossible).
     for (int i = 1; i < 5; ++i)
       if (raw_bytes[i] == 0xFF) {
         raw_ = false;
         Wire.beginTransmission(addr_);
-        Wire.write(0x04);  // tilbage til tegntilstand
+        Wire.write(0x04);  // back to character mode
         Wire.endTransmission();
-        dm::DLOG.println("[UI] tastaturet kan ikke raa tilstand - bruger tegntilstand "
-                       "(modifier-taster taender ikke lyset)");
+        dm::DLOG.println("[UI] the keyboard cannot do raw mode - using character mode "
+                       "(modifier keys do not light the backlight)");
         return 0;
       }
-    // Tastaturfirmware, der ignorerer rå tilstand og svarer med tegnkoden i alle byte (issue #1/#3:
-    // "b" = 0x62 blev læst som w/s/g/z/c/f + Shift + mellemrum i alle kolonner). Seks eller flere
-    // taster i mindst fire kolonner på én gang sker ikke ved skrivning: skift til tegntilstand og
-    // brug den første byte som tegnet.
+    // Keyboard firmware that ignores raw mode and answers with the character code in all bytes (issue #1/#3:
+    // "b" = 0x62 was read as w/s/g/z/c/f + Shift + space in all columns). Six or more
+    // keys in at least four columns at once do not happen when typing: switch to character mode and
+    // use the first byte as the character.
     int bits = 0, cols = 0;
     for (int i = 0; i < 5; ++i) {
       const uint8_t b = raw_bytes[i] & 0x7F;
@@ -104,8 +104,8 @@ char Keyboard::poll() {
       Wire.write(0x04);  // tegntilstand
       Wire.endTransmission();
       memset(prev_, 0, sizeof(prev_));
-      dm::DLOG.printf("[UI] tastaturet svarer med tegn, ikke raa tilstand (%02X %02X %02X %02X %02X) - "
-                      "bruger tegntilstand\n", raw_bytes[0], raw_bytes[1], raw_bytes[2], raw_bytes[3],
+      dm::DLOG.printf("[UI] the keyboard answers with characters, not raw mode (%02X %02X %02X %02X %02X) - "
+                      "using character mode\n", raw_bytes[0], raw_bytes[1], raw_bytes[2], raw_bytes[3],
                       raw_bytes[4]);
       const uint8_t c = raw_bytes[0];
       if (c >= 0x08 && c < 0x7F) {
@@ -116,8 +116,8 @@ char Keyboard::poll() {
     }
     for (int i = 0; i < 5; ++i) cur[i] = raw_bytes[i] & 0x7F;
     if (memcmp(cur, prev_, sizeof(cur)) != 0) activity_ = true;
-    // Nye tryk: bits der er sat nu, men ikke var det før. Modifiers (prev_) skal
-    // gælde for trykket, så de opdateres før tegnene findes.
+    // New presses: bits that are set now but were not before. Modifiers (prev_) must
+    // apply to the press, so they are updated before the characters are found.
     uint8_t pressed[5];
     for (int i = 0; i < 5; ++i) pressed[i] = cur[i] & uint8_t(~prev_[i]);
     memcpy(prev_, cur, sizeof(prev_));
@@ -127,7 +127,7 @@ char Keyboard::poll() {
           const char c = mapKey(col, row);
           if (c) pending_[n_pending_++] = c;
         }
-    // Backspace (kolonne 4, række 3) holdt nede: gentag (kun Backspace).
+    // Backspace (column 4, row 3) held down: repeat (only Backspace).
     const uint32_t now = millis();
     if (pressed[4] & (1u << 3)) {
       bs_next_ms_ = now + kRepeatDelayMs;
@@ -169,8 +169,8 @@ TrackballEvent Trackball::read(uint32_t click_delay_ms) {
   e.dx = int(r - l);
   e.dy = int(d - u);
 
-  // Klik: aktiv lav. Tæller én gang pr. tryk, og først efter at knappen har
-  // været sluppet i click_delay_ms (undgår dobbeltklik ved prel).
+  // Click: active low. Counts once per press, and only after the button has
+  // been released for click_delay_ms (avoids double clicks from bounce).
   static bool armed = true;
   static uint32_t released_ms = 0;
   const bool down = digitalRead(kClick) == LOW;
@@ -219,7 +219,7 @@ bool Touch::tap(int& x, int& y) {
   if (!addr_) return false;
   uint8_t st = 0;
   if (!readReg(0x814E, &st, 1)) return false;
-  if (!(st & 0x80)) return false;  // ingen nye data
+  if (!(st & 0x80)) return false;  // no new data
   const int points = st & 0x0F;
   bool down = false;
   if (points > 0) {
@@ -234,7 +234,7 @@ bool Touch::tap(int& x, int& y) {
       down = true;
     }
   }
-  writeReg(0x814E, 0);  // kvittér, så GT911 måler videre
+  writeReg(0x814E, 0);  // acknowledge, so the GT911 keeps measuring
   const bool new_tap = down && !was_down_;
   was_down_ = down;
   return new_tap;
@@ -243,7 +243,7 @@ bool Touch::tap(int& x, int& y) {
 Touch::Phase Touch::poll(int& x, int& y) {
   const bool before = was_down_;
   int nx = last_x_, ny = last_y_;
-  const bool fresh = tap(nx, ny);  // opdaterer was_down_ og koordinaterne, hvis der er nye data
+  const bool fresh = tap(nx, ny);  // updates was_down_ and the coordinates if there is new data
   if (fresh) {
     last_x_ = x = nx;
     last_y_ = y = ny;

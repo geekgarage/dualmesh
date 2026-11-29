@@ -35,7 +35,7 @@ void GpsUi::view(PanelView& v, int) {
 
   PanelRow* r = v.add(PanelRow::Item, color::White, "GPS", gps_->enabled() ? color::Green : color::Gray, "%s",
                       gps_->enabled() ? "ON" : "OFF");
-  if (r) r->sel = true;  // eneste valgbare række: klik slår GPS til/fra
+  if (r) r->sel = true;  // the only selectable row: a click turns the GPS on/off
   v.info("Satellites", "%u used, %u seen, HDOP %u.%u", f.sats, gps_->satsInView(), f.hdop_x10 / 10,
          f.hdop_x10 % 10);
   int32_t lat, lon, alt;

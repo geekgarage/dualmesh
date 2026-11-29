@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – kortets model (fase 7): kortpakker i /sd/dualmesh/maps/*.pmtiles, centrum og zoom,
-// og en flisecache i PSRAM (afkodede RGB565-fliser). Tegnes af AppUi (app_ui_lv.cpp).
-// Fliser indlæses højst nogle få pr. tegning (pump), så brugerfladen ikke hakker; SD-bussen deles
-// med radioen.
+// DualMesh – the map's model (phase 7): map packs in /sd/dualmesh/maps/*.pmtiles, center and zoom,
+// and a tile cache in PSRAM (decoded RGB565 tiles). Drawn by AppUi (app_ui_lv.cpp).
+// At most a few tiles are loaded per draw (pump), so the UI does not stutter; the SD bus is shared
+// with the radio.
 #pragma once
 #include <cstddef>
 #include <cstdint>
@@ -11,56 +11,56 @@ namespace dm {
 
 class PmTiles;
 
-// En prik på kortet: egen position (kind 0) eller en node (1 = MeshCore, 2 = Meshtastic).
+// A dot on the map: own position (kind 0) or a node (1 = MeshCore, 2 = Meshtastic).
 struct MapMarker {
   double lat = 0, lon = 0;
   uint16_t color = 0xFFFF;  // RGB565 (kontaktfarven)
   uint8_t kind = 0;
-  int16_t heading = -1;  // egen kurs i grader (0 = nord), -1 = ukendt/stillestående
+  int16_t heading = -1;  // own heading in degrees (0 = north), -1 = unknown/stationary
   char label[20] = "";
 };
-// Fylder out (højst max) og returnerer antallet; egen position først, hvis den kendes.
+// Fills out (at most max) and returns the count; own position first if known.
 using MapMarkersFn = int (*)(MapMarker* out, int max);
 
 class MapView {
  public:
   static constexpr int kTile = 256;
-  // Alle pakker på kortet kendes (kun headeren, ~400 byte pr. pakke i PSRAM), men højst kOpen er
-  // åbne ad gangen (rodmappe i PSRAM og en åben fil; SD-kortet må have få filer åbne). Kortet
-  // bruger alle pakker som ét kort: en flise hentes fra den første pakke, der dækker den, så man
-  // kan køre fra én pakke ind i den næste (fx et helt land i mange dele).
+  // All packs on the card are known (header only, ~400 bytes per pack in PSRAM), but at most kOpen are
+  // open at a time (root directory in PSRAM and an open file; the SD card may have few files open). The map
+  // uses all packs as one map: a tile is fetched from the first pack that covers it, so you
+  // can drive from one pack into the next (e.g. a whole country in many parts).
   static constexpr int kMaxPacks = 4096;
-  static constexpr int kOpen = 4;  // 4: hvor fire pakker mødes i et hjørne, er alle åbne
+  static constexpr int kOpen = 4;  // 4: where four packs meet in a corner, all are open
   static constexpr int kCache = 20;  // fliser i PSRAM (20 x 128 KB = 2,5 MB)
 
-  // Finder pakker på SD-kortet (kald igen efter at nye er lagt på).
+  // Finds packs on the SD card (call again after new ones are added).
   void scan(bool sd_mounted);
   int packCount() const { return n_packs_; }
-  const PmTiles* pack(int i) const { return packs_[i]; }  // headerens oplysninger (navn, zoom, ...)
-  void goToPack(int i);       // centrér på pakken (dens centrum og zoom)
-  bool removePack(int i);     // slet filen fra SD og find pakkerne igen
+  const PmTiles* pack(int i) const { return packs_[i]; }  // the header's information (name, zoom, ...)
+  void goToPack(int i);       // center on the pack (its center and zoom)
+  bool removePack(int i);     // delete the file from SD and find the packs again
   bool hasMaps() const { return n_packs_ > 0; }
   int minZoom() const { return min_z_; }
   int maxZoom() const { return max_z_; }
 
-  // Udsnittet: centrum (grader) og zoom.
+  // The view: center (degrees) and zoom.
   void setCenter(double lat, double lon);
   double centerLat() const;
   double centerLon() const;
   int zoom() const { return z_; }
   void setZoom(int z);
-  void panPx(int dx, int dy);  // flyt centrum med skærmpixel
-  bool centered() const { return centered_; }  // centrum sat (fra pakke eller GPS)
+  void panPx(int dx, int dy);  // move the center by screen pixels
+  bool centered() const { return centered_; }  // center set (from a pack or GPS)
 
-  // Verdenspixel (ved aktuel zoom) for en position.
+  // World pixel (at the current zoom) for a position.
   double worldX(double lon) const;
   double worldY(double lat) const;
   double cx() const { return cx_; }  // centrum i verdenspixel
   double cy() const { return cy_; }
 
-  // Afkodet flise (RGB565, byte-byttet), eller nullptr. state: 0 = indlæses, 1 = klar, 2 = mangler.
+  // Decoded tile (RGB565, byte-swapped), or nullptr. state: 0 = loading, 1 = ready, 2 = missing.
   const uint16_t* tile(int z, int32_t x, int32_t y, int& state);
-  // Indlæs højst max fliser fra køen; true, hvis noget blev indlæst (tegn igen).
+  // Load at most max tiles from the queue; true if something was loaded (draw again).
   bool pump(int max);
   uint32_t version() const { return version_; }
 
@@ -68,7 +68,7 @@ class MapView {
   struct Slot {
     int8_t z = -1;
     int32_t x = 0, y = 0;
-    uint8_t state = 0;  // 0 tom/køet, 1 klar, 2 mangler
+    uint8_t state = 0;  // 0 empty/queued, 1 ready, 2 missing
     uint16_t* px = nullptr;
     uint32_t used = 0;
   };
@@ -77,7 +77,7 @@ class MapView {
   bool load(Slot& s);
 
   void clearPacks();
-  bool openPack(int i);  // åbn pakke i (luk den længst ubrugte, hvis kOpen er nået)
+  bool openPack(int i);  // open pack i (close the least recently used if kOpen is reached)
 
   PmTiles** packs_ = nullptr;  // kMaxPacks pladser i PSRAM
   int n_packs_ = 0;
@@ -85,7 +85,7 @@ class MapView {
   uint32_t open_used_[kOpen] = {};
   int min_z_ = 0, max_z_ = 0;
   int z_ = 12;
-  double cx_ = 0, cy_ = 0;  // centrum i verdenspixel ved z_
+  double cx_ = 0, cy_ = 0;  // center in world pixels at z_
   bool centered_ = false;
   Slot cache_[kCache];
   uint32_t tick_ = 0, version_ = 0;

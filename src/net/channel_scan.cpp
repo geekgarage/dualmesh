@@ -16,7 +16,7 @@
 namespace dm {
 
 namespace {
-// Meshtastics standardnøgle (PSK-indeks 1, offentligt dokumenteret).
+// Meshtastic's default key (PSK index 1, publicly documented).
 const uint8_t kMtDefaultKey[16] = {0xd4, 0xf1, 0xbb, 0x3a, 0x20, 0x29, 0x07, 0x59,
                                    0xf0, 0xbc, 0xff, 0xab, 0xcf, 0x4e, 0x69, 0x01};
 
@@ -34,7 +34,7 @@ void ChannelScan::begin(bool sd_mounted, const char* mt_primary, MsgStore* store
   n_mtc_ = 0;
   sd_ = sd_mounted;
   store_ = store;
-  // Primær (standardnøgle) + dem fra SD.
+  // Primary (default key) + those from SD.
   snprintf(mt_primary_, sizeof(mt_primary_), "%s", mt_primary && *mt_primary ? mt_primary : "LongFast");
   const char* note = nullptr;
   MtChannel c{};
@@ -54,7 +54,7 @@ void ChannelScan::begin(bool sd_mounted, const char* mt_primary, MsgStore* store
       sdcrypt::closeRead(f);
     }
   }
-  DLOG.printf("[KANAL] %d Meshtastic-kanaler (primaer: %s)\n", n_mtc_, mt_primary_);
+  DLOG.printf("[CHANNEL] %d Meshtastic channels (primary: %s)\n", n_mtc_, mt_primary_);
   version_++;
 }
 
@@ -62,7 +62,7 @@ bool ChannelScan::parseMt(const char* name, const char* psk_b64, MtChannel& out,
                           const char** note) const {
   memset(&out, 0, sizeof(out));
   if (!name || !*name || strlen(name) > 11) {
-    *note = "Navn: 1-11 tegn";
+    *note = "Name: 1-11 characters";
     return false;
   }
   snprintf(out.name, sizeof(out.name), "%s", name);
@@ -70,8 +70,8 @@ bool ChannelScan::parseMt(const char* name, const char* psk_b64, MtChannel& out,
   uint8_t raw[32];
   const int n = b64Decode(out.psk_b64, raw, sizeof(raw));
   if (n == 0 || (n == 1 && raw[0] == 0)) {
-    out.klen = 0;  // ingen kryptering
-  } else if (n == 1) {  // kort nøgle: standardnøglen med sidste byte forskudt
+    out.klen = 0;  // no encryption
+  } else if (n == 1) {  // short key: the default key with the last byte shifted
     memcpy(out.key, kMtDefaultKey, 16);
     out.key[15] = uint8_t(out.key[15] + raw[0] - 1);
     out.klen = 16;
@@ -79,7 +79,7 @@ bool ChannelScan::parseMt(const char* name, const char* psk_b64, MtChannel& out,
     memcpy(out.key, raw, size_t(n));
     out.klen = uint8_t(n);
   } else {
-    *note = "PSK: base64 af 1, 16 eller 32 byte";
+    *note = "PSK: base64 of 1, 16 or 32 bytes";
     return false;
   }
   out.hash = xorBytes(reinterpret_cast<const uint8_t*>(out.name), strlen(out.name)) ^
@@ -95,8 +95,8 @@ bool ChannelScan::saveMt() const {
   mkdir(kMtDir, 0775);
   FILE* f = sdcrypt::openWrite();
   if (!f) return false;
-  std::fprintf(f, "# DualMesh Meshtastic-kanaler (den primaere er i settings.ini). "
-                  "navn<TAB>psk-base64. HEMMELIG.\n");
+  std::fprintf(f, "# DualMesh Meshtastic channels (the primary one is in settings.ini). "
+                  "name<TAB>psk-base64. SECRET.\n");
   for (int i = 1; i < n_mtc_; ++i) std::fprintf(f, "%s\t%s\n", mtc_[i].name, mtc_[i].psk_b64);
   return sdcrypt::commit(f, kMtFile);
 }
@@ -108,38 +108,38 @@ int ChannelScan::addMtChannel(const char* name, const char* psk_b64, const char*
   if (!parseMt(name, psk_b64, c, note)) return -1;
   for (int i = 0; i < n_mtc_; ++i)
     if (strcmp(mtc_[i].conv, c.conv) == 0) {
-      *note = "Kanalen findes allerede";
+      *note = "The channel already exists";
       return i;
     }
   if (n_mtc_ >= kMaxMt) {
-    *note = "Højst 8 Meshtastic-kanaler";
+    *note = "At most 8 Meshtastic channels";
     return -1;
   }
   mtc_[n_mtc_++] = c;
-  *note = !sd_ ? "Tilføjet (gemmes ikke: intet SD)"
-               : (saveMt() ? "Kanal tilføjet og gemt" : "Tilføjet, men IKKE gemt");
-  DLOG.printf("[KANAL] Meshtastic-kanal tilfoejet: %s (hash 0x%02X)\n", c.name, c.hash);
+  *note = !sd_ ? "Added (not saved: no SD)"
+               : (saveMt() ? "Channel added and saved" : "Added, but NOT saved");
+  DLOG.printf("[CHANNEL] Meshtastic channel added: %s (hash 0x%02X)\n", c.name, c.hash);
   version_++;
   return n_mtc_ - 1;
 }
 
 bool ChannelScan::removeMtChannel(int i) {
-  if (i < 1 || i >= n_mtc_) return false;  // den primære styres i Indst.
+  if (i < 1 || i >= n_mtc_) return false;  // the primary one is set in Settings
   char name[24];
   snprintf(name, sizeof(name), "%s", mtc_[i].name);
   for (int k = i; k + 1 < n_mtc_; ++k) mtc_[k] = mtc_[k + 1];
   --n_mtc_;
   mtc_[n_mtc_] = MtChannel{};
   const bool saved = saveMt();
-  DLOG.printf("[KANAL] Meshtastic-kanal slettet: %s (%s)\n", name, saved ? "gemt" : sd_ ? "IKKE gemt" : "intet SD");
+  DLOG.printf("[CHANNEL] Meshtastic channel deleted: %s (%s)\n", name, saved ? "saved" : sd_ ? "NOT saved" : "no SD");
   version_++;
   return true;
 }
 
 void ChannelScan::dump() const {
-  DLOG.printf("[KANAL] %d Meshtastic-kanaler:\n", n_mtc_);
+  DLOG.printf("[CHANNEL] %d Meshtastic channels:\n", n_mtc_);
   for (int i = 0; i < n_mtc_; ++i)
-    DLOG.printf("[KANAL]   %d %-11s hash 0x%02X %s%s\n", i, mtc_[i].name, mtc_[i].hash,
+    DLOG.printf("[CHANNEL]   %d %-11s hash 0x%02X %s%s\n", i, mtc_[i].name, mtc_[i].hash,
                 mtc_[i].klen ? (mtc_[i].klen == 16 ? "AES-128" : "AES-256") : "ukrypteret",
                 i == 0 ? " (primaer)" : "");
 }

@@ -25,7 +25,7 @@ bool KeyMap::loadText(const char* text) {
   while (*p) {
     const char* eol = strchr(p, '\n');
     const size_t len = eol ? size_t(eol - p) : strlen(p);
-    // "<tast>=<varianter>": tasten er præcis ét ASCII-tegn.
+    // "<key>=<variants>": the key is exactly one ASCII character.
     if (len >= 3 && p[1] == '=' && p[0] != '#' && uint8_t(p[0]) >= 32 && uint8_t(p[0]) < 127) {
       const int k = p[0] - 32;
       const char* v = p + 2;

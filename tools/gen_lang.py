@@ -24,11 +24,16 @@ OUT = os.path.join(ROOT, "src", "ui", "lang_builtin.h")
 SOURCES = ["src/ui", "src/main.cpp", "src/net/wifi_mgr.cpp", "src/storage/profile_io.cpp",
            "src/storage/sd_crypt.cpp", "src/storage/nvs_tool.cpp", "src/storage/usb_disk.cpp",
            "src/map/caches.cpp", "src/net/okapi.cpp", "src/hal/gps.cpp", "src/net/dl.cpp",
-           "src/storage/usb_disk.cpp"]
+           "src/storage/usb_disk.cpp", "src/net/channel_scan.cpp", "src/net/meshcore_node.cpp",
+           "src/storage/sd_store.cpp", "src/net/mqtt_bridge.cpp", "src/net/mt_node.cpp"]
 SKIP_FILES = ("font8x16.h", "keyboards_builtin.h", "lang_builtin.h", "dualmesh_logo")
 LOG_CALL = re.compile(r"(DLOG\s*\.|Serial\s*\.|ESP_LOG|log_[ewidv]\s*\(|#\s*include|static_assert|"
-                      r"\bset\s*\(\s*$|getInt\s*\(|get\s*\(\s*$|strcmp|strncmp|strstr|fopen|mkdir|"
+                      r"\bset\s*\(\s*$|getInt\s*\(|get\s*\(\s*$|"
                       r"\bkey\s*==|\.key\s*,|DLOG)")
+# Calls whose string arguments are data, not screen text (checked on the call that directly
+# contains the literal, so `if (!strcmp(a, b)) return "Text";` still finds "Text").
+DATA_CALLS = {"strcmp", "strncmp", "strstr", "strcasecmp", "strncasecmp", "fopen", "mkdir", "remove",
+              "rename", "fprintf", "strchr", "sscanf"}
 
 
 def literals(src):
@@ -114,8 +119,8 @@ def is_ui_text(t):
         return False
     if re.fullmatch(r"[%0-9a-zA-Z.\-+ ]*%[0-9.\-]*l?[sduxXfc][%0-9a-zA-Z.\-+ ]*", t) and not re.search(r"[a-zæøå]{3,}", t):
         return False  # pure formats like "%s %d"
-    if t.startswith(("/sd/", "/dualmesh", "http", "mqtt", "[", "=== ")):
-        return False
+    if t.startswith(("/sd/", "/dualmesh", "http", "mqtt", "[", "=== ", "# ", "; ")):
+        return False  # ("# "/"; " are comment headers written into files)
     if re.match(r"(GET|POST) ", t) or "LV_SYMBOL" in t:
         return False
     return True
@@ -124,6 +129,22 @@ def is_ui_text(t):
 def statement_before(src, pos):
     k = max(src.rfind(";", 0, pos), src.rfind("{", 0, pos), src.rfind("}", 0, pos))
     return src[k + 1:pos]
+
+
+def enclosing_call(src, pos):
+    """Name of the function call whose argument list directly contains the literal at pos ("" = none)."""
+    stmt = statement_before(src, pos)
+    depth = 0
+    for i in range(len(stmt) - 1, -1, -1):
+        c = stmt[i]
+        if c == ")":
+            depth += 1
+        elif c == "(":
+            if depth == 0:
+                m = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*$", stmt[:i])
+                return m.group(1) if m else ""
+            depth -= 1
+    return ""
 
 
 def collect():
@@ -141,7 +162,7 @@ def collect():
             continue
         src = open(p, encoding="utf-8").read()
         for pos, raw in literals(src):
-            if LOG_CALL.search(statement_before(src, pos)):
+            if LOG_CALL.search(statement_before(src, pos)) or enclosing_call(src, pos) in DATA_CALLS:
                 continue
             t = c_unescape(raw)
             if not is_ui_text(t):

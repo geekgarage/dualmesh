@@ -11,5 +11,5 @@ try:
     if dirty:
         rev += '+'
 except Exception:
-    rev = 'ukendt'
+    rev = 'unknown'
 print('-D DM_GIT_REV=\\"%s\\"' % rev)

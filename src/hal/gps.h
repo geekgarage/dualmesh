@@ -1,28 +1,28 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – GPS (T-Deck Plus: u-blox MIA-M10Q eller L76K på UART, GPIO 43/44).
+// DualMesh – GPS (T-Deck Plus: u-blox MIA-M10Q or L76K on UART, GPIO 43/44).
 //
-// Læser NMEA (RMC + GGA fra alle systemer: GP/GN/GL/GA/GB) med vores egen lille
-// parser. Baudrate og pinnenes retning findes automatisk (38400, 9600, 115200;
-// RX 44/TX 43 og omvendt), indtil der kommer gyldige sætninger med checksum.
-// Tiden fra RMC (status A) sættes i det fælles ur (wallclock, kilde GPS).
-// Positionen bruges kun til det, brugeren har slået til (deling er fra som
-// standard) og til SOS.
-// Kører i loop()-tasken.
+// Reads NMEA (RMC + GGA from all systems: GP/GN/GL/GA/GB) with our own small
+// parser. The baud rate and the pins' direction are found automatically (38400, 9600, 115200;
+// RX 44/TX 43 and vice versa) until valid sentences with checksum arrive.
+// The time from RMC (status A) is set in the shared clock (wallclock, source GPS).
+// The position is used only for what the user has turned on (sharing is off by
+// default) and for SOS.
+// Runs in the loop() task.
 #pragma once
 #include <cstdint>
 
 namespace dm {
 
 struct GpsFix {
-  bool valid = false;       // seneste RMC/GGA havde fix
+  bool valid = false;       // the latest RMC/GGA had a fix
   int32_t lat_e7 = 0, lon_e7 = 0;  // grader x 1e7
-  int32_t alt_dm = 0;       // højde over havet, decimeter
+  int32_t alt_dm = 0;       // altitude above sea level, decimeters
   uint8_t sats = 0;
   uint16_t hdop_x10 = 0;
   uint16_t speed_kmh_x10 = 0;
   uint16_t course_x10 = 0;
-  uint32_t fix_ms = 0;      // millis() for sidste gyldige position (0 = aldrig)
-  uint32_t unix = 0;        // UTC fra seneste gyldige RMC
+  uint32_t fix_ms = 0;      // millis() of the last valid position (0 = never)
+  uint32_t unix = 0;        // UTC from the latest valid RMC
 };
 
 class Gps {
@@ -32,16 +32,16 @@ class Gps {
   void setEnabled(bool on);
   void setTimeSync(bool on) { set_time_ = on; }
   bool enabled() const { return enabled_; }
-  // Strømspar: modulet i dvale (u-blox UBX-RXM-PMREQ, backup; satellitdata bevares) og vækkes
-  // igen ved aktivitet på UART. Den seneste position bevares (lastPosition bliver ældre).
+  // Power save: the module asleep (u-blox UBX-RXM-PMREQ, backup; satellite data is kept) and woken
+  // again by activity on UART. The latest position is kept (lastPosition gets older).
   void setSleep(bool sleep);
   bool sleeping() const { return sleep_; }
-  // Slukket med setEnabled(false) sendes også dvalekommandoen (før lukkede vi kun porten).
+  // Turned off with setEnabled(false), the sleep command is also sent (before, we only closed the port).
   void tick();
   State state() const;
   const char* stateText() const;
   const GpsFix& fix() const { return fix_; }
-  // Seneste kendte position (også gammel). age_s = sekunder siden. false = ingen.
+  // Latest known position (also old). age_s = seconds since. false = none.
   bool lastPosition(int32_t& lat_e7, int32_t& lon_e7, int32_t& alt_m, uint32_t& age_s) const;
   uint32_t sentences() const { return ok_; }
   uint32_t badChecksums() const { return bad_; }
@@ -55,10 +55,10 @@ class Gps {
   void parseRmc(char** f, int n);
   void parseGga(char** f, int n);
 
-  void sendPmreq();  // UBX-RXM-PMREQ: backup til der kommer noget på UART
+  void sendPmreq();  // UBX-RXM-PMREQ: backup until something arrives on UART
   void wake();
   bool enabled_ = false, set_time_ = true, found_ = false, sleep_ = false;
-  uint32_t sleep_bytes_ = 0, sleep_ms_ = 0, wake_ms_ = 0;  // dvale-statistik; wake_ms_ = 0: intet vækket
+  uint32_t sleep_bytes_ = 0, sleep_ms_ = 0, wake_ms_ = 0;  // sleep statistics; wake_ms_ = 0: nothing woken
   int baud_i_ = 0;
   bool swap_ = false;
   uint32_t open_ms_ = 0, last_ok_ms_ = 0, last_time_set_ms_ = 0;

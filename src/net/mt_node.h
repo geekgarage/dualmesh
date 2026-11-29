@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – Meshtastic-node (fase 3, trin 1: modtagelse). Skrevet ud fra den offentlige
-// protokolbeskrivelse med en håndskrevet protobuf-læser; ingen .proto-filer eller genereret
-// kode (licensreglerne i CLAUDE.md).
+// DualMesh – Meshtastic node (phase 3). Written from the public
+// protocol description with a handwritten protobuf reader; no .proto files or generated
+// code (the license rules in CLAUDE.md).
 //
-// Hver modtagen Meshtastic-pakke (16 byte header + krypteret Data) dekrypteres med vores
-// kanaler (AES-CTR, kanalens PSK), og Data afkodes:
-//   port 1  TEXT_MESSAGE_APP  -> Chat (kanal) eller DM (dest = os)
-//   port 3  POSITION_APP      -> nodens position
-//   port 4  NODEINFO_APP      -> navn, kort navn, hardware, rolle, offentlig nøgle
-//   port 5  ROUTING_APP       -> ACK/NAK (logges; bruges til DM-status i trin 3)
-//   port 67 TELEMETRY_APP     -> batteri/spænding (DeviceMetrics)
-// Nodedatabasen (højst kMax noder, PSRAM) gemmes på SD i /sd/dualmesh/meshtastic/nodes.txt
-// (tab-separeret; ikke hemmelig - offentlige nøgler og navne), højst hvert minut ved ændring.
-// Ukendte felter springes over, så nye Meshtastic-versioner ikke ødelægger noget.
+// Every received Meshtastic packet (16 byte header + encrypted Data) is decrypted with our
+// channels (AES-CTR, the channel's PSK), and Data is decoded:
+//   port 1  TEXT_MESSAGE_APP  -> Chat (channel) or DM (dest = us)
+//   port 3  POSITION_APP      -> the node's position
+//   port 4  NODEINFO_APP      -> name, short name, hardware, role, public key
+//   port 5  ROUTING_APP       -> ACK/NAK (DM status)
+//   port 67 TELEMETRY_APP     -> battery/voltage (DeviceMetrics)
+// The node database (at most kMax nodes, PSRAM) is saved on SD in /sd/dualmesh/meshtastic/nodes.txt
+// (tab-separated; not secret - public keys and names), at most every minute on change.
+// Unknown fields are skipped, so new Meshtastic versions do not break anything.
 #pragma once
 #include <cstddef>
 #include <cstdint>
@@ -31,22 +31,22 @@ struct MtNodeEntry {
   uint8_t hw;            // HardwareModel
   uint8_t role;          // Config.DeviceConfig.Role
   bool has_key;
-  uint8_t pubkey[32];    // X25519 (til PKI-DM'er i trin 3)
+  uint8_t pubkey[32];    // X25519 (for PKI DMs)
   bool has_pos;
   int32_t lat_e7, lon_e7, alt_m;
-  uint32_t pos_ts;       // positionens tid (unix, 0 = ukendt)
-  uint32_t last_ts;      // sidst hørt (unix, 0 = uret var ikke sat)
-  uint32_t last_ms;      // sidst hørt (millis, 0 = hentet fra SD)
+  uint32_t pos_ts;       // the position's time (unix, 0 = unknown)
+  uint32_t last_ts;      // last heard (unix, 0 = the clock was not set)
+  uint32_t last_ms;      // last heard (millis, 0 = loaded from SD)
   int16_t rssi;
   int8_t snr_q4;
-  uint8_t hops;          // hop_start - hop_limit ved seneste pakke
-  uint8_t batt;          // batteri % (0 = ukendt, 101 = strøm)
-  uint16_t mv;           // spænding i mV (0 = ukendt)
+  uint8_t hops;          // hop_start - hop_limit at the latest packet
+  uint8_t batt;          // battery % (0 = unknown, 101 = powered)
+  uint16_t mv;           // voltage in mV (0 = unknown)
   uint32_t pkts;
 };
 
-// Meshtastic-appen (telefon-API, net/mt_phone.*) får de pakker, vi modtager, og besked om
-// leveringsstatus for de pakker, den selv har sendt.
+// The Meshtastic app (phone API, net/mt_phone.*) gets the packets we receive, and word of the
+// delivery status of the packets it has sent itself.
 class MtPhoneSink {
  public:
   virtual ~MtPhoneSink() = default;
@@ -54,67 +54,67 @@ class MtPhoneSink {
   virtual void onMeshPacket(uint32_t from, uint32_t to, uint32_t id, int chan, bool pki, uint8_t hop_limit,
                             uint8_t hop_start, bool want_ack, int8_t snr_q4, int16_t rssi, const uint8_t* data,
                             size_t len) = 0;
-  virtual void onImplicitAck(uint32_t id) = 0;               // vores pakke hørt sendt videre
-  virtual void onSendFailed(uint32_t id, uint32_t err) = 0;  // opgivet (fx 5 = MAX_RETRANSMIT)
+  virtual void onImplicitAck(uint32_t id) = 0;               // our packet heard relayed
+  virtual void onSendFailed(uint32_t id, uint32_t err) = 0;  // given up (e.g. 5 = MAX_RETRANSMIT)
 };
 
 class MtNode {
  public:
   static constexpr int kMax = 200;
 
-  // Afsendelse (trin 2). send = læg en færdig pakke i radioens kø; position = egen position
-  // efter "Del position" for Meshtastic (false = deles ikke; precision 32 = præcis).
+  // Sending. send = put a finished packet in the radio's queue; position = own position
+  // after "Share position" for Meshtastic (false = not shared; precision 32 = exact).
   struct Config {
-    bool tx = true;                 // "Må sende"
+    bool tx = true;                 // "May transmit"
     char long_name[40] = "";
     char short_name[8] = "";
     uint8_t hop_limit = 3;
-    uint16_t nodeinfo_h = 3;        // NodeInfo-interval (timer, 0 = kun ved start/forespørgsel)
-    uint16_t position_min = 30;     // positions-interval, når deling er slået til (0 = aldrig)
-    // Videresendelse (trin 4): 0 = fra (rolle CLIENT_MUTE), 1 = kun pakker på vores kanaler og
-    // PKI-DM'er mellem kendte noder, 2 = alle (rolle CLIENT i begge tilfælde).
+    uint16_t nodeinfo_h = 3;        // NodeInfo interval (hours, 0 = only at start/on request)
+    uint16_t position_min = 30;     // position interval when sharing is on (0 = never)
+    // Relaying: 0 = off (role CLIENT_MUTE), 1 = only packets on our channels and
+    // PKI DMs between known nodes, 2 = all (role CLIENT in both cases).
     uint8_t relay = 0;
-    uint16_t slot_ms = 28;          // konkurrencevinduets slot (afhænger af SF/BW)
-    uint16_t telemetry_min = 0;     // egen telemetri (batteri/spænding/oppetid); 0 = fra
-    // Kanal for de faste udsendelser af position og telemetri (navn; tom = den primære).
-    // Findes kanalen ikke, sendes intet (aldrig i stilhed på den offentlige primære).
+    uint16_t slot_ms = 28;          // the contention window's slot (depends on SF/BW)
+    uint16_t telemetry_min = 0;     // own telemetry (battery/voltage/uptime); 0 = off
+    // Channel for the regular broadcasts of position and telemetry (name; empty = the primary one).
+    // If the channel does not exist, nothing is sent (never silently on the public primary).
     char data_channel[24] = "";
     bool (*send)(const uint8_t* pkt, size_t len) = nullptr;
-    // Batteri: level 0-100 (101 = strømforsyning) og spænding i volt; false = ukendt.
+    // Battery: level 0-100 (101 = power supply) and voltage in volts; false = unknown.
     bool (*battery)(uint8_t& level, float& volts) = nullptr;
     bool (*position)(int32_t& lat_e7, int32_t& lon_e7, int32_t& alt_m, uint32_t& precision) = nullptr;
   };
   void configure(const Config& c) { cfg_ = c; }
-  // Tekst på vores kanal nr. chan (0 = primær). Lægges i Chat som "sendt" og bliver
-  // "leveret", når en anden node sender den videre (som i Meshtastic).
+  // Text on our channel no. chan (0 = primary). Put in Chat as "sent" and becomes
+  // "delivered" when another node relays it (as in Meshtastic).
   bool sendText(int chan, const char* text);
-  // chan: vores kanal (indeks), svaret sendes på; standard = den primære. Svar på en forespørgsel
-  // går tilbage på den kanal, den kom fra (som Meshtastic).
+  // chan: our channel (index) the answer is sent on; default = the primary one. An answer to a request
+  // goes back on the channel it came from (as Meshtastic).
   bool sendNodeInfo(uint32_t to = 0xFFFFFFFFu, uint32_t request_id = 0, bool want_response = false, int chan = 0);
   bool sendPosition(uint32_t to = 0xFFFFFFFFu, uint32_t request_id = 0, int chan = 0);
   bool sendTelemetry(uint32_t to = 0xFFFFFFFFu, uint32_t request_id = 0, int chan = 0);
-  // Telemetry-payload (tid + DeviceMetrics) i pl (mindst 64 byte); bruges også til appen lokalt.
+  // Telemetry payload (time + DeviceMetrics) in pl (at least 64 bytes); also used locally for the app.
   size_t telemetryPayload(uint8_t* pl, uint8_t& level, float& volts);
-  // PKI-krypteret DM (trin 3) med want_ack og op til 3 forsøg. Status i Chat: sendt ->
-  // leveret (ACK fra modtageren) eller FEJL. Returnerer 1 = sendt, 0 = fejl, -1 = modtagerens
-  // nøgle kendes ikke endnu (vi har bedt om dens NodeInfo).
+  // PKI-encrypted DM with want_ack and up to 3 attempts. Status in Chat: sent ->
+  // delivered (ACK from the recipient) or ERROR. Returns 1 = sent, 0 = error, -1 = the recipient's
+  // key is not known yet (we have asked for its NodeInfo).
   int sendDm(uint32_t to, const char* text);
   void setPhone(MtPhoneSink* p) { phone_ = p; }
-  // En pakke fra appen: data = Data-protobuf'en. chan = kanalindeks. PKI bruges til DM'er, når
-  // modtagerens nøgle kendes (ikke NodeInfo/Position/Routing/Traceroute). want_ack på en DM giver
-  // gensendelse som vores egne. Returnerer false, hvis den ikke kunne sendes.
+  // A packet from the app: data = the Data protobuf. chan = channel index. PKI is used for DMs when
+  // the recipient's key is known (not NodeInfo/Position/Routing/Traceroute). want_ack on a DM gives
+  // retransmission like our own. Returns false if it could not be sent.
   bool sendFromApp(uint32_t to, int chan, const uint8_t* data, size_t len, bool want_ack, uint32_t id,
                    uint8_t hop_limit);
   const Config& config() const { return cfg_; }
-  // Traceroute til en node (docs/meshtastic_protokol.md afsnit 11). Resultatet lægges i
-  // DM-samtalen med noden og logges. false = kunne ikke sendes.
+  // Traceroute to a node (docs/meshtastic_protokol.md section 11). The result is put in
+  // the DM conversation with the node and logged. false = could not be sent.
   bool sendTraceroute(uint32_t to);
-  // Bed én node om position (3), telemetri (67) eller NodeInfo (4); svaret skrives i DM'en.
+  // Ask one node for position (3), telemetry (67) or NodeInfo (4); the answer is written in the DM.
   bool requestInfo(uint32_t to, uint32_t port);
-  // Waypoint (port 8, docs/meshtastic_protokol.md afsnit 13): send et punkt til alle på kanal nr.
-  // chan (id 0 = nyt tilfældigt id; returneres i id). Modtagne waypoints gives til WaypointFn
-  // (expire i fortiden = slet).
-  // expire: unix-tid, hvor punktet udløber (0 = aldrig, 1 = slet det med dette id hos andre).
+  // Waypoint (port 8, docs/meshtastic_protokol.md section 13): send a point to everyone on channel no.
+  // chan (id 0 = new random id; returned in id). Received waypoints are given to WaypointFn
+  // (expire in the past = delete).
+  // expire: unix time when the point expires (0 = never, 1 = delete the one with this id at others).
   bool sendWaypoint(int chan, double lat, double lon, const char* name, const char* desc, uint32_t& id,
                     uint32_t expire = 0);
   struct Waypoint {
@@ -125,20 +125,20 @@ class MtNode {
   };
   using WaypointFn = void (*)(const Waypoint& w);
   void setWaypointFn(WaypointFn f) { waypoint_fn_ = f; }
-  // Kanalen for faste udsendelser ("Kanal for data"; 0 = primær, -1 = findes ikke).
+  // The channel for regular broadcasts ("Data channel"; 0 = primary, -1 = does not exist).
   int dataChannelIndex() const { return dataChannel(); }
 
   void begin(ChannelScan* scan, MsgStore* store, bool sd);
-  // En modtagen Meshtastic-pakke (rå, inkl. header).
+  // A received Meshtastic packet (raw, incl. header).
   void onPacket(const uint8_t* raw, size_t len, int16_t rssi, int8_t snr_q4, uint32_t t_ms);
-  void tick(uint32_t now_ms);  // gem nodedatabasen på SD, når den er ændret (højst hvert minut)
+  void tick(uint32_t now_ms);  // save the node database on SD when it has changed (at most every minute)
 
   int count() const { return n_; }
-  // Slet en node fra nodedatabasen (Kontakt-fanen). Den kommer igen, hvis vi hører den.
+  // Delete a node from the node database (the Contact tab). It comes back if we hear it.
   bool removeNode(uint32_t num);
-  const MtNodeEntry& at(int i) const { return nodes_[i]; }  // nyeste først
+  const MtNodeEntry& at(int i) const { return nodes_[i]; }  // newest first
   const MtNodeEntry* find(uint32_t num) const;
-  // Langt navn, ellers kort navn, ellers "!xxxxxxxx".
+  // Long name, otherwise short name, otherwise "!xxxxxxxx".
   const char* nameOf(uint32_t num, char* buf, size_t n) const;
   uint32_t version() const { return version_; }
 
@@ -151,9 +151,9 @@ class MtNode {
     uint32_t relayed, relay_canceled;
   };
   const Stats& stats() const { return st_; }
-  // Selvtest (monitor 'X'): konstruerede pakker fra en opdigtet node på den primære kanal
-  // (NodeInfo, Position, Telemetri, tekst, gentagelse) gennem modtagelsen. Skriver ikke i
-  // samtalerne, og den opdigtede node fjernes bagefter.
+  // Self-test (monitor 'X'): constructed packets from a made-up node on the primary channel
+  // (NodeInfo, Position, Telemetry, text, repeat) through the receiving path. Does not write in
+  // the conversations, and the made-up node is removed afterwards.
   bool selfTest();
 
  private:
@@ -169,24 +169,24 @@ class MtNode {
   void handleRouting(uint32_t from, uint32_t request_id, const uint8_t* p, size_t n);
   void handleTraceroute(const uint8_t* p, size_t n, bool want_response, uint32_t request_id, uint32_t from,
                         uint32_t to, uint32_t id, int chan, uint8_t hops, int8_t snr_q4);
-  uint32_t trace_id_ = 0, trace_to_ = 0;  // vores igangværende traceroute
-  // Afkodet Data-besked.
+  uint32_t trace_id_ = 0, trace_to_ = 0;  // our running traceroute
+  // Decoded Data message.
   struct DataMsg {
     uint32_t port = 0, dest = 0, request_id = 0, reply_id = 0, emoji = 0, bitfield = 0;
     bool want_response = false, has_bitfield = false;
     const uint8_t* payload = nullptr;
     size_t plen = 0;
-    const uint8_t* sig = nullptr;  // 64 byte, hvis signeret
+    const uint8_t* sig = nullptr;  // 64 bytes, if signed
   };
   static bool parseData(const uint8_t* p, size_t n, DataMsg& d);
-  // Behandl en afkodet pakke. chan = vores kanal (indeks) eller -1 for PKI.
+  // Handle a decoded packet. chan = our channel (index) or -1 for PKI.
   void dispatch(const DataMsg& d, uint32_t from, uint32_t to, uint32_t id, int chan, bool pki, bool want_ack,
                 uint8_t hops, int16_t rssi, int8_t snr_q4, uint32_t t_ms);
   bool checkSignature(const DataMsg& d, uint32_t from, uint32_t to, uint32_t id, bool& signed_ok);
-  // hop = kDefaultHop: vores normale hop_limit; 0 = kun direkte nabo (ACK til next-hop-afsender).
+  // hop = kDefaultHop: our normal hop_limit; 0 = only the direct neighbor (ACK to a next-hop sender).
   static constexpr uint8_t kDefaultHop = 0xFF;
   void sendRouting(uint32_t to, uint32_t request_id, uint32_t err, int chan, uint8_t hop = kDefaultHop);
-  // Den aktuelle pakkes header (sat i onPacket før dispatch): next_hop (byte 14) og hop_limit.
+  // The current packet's header (set in onPacket before dispatch): next_hop (byte 14) and hop_limit.
   uint8_t rx_next_hop_ = 0, rx_hop_limit_ = 0;
   int16_t rx_rssi_ = 0;
   int8_t rx_snr_q4_ = 0;
@@ -201,14 +201,14 @@ class MtNode {
   void maybeRelay(const uint8_t* raw, size_t len, int8_t snr_q4, bool readable);
   void cancelRelay(uint32_t from, uint32_t id, const char* why);
   uint32_t relayDelayMs(int8_t snr_q4) const;
-  // Senest sendte ACK'er, så en gentaget want_ack-pakke (ACK'en gik tabt) kan få en ny.
+  // The latest sent ACKs, so a repeated want_ack packet (the ACK was lost) can get a new one.
   struct AckMemo {
     uint32_t from, id;
     uint8_t chan, hop;
   };
   AckMemo acks_[8] = {};
   int ack_i_ = 0;
-  // NodeInfo-forespørgsler til ukendte afsendere (askNodeInfo): hvem og hvornår.
+  // NodeInfo requests to unknown senders (askNodeInfo): who and when.
   void askNodeInfo(uint32_t num, int chan, uint32_t t_ms);
   struct AskMemo {
     uint32_t num, ms;
@@ -236,11 +236,11 @@ class MtNode {
   struct Pending {
     uint32_t id, seq, ms;
   };
-  Pending pending_[16] = {};  // egne kanalbeskeder, der venter på at blive hørt sendt videre
+  Pending pending_[16] = {};  // own channel messages waiting to be heard relayed
   int pending_i_ = 0;
   bool sendRaw(const uint8_t* pkt, size_t len);
   int chanOr0(int c) const;
-  int dataChannel() const;  // indeks for cfg_.data_channel, 0 = primær, -1 = findes ikke
+  int dataChannel() const;  // index for cfg_.data_channel, 0 = primary, -1 = does not exist
   WaypointFn waypoint_fn_ = nullptr;
   void handleWaypoint(uint32_t from, int chan, const uint8_t* p, size_t n);
   bool signOwn(uint32_t port, const mt_tx::Opts& o, const uint8_t* payload, size_t n, uint8_t sig[64]);
@@ -255,7 +255,7 @@ class MtNode {
   MtPhoneSink* phone_ = nullptr;
   void dmFinal(PendingDm& p, bool delivered, const char* why);
   void ccPhone(uint32_t to, uint32_t id, int chan, bool pki, const char* text, size_t tl, bool want_ack);
-  // Forespørgsel fra tandhjulsmenuen, der venter på svar.
+  // A request from the gear menu that is waiting for an answer.
   static constexpr uint32_t kReqWindowMs = 60000;
   uint32_t req_to_ = 0, req_port_ = 0, req_id_ = 0, req_ms_ = 0;
   static const char* reqName(uint32_t port);

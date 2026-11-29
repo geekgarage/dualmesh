@@ -21,7 +21,7 @@ namespace {
 constexpr const char* kService = "6E400001-B5A3-F393-E0A9-E50E24DCCA9E";
 constexpr const char* kRxChar = "6E400002-B5A3-F393-E0A9-E50E24DCCA9E";
 constexpr const char* kTxChar = "6E400003-B5A3-F393-E0A9-E50E24DCCA9E";
-constexpr uint32_t kWriteGapMs = 60;       // som MeshCore: mellemrum mellem notify
+constexpr uint32_t kWriteGapMs = 60;       // as MeshCore: gap between notifies
 constexpr uint32_t kAdvRestartMs = 1000;
 constexpr int kQueue = 4;
 
@@ -72,7 +72,7 @@ class Callbacks : public BLESecurityCallbacks, public BLEServerCallbacks, public
     Frame f;
     f.len = uint8_t(len);
     std::memcpy(f.buf, c->getData(), len);
-    xQueueSend(g_rxq, &f, 0);  // fuld kø: rammen tabes (appen sender igen)
+    xQueueSend(g_rxq, &f, 0);  // full queue: the frame is dropped (the app sends again)
   }
 };
 Callbacks g_cb;
@@ -82,7 +82,7 @@ bool BleSerial::begin(const char* name, uint32_t pin) {
   if (started_) return true;
   pin_ = g_pin = (pin >= 100000 && pin <= 999999) ? pin : 123456;
   bleName(name_, sizeof(name_), name);
-  if (std::strlen(name) > std::strlen(name_)) DLOG.printf("[BLE] navnet afkortet til %u byte\n", unsigned(kBleNameMax));
+  if (std::strlen(name) > std::strlen(name_)) DLOG.printf("[BLE] name shortened to %u bytes\n", unsigned(kBleNameMax));
   g_rxq = xQueueCreate(kQueue, sizeof(Frame));
   BLEDevice::init(name_);
   BLEDevice::setSecurityCallbacks(&g_cb);
@@ -104,7 +104,7 @@ bool BleSerial::begin(const char* name, uint32_t pin) {
   g_service->start();
   g_server->getAdvertising()->start();
   started_ = true;
-  DLOG.printf("[BLE] klar som \"%s\" (PIN skjult)\n", name_);
+  DLOG.printf("[BLE] ready as \"%s\" (PIN hidden)\n", name_);
   return true;
 }
 
@@ -116,7 +116,7 @@ void BleSerial::end() {
   g_connected = false;
   g_sendq_len = 0;
   started_ = false;
-  DLOG.println("[BLE] slaaet fra");
+  DLOG.println("[BLE] turned off");
 }
 
 bool BleSerial::connected() const { return started_ && g_connected; }
@@ -124,7 +124,7 @@ bool BleSerial::connected() const { return started_ && g_connected; }
 bool BleSerial::writeFrame(const uint8_t* data, size_t len) {
   if (!connected() || !len || len > kMaxFrame) return false;
   if (g_sendq_len >= kQueue) {
-    DLOG.println("[BLE] sendekoe fuld - ramme tabt");
+    DLOG.println("[BLE] send queue full - frame dropped");
     return false;
   }
   g_sendq[g_sendq_len].len = uint8_t(len);

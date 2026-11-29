@@ -31,7 +31,7 @@ struct Pw {
   Pw(uint8_t* buf, size_t c) : b(buf), cap(c) {}
   void raw(const void* p, size_t l) {
     if (n + l > cap) {
-      n = cap + 1;  // markér overløb
+      n = cap + 1;  // mark overflow
       return;
     }
     std::memcpy(b + n, p, l);
@@ -70,7 +70,7 @@ struct Pw {
   bool ok() const { return n <= cap; }
 };
 
-// Læser (felt, wiretype); samme princip som i MtNode.
+// Reads (field, wiretype); same principle as in MtNode.
 struct Pr {
   const uint8_t* p;
   size_t n, i = 0;
@@ -145,7 +145,7 @@ bool MtPhone::push(const uint8_t* p, size_t n) {
     ok = true;
   }
   portEXIT_CRITICAL(&g_qmux);
-  if (!ok) DLOG.println("[BLE] Meshtastic-app: koe fuld - ramme tabt");
+  if (!ok) DLOG.println("[BLE] Meshtastic app: queue full - frame dropped");
   return ok;
 }
 
@@ -189,12 +189,12 @@ void MtPhone::handleToRadio(const uint8_t* p, size_t n) {
       sendConfig(uint32_t(v));
     } else if (f == 4 && wt == 0 && r.var(v)) {
       ready_ = false;  // appen afbryder
-      DLOG.println("[BLE] Meshtastic-app: afbrudt af appen");
-    } else if (f == 7) {  // heartbeat: svar med en køstatus, ellers lukker appen efter ~87 s
+      DLOG.println("[BLE] Meshtastic app: disconnected by the app");
+    } else if (f == 7) {  // heartbeat: answer with a queue status, otherwise the app closes after ~87 s
       if (!r.skip(wt)) break;
       if (ready_) pushQueueStatus(0);
     } else {
-      DLOG.printf("[BLE] Meshtastic-app: ToRadio felt %lu (ikke brugt)\n", (unsigned long)f);
+      DLOG.printf("[BLE] Meshtastic app: ToRadio field %lu (not used)\n", (unsigned long)f);
       if (!r.skip(wt)) break;
     }
   }
@@ -217,21 +217,21 @@ void MtPhone::handlePacket(const uint8_t* p, size_t n) {
     else if (f == 9 && wt == 0 && r.var(v)) hop = uint32_t(v);
     else if (f == 10 && wt == 0 && r.var(v)) want_ack = v != 0;
     else if (f == 4 && wt == 2) r.bytes(data, dlen);
-    else if (f == 1 && wt == 5) r.f32(x);  // from: altid os
+    else if (f == 1 && wt == 5) r.f32(x);  // from: always us
     else if (!r.skip(wt)) break;
   }
   if (!data || !dlen) return;
   const uint32_t self = mt_tx::nodeNum();
   if (!id) id = mt_tx::newId();
-  pushQueueStatus(id);  // pakken er taget imod
-  // Appens indstillinger: AdminMessage til os selv.
+  pushQueueStatus(id);  // the packet is accepted
+  // The app's settings: AdminMessage to ourselves.
   uint32_t port = 0;
   {
     Pr d(data, dlen);
     uint64_t v;
     if (d.next(f, wt) && f == 1 && wt == 0 && d.var(v)) port = uint32_t(v);
   }
-  DLOG.printf("[BLE] Meshtastic-app: pakke port %lu til !%08lx (want_ack %d)\n", (unsigned long)port,
+  DLOG.printf("[BLE] Meshtastic app: packet port %lu to !%08lx (want_ack %d)\n", (unsigned long)port,
               (unsigned long)to, want_ack ? 1 : 0);
   if (to == self || (port == kPortAdmin && to == 0)) {
     if (port == kPortAdmin) {
@@ -245,11 +245,11 @@ void MtPhone::handlePacket(const uint8_t* p, size_t n) {
       }
       (void)v;
       handleAdmin(id, pl, pn);
-    } else if (port == kPortTelemetry) {  // appen spørger om vores egen telemetri: svar lokalt
+    } else if (port == kPortTelemetry) {  // the app asks for our own telemetry: answer locally
       uint8_t tp[64], level;
       float volts;
       const size_t k = node_->telemetryPayload(tp, level, volts);
-      DLOG.printf("[BLE] Meshtastic-app: egen telemetri %u%% %.2f V\n", level, volts);
+      DLOG.printf("[BLE] Meshtastic app: own telemetry %u%% %.2f V\n", level, volts);
       pushLocal(kPortTelemetry, id, tp, k);
     }
     return;
@@ -263,8 +263,8 @@ void MtPhone::handlePacket(const uint8_t* p, size_t n) {
 
 // ---- Til appen ---------------------------------------------------------------------------
 
-// FromRadio.queueStatus (res 1, ledige 2, kølængde 3, pakke-id 4): efter hver pakke fra appen
-// og som svar på heartbeat (pakke-id 0).
+// FromRadio.queueStatus (res 1, free 2, queue length 3, packet id 4): after each packet from the app
+// and in answer to a heartbeat (packet id 0).
 void MtPhone::pushQueueStatus(uint32_t id) {
   uint8_t qs[24], fr[40];
   Pw q(qs, sizeof(qs));
@@ -342,7 +342,7 @@ void MtPhone::onSendFailed(uint32_t id, uint32_t err) {
   pushLocal(kPortRouting, id, routing, r.n);
 }
 
-// ---- Opstartsforløbet --------------------------------------------------------------------
+// ---- The startup sequence ----------------------------------------------------------------
 
 size_t MtPhone::encodeUser(uint8_t* out, size_t cap, const MtNodeEntry* e) {
   Pw u(out, cap);
@@ -364,8 +364,8 @@ size_t MtPhone::encodeUser(uint8_t* out, size_t cap, const MtNodeEntry* e) {
   } else {
     snprintf(id, sizeof(id), "!%08lx", (unsigned long)e->num);
     u.str(1, id);
-    // Uden NodeInfo kender vi ikke navnet: "Meshtastic xxxx" / "xxxx" (sidste 4 hex), som
-    // standardnavnet på en ny node, så appen viser den i stedet for at springe den over.
+    // Without NodeInfo we do not know the name: "Meshtastic xxxx" / "xxxx" (last 4 hex), like
+    // the default name of a new node, so the app shows it instead of skipping it.
     char ln[24], sn[8];
     snprintf(sn, sizeof(sn), "%04lx", (unsigned long)(e->num & 0xFFFF));
     snprintf(ln, sizeof(ln), "Meshtastic %s", sn);
@@ -435,7 +435,7 @@ size_t MtPhone::encodeConfig(uint8_t* out, size_t cap, int type) {
       field = 3;  // power: standard
       break;
     case 3:
-      field = 4;  // network: styres på T-Deck'en
+      field = 4;  // network: set on the T-Deck
       break;
     case 4:
       field = 5;  // display
@@ -472,7 +472,7 @@ size_t MtPhone::encodeConfig(uint8_t* out, size_t cap, int type) {
 void MtPhone::sendConfig(uint32_t nonce) {
   if (!node_ || !q_) return;
   portENTER_CRITICAL(&g_qmux);
-  head_ = tail_ = 0;  // nyt forløb: glem det gamle
+  head_ = tail_ = 0;  // new sequence: forget the old one
   portEXIT_CRITICAL(&g_qmux);
   ready_ = false;
   uint8_t fr[400], sub[360];
@@ -483,8 +483,8 @@ void MtPhone::sendConfig(uint32_t nonce) {
     if (o.ok()) push(fr, o.n);
   };
   const uint32_t self = mt_tx::nodeNum();
-  // Appen beder i to runder: 69420 = kun konfiguration (uden de andre noder), 69421 = kun noderne
-  // (egen node først). Andre værdier (ældre apps) = det hele i én runde.
+  // The app asks in two rounds: 69420 = only configuration (without the other nodes), 69421 = only the nodes
+  // (own node first). Other values (older apps) = everything in one round.
   const bool only_config = nonce == 69420u;
   const bool only_nodes = nonce == 69421u;
   if (!only_nodes) {  // my_info
@@ -499,18 +499,18 @@ void MtPhone::sendConfig(uint32_t nonce) {
     m.u(15, uint32_t(node_->count() + 1));
     emit(3, sub, m.n);
   }
-  {  // egen node
+  {  // own node
     uint8_t user[200];
     const size_t ul = encodeUser(user, sizeof(user), nullptr);
     Pw ni(sub, sizeof(sub));
     ni.u(1, self);
     ni.bytes(2, user, ul);
-    // Egen position kun efter "Del position" (privatliv), med samme præcision som over radioen.
+    // Own position only after "Share position" (privacy), with the same precision as over the radio.
     int32_t la = 0, lo = 0, alt = 0;
     uint32_t prec = 32;
     const auto& cf = node_->config();
     if (cf.position && cf.position(la, lo, alt, prec)) {
-      if (prec < 32) {  // omtrent: nederste bits nulstilles, midten af feltet bruges
+      if (prec < 32) {  // approx.: the lowest bits are cleared, the middle of the cell is used
         const uint32_t mask = ~((1u << (32 - prec)) - 1);
         la = int32_t((uint32_t(la) & mask) + (1u << (31 - prec)));
         lo = int32_t((uint32_t(lo) & mask) + (1u << (31 - prec)));
@@ -532,7 +532,7 @@ void MtPhone::sendConfig(uint32_t nonce) {
     for (int i = 0; i < 8; ++i) emit(10, sub, encodeChannel(sub, sizeof(sub), i));
     for (int t = 0; t <= 7; ++t) emit(5, sub, encodeConfig(sub, sizeof(sub), t));
   }
-  for (int i = 0; !only_config && i < node_->count(); ++i) {  // de andre noder
+  for (int i = 0; !only_config && i < node_->count(); ++i) {  // the other nodes
     const MtNodeEntry& e = node_->at(i);
     uint8_t user[200];
     const size_t ul = encodeUser(user, sizeof(user), &e);
@@ -558,9 +558,9 @@ void MtPhone::sendConfig(uint32_t nonce) {
       ni.bytes(6, dm, m.n);
     }
     ni.u(9, e.hops);
-    // (Fejlsøgningslinjen pr. node er fjernet før udgivelse; kun fejl logges.)
+    // (The per-node debug line was removed before release; only errors are logged.)
     if (!ni.ok())
-      DLOG.printf("[BLE] Meshtastic-app: node !%08lx for stor (%u byte), ikke sendt\n", (unsigned long)e.num,
+      DLOG.printf("[BLE] Meshtastic app: node !%08lx too large (%u bytes), not sent\n", (unsigned long)e.num,
                   unsigned(ni.n));
     if (ni.ok()) emit(4, sub, ni.n);
   }
@@ -572,12 +572,12 @@ void MtPhone::sendConfig(uint32_t nonce) {
   }
   ready_ = true;
   if (ble_) ble_->notify();
-  DLOG.printf("[BLE] Meshtastic-app: %s sendt (%d noder)\n",
-              only_config ? "konfiguration" : only_nodes ? "nodeliste" : "konfiguration+noder",
+  DLOG.printf("[BLE] Meshtastic app: %s sent (%d nodes)\n",
+              only_config ? "configuration" : only_nodes ? "node list" : "configuration+nodes",
               only_config ? 1 : node_->count() + 1);
 }
 
-// ---- Appens indstillinger (AdminMessage) -------------------------------------------------
+// ---- The app's settings (AdminMessage) ---------------------------------------------------
 
 void MtPhone::handleAdmin(uint32_t req_id, const uint8_t* p, size_t n) {
   if (!p) return;
@@ -601,7 +601,7 @@ void MtPhone::handleAdmin(uint32_t req_id, const uint8_t* p, size_t n) {
     }
     Pw a(resp, sizeof(resp));
     uint8_t tmp[300];
-    DLOG.printf("[BLE] Meshtastic-app: admin felt %lu (vaerdi %lu)\n", (unsigned long)f, (unsigned long)v);
+    DLOG.printf("[BLE] Meshtastic app: admin field %lu (value %lu)\n", (unsigned long)f, (unsigned long)v);
     switch (f) {
       case 1: {  // get_channel_request (indeks + 1)
         const size_t k = encodeChannel(tmp, sizeof(tmp), int(v) - 1);
@@ -621,7 +621,7 @@ void MtPhone::handleAdmin(uint32_t req_id, const uint8_t* p, size_t n) {
         pushLocal(kPortAdmin, req_id, resp, a.n);
         break;
       }
-      case 7: {  // get_module_config_request: standardværdier (tom)
+      case 7: {  // get_module_config_request: default values (empty)
         a.bytes(8, tmp, 0);
         pushLocal(kPortAdmin, req_id, resp, a.n);
         break;
@@ -651,7 +651,7 @@ void MtPhone::handleAdmin(uint32_t req_id, const uint8_t* p, size_t n) {
         ack = true;
         break;
       }
-      case 33: {  // set_channel (sekundære kanaler)
+      case 33: {  // set_channel (secondary channels)
         int idx = 0, role = 0;
         char name[24] = "";
         char psk_b64[48] = "";
@@ -683,14 +683,14 @@ void MtPhone::handleAdmin(uint32_t req_id, const uint8_t* p, size_t n) {
           if (idx < chans_->mtChannelCount()) chans_->removeMtChannel(idx);
           const char* note = nullptr;
           if (role != 0 && name[0]) chans_->addMtChannel(name, psk_b64, &note);
-          DLOG.printf("[BLE] Meshtastic-app: kanal %d %s\n", idx, role ? name : "slettet");
+          DLOG.printf("[BLE] Meshtastic app: channel %d %s\n", idx, role ? name : "deleted");
         } else {
-          DLOG.println("[BLE] Meshtastic-app: den primaere kanal aendres i Indst. > Meshtastic");
+          DLOG.println("[BLE] Meshtastic app: the primary channel is changed in Settings > Meshtastic");
         }
         ack = true;
         break;
       }
-      case 34: {  // set_config: kun lora (region, preset, hop, effekt, sender)
+      case 34: {  // set_config: only lora (region, preset, hop, power, transmit)
         Pr c(b, l);
         uint32_t g;
         uint8_t w;
@@ -734,7 +734,7 @@ void MtPhone::handleAdmin(uint32_t req_id, const uint8_t* p, size_t n) {
         if (h_.reboot) h_.reboot(uint32_t(v > 0 ? v : 1) * 1000u);
         ack = true;
         break;
-      default:  // begin/commit_edit_settings, favoritter m.m.: OK, men ingen virkning
+      default:  // begin/commit_edit_settings, favorites etc.: OK, but no effect
         ack = true;
         break;
     }

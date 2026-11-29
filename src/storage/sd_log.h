@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – log til både USB (Serial) og SD-kortet.
+// DualMesh – log to both USB (Serial) and the SD card.
 //
-// Alt hvad firmwaren skriver med DLOG.printf/println, går til Serial som før og
-// samles samtidig i en ringbuffer i PSRAM. loop() kalder flush(), som højst hvert
-// 30. s (eller når bufferen er ved at være fyldt) skriver bufferen i ét stykke til
-// /sd/dualmesh/logs/NNNN.log. Én fil pr. opstart (NNNN tæller op), ny fil efter
-// 4 MB, og de ældste slettes, når der er flere end kMaxFiles. Hver linje i filen
-// starter med oppetiden (TT:MM:SS.mmm), så loggen kan læses uden PC tilkoblet.
+// Everything the firmware writes with DLOG.printf/println goes to Serial as before and
+// is collected at the same time in a ring buffer in PSRAM. loop() calls flush(), which at most every
+// 30 s (or when the buffer is nearly full) writes the buffer in one piece to
+// /sd/dualmesh/logs/NNNN.log. One file per boot (NNNN counts up), a new file after
+// 4 MB, and the oldest are deleted when there are more than kMaxFiles. Every line in the file
+// starts with the uptime (HH:MM:SS.mmm), so the log can be read without a PC connected.
 //
-// Sjældne, samlede skrivninger: SD-kortet deler SPI-bus med radioen.
-// Uden SD-kort virker alt; bufferen løber blot rundt.
-// Strømmen slukket: højst de sidste ~30 s mangler i filen.
+// Rare, combined writes: the SD card shares the SPI bus with the radio.
+// Without an SD card everything works; the buffer just wraps around.
+// Power off: at most the last ~30 s are missing from the file.
 //
-// Trådsikkerhed: write() må kaldes fra alle tasks (kort kritisk sektion);
-// begin()/flush() kun fra loop()-tasken.
+// Thread safety: write() may be called from all tasks (short critical section);
+// begin()/flush() only from the loop() task.
 #pragma once
 #include <Print.h>
 
@@ -30,25 +30,25 @@ class SdLog : public Print {
   size_t write(uint8_t c) override;
   size_t write(const uint8_t* buf, size_t n) override;
 
-  // Kaldes når SD-kortet er monteret: finder næste filnummer og rydder op.
+  // Called when the SD card is mounted: finds the next file number and cleans up.
   void begin(bool sd_ok);
-  // Skriver bufferen til SD, hvis der er gået interval_ms, eller force.
+  // Writes the buffer to SD if interval_ms has passed, or force.
   void flush(bool force = false);
   bool active() const { return sd_ok_; }
-  // Sender logfilerne råt over Serial (til tools/fetch_logs.py og fejlrapport-siden):
-  // "=== DMLOG-FIL <navn> <bytes> ===" + indhold for hver, til sidst "=== DMLOG-SLUT ===".
-  // newest > 0: kun de nyeste filer (fx 3: denne opstart og de to før).
+  // Sends the log files raw over Serial (for tools/fetch_logs.py and the bug report page):
+  // "=== DMLOG-FIL <name> <bytes> ===" + contents for each, at the end "=== DMLOG-SLUT ===".
+  // newest > 0: only the newest files (e.g. 3: this boot and the two before).
   void dumpToSerial(int newest = 0);
   const char* fileName() const { return path_; }
   int fileNo() const { return file_no_; }
   uint32_t droppedBytes() const { return dropped_; }
   uint32_t writtenBytes() const { return written_; }
-  // Længste enkelte SD-skridt (åbn/bid/fsync) siden sidste kald (us) og hvornår det
-  // startede (millis).
-  // Nulstiller. Bruges til at finde årsagen til lange radiopauser (delt SPI-bus).
+  // Longest single SD step (open/chunk/fsync) since the last call (us) and when it
+  // started (millis).
+  // Resets. Used to find the cause of long radio pauses (shared SPI bus).
   uint32_t takeSlowestFlush(uint32_t& at_ms);
-  // Sletter alle logfiler (også den aktuelle) og starter forfra med 0000.log.
-  // Returnerer antal slettede filer (-1 uden SD).
+  // Deletes all log files (also the current one) and starts over with 0000.log.
+  // Returns the number of deleted files (-1 without SD).
   int clearAll();
 
  private:
@@ -58,7 +58,7 @@ class SdLog : public Print {
   static constexpr uint32_t kMaxFileBytes = 4u * 1024 * 1024;
   static constexpr int kMaxFiles = 100;
 
-  void put(uint8_t c);  // kræver lås
+  void put(uint8_t c);  // requires the lock
   void openNext();
   void cleanup();
 

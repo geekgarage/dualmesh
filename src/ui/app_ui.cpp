@@ -22,11 +22,11 @@
 namespace dm {
 
 namespace {
-constexpr int kOvMaxCells = KeyMap::kMaxVariants;  // varianter i specialtegn-bjælken
+constexpr int kOvMaxCells = KeyMap::kMaxVariants;  // variants in the special character bar
 
 }  // namespace
 
-// Fælles med den nye brugerflade (app_ui_lv.cpp).
+// Shared with the drawing code (app_ui_lv.cpp).
 const char* contactTypeName(uint8_t t) {
   switch (t) {
     case ADV_TYPE_CHAT: return "chat";
@@ -79,10 +79,10 @@ void AppUi::screenWake(const char* why) {
   }
   if (!screen_off_) return;
   screen_off_ = false;
-  if (power_fn_) power_fn_(true);  // fuld fart til tegningen (strømspar)
+  if (power_fn_) power_fn_(true);  // full speed for drawing (power save)
   d_->setPower(true);
-  draw(true);  // tegningerne blev sprunget over, mens skærmen var slukket
-  DLOG.printf("[UI] skaerm taendt (%s)\n", why);
+  draw(true);  // drawing was skipped while the screen was off
+  DLOG.printf("[UI] screen on (%s)\n", why);
 }
 
 void AppUi::screenSleep() {
@@ -90,7 +90,7 @@ void AppUi::screenSleep() {
   screen_off_ = true;
   dimmed_ = false;
   d_->setPower(false);
-  DLOG.printf("[UI] skaerm slukket efter %u s uden input\n", unsigned(set_.screen_timeout_s));
+  DLOG.printf("[UI] screen off after %u s without input\n", unsigned(set_.screen_timeout_s));
   if (power_fn_) power_fn_(false);
 }
 
@@ -103,25 +103,25 @@ void AppUi::activity() {
   }
 }
 
-// Pulser pr. skridt: følsomhed 10 = 1 puls, 5 = 3, 1 = 6.
+// Pulses per step: sensitivity 10 = 1 pulse, 5 = 3, 1 = 6.
 static int pulsesPerStep(uint8_t sens) { return 1 + (10 - sens) * 5 / 9; }
 
 void AppUi::tick() {
   if (!d_) return;
   const uint32_t now = millis();
-  // Er skærmen slukket, vækker input den kun (bruges ikke), så man ikke kommer
-  // til at vælge eller skrive noget i blinde.
+  // If the screen is off, input only wakes it (it is not used), so you do not
+  // select or type anything blindly.
   const bool dark = screen_off_;
   bool input = false;
   if (kb_ && now - last_kb_ms_ >= 10) {
     last_kb_ms_ = now;
-    for (int i = 0; i < 8; ++i) {  // tøm en hurtig tastefølge
+    for (int i = 0; i < 8; ++i) {  // empty a fast key sequence
       const char c = kb_->poll();
       if (!c) break;
       input = true;
       if (!dark) handleKey(c);
     }
-    if (kb_->takeActivity()) {  // alle taster, også Shift/Alt/Sym/Mic
+    if (kb_->takeActivity()) {  // all keys, also Shift/Alt/Sym/Mic
       activity();
       input = true;
     }
@@ -133,13 +133,13 @@ void AppUi::tick() {
       input = true;
     }
     if (!dark) handleTrackball(e);
-    sosHold(tb_->held());  // virker også med slukket skærm
+    sosHold(tb_->held());  // also works with the screen off
   }
   if (touch_ && now - last_touch_ms_ >= 20) {
     last_touch_ms_ = now;
-    // Tryk udløses ved slip, så et træk (scroll i Chat, brugerens ønske 17. nov 2026) ikke
-    // også bliver til et tryk på en besked eller fane. Vækker berøringen skærmen, bruges den
-    // kun til det (intet vælges i blinde).
+    // A tap fires on release, so a drag (scroll in Chat, the user's wish 17 Nov 2026) does not
+    // also become a tap on a message or tab. If the touch wakes the screen, it is used
+    // only for that (nothing is selected blindly).
     int x, y;
     const Touch::Phase ph = touch_->poll(x, y);
     if (ph == Touch::Phase::Down) {
@@ -159,7 +159,7 @@ void AppUi::tick() {
                         td_x_ - x > kDragStartPx))
         td_drag_ = true;
       if (td_drag_ && scr_ == ScrChat) {
-        // Fingeren ned = ældre beskeder kommer til syne (som på en telefon).
+        // Finger down = older messages come into view (as on a phone).
         td_acc_ += y - td_last_y_;
         while (td_acc_ >= kChatStepPx || td_acc_ <= -kChatStepPx) {
           const int step = td_acc_ > 0 ? 1 : -1;
@@ -169,8 +169,8 @@ void AppUi::tick() {
           dirty_ = true;
         }
       }
-      if (td_drag_ && scr_ == ScrMap && map_ && !menu_open_ && td_y_ >= 22) {  // ikke fra fanelinjen
-        // Kortet følger fingeren (som på en telefon).
+      if (td_drag_ && scr_ == ScrMap && map_ && !menu_open_ && td_y_ >= 22) {  // not from the tab bar
+        // The map follows the finger (as on a phone).
         const int mx = td_last_x_ - x, my = td_last_y_ - y;
         if (mx || my) {
           map_follow_ = false;
@@ -185,8 +185,8 @@ void AppUi::tick() {
       td_wake_ = false;
     }
   }
-  if (input) screenWake("input");  // tænder en slukket og lysner en dæmpet skærm
-  // Delt lokation: når samtalen er valgt (Chat åben), står teksten klar i indtastningen.
+  if (input) screenWake("input");  // turns on a screen that is off and brightens a dimmed one
+  // Shared location: when the conversation is chosen (Chat open), the text is ready in the input.
   if (share_pending_ && scr_ == ScrChat && tgt_ != TgtNone && !menu_open_) {
     share_pending_ = false;
     char t[48];
@@ -203,34 +203,34 @@ void AppUi::tick() {
   } else if (share_pending_ && (scr_ == ScrMap || scr_ == ScrSettings)) {
     share_pending_ = share_save_ = false;  // deling fortrudt
   }
-  // Den første samtale: MeshCore #Public (når noden kører).
+  // The first conversation: MeshCore #Public (when the node runs).
   if (tgt_ == TgtNone && node_ && node_->channelCount() > 0) openChannel(0, 0, false);
   else if (tgt_ == TgtNone && chan_ && chan_->mtOn() && scan_ && scan_->mtChannelCount() > 0 &&
            (!node_ || !node_->channelCount()))
-    openChannel(1, 0, false);  // MeshCore slået fra: Meshtastics primære kanal
+    openChannel(1, 0, false);  // MeshCore turned off: Meshtastic's primary channel
   if (store_) {
-    // Læst = Chat-fanen vises på en tændt skærm.
+    // Read = Chat is shown on a screen that is on.
     store_->setViewActive(scr_ == ScrChat && !screen_off_);
-    // Ny besked fra en anden node (kanal eller DM, begge net) vækker skærmen.
+    // A new message from another node (channel or DM, both networks) wakes the screen.
     const uint32_t u = store_->totalUnread();
     if (u > last_unread_) screenWake("new message");
     if (u != last_unread_) dirty_ = true;
     last_unread_ = u;
   }
-  // Frisk klokke herfra: tastatur/touch læses over I²C ovenfor, så activity() og
-  // send() har stemplet tider EFTER `now`. Med `now` løb differencen rundt (uint32)
-  // og slukkede tastaturlyset/fjernede beskeden straks ("blinker kun kort").
+  // A fresh clock from here: keyboard/touch are read over I²C above, so activity() and
+  // send() have stamped times AFTER `now`. With `now` the difference wrapped around (uint32)
+  // and turned off the keyboard backlight/removed the message at once ("only blinks briefly").
   const uint32_t t = millis();
   if (kb_lit_ && t - last_activity_ms_ >= uint32_t(set_.kb_backlight_timeout_s) * 1000u) {
     kb_->setBacklight(0);
     kb_lit_ = false;
   }
-  // Skærmslukning: kun på batteri (medmindre screen_timeout_on_usb). Sættes USB
-  // i, tændes skærmen igen.
+  // Screen off: only on battery (unless screen_timeout_on_usb). If USB is plugged
+  // in, the screen turns on again.
   const bool usb = set_.usb_connected && set_.usb_connected();
   const bool may_sleep = set_.screen_timeout_s > 0 && (!usb || set_.screen_timeout_on_usb);
-  // USB taget ud (eller timeout slået til): nedtællingen starter nu, ikke fra sidste
-  // input (ellers slukkede skærmen med det samme, fordi tiden var gået på USB).
+  // USB unplugged (or timeout turned on): the countdown starts now, not from the last
+  // input (otherwise the screen turned off at once, because the time had run out on USB).
   if (may_sleep && !may_sleep_) last_wake_ms_ = t;
   may_sleep_ = may_sleep;
   if (!may_sleep) {
@@ -240,17 +240,17 @@ void AppUi::tick() {
     if (idle >= limit) {
       screenSleep();
     } else if (!dimmed_ && limit > 5000 && idle >= limit - 5000) {
-      dimmed_ = true;  // dæmp 5 s før skærmen slukker
+      dimmed_ = true;  // dim 5 s before the screen turns off
       d_->setDimmed(true);
     }
   }
 
   static uint32_t colors_ms = 0;
-  if (node_ && (colors_ms == 0 || t - colors_ms > 10000)) {  // navn -> kontaktfarve
+  if (node_ && (colors_ms == 0 || t - colors_ms > 10000)) {  // name -> contact color
     colors_ms = t ? t : 1;
     ccolor::refresh(node_);
   }
-  if (mt_ && mt_->version() != seen_mt_version_) {  // ny/ændret Meshtastic-node
+  if (mt_ && mt_->version() != seen_mt_version_) {  // new/changed Meshtastic node
     seen_mt_version_ = mt_->version();
     if (scr_ == ScrContacts) dirty_ = true;
   }
@@ -262,15 +262,15 @@ void AppUi::tick() {
     note_[0] = 0;
     dirty_ = true;
   }
-  // Kortet: én flise indlæses ad gangen (SD-bussen deles med radioen), og følg-tilstanden
-  // holder egen position i midten.
+  // The map: one tile is loaded at a time (the SD bus is shared with the radio), and follow mode
+  // keeps the own position in the middle.
   if (scr_ == ScrMap && map_ && !screen_off_) {
     if (map_->pump(1)) dirty_ = true;
-    if (track_ && track_->version() != track_seen_) {  // nyt punkt i sporet / andet spor vist
+    if (track_ && track_->version() != track_seen_) {  // a new point in the track / another track shown
       track_seen_ = track_->version();
       dirty_ = true;
     }
-    if (caches_ && caches_->version() != caches_seen_) {  // fundet/mål ændret
+    if (caches_ && caches_->version() != caches_seen_) {  // found/target changed
       caches_seen_ = caches_->version();
       dirty_ = true;
     }
@@ -280,16 +280,16 @@ void AppUi::tick() {
       mapCenterSelf();
     }
   }
-  // Status-skærmen opdateres hvert sekund; de andre ved ændringer (og hvert 5. s for alder).
+  // The status screen is updated every second; the others on changes (and every 5 s for age).
   const uint32_t period =
       (scr_ == ScrStatus || scr_ == ScrSettings || scr_ == ScrChannels) ? 1000 : 5000;
   if (scr_ == ScrChannels && chan_ && chan_->needsRedraw()) dirty_ = true;
   if (panelOn() && panel_->needsRedraw()) dirty_ = true;
-  if (sos_confirm_ && t - sos_confirm_ms_ > 15000) {  // ingen svar: fortryd
+  if (sos_confirm_ && t - sos_confirm_ms_ > 15000) {  // no answer: undo
     sos_confirm_ = false;
     dirty_ = true;
   }
-  // Slukket skærm: tegn ikke (sparer SPI-tid for radioen); alt tegnes ved opvågning.
+  // Screen off: do not draw (saves SPI time for the radio); everything is drawn on wake-up.
   if (!screen_off_ && (dirty_ || now - last_draw_ms_ >= period)) draw(false);
   if (!screen_off_) {
     const uint32_t t_lv = micros();
@@ -301,7 +301,7 @@ void AppUi::tick() {
 
 void AppUi::handleKey(char c) {
   dirty_ = true;
-  if (sos_confirm_) {  // Enter = bekræft, alt andet fortryder
+  if (sos_confirm_) {  // Enter = confirm, everything else undoes
     sos_confirm_ = false;
     const bool on = sos_active_ && sos_active_();
     if ((c == '\r' || c == '\n') && sos_set_) {
@@ -313,26 +313,26 @@ void AppUi::handleKey(char c) {
     note_ms_ = millis();
     return;
   }
-  if (upd_notice_) {  // popup om ny firmware: Enter vælger, Backspace/Esc = Senere
+  if (upd_notice_) {  // popup about new firmware: Enter selects, Backspace/Esc = Later
     if (c == '\r' || c == '\n') updNoticeChoose(upd_sel_);
     else if (c == 0x08 || c == 0x7F || c == 0x1B) updNoticeChoose(1);
     return;
   }
-  if (menu_open_) {  // tandhjulsmenu: Enter udfører, Backspace/Esc lukker
+  if (menu_open_) {  // gear menu: Enter runs, Backspace/Esc closes
     if (c == '\r' || c == '\n') menuRun();
     else if (c == 0x08 || c == 0x7F || c == 0x1B) menuClose();
     return;
   }
-  if (c == Keyboard::kBackspaceRepeat) {  // holdt Backspace: sletter kun tekst, aldrig andet
+  if (c == Keyboard::kBackspaceRepeat) {  // held Backspace: only deletes text, never anything else
     bool text;
-    if (panelOn()) text = false;  // underskærmene: kun enkelte tryk
+    if (panelOn()) text = false;  // the subscreens: only single presses
     else if (scr_ == ScrSettings) text = menu_ && menu_->textLen() > 0;
     else if (scr_ == ScrChannels) text = chan_ && chan_->inputLen() > 0;
     else text = in_len_ > 0;
     if (!text) return;
     c = 0x08;
   }
-  if (tab_focus_) {  // fanelinjen: Enter går ind i listen; ellers virker tasten som i listen
+  if (tab_focus_) {  // the tab bar: Enter goes into the list; otherwise the key works as in the list
     tab_focus_ = false;
     if (c == '\r' || c == '\n' || c == 0x08 || c == 0x7F) return;
   }
@@ -341,22 +341,22 @@ void AppUi::handleKey(char c) {
     if (panel_->wantsClose()) openPanel(nullptr);
     return;
   }
-  if (scr_ == ScrMap) {  // kortet tager alle taster (zoom, centrér, tilbage)
+  if (scr_ == ScrMap) {  // the map takes all keys (zoom, center, back)
     handleMapKey(c);
     return;
   }
-  if (c == kKeyEmoji) {  // Mic: emoji-vælgeren (kun i Chat/Kontakt)
+  if (c == kKeyEmoji) {  // Mic: the emoji picker (only in Chat/Contact)
     if (!panel_ && scr_ != ScrSettings && scr_ != ScrChannels) emojiToggle();
     return;
   }
-  if (scr_ == ScrSettings || scr_ == ScrChannels) {  // menuen/kanalfanen tager alle taster
-    ov_n_ = 0;  // ny tast bekræfter et evt. valgt specialtegn
+  if (scr_ == ScrSettings || scr_ == ScrChannels) {  // the menu/channel tab takes all keys
+    ov_n_ = 0;  // a new key confirms any selected special character
     if (scr_ == ScrSettings) {
       if (menu_) menu_->key(c);
     } else if (chan_) {
       chan_->key(c);
     }
-    // Specialtegn som i Chat, når tasten blev skrevet i et tekstfelt, der tillader dem.
+    // Special characters as in Chat, when the key was typed in a text field that allows them.
     char* b;
     size_t cap;
     if (uint8_t(c) >= 0x20 && uint8_t(c) < 0x7F && extField(b, cap)) {
@@ -382,19 +382,19 @@ void AppUi::handleKey(char c) {
       } while (in_len_ && (uint8_t(in_[in_len_]) & 0xC0) == 0x80);
       in_[in_len_] = 0;
     } else if (scr_ == ScrChat) {
-      typing_ = false;  // Backspace i et tomt felt: tilbage til listen
+      typing_ = false;  // Backspace in an empty field: back to the list
       goBack();
     } else if (typing_) {
-      typing_ = false;  // backspace i tom linje annullerer
+      typing_ = false;  // backspace in an empty line cancels
     } else if (scr_ == ScrContacts && contactRows() > 0) {
-      deleteContact(sel_);  // to gange = slet (brugerens ønske 17. nov 2026)
+      deleteContact(sel_);  // twice = delete (the user's wish 17 Nov 2026)
     }
     return;
   }
-  if (uint8_t(c) < 0x20) return;  // andre styretegn ignoreres
+  if (uint8_t(c) < 0x20) return;  // other control characters are ignored
   if (!typing_) {
-    if (scr_ == ScrContacts && contactRows() > 0) openContact(sel_);  // skriv DM
-    else if (scr_ != ScrChat) switchTo(ScrChat);  // skriv til den åbne samtale
+    if (scr_ == ScrContacts && contactRows() > 0) openContact(sel_);  // write a DM
+    else if (scr_ != ScrChat) switchTo(ScrChat);  // type to the open conversation
     startTyping(false);
   }
   if (in_len_ + 1 < sizeof(in_) && in_len_ < MAX_TEXT_LEN) {
@@ -404,15 +404,15 @@ void AppUi::handleKey(char c) {
   }
 }
 
-// Kortet: + / o = zoom ind, - / i = zoom ud (tasternes påtryk), c = centrér på egen position (og følg den),
-// Enter/m/d = kortets menu (del/gem/fjern), Backspace = fanelinjen.
+// The map: + / o = zoom in, - / i = zoom out (the keys' printing), c = center on own position (and follow it),
+// Enter/m/d = the map's menu (share/save/remove), Backspace = the tab bar.
 void AppUi::handleMapKey(char c) {
   if (!map_) return;
   if (c == 0x08 || c == 0x7F || c == 0x1B) {
     tab_focus_ = true;
-  } else if (c == '+' || c == 'o' || c == 'O' || c == '=') {  // O-tasten har "+" påtrykt
+  } else if (c == '+' || c == 'o' || c == 'O' || c == '=') {  // the O key has "+" printed on it
     map_->setZoom(map_->zoom() + 1);
-  } else if (c == '-' || c == 'i' || c == 'I') {  // I-tasten har "-" påtrykt
+  } else if (c == '-' || c == 'i' || c == 'I') {  // the I key has "-" printed on it
     map_->setZoom(map_->zoom() - 1);
   } else if (c == 'c' || c == 'C') {
     map_follow_ = true;
@@ -437,7 +437,7 @@ void AppUi::notify(const char* msg) {
 void AppUi::showOnMap(double lat, double lon) {
   if (!map_) return;
   if (panel_) openPanel(nullptr);
-  switchTo(ScrMap);  // (første åbning centrerer på GPS; derfor sættes centrum bagefter)
+  switchTo(ScrMap);  // (the first opening centers on GPS; that is why the center is set afterwards)
   tab_focus_ = false;
   map_follow_ = false;
   map_->setCenter(lat, lon);
@@ -462,7 +462,7 @@ bool AppUi::mapTarget(double& lat, double& lon) {
 int AppUi::pointNearCenter() {
   if (!points_ || !map_) return -1;
   int best = -1;
-  double bd = 15.0 * 15.0;  // højst 15 px fra sigtekornet
+  double bd = 15.0 * 15.0;  // at most 15 px from the crosshair
   for (int i = 0; i < points_->count(); ++i) {
     const double dx = map_->worldX(points_->at(i).lon) - map_->cx();
     const double dy = map_->worldY(points_->at(i).lat) - map_->cy();
@@ -489,7 +489,7 @@ void AppUi::openMapMenu() {
   geo::formatLoc(menu_title_, sizeof(menu_title_), lat, lon);
   menuAdd("Share in a conversation", MaLocShare);
   if (mt_ && scan_ && mt_->dataChannelIndex() >= 0 && mt_->dataChannelIndex() < scan_->mtChannelCount()) {
-    char t[44];  // waypoint på "Kanal for data" (som position/telemetri)
+    char t[44];  // waypoint on "Data channel" (as position/telemetry)
     snprintf(t, sizeof(t), "Send as waypoint (%.20s)", scan_->mtChannel(mt_->dataChannelIndex()).name);
     menuAdd(t, MaWaypoint);
   }
@@ -566,7 +566,7 @@ void AppUi::showVariants(char key, bool ext) {
   ov_n_ = km_ ? km_->variants(key, ov_vars_, kOvMaxCells) : 0;
 }
 
-// Erstat det sidst skrevne tegn med variant idx (eller grundtasten ved -1).
+// Replace the last typed character with variant idx (or the base key at -1).
 void AppUi::applyVariant(int idx) {
   char* buf = in_;
   size_t cap = sizeof(in_);
@@ -578,7 +578,7 @@ void AppUi::applyVariant(int idx) {
   char rep[5] = {ov_key_, 0};
   if (idx >= 0 && idx < ov_n_) snprintf(rep, sizeof(rep), "%s", ov_vars_[idx]);
   const size_t n = strlen(rep);
-  if (start + n + 1 > cap) return;  // ingen plads til det længere tegn
+  if (start + n + 1 > cap) return;  // no room for the longer character
   memcpy(buf + start, rep, n);
   buf[start + n] = 0;
   if (!ov_ext_) in_len_ = uint16_t(start + n);
@@ -588,14 +588,14 @@ void AppUi::applyVariant(int idx) {
 
 void AppUi::handleTap(int x, int y) {
   dirty_ = true;
-  tab_focus_ = false;  // touch vælger direkte; markøren i fanelinjen er til trackballen
+  tab_focus_ = false;  // touch selects directly; the cursor in the tab bar is for the trackball
   if (lv_panel_ && y >= lvPanelTop()) {
     const int r = lvPanelRowAt(y);
-    if (upd_notice_ && !sos_confirm_) {  // popup: række 0 = Opdatér nu, 1 = Senere
+    if (upd_notice_ && !sos_confirm_) {  // popup: row 0 = Update now, 1 = Later
       if (r == 0 || r == 1) updNoticeChoose(r);
       return;
     }
-    if (r >= 0 && panelOn() && !sos_confirm_) {  // SOS bekræftes kun med taster
+    if (r >= 0 && panelOn() && !sos_confirm_) {  // SOS is confirmed only with keys
       panel_->tapRow(r);
       if (panel_->wantsClose()) openPanel(nullptr);
     }
@@ -607,8 +607,8 @@ void AppUi::handleTap(int x, int y) {
 void AppUi::channelRemoved(int net, int idx) {
   const bool mc = net == 0 && tgt_ == TgtMcChannel, mt = net == 1 && tgt_ == TgtMtChannel;
   if (!mc && !mt) return;
-  if (tgt_idx_ == idx) openChannel(net, 0, false);  // den åbne kanal er væk: Public/primær
-  else if (tgt_idx_ > idx) --tgt_idx_;              // listen er rykket én op
+  if (tgt_idx_ == idx) openChannel(net, 0, false);  // the open channel is gone: Public/primary
+  else if (tgt_idx_ > idx) --tgt_idx_;              // the list has moved up one
   dirty_ = true;
 }
 
@@ -618,10 +618,10 @@ void AppUi::contactRemoved() {
   else openChannel(1, 0, false);
 }
 
-// Backspace på en kontakt: første gang spørges (titellinjen), anden gang inden 4 s slettes.
-// MeshCore: kontakten fjernes og contacts.txt gemmes; Meshtastic: noden fjernes fra
-// nodedatabasen. Begge kommer igen, hvis de sender en ny advert/NodeInfo. DM-historikken
-// bliver liggende på SD.
+// Backspace on a contact: the first time asks (the title line), the second time within 4 s deletes.
+// MeshCore: the contact is removed and contacts.txt is saved; Meshtastic: the node is removed from
+// the node database. Both come back if they send a new advert/NodeInfo. The DM history
+// stays on SD.
 void AppUi::deleteContact(int i) {
   const uint32_t now = millis();
   if (del_sel_ != i || now - del_ms_ > 4000) {
@@ -654,7 +654,7 @@ void AppUi::deleteContact(int i) {
     was_open = tgt_ == TgtMtDm && tgt_mt_ == num;
     ok = mt_->removeNode(num);
   }
-  if (ok) DLOG.printf("[UI] kontakt slettet: %s\n", name);
+  if (ok) DLOG.printf("[UI] contact deleted: %s\n", name);
   if (ok && was_open) contactRemoved();
   snprintf(note_, sizeof(note_), ok ? "Deleted: %.30s" : "Could not delete %.20s", name);
   note_ms_ = now;
@@ -684,7 +684,7 @@ void AppUi::openChannel(int net, int idx, bool show) {
     return;
   }
   tgt_idx_ = idx;
-  if (scr_ == ScrChat) draftSave();  // samtaleskift i chatten: kladden bliver ved den gamle
+  if (scr_ == ScrChat) draftSave();  // conversation change in the chat: the draft stays with the old one
   store_->open(conv, title);
   if (scr_ == ScrChat) draftLoad();
   chat_scroll_ = 0;
@@ -700,7 +700,7 @@ void AppUi::openDm(const ContactInfo& c, bool show) {
   snprintf(tgt_name_, sizeof(tgt_name_), "%s", c.name);
   snprintf(title, sizeof(title), "DM %s", c.name);
   tgt_ = TgtMcDm;
-  if (scr_ == ScrChat) draftSave();  // samtaleskift i chatten: kladden bliver ved den gamle
+  if (scr_ == ScrChat) draftSave();  // conversation change in the chat: the draft stays with the old one
   store_->open(conv, title);
   if (scr_ == ScrChat) draftLoad();
   chat_scroll_ = 0;
@@ -723,7 +723,7 @@ void AppUi::openMtDm(uint32_t num, bool show) {
   snprintf(title, sizeof(title), "DM %s (MT)", name);
   tgt_ = TgtMtDm;
   tgt_mt_ = num;
-  if (scr_ == ScrChat) draftSave();  // samtaleskift i chatten: kladden bliver ved den gamle
+  if (scr_ == ScrChat) draftSave();  // conversation change in the chat: the draft stays with the old one
   store_->open(conv, title);
   if (scr_ == ScrChat) draftLoad();
   chat_scroll_ = 0;
@@ -734,9 +734,9 @@ void AppUi::openMtDm(uint32_t num, bool show) {
 void AppUi::openPanel(Panel* p) {
   if (panel_) panel_->clearClose();
   panel_ = p;
-  if (!p && menu_ && !menu_->changed()) menu_->load();  // panelet kan have ændret indstillinger
+  if (!p && menu_ && !menu_->changed()) menu_->load();  // the panel may have changed settings
   if (p) {
-    if (scr_ != ScrMap) scr_ = ScrSettings;  // kortet kan selv åbne et panel (fx Gemte spor)
+    if (scr_ != ScrMap) scr_ = ScrSettings;  // the map can open a panel itself (e.g. Saved tracks)
     p->clearClose();
     p->onOpen();
   }
@@ -745,10 +745,10 @@ void AppUi::openPanel(Panel* p) {
 
 void AppUi::switchTo(Screen s) {
   const Screen prev = scr_;
-  if (s != prev || s != ScrSettings) panel_ = nullptr;  // et panel hører til sin fane (Indst./Kort)
-  menu_open_ = false;                      // tandhjulsmenuen hører til den åbne samtale
+  if (s != prev || s != ScrSettings) panel_ = nullptr;  // a panel belongs to its tab (Settings/Map)
+  menu_open_ = false;                      // the gear menu belongs to the open conversation
   if (s == ScrChat && prev != ScrChat) chat_parent_ = prev == ScrContacts ? ScrContacts : ScrChannels;
-  if (prev == ScrChat && s != ScrChat) {  // ud af chatten: skrevet tekst bliver en kladde
+  if (prev == ScrChat && s != ScrChat) {  // out of the chat: typed text becomes a draft
     draftSave();
     emo_open_ = false;
     ov_n_ = 0;
@@ -756,8 +756,8 @@ void AppUi::switchTo(Screen s) {
   scr_ = s;
   if (scr_ == ScrChat) draftLoad();
   if (scr_ == ScrContacts) refreshContacts();
-  // Første gang kortet åbnes: start ved egen position, hvis GPS'en kender den (ellers i den
-  // første kortpakkes centrum).
+  // The first time the map is opened: start at own position if the GPS knows it (otherwise at the
+  // first map pack's center).
   static bool map_opened = false;
   if (scr_ == ScrMap && map_ && !map_opened) {
     map_opened = true;
@@ -767,9 +767,9 @@ void AppUi::switchTo(Screen s) {
       map_follow_ = true;
     }
   }
-  // Tilbage fra chatten: markøren bliver på kanalen, man kom fra.
+  // Back from the chat: the cursor stays on the channel you came from.
   if (scr_ == ScrChannels && chan_ && prev != ScrChat) chan_->onEnter();
-  // Menuen viser de aktuelle værdier, medmindre der er ændringer, der ikke er gemt.
+  // The menu shows the current values unless there are changes that are not saved.
   if (scr_ == ScrSettings && menu_ && !menu_->changed()) menu_->load();
   dirty_ = true;
 }
@@ -790,11 +790,11 @@ void AppUi::draftSave() {
       if (slot < 0)
         for (int i = 0; i < kDrafts && slot < 0; ++i)
           if (!drafts_[i].conv[0]) slot = i;
-      if (slot < 0) slot = draft_next_++ % kDrafts;  // fuld: overskriv den ældste
+      if (slot < 0) slot = draft_next_++ % kDrafts;  // full: overwrite the oldest
       snprintf(drafts_[slot].conv, sizeof(drafts_[0].conv), "%s", conv);
       snprintf(drafts_[slot].text, sizeof(drafts_[0].text), "%s", in_);
     } else if (slot >= 0) {
-      drafts_[slot].conv[0] = 0;  // feltet er tømt: kladden er væk
+      drafts_[slot].conv[0] = 0;  // the field is emptied: the draft is gone
     }
   }
   in_len_ = 0;
@@ -817,7 +817,7 @@ void AppUi::draftLoad() {
 }
 
 void AppUi::startTyping(bool dm) {
-  if (!typing_ && !in_len_) in_[0] = 0;  // en hentet kladde bevares
+  if (!typing_ && !in_len_) in_[0] = 0;  // a loaded draft is kept
   typing_ = true;
   dm_ = dm;
   if (dm && sel_ < n_contacts_) {
@@ -829,18 +829,18 @@ void AppUi::startTyping(bool dm) {
 }
 
 void AppUi::send() {
-  if (in_len_ == 0) {  // tom Enter annullerer
+  if (in_len_ == 0) {  // empty Enter cancels
     typing_ = false;
     return;
   }
   bool ok = false;
-  bool drop = false;  // teksten kan ikke sendes her: ryd den alligevel
+  bool drop = false;  // the text cannot be sent here: clear it anyway
   if (tgt_ == TgtMtChannel) {
     ok = mt_ && mt_->sendText(tgt_idx_, in_);
     snprintf(note_, sizeof(note_), ok ? "Sent to %.30s" : "Not sent (Allow send is off?)", tgt_name_);
     drop = !ok;
   } else if (tgt_ == TgtMtDm && (!std::strcmp(in_, "/trace") || !std::strcmp(in_, "/traceroute"))) {
-    // Kommando i en Meshtastic-DM: traceroute til noden (resultatet kommer i samtalen).
+    // A command in a Meshtastic DM: traceroute to the node (the result comes in the conversation).
     ok = mt_ && mt_->sendTraceroute(tgt_mt_);
     snprintf(note_, sizeof(note_), ok ? "Traceroute sent, waiting for reply" : "Traceroute not sent");
     drop = true;
@@ -861,13 +861,13 @@ void AppUi::send() {
     ok = node_->sendChannel(tgt_idx_, in_);
     snprintf(note_, sizeof(note_), ok ? "Sent to %.30s" : "Could not send", tgt_name_);
   }
-  if (tgt_ == TgtMcDm || tgt_ == TgtMcChannel || tgt_ == TgtMtChannel || tgt_ == TgtMtDm)  // feltloggen
-    DLOG.printf("[UI] %s til %s: %s (%s)\n",
-                in_[0] == '/' && tgt_ == TgtMtDm ? "kommando" : (tgt_ == TgtMcDm || tgt_ == TgtMtDm) ? "DM" : "kanalbesked",
+  if (tgt_ == TgtMcDm || tgt_ == TgtMcChannel || tgt_ == TgtMtChannel || tgt_ == TgtMtDm)  // the field log
+    DLOG.printf("[UI] %s to %s: %s (%s)\n",
+                in_[0] == '/' && tgt_ == TgtMtDm ? "command" : (tgt_ == TgtMcDm || tgt_ == TgtMtDm) ? "DM" : "channel message",
                 tgt_name_, in_,
-                ok ? "sat i koe" : "FEJL");
+                ok ? "queued" : "ERROR");
   note_ms_ = millis();
-  if (ok && share_save_ && points_) {  // "Del og gem": prikken får samtalens navn
+  if (ok && share_save_ && points_) {  // "Share and save": the point gets the conversation's name
     double la, lo;
     if (geo::parseLoc(in_, la, lo)) {
       points_->add(la, lo, tgt_name_);
@@ -883,10 +883,10 @@ void AppUi::send() {
   dirty_ = true;
 }
 
-// Akselås og dødzone (brugerens ønske 15. nov 2026: scroll op/ned må ikke hoppe til
-// siden). Den akse, der sidst gav et skridt, spærrer den anden i kLockMs; spredte
-// sidepulser glemmes efter kIdleMs uden sidebevægelse, så de ikke lægges sammen
-// under en lang scroll; fanebytte kræver dødzone x pulser-pr.-skridt.
+// Axis lock and dead zone (the user's wish 15 Nov 2026: scrolling up/down must not jump
+// sideways). The axis that last gave a step blocks the other for kLockMs; scattered
+// side pulses are forgotten after kIdleMs without side movement, so they do not add up
+// during a long scroll; a tab change requires dead zone x pulses per step.
 static constexpr uint32_t kLockMs = 500, kIdleMs = 400;
 
 void AppUi::lockAxis(uint8_t axis) {
@@ -902,15 +902,15 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
   int dx = set_.invert_x ? -e.dx : e.dx;
   int dy = set_.invert_y ? -e.dy : e.dy;
   const bool locked = lock_axis_ && now - lock_ms_ < kLockMs;
-  if (locked && lock_axis_ == 2) dx = 0;  // lodret bevægelse i gang
-  if (locked && lock_axis_ == 1) dy = 0;  // vandret bevægelse i gang
+  if (locked && lock_axis_ == 2) dx = 0;  // vertical movement in progress
+  if (locked && lock_axis_ == 1) dy = 0;  // horizontal movement in progress
   if (dx) {
     if (now - last_x_ms_ > kIdleMs) acc_x_ = 0;
     last_x_ms_ = now;
   }
   acc_x_ += dx;
   acc_y_ += dy;
-  if (upd_notice_ && !sos_confirm_) {  // popup om ny firmware: op/ned vælger, klik udfører
+  if (upd_notice_ && !sos_confirm_) {  // popup about new firmware: up/down selects, click runs
     while (acc_y_ >= pps || acc_y_ <= -pps) {
       const int step = acc_y_ > 0 ? 1 : -1;
       acc_y_ -= step * pps;
@@ -922,7 +922,7 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
     dirty_ = true;
     return;
   }
-  if (menu_open_) {  // tandhjulsmenu: op/ned vælger, klik udfører, sidelæns lukker
+  if (menu_open_) {  // gear menu: up/down selects, click runs, sideways closes
     while (acc_y_ >= pps || acc_y_ <= -pps) {
       const int step = acc_y_ > 0 ? 1 : -1;
       acc_y_ -= step * pps;
@@ -937,7 +937,7 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
     dirty_ = true;
     return;
   }
-  if (emo_open_ && typing_) {  // emoji-vælgeren: trackball flytter, klik indsætter
+  if (emo_open_ && typing_) {  // the emoji picker: the trackball moves, click inserts
     const int n = emojiCount();
     while (acc_x_ >= pps || acc_x_ <= -pps) {
       const int step = acc_x_ > 0 ? 1 : -1;
@@ -968,7 +968,7 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
       lockAxis(1);
     }
   }
-  if (panelOn()) {  // underskærm: venstre-ryk lukker
+  if (panelOn()) {  // subscreen: a left jerk closes
     if (panel_->wantsX()) {
       while (acc_x_ >= pps || acc_x_ <= -pps) {
         const int step = acc_x_ > 0 ? 1 : -1;
@@ -985,7 +985,7 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
       openPanel(nullptr);
       return;
     }
-    if (acc_x_ >= dzp * pps) acc_x_ = 0;  // højre gør intet i et panel
+    if (acc_x_ >= dzp * pps) acc_x_ = 0;  // right does nothing in a panel
     while (acc_y_ >= pps || acc_y_ <= -pps) {
       const int step = acc_y_ > 0 ? 1 : -1;
       acc_y_ -= step * pps;
@@ -1000,7 +1000,7 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
     }
     return;
   }
-  // I menuen bruges venstre/højre til at ændre en værdi eller vælge Gem/Annuller.
+  // In the menu left/right is used to change a value or to choose Save/Cancel.
   if (scr_ == ScrSettings && menu_ && menu_->wantsX()) {
     while (acc_x_ >= pps || acc_x_ <= -pps) {
       const int step = acc_x_ > 0 ? 1 : -1;
@@ -1019,8 +1019,8 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
       lockAxis(1);
     }
   }
-  // Kortet: trackballen panorerer i begge akser (ingen dødzone/akselås), klik centrerer på egen
-  // position. Fra fanelinjen går ned/klik ind i kortet som i de andre faner.
+  // The map: the trackball pans in both axes (no dead zone/axis lock), click centers on own
+  // position. From the tab bar down/click goes into the map as in the other tabs.
   if (scr_ == ScrMap && map_ && !tab_focus_) {
     const int ms = set_.map_sensitivity < 1 ? 1 : (set_.map_sensitivity > 10 ? 10 : set_.map_sensitivity);
     const int kPxPerStep = 4 * ms + 4;  // standard 5 = 24 px
@@ -1028,7 +1028,7 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
     if (sx || sy) {
       acc_x_ -= sx * pps;
       acc_y_ -= sy * pps;
-      map_follow_ = false;  // man har selv flyttet kortet
+      map_follow_ = false;  // you have moved the map yourself
       map_->panPx(sx * kPxPerStep, sy * kPxPerStep);
       dirty_ = true;
     }
@@ -1038,9 +1038,9 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
     }
     return;
   }
-  // Sidelæns kræver et tydeligt ryk (dødzone x pulser pr. skridt). Tre lag (22. nov 2026):
-  // fanelinjen (venstre/højre = fane), listen (venstre = fanelinjen, højre = ind) og chatten
-  // (venstre = tilbage til listen; skrevet tekst gemmes som kladde).
+  // Sideways requires a clear jerk (dead zone x pulses per step). Three layers (22 Nov 2026):
+  // the tab bar (left/right = tab), the list (left = the tab bar, right = in) and the chat
+  // (left = back to the list; typed text is kept as a draft).
   const int dz = set_.deadzone < 1 ? 1 : set_.deadzone;
   if (acc_x_ >= dz * pps || acc_x_ <= -dz * pps) {
     const int dir = acc_x_ > 0 ? 1 : -1;
@@ -1052,15 +1052,15 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
     } else if (scr_ == ScrChat) {
       if (dir < 0) goBack();
     } else if (scr_ == ScrChannels && chan_ && chan_->inputActive()) {
-      // der skrives navn/nøgle til en ny kanal: sidelæns gør intet
+      // a name/key for a new channel is being typed: sideways does nothing
     } else if (dir < 0) {
-      // Venstre i en liste hopper ikke selv op i fanelinjen (ønske 22. nov 2026: man ruller
-      // selv op dertil). I Indst. folder venstre den åbne gruppe sammen.
+      // Left in a list does not jump up to the tab bar by itself (wish 22 Nov 2026: you scroll
+      // up there yourself). In Settings left folds the open group.
       if (scr_ == ScrSettings && menu_) menu_->collapse();
     } else if (scr_ == ScrContacts) {
       if (contactRows() > 0) openContact(sel_);
     } else if (scr_ == ScrChannels && chan_) {
-      if (!chan_->atTop()) chan_->click();  // på filteret: kun klik/Enter
+      if (!chan_->atTop()) chan_->click();  // on the filter: only click/Enter
     } else if (scr_ == ScrSettings && menu_) {
       menu_->click();
     }
@@ -1069,17 +1069,17 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
   while (acc_y_ >= pps || acc_y_ <= -pps) {
     const int step = acc_y_ > 0 ? 1 : -1;
     acc_y_ -= step * pps;
-    lockAxis(2);  // lodret skridt: sidebevægelse spærres et øjeblik
+    lockAxis(2);  // vertical step: side movement is blocked for a moment
     if (tab_focus_) {
-      if (step > 0) tab_focus_ = false;  // ned: ind i listen
+      if (step > 0) tab_focus_ = false;  // down: into the list
     } else if (scr_ == ScrSettings && menu_) {
-      if (step < 0 && menu_->atTop()) tab_focus_ = true;  // op over øverste række
+      if (step < 0 && menu_->atTop()) tab_focus_ = true;  // up above the top row
       else menu_->stepY(step);
     } else if (scr_ == ScrChannels && chan_) {
       if (step < 0 && chan_->atTop()) tab_focus_ = true;
       else chan_->stepY(step);
     } else if (scr_ == ScrChat) {
-      chat_scroll_ -= step;  // ned = nyere
+      chat_scroll_ -= step;  // down = newer
       if (chat_scroll_ < 0) chat_scroll_ = 0;
     } else if (scr_ == ScrContacts && !typing_) {
       if (step < 0 && sel_ <= 0) tab_focus_ = true;
@@ -1089,20 +1089,20 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
     }
     dirty_ = true;
   }
-  if (e.click && tab_focus_) {  // klik i fanelinjen: ind i listen
+  if (e.click && tab_focus_) {  // a click in the tab bar: into the list
     tab_focus_ = false;
     dirty_ = true;
     return;
   }
   if (e.click) {
-    if (overlayOn() && ov_sel_ >= 0) ov_n_ = 0;  // bekræft det valgte tegn
+    if (overlayOn() && ov_sel_ >= 0) ov_n_ = 0;  // confirm the selected character
     else if (scr_ == ScrSettings && menu_) ov_n_ = 0, menu_->click();
     else if (scr_ == ScrChannels && chan_) ov_n_ = 0, chan_->click();
     else if (typing_ && in_len_) send();
     else if (scr_ == ScrContacts && contactRows() > 0) openContact(sel_);
     else if (scr_ == ScrChat) {
-      // Første klik hopper til de nyeste beskeder; står man der, åbner klik tandhjulsmenuen
-      // (kanalens eller DM-partnerens), så den også kan bruges uden touch.
+      // The first click jumps to the newest messages; if you are there, a click opens the gear menu
+      // (the channel's or the DM partner's), so it can also be used without touch.
       if (chat_scroll_ == 0 && gearAllowed()) openTitleMenu();
       chat_scroll_ = 0;
     }
@@ -1117,12 +1117,12 @@ void AppUi::refreshContacts() {
   last_contacts_ms_ = millis();
 }
 
-// Alt tegnes med LVGL (fase 4). Fanerne har eget design; underskærme, Status og
-// SOS-bekræftelsen beskriver sig som en PanelView, som lvDrawPanel tegner.
+// Everything is drawn with LVGL (phase 4). The tabs have their own design; subscreens, Status and
+// the SOS confirmation describe themselves as a PanelView, which lvDrawPanel draws.
 void AppUi::draw(bool force) {
-  if (splash_until_) {  // opstartslogoet skal stå i mindst 5 s (brugerens ønske)
+  if (splash_until_) {  // the boot logo must stay for at least 5 s (the user's wish)
     if (int32_t(millis() - splash_until_) < 0) return;
-    DLOG.printf("[UI] opstartslogo fjernes efter %lu ms oppetid\n", (unsigned long)millis());
+    DLOG.printf("[UI] boot logo removed after %lu ms uptime\n", (unsigned long)millis());
     splash_until_ = 0;
     force = true;
   }
@@ -1130,11 +1130,11 @@ void AppUi::draw(bool force) {
   const uint32_t t_draw = micros();
   last_draw_ms_ = millis();
   dirty_ = false;
-  // Underskærm, Status eller SOS-bekræftelse: datamodellen tegnes af lvDrawPanel.
+  // Subscreen, Status or SOS confirmation: the data model is drawn by lvDrawPanel.
   lv_panel_ = sos_confirm_ || upd_notice_ || scr_ == ScrStatus || panelOn();
   if (sos_confirm_) sosConfirmView(pview_);
   else if (upd_notice_) updNoticeView(pview_);
-  else if (panelOn()) panel_->view(pview_, kPanelRows);  // også et panel over kortet
+  else if (panelOn()) panel_->view(pview_, kPanelRows);  // also a panel over the map
   else if (scr_ == ScrStatus) status_panel_.view(pview_, kPanelRows);
   lvDrawChat(force);
   lvport::handle();
@@ -1146,11 +1146,11 @@ void AppUi::takeUiStats(uint32_t& draw_us, uint32_t& lv_us, const char*& screen)
   draw_us = max_draw_us_;
   lv_us = max_lv_us_;
   max_draw_us_ = max_lv_us_ = 0;
-  static const char* names[ScrCount] = {"Status", "Chat", "Channel", "Contact", "Map", "Settings"};  // som Screen
+  static const char* names[ScrCount] = {"Status", "Chat", "Channel", "Contact", "Map", "Settings"};  // as Screen
   screen = sos_confirm_ ? "SOS confirmation" : (panel_ ? panel_->title() : names[scr_]);
 }
 
-// SOS: klikket holdt i 5 s (også med slukket skærm) -> bekræftelsesskærm.
+// SOS: the click held for 5 s (also with the screen off) -> confirmation screen.
 static constexpr uint32_t kSosHoldMs = 5000;
 
 void AppUi::sosHold(bool down) {
@@ -1170,13 +1170,13 @@ void AppUi::sosHold(bool down) {
     sos_confirm_ms_ = now;
     screenWake("SOS");
     dirty_ = true;
-    DLOG.println("[SOS] trackball holdt i 5 s: venter paa bekraeftelse (Enter)");
+    DLOG.println("[SOS] trackball held for 5 s: waiting for confirmation (Enter)");
   }
 }
 
-// SOS-bekræftelsen i samme model som underskærmene (rød bjælke, forklaring, 112-advarsel).
+// The SOS confirmation in the same model as the subscreens (red bar, explanation, 112 warning).
 void AppUi::showUpdateNotice(const char* ver, UpdateOpenFn open) {
-  if (!ver || !ver[0] || !std::strcmp(ver, upd_ver_)) return;  // samme version: kun én gang
+  if (!ver || !ver[0] || !std::strcmp(ver, upd_ver_)) return;  // same version: only once
   snprintf(upd_ver_, sizeof(upd_ver_), "%s", ver);
   upd_open_ = open;
   upd_sel_ = 0;
@@ -1226,15 +1226,15 @@ void AppUi::sosConfirmView(PanelView& v) {
   v.note_fg = color::Salmon;
 }
 
-// Beskedens tidspunkt (unix, 0 = ukendt). Beskeder modtaget, før uret blev sat
-// (ts = 0), regnes tilbage fra oppetiden, hvis de er fra denne opstart.
+// The message's time (unix, 0 = unknown). Messages received before the clock was set
+// (ts = 0) are computed back from the uptime if they are from this boot.
 uint32_t chatMsgTs(const Msg& m, uint32_t now_ts) {
   if (m.ts) return m.ts;
   if (now_ts && m.rx_ms) return now_ts - (millis() - m.rx_ms) / 1000;
   return 0;
 }
 
-// Dag som tal (år * 1000 + dag i året, lokal tid); 0 = ukendt.
+// Day as a number (year * 1000 + day of the year, local time); 0 = unknown.
 int chatDayKey(uint32_t ts) {
   if (!ts) return 0;
   const time_t t = ts;
@@ -1243,8 +1243,8 @@ int chatDayKey(uint32_t ts) {
   return (tm.tm_year + 1900) * 1000 + tm.tm_yday;
 }
 
-// Datolinje: "I dag, 15. november", "I går, 14. november", "lørdag 8. november"
-// (årstal med, hvis det ikke er i år), eller "Ukendt dato".
+// Date line: "Today, 15 November", "Yesterday, 14 November", "Saturday 8 November"
+// (with the year if it is not this year), or "Unknown date".
 void chatDayText(uint32_t ts, uint32_t now_ts, char* out, size_t n) {
   static const char* kDays[] = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
   static const char* kMonths[] = {"January", "February", "March", "April", "May", "June", "July",
@@ -1281,7 +1281,7 @@ void AppUi::menuAdd(const char* label, MenuAct a) {
   ++menu_n_;
 }
 
-// Afsenderens menu. in_channel: navnet kommer fra en boble i en kanal; ellers er det DM'ens modpart.
+// The sender's menu. in_channel: the name comes from a bubble in a channel; otherwise it is the DM's peer.
 void AppUi::openUserMenu(const char* name, bool in_channel) {
   menu_n_ = menu_sel_ = 0;
   menu_info_[0] = 0;
@@ -1292,13 +1292,13 @@ void AppUi::openUserMenu(const char* name, bool in_channel) {
   const char* conv = store_ ? store_->openId() : "";
   if (in_channel) {
     menu_net_ = std::strncmp(conv, "mtc_", 4) == 0 ? 2 : 1;
-    if (menu_net_ == 2 && mt_) {  // Meshtastic: noden ud fra navnet (eller "!xxxxxxxx")
+    if (menu_net_ == 2 && mt_) {  // Meshtastic: the node from the name (or "!xxxxxxxx")
       if (menu_name_[0] == '!' && std::strlen(menu_name_) == 9) menu_mt_ = uint32_t(std::strtoul(menu_name_ + 1, nullptr, 16));
       for (int i = 0; !menu_mt_ && i < mt_->count(); ++i) {
         const MtNodeEntry& e = mt_->at(i);
         if (!std::strcmp(e.long_name, menu_name_) || !std::strcmp(e.short_name, menu_name_)) menu_mt_ = e.num;
       }
-    } else if (menu_net_ == 1) {  // MeshCore: kontakten ud fra navnet
+    } else if (menu_net_ == 1) {  // MeshCore: the contact from the name
       refreshContacts();
       for (int i = 0; i < n_contacts_; ++i)
         if (!std::strcmp(contacts_[i].name, menu_name_)) {
@@ -1398,7 +1398,7 @@ void AppUi::menuRun() {
         ok = mt_->requestInfo(menu_mt_, port);
         what = a == MaReqPos ? "Position" : a == MaReqTelem ? "Telemetry" : "NodeInfo";
       }
-      if (!menu_in_dm_) openMtDm(menu_mt_);  // svaret står i DM'en
+      if (!menu_in_dm_) openMtDm(menu_mt_);  // the answer is in the DM
       snprintf(note_, sizeof(note_), ok ? "%s: requested, the reply appears here" : "%s: not sent", what);
       note_ms_ = millis();
       return;
@@ -1425,7 +1425,7 @@ void AppUi::menuRun() {
         snprintf(menu_info_, sizeof(menu_info_), "PSK (base64): %s", scan_->mtChannel(tgt_idx_).psk_b64);
       }
       dirty_ = true;
-      return;  // menuen bliver åben, så nøglen kan læses
+      return;  // the menu stays open, so the key can be read
     }
     case MaClear:
       snprintf(menu_items_[menu_sel_].label, sizeof(menu_items_[0].label), "Confirm: clear (cannot be undone)");
@@ -1440,7 +1440,7 @@ void AppUi::menuRun() {
       return;
     case MaLocShare:
     case MaLocShareSave:
-      // Vælg samtalen i Kanal/Kontakt; teksten lægges i indtastningen, når Chat åbnes.
+      // Choose the conversation in Channel/Contact; the text is put in the input when Chat opens.
       menuClose();
       share_pending_ = true;
       share_save_ = a == MaLocShareSave;
@@ -1460,7 +1460,7 @@ void AppUi::menuRun() {
       snprintf(note_, sizeof(note_), "Point removed");
       return;
     }
-    case MaLocClearAll:  // to klik, som "Ryd samtalen"
+    case MaLocClearAll:  // two clicks, like "Clear the conversation"
       snprintf(menu_items_[menu_sel_].label, sizeof(menu_items_[0].label), "Confirm: clear all points");
       menu_items_[menu_sel_].act = MaLocClearAllYes;
       dirty_ = true;
@@ -1484,7 +1484,7 @@ void AppUi::menuRun() {
       menuClose();
       if (track_) track_->hide();
       return;
-    case MaTrackList:  // listen åbnes over kortet; lukkes den, er man tilbage på kortet
+    case MaTrackList:  // the list opens over the map; when it closes, you are back on the map
       menuClose();
       if (tracks_panel_) openPanel(tracks_panel_);
       return;
@@ -1496,7 +1496,7 @@ void AppUi::menuRun() {
       menuClose();
       if (maps_panel_) openPanel(maps_panel_);
       return;
-    case MaWaypoint: {  // sigtekornets punkt som Meshtastic-waypoint (navn: en gemt prik her, ellers tid)
+    case MaWaypoint: {  // the crosshair's point as a Meshtastic waypoint (name: a saved point here, otherwise the time)
       menuClose();
       if (!mt_) return;
       char name[32];
@@ -1514,7 +1514,7 @@ void AppUi::menuRun() {
       snprintf(note_, sizeof(note_), ok ? "Waypoint sent: %.30s" : "Waypoint not sent", name);
       return;
     }
-    case MaLocMyPos: {  // chattens menu: egen GPS-position i indtastningen
+    case MaLocMyPos: {  // the chat's menu: own GPS position in the input
       menuClose();
       MapMarker m[1];
       if (!markers_ || markers_(m, 1) < 1 || m[0].kind != 0) {

@@ -38,16 +38,16 @@ const char* const kSecretFiles[] = {
 constexpr int kNumSecret = sizeof(kSecretFiles) / sizeof(kSecretFiles[0]);
 constexpr const char* kCryptoFile = "/sd/dualmesh/crypto.txt";
 constexpr const char* kCryptoTmp = "/sd/dualmesh/crypto.tmp";
-constexpr size_t kMaxFile = 16384;  // de hemmelige filer er små
+constexpr size_t kMaxFile = 16384;  // the secret files are small
 constexpr size_t kHdr = 4 + 1 + 12, kTag = 16;
 constexpr int kKdfRounds = 10000;
 constexpr const char* kEfuseMsg = "DualMesh-SD-efuse-v1";
 
 Mode g_mode = Off;
-bool g_have_key = false;  // nøglen er klar (ellers låst)
+bool g_have_key = false;  // the key is ready (otherwise locked)
 uint8_t g_key[32];
 char g_status[48] = "off";
-// Filer, der ikke kunne dekrypteres i denne opstart (overskrives ikke).
+// Files that could not be decrypted during this boot (not overwritten).
 char g_bad[kNumSecret][48];
 int g_n_bad = 0;
 
@@ -85,12 +85,12 @@ bool chipKey(uint8_t out[32]) {
   return true;
 }
 
-int g_kdf = kKdfPbkdf2;  // kode-tilstandens nøgleafledning (fra crypto.txt)
+int g_kdf = kKdfPbkdf2;  // the passphrase mode's key derivation (from crypto.txt)
 
-// PBKDF2-HMAC-SHA256 (RFC 8018), 32 byte. HMAC-tilstandene for nøglen (ipad/opad) regnes
-// kun én gang og kopieres i hver runde, så en runde koster to SHA-256-blokke (mbedtls'
-// udgave regner forfra og var ~5x langsommere: 100.000 runder 9,9 s). Samme resultat;
-// tjekkes mod mbedtls i profil-selvtesten.
+// PBKDF2-HMAC-SHA256 (RFC 8018), 32 bytes. The HMAC states for the key (ipad/opad) are computed
+// only once and copied in each round, so a round costs two SHA-256 blocks (mbedtls'
+// version computes from scratch and was ~5x slower: 100,000 rounds 9.9 s). Same result;
+// checked against mbedtls in the profile self-test.
 void pbkdf2Fast(const char* pw, const uint8_t* salt, size_t slen, uint32_t iters, uint8_t out[32]) {
   uint8_t k[64] = {};
   const size_t pl = strlen(pw);
@@ -130,7 +130,7 @@ void pbkdf2Fast(const char* pw, const uint8_t* salt, size_t slen, uint32_t iters
   wipe(pad, sizeof(pad));
 }
 
-// Selvtest: vores PBKDF2 mod mbedtls' (1000 runder) og tiden for kPbkdf2Rounds.
+// Self-test: our PBKDF2 against mbedtls' (1000 rounds) and the time for kPbkdf2Rounds.
 bool pbkdf2SelfTest() {
   const char* pw = "DualMesh-test";
   const uint8_t salt[16] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
@@ -144,13 +144,13 @@ bool pbkdf2SelfTest() {
   const bool same = memcmp(a, b, 32) == 0;
   const uint32_t t0 = millis();
   pbkdf2Fast(pw, salt, 16, kPbkdf2Rounds, a);
-  DLOG.printf("[KRYPTO] PBKDF2-selvtest: %s mbedtls, %lu runder paa %lu ms\n", same ? "samme som" : "FORSKELLIG fra",
+  DLOG.printf("[CRYPTO] PBKDF2 self-test: %s mbedtls, %lu rounds in %lu ms\n", same ? "same as" : "DIFFERENT from",
               (unsigned long)kPbkdf2Rounds, (unsigned long)(millis() - t0));
   return same;
 }
 
 void codeKey(const char* code, const uint8_t salt[16], uint8_t out[32], int kdf) {
-  if (kdf <= kKdfOld) {  // gammel afledning: kun til at læse gamle filer
+  if (kdf <= kKdfOld) {  // old derivation: only to read old files
     sha256(salt, 16, code, strlen(code), nullptr, 0, out);
     for (int i = 0; i < kKdfRounds; ++i) sha256(out, 32, salt, 16, code, strlen(code), out);
     return;
@@ -160,7 +160,7 @@ void codeKey(const char* code, const uint8_t salt[16], uint8_t out[32], int kdf)
   static bool logged = false;
   if (!logged) {
     logged = true;
-    DLOG.printf("[KRYPTO] PBKDF2 (%lu runder) tog %lu ms\n", (unsigned long)kPbkdf2Rounds,
+    DLOG.printf("[CRYPTO] PBKDF2 (%lu rounds) took %lu ms\n", (unsigned long)kPbkdf2Rounds,
                 (unsigned long)(millis() - t0));
   }
 }
@@ -190,7 +190,7 @@ bool fromHex(const char* s, uint8_t* d, size_t n) {
   return true;
 }
 
-// Kontroltal for kode-tilstanden: første 16 byte af SHA-256(nøgle + tekst).
+// Check value for the passphrase mode: first 16 bytes of SHA-256(key + text).
 void checkOf(const uint8_t key[32], uint8_t out[16]) {
   uint8_t h[32];
   const char* t = "DualMesh-check";
@@ -203,7 +203,7 @@ bool readCryptoFile(uint8_t salt[16], uint8_t check[16]) {
   if (!f) return false;
   char line[96];
   bool s = false, c = false;
-  g_kdf = kKdfOld;  // ingen kdf-linje: gammel fil
+  g_kdf = kKdfOld;  // no kdf line: old file
   while (fgets(line, sizeof(line), f)) {
     line[strcspn(line, "\r\n")] = 0;
     if (!strncmp(line, "salt=", 5)) s = fromHex(line + 5, salt, 16);
@@ -229,7 +229,7 @@ bool writeCryptoFile(const uint8_t salt[16], const uint8_t check[16]) {
   return rename(kCryptoTmp, kCryptoFile) == 0;
 }
 
-// Læs hele filen (rå). nullptr hvis den mangler. *n = længde.
+// Read the whole file (raw). nullptr if it is missing. *n = length.
 uint8_t* slurp(const char* path, size_t* n) {
   FILE* f = fopen(path, "rb");
   if (!f) return nullptr;
@@ -244,9 +244,9 @@ uint8_t* slurp(const char* path, size_t* n) {
   return b;
 }
 
-// Dekryptér (eller tag som tekst). Resultatet i samme buffer; false = kan ikke læses.
+// Decrypt (or take as text). The result in the same buffer; false = cannot be read.
 bool decode(uint8_t* b, size_t* n, const uint8_t* key, bool have_key) {
-  if (*n < 4 || memcmp(b, "DMC1", 4) != 0) return true;  // almindelig tekst
+  if (*n < 4 || memcmp(b, "DMC1", 4) != 0) return true;  // plain text
   if (!have_key || *n < kHdr + kTag) return false;
   GCM<AES256> g;
   g.setKey(key, 32);
@@ -267,11 +267,11 @@ bool decode(uint8_t* b, size_t* n, const uint8_t* key, bool have_key) {
   return ok;
 }
 
-// Skriv indhold (krypteret efter mode/key) atomisk.
+// Write contents (encrypted according to mode/key) atomically.
 bool writeFile(const char* path, const uint8_t* d, size_t n, Mode m, const uint8_t* key) {
   char tmp[64];
   snprintf(tmp, sizeof(tmp), "%s.tmp", path);
-  // Mappen kan mangle (fx meshtastic/ ved første kanal).
+  // The folder may be missing (e.g. meshtastic/ at the first channel).
   char dir[64];
   snprintf(dir, sizeof(dir), "%s", path);
   if (char* sl = strrchr(dir, '/')) {
@@ -308,11 +308,11 @@ bool writeFile(const char* path, const uint8_t* d, size_t n, Mode m, const uint8
     remove(tmp);
     return false;
   }
-  shred(path);  // den gamle udgave (måske ukrypteret) må ikke kunne gendannes
+  shred(path);  // the old version (maybe unencrypted) must not be recoverable
   return rename(tmp, path) == 0;
 }
 
-// Gamle filer i almindelig tekst krypteres, så snart nøglen er klar.
+// Old files in plain text are encrypted as soon as the key is ready.
 void migratePlain() {
   if (!g_have_key || g_mode == Off) return;
   for (int i = 0; i < kNumSecret; ++i) {
@@ -321,7 +321,7 @@ void migratePlain() {
     if (!b) continue;
     if (n < 4 || memcmp(b, "DMC1", 4) != 0) {
       bool ok = writeFile(kSecretFiles[i], b, n, g_mode, g_key);
-      // Kontrol: læs tilbage og sammenlign; ellers skrives den oprindelige tekst igen.
+      // Check: read back and compare; otherwise the original text is written again.
       size_t m = 0;
       uint8_t* back = ok ? slurp(kSecretFiles[i], &m) : nullptr;
       ok = back && decode(back, &m, g_key, true) && m == n && memcmp(back, b, n) == 0;
@@ -330,8 +330,8 @@ void migratePlain() {
         heap_caps_free(back);
       }
       if (!ok) writeFile(kSecretFiles[i], b, n, Off, nullptr);
-      DLOG.printf("[KRYPTO] %s krypteret (%s)\n", kSecretFiles[i],
-                  ok ? "OK, kontrolleret" : "FEJL - beholdt som tekst");
+      DLOG.printf("[CRYPTO] %s encrypted (%s)\n", kSecretFiles[i],
+                  ok ? "OK, checked" : "ERROR - kept as text");
     }
     wipe(b, n);
     heap_caps_free(b);
@@ -386,7 +386,7 @@ int efuseBurnNew() {
   esp_fill_random(k, sizeof(k));
   const esp_err_t e = esp_efuse_write_key(b, ESP_EFUSE_KEY_PURPOSE_HMAC_UP, k, sizeof(k));
   wipe(k, sizeof(k));
-  DLOG.printf("[KRYPTO] eFuse-noegle braendt i blok %d: %s\n", int(b) - int(EFUSE_BLK_KEY0),
+  DLOG.printf("[CRYPTO] efuse key burned in block %d: %s\n", int(b) - int(EFUSE_BLK_KEY0),
               e == ESP_OK ? "OK" : esp_err_to_name(e));
   return e == ESP_OK ? int(b) - int(EFUSE_BLK_KEY0) : -1;
 }
@@ -398,11 +398,11 @@ void init(Mode m) {
   if (m == Off) g_have_key = true;
   else if (m == Chip) g_have_key = chipKey(g_key);
   else if (m == Efuse) g_have_key = efuseKey(g_key);
-  // Code: låst, til unlock()
+  // Code: locked until unlock()
   setStatus();
-  DLOG.printf("[KRYPTO] SD-kryptering: %s\n", g_status);
+  DLOG.printf("[CRYPTO] SD-kryptering: %s\n", g_status);
   if (m == Efuse && !g_have_key)
-    DLOG.println("[KRYPTO] ingen eFuse-noegle i denne chip - hemmelige filer kan ikke laeses");
+    DLOG.println("[CRYPTO] no efuse key in this chip - secret files cannot be read");
   migratePlain();
 }
 
@@ -414,7 +414,7 @@ bool unlock(const char* code) {
   if (g_mode != Code || g_have_key) return g_have_key;
   uint8_t salt[16], check[16], key[32], c2[16];
   if (!readCryptoFile(salt, check)) {
-    DLOG.println("[KRYPTO] crypto.txt mangler - kan ikke laase op");
+    DLOG.println("[CRYPTO] crypto.txt is missing - cannot unlock");
     return false;
   }
   const int kdf = g_kdf;
@@ -422,7 +422,7 @@ bool unlock(const char* code) {
   checkOf(key, c2);
   if (memcmp(c2, check, 16) != 0) {
     wipe(key, sizeof(key));
-    DLOG.println("[KRYPTO] forkert kode");
+    DLOG.println("[CRYPTO] wrong passphrase");
     return false;
   }
   memcpy(g_key, key, 32);
@@ -430,12 +430,12 @@ bool unlock(const char* code) {
   g_have_key = true;
   g_n_bad = 0;
   setStatus();
-  DLOG.println("[KRYPTO] laast op med kode");
+  DLOG.println("[CRYPTO] unlocked with passphrase");
   migratePlain();
-  if (kdf < kKdfPbkdf2) {  // gammel nøgleafledning: krypter alt igen med PBKDF2
+  if (kdf < kKdfPbkdf2) {  // old key derivation: encrypt everything again with PBKDF2
     char err[48];
     const bool up = change(Code, code, err, sizeof(err));
-    DLOG.printf("[KRYPTO] opgradering til PBKDF2: %s\n", up ? "OK" : err);
+    DLOG.printf("[CRYPTO] upgrade to PBKDF2: %s\n", up ? "OK" : err);
   }
   return true;
 }
@@ -445,7 +445,7 @@ bool change(Mode m, const char* code, char* err, size_t err_n) {
     snprintf(err, err_n, "Unlock first");
     return false;
   }
-  // 1) Læs alt med den nuværende nøgle.
+  // 1) Read everything with the current key.
   uint8_t* data[kNumSecret] = {};
   size_t len[kNumSecret] = {};
   bool ok = true;
@@ -456,7 +456,7 @@ bool change(Mode m, const char* code, char* err, size_t err_n) {
       ok = false;
     }
   }
-  // 2) Ny nøgle.
+  // 2) New key.
   uint8_t key[32] = {}, salt[16], check[16];
   if (ok) {
     if (m == Chip) {
@@ -481,11 +481,11 @@ bool change(Mode m, const char* code, char* err, size_t err_n) {
       }
     }
   }
-  // 3) Skriv alt med den nye nøgle.
+  // 3) Write everything with the new key.
   for (int i = 0; i < kNumSecret && ok; ++i)
     if (data[i] && !writeFile(kSecretFiles[i], data[i], len[i], m, key)) {
       snprintf(err, err_n, "Cannot write %s", strrchr(kSecretFiles[i], '/') + 1);
-      ok = false;  // (filer før denne er allerede skiftet; de øvrige er uændrede)
+      ok = false;  // (files before this one are already switched; the others are unchanged)
     }
   for (int i = 0; i < kNumSecret; ++i)
     if (data[i]) {
@@ -498,7 +498,7 @@ bool change(Mode m, const char* code, char* err, size_t err_n) {
     g_have_key = true;
     g_n_bad = 0;
     setStatus();
-    DLOG.printf("[KRYPTO] SD-kryptering skiftet til %s\n", modeName(m));
+    DLOG.printf("[CRYPTO] SD encryption switched to %s\n", modeName(m));
   }
   wipe(key, sizeof(key));
   return ok;
@@ -509,8 +509,8 @@ FILE* openRead(const char* path) {
   uint8_t* b = slurp(path, &n);
   if (!b) return nullptr;
   if (!decode(b, &n, g_key, g_have_key)) {
-    DLOG.printf("[KRYPTO] %s kan ikke dekrypteres (%s) - bruges ikke og overskrives ikke\n", path,
-                g_have_key ? "forkert noegle" : "laast");
+    DLOG.printf("[CRYPTO] %s cannot be decrypted (%s) - not used and not overwritten\n", path,
+                g_have_key ? "wrong key" : "locked");
     markBad(path);
     heap_caps_free(b);
     return nullptr;
@@ -525,7 +525,7 @@ FILE* openRead(const char* path) {
       o = {f, reinterpret_cast<char*>(b), n, false};
       return f;
     }
-  fclose(f);  // (sker ikke: højst få filer åbne ad gangen)
+  fclose(f);  // (does not happen: at most a few files open at a time)
   heap_caps_free(b);
   return nullptr;
 }
@@ -558,18 +558,18 @@ bool commit(FILE* f, const char* path) {
   for (Open& o : g_open)
     if (o.f == f) op = &o;
   if (!op) return false;
-  fclose(f);  // færdiggør buf/size
+  fclose(f);  // finishes buf/size
   bool ok = false;
   if (unreadable(path)) {
-    DLOG.printf("[KRYPTO] %s overskrives ikke (kunne ikke dekrypteres)\n", path);
+    DLOG.printf("[CRYPTO] %s is not overwritten (could not be decrypted)\n", path);
   } else if (!g_have_key) {
-    DLOG.printf("[KRYPTO] %s ikke gemt: SD-data er laast\n", path);
+    DLOG.printf("[CRYPTO] %s not saved: SD data is locked\n", path);
   } else {
     ok = writeFile(path, reinterpret_cast<uint8_t*>(op->buf), op->size, g_mode, g_key);
   }
   if (op->buf) {
     wipe(op->buf, op->size);
-    free(op->buf);  // open_memstream bruger malloc
+    free(op->buf);  // open_memstream uses malloc
   }
   *op = {};
   return ok;

@@ -12,9 +12,9 @@
 namespace dm {
 
 namespace {
-// Bekræftelsesordet i det valgte sprog (SLET ALT / ERASE ALL). Det danske ord virker altid også.
+// The confirmation word in the selected language (ERASE ALL / SLET ALT). The English word always works too.
 bool confirmed(const char* typed) {
-  static const char* const kWord = "ERASE ALL";  // oversættes i lang/*.txt (en: ERASE ALL)
+  static const char* const kWord = "ERASE ALL";  // translated in lang/*.txt (da: SLET ALT)
   char w[24];
   const char* t = i18n::tr(kWord, w, sizeof(w));
   return strcmp(typed, kWord) == 0 || strcmp(typed, t) == 0;

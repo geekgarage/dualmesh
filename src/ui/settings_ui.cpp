@@ -19,21 +19,21 @@
 
 namespace dm {
 
-// Hemmelige indstillinger: gemmes krypteret via on_secret_ (aldrig i settings.ini/loggen).
+// Secret settings: saved encrypted via on_secret_ (never in settings.ini/the log).
 static bool isSecretKey(const char* k) { return !std::strcmp(k, "mqtt_pass") || !std::strcmp(k, "ble_pin"); }
 
 namespace {
 enum : uint8_t { kOptMtRegion, kOptMtPreset, kOptMcPreset, kOptPosShare, kOptTelemReq, kOptTelemData, kOptMtRelay, kOptBleApp, kOptLang };
-// Telemetri (som MeshCore-appen): svar til nej/alle/kontakter med tilladelse; position og
-// miljø med i svaret: nej/ja/kontakter med tilladelse.
+// Telemetry (as the MeshCore app): answer to no/all/contacts with permission; position and
+// environment in the answer: no/yes/contacts with permission.
 const char* const kTelemReq[] = {"no", "all", "contacts"};
 const char* const kTelemData[] = {"no", "yes", "contacts"};
-// Deling af egen position: fra (standard), præcis eller omtrent (ca. 1 km).
+// Sharing of own position: off (default), exact or approx. (about 1 km).
 const char* const kPosShare[] = {"off", "exact", "approx."};
 const char* const kMtRelay[] = {"off", "own channels", "all"};
 const char* const kBleApp[] = {"MeshCore", "Meshtastic"};
 
-// Kopierer højst `cols` tegn (UTF-8-tegn, ikke bytes) og fylder op med mellemrum.
+// Copies at most `cols` characters (UTF-8 characters, not bytes) and pads with spaces.
 void padCols(char* out, size_t cap, const char* s, int cols) {
   size_t o = 0;
   int n = 0;
@@ -53,8 +53,8 @@ void padCols(char* out, size_t cap, const char* s, int cols) {
 }
 }  // namespace
 
-// Forklaring pr. indstilling (vises i række 9-12 under listen; højst 160 tegn = 4 linjer,
-// gerne med et konkret eksempel på en værdi).
+// Explanation per setting (shown under the list; at most 160 characters = 4 lines,
+// preferably with a concrete example of a value).
 struct HelpText {
   const char* key;
   const char* text;
@@ -166,15 +166,15 @@ const char* helpFor(const char* key) {
   return "";
 }
 
-// Grupper: navn og farve (overskriften har farven som baggrund, indstillingerne
-// som tekstfarve). Rækkefølge = visning.
+// Groups: name and color (the header has the color as background, the settings
+// as text color). Order = display.
 struct GroupInfo {
   const char* name;
   uint16_t color;
 };
-const GroupInfo kGroups[] = {  // samme rækkefølge som Group (MeshCore før Meshtastic)
+const GroupInfo kGroups[] = {  // same order as Group (MeshCore before Meshtastic)
     {"Status", color::Gold},
-    {"WiFi", color::Salmon},  // (Cyan er forbeholdt fane- og valgbjælken)
+    {"WiFi", color::Salmon},  // (Cyan is reserved for the tab and selection bars)
     {"Bluetooth", color::Violet},
     {"GPS", color::Lime},
     {"Map", color::Peach},
@@ -188,12 +188,12 @@ const GroupInfo kGroups[] = {  // samme rækkefølge som Group (MeshCore før Me
     {"System", color::Gray},
 };
 
-// Sorteret efter gruppe (= visning). Etiketter højst 17 tegn. Brug hver protokols
-// egne begreber (Meshtastic: primær kanal, preset; MeshCore: Public, advert ...).
-// Strømstyring for én ting ligger i dens gruppe (fx skærmens sluk-tid under Skærm).
+// Sorted by group (= display). Labels at most 17 characters. Use each protocol's
+// own terms (Meshtastic: primary channel, preset; MeshCore: Public, advert ...).
+// Power management for one thing is in its group (e.g. the screen's off time under Screen).
 const SettingsUi::Def SettingsUi::kDefs[] = {
-    // Profil: fælles for begge net. Navn = MeshCores navn og Meshtastics lange navn
-    // (nøglen hedder meshcore_name af hensyn til eksisterende settings.ini).
+    // Profile: shared by both networks. Name = MeshCore's name and Meshtastic's long name
+    // (the key is called meshcore_name for the sake of existing settings.ini files).
     {">status", "Status", Type::Action, 0, 0, 0, 0, false, "(radio, nets, power)", GStatus},
     {"meshcore_name", "Name/Long Name", Type::Text, 0, 31, 0, 0, false, "(DualMesh-XXXX)", GProfile},
     {"meshtastic_short_name", "Short Name", Type::Text, 0, 4, 0, 0, false, "(auto)", GProfile},
@@ -318,16 +318,16 @@ void SettingsUi::load() {
   editing_ = false;
 }
 
-// Rækker: for hver gruppe en overskrift, dens indstillinger (eller "ingen endnu")
-// og en tom linje før næste gruppe.
+// Rows: for each group a header, its settings (or "none yet")
+// and an empty line before the next group.
 void SettingsUi::buildRows() {
   static_assert(sizeof(kDefs) / sizeof(kDefs[0]) + 2 * GCount <= kMaxRows,
-                "kMaxRows er for lille: grupperne nederst i Indst. ville blive skaaret af");
+                "kMaxRows is too small: the groups at the bottom of Settings would be cut off");
   n_rows_ = 0;
   for (int g = 0; g < GCount && n_rows_ < kMaxRows - 3; ++g) {
-    if (g && open_[g - 1]) rows_[n_rows_++] = {Row::Blank, uint8_t(g), -1};  // luft efter en åben gruppe
+    if (g && open_[g - 1]) rows_[n_rows_++] = {Row::Blank, uint8_t(g), -1};  // space after an open group
     rows_[n_rows_++] = {Row::Header, uint8_t(g), -1};
-    if (!open_[g]) continue;  // sammenfoldet: kun overskriften
+    if (!open_[g]) continue;  // folded: only the header
     bool any = false;
     for (int i = 0; i < kCount && n_rows_ < kMaxRows; ++i)
       if (kDefs[i].group == g) {
@@ -353,9 +353,9 @@ int SettingsUi::selRow() const {
   return rowOf(sel_);
 }
 
-// Sørg for at den valgte indstilling (og gruppens overskrift lige over) er synlig.
+// Make sure the selected setting (and the group's header right above) is visible.
 void SettingsUi::scrollTo(int def) {
-  if (def >= kCount) {  // knapperne: vis slutningen af listen
+  if (def >= kCount) {  // the buttons: show the end of the list
     top_ = n_rows_ > view_rows_ ? n_rows_ - view_rows_ : 0;
     return;
   }
@@ -375,14 +375,14 @@ const char* SettingsUi::edited(const char* key) const {
   return "";
 }
 
-// Indstillinger for et net, der er slået fra, er låste (brugerens ønske 15. nov 2026).
-// Afgøres af den redigerede værdi, så de låses op/ned, så snart nettet slås til/fra.
+// Settings for a network that is turned off are locked (the user's wish 15 Nov 2026).
+// Decided by the edited value, so they lock/unlock as soon as the network is turned on/off.
 const char* SettingsUi::lockedBy(int i) const {
   const Def& d = kDefs[i];
   const char* dep = nullptr;
   if (d.group == GMeshCore && std::strcmp(d.key, "meshcore_enabled") != 0) dep = "meshcore_enabled";
   else if (d.group == GMeshtastic && std::strcmp(d.key, "meshtastic_enabled") != 0) dep = "meshtastic_enabled";
-  // (ble_enabled er ikke låst af et net: den bruges af enten MeshCore- eller Meshtastic-appen)
+  // (ble_enabled is not locked by a network: it is used by either the MeshCore or the Meshtastic app)
   if (!dep) return nullptr;
   const char* v = edited(dep);
   if (!v || !*v || std::atoi(v) != 0) return nullptr;
@@ -477,7 +477,7 @@ void SettingsUi::save() {
     note("No changes to save");
     return;
   }
-  // Tjek Meshtastic-kombinationen, før noget gemmes.
+  // Check the Meshtastic combination before anything is saved.
   int ir = -1, ip = -1, ic = -1;
   for (int i = 0; i < kCount; ++i) {
     if (!std::strcmp(kDefs[i].key, "meshtastic_region")) ir = i;
@@ -510,15 +510,15 @@ void SettingsUi::save() {
   bool restart = false;
   for (int i = 0; i < kCount; ++i) {
     if (!isChanged(i)) continue;
-    if (isSecretKey(kDefs[i].key)) {  // hemmelig: aldrig i settings.ini eller loggen
+    if (isSecretKey(kDefs[i].key)) {  // secret: never in settings.ini or the log
       DLOG.printf("[MENU] %s: (skjult)\n", kDefs[i].key);
       if (on_secret_) on_secret_(kDefs[i].key, val_[i]);
       val_[i][0] = 0;
       restart |= kDefs[i].restart;
       continue;
     }
-    if (!std::strcmp(kDefs[i].key, "okapi_key"))  // API-nøgle: gemmes, men logges ikke
-      DLOG.printf("[MENU] %s: (aendret, vises ikke)\n", kDefs[i].key);
+    if (!std::strcmp(kDefs[i].key, "okapi_key"))  // API key: saved, but not logged
+      DLOG.printf("[MENU] %s: (changed, not shown)\n", kDefs[i].key);
     else
       DLOG.printf("[MENU] %s: '%s' -> '%s'\n", kDefs[i].key, orig_[i], val_[i]);
     store_->set(kDefs[i].key, val_[i]);
@@ -537,8 +537,8 @@ void SettingsUi::cancel() {
   note(had ? "Changes cancelled" : "No changes");
 }
 
-// Fritekst, hvor specialtegn giver mening (navne og beskeder). Tekniske værdier
-// (frekvenser, server, tidszone, PIN, layouts, Meshtastic-kanalnavn) holdes på ASCII.
+// Free text where special characters make sense (names and messages). Technical values
+// (frequencies, server, time zone, PIN, layouts, Meshtastic channel name) are kept ASCII.
 static bool allowsSpecial(const char* key) {
   return !std::strcmp(key, "meshcore_name") || !std::strcmp(key, "meshtastic_short_name") ||
          !std::strcmp(key, "meshcore_test_text");
@@ -554,7 +554,7 @@ bool SettingsUi::textField(char*& buf, size_t& cap) {
 }
 
 void SettingsUi::key(char c) {
-  if (!onItem()) {  // knapperne eller en gruppeoverskrift
+  if (!onItem()) {  // the buttons or a group header
     if (c == '\r' || c == '\n') click();
     return;
   }
@@ -563,7 +563,7 @@ void SettingsUi::key(char c) {
     size_t n = std::strlen(val_[sel_]);
     if (c == '\r' || c == '\n') {
       editing_ = false;
-    } else if (c == 0x08 || c == 0x7F) {  // slet hele tegnet (UTF-8)
+    } else if (c == 0x08 || c == 0x7F) {  // delete the whole character (UTF-8)
       while (n && (uint8_t(val_[sel_][n - 1]) & 0xC0) == 0x80) --n;
       if (n) val_[sel_][n - 1] = 0;
     } else if (c >= 0x20 && c < 0x7F && int(n) < d.max && n + 1 < size_t(kVal)) {
@@ -575,7 +575,7 @@ void SettingsUi::key(char c) {
   if (c == '\r' || c == '\n') {
     click();
   } else if (d.type == Type::Text && c >= 0x20 && c < 0x7F && !lockedBy(sel_)) {
-    editing_ = true;  // begynd at skrive direkte (erstatter værdien)
+    editing_ = true;  // start typing directly (replaces the value)
     val_[sel_][0] = c;
     val_[sel_][1] = 0;
   }
@@ -583,19 +583,19 @@ void SettingsUi::key(char c) {
 
 void SettingsUi::stepY(int dir) {
   if (editing_ && onItem() && kDefs[sel_].type != Type::Text) {
-    change(sel_, -dir);  // op = større
+    change(sel_, -dir);  // up = larger
     return;
   }
   if (editing_) return;
-  // Op/ned følger de viste rækker: gruppeoverskrifter og (i åbne grupper) indstillinger.
-  // Efter sidste række kommer Gem og derefter Annuller.
+  // Up/down follows the shown rows: group headers and (in open groups) settings.
+  // After the last row come Save and then Cancel.
   auto selectable = [&](int r) { return rows_[r].kind == Row::Item || rows_[r].kind == Row::Header; };
   auto selOf = [&](int r) { return rows_[r].kind == Row::Header ? -1 - int(rows_[r].group) : int(rows_[r].def); };
   int last = -1;
   for (int r = 0; r < n_rows_; ++r)
     if (selectable(r)) last = r;
   if (last < 0) return;
-  if (sel_ >= kCount) {  // på knapperne
+  if (sel_ >= kCount) {  // on the buttons
     if (dir > 0) sel_ = kCount + 1;
     else if (sel_ == kCount + 1) sel_ = kCount;
     else sel_ = selOf(last);
@@ -604,7 +604,7 @@ void SettingsUi::stepY(int dir) {
     do {
       r += dir;
     } while (r >= 0 && r < n_rows_ && !selectable(r));
-    if (r < 0) sel_ = -1;  // øverste overskrift
+    if (r < 0) sel_ = -1;  // top header
     else if (r >= n_rows_) sel_ = kCount;
     else sel_ = selOf(r);
   }
@@ -622,7 +622,7 @@ void SettingsUi::collapse() {
   else if (onItem()) g = int(kDefs[sel_].group);
   if (g < 0 || g >= int(GCount) || !open_[g]) return;
   open_[g] = false;
-  sel_ = -1 - g;  // markøren på gruppens overskrift
+  sel_ = -1 - g;  // the cursor on the group's header
   buildRows();
   scrollTo(sel_);
 }
@@ -643,11 +643,11 @@ void SettingsUi::stepX(int dir) {
 void SettingsUi::click() {
   if (sel_ == kCount) return save();
   if (sel_ == kCount + 1) return cancel();
-  if (onHeader()) {  // åbn/luk gruppen; markøren bliver på overskriften
+  if (onHeader()) {  // open/close the group; the cursor stays on the header
     open_[headerGroup()] = !open_[headerGroup()];
     editing_ = false;
     buildRows();
-    // Åbnet: vis så meget af gruppen som muligt under overskriften.
+    // Opened: show as much of the group as possible below the header.
     const int r = selRow();
     if (open_[headerGroup()]) {
       top_ = r > 0 && rows_[r - 1].kind == Row::Blank ? r - 1 : r;
@@ -660,7 +660,7 @@ void SettingsUi::click() {
     note(why);
     return;
   }
-  if (kDefs[sel_].type == Type::Action && kDefs[sel_].key[0] == '>') {  // åbn underskærm
+  if (kDefs[sel_].type == Type::Action && kDefs[sel_].key[0] == '>') {  // open a subscreen
     const char* r = on_action_ ? on_action_(kDefs[sel_].key) : "Not possible";
     if (r && *r) note(r);
     return;
@@ -686,7 +686,7 @@ void SettingsUi::click() {
 void SettingsUi::tapRow(int r) {
   const int ri = top_ + r;
   if (r < 0 || r >= view_rows_ || ri >= n_rows_) return;
-  if (rows_[ri].kind == Row::Header) {  // tryk på en overskrift: åbn/luk gruppen
+  if (rows_[ri].kind == Row::Header) {  // tap on a header: open/close the group
     editing_ = false;
     sel_ = -1 - int(rows_[ri].group);
     click();
@@ -706,7 +706,7 @@ void SettingsUi::tapButton(int b) {
   click();
 }
 
-// Datamodellen: de synlige rækker, forklaringen og hjælpelinjen.
+// The data model: the visible rows, the explanation and the help line.
 void SettingsUi::view(View& v, int rows) {
   if (rows > kViewRows) rows = kViewRows;
   if (rows != view_rows_) {
@@ -724,9 +724,9 @@ void SettingsUi::view(View& v, int rows) {
     w.kind = ViewRow::Kind(rows_[ri].kind);
     if (rows_[ri].kind == Row::Header) {
       const int g = rows_[ri].group;
-      bool ch = false;  // ikke-gemte ændringer i gruppen
+      bool ch = false;  // unsaved changes in the group
       for (int i = 0; i < kCount && !ch; ++i) ch = kDefs[i].group == g && isChanged(i);
-      char gn[40];  // gruppenavnet oversættes her (overskriften sættes sammen med +/-)
+      char gn[40];  // the group name is translated here (the header is combined with +/-)
       snprintf(w.label, sizeof(w.label), "%s %s%s", open_[g] ? "-" : "+", i18n::tr(gi.name, gn, sizeof(gn)),
                ch ? " *" : "");
       w.sel = sel_ == -1 - g;
@@ -751,7 +751,7 @@ void SettingsUi::view(View& v, int rows) {
       val = "(default)";
     }
     char mask[40];
-    if (isSecretKey(df.key) && *val && val != df.zero) {  // vis kun stjerner
+    if (isSecretKey(df.key) && *val && val != df.zero) {  // show only stars
       size_t k = 0;
       for (const char* q = val; *q && k + 1 < sizeof(mask); ++q)
         if ((uint8_t(*q) & 0xC0) != 0x80) mask[k++] = '*';

@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – indstillinger og data på microSD-kortet.
+// DualMesh – settings and data on the microSD card.
 //
-// Alt der skal overleve en genstart, ligger på SD-kortet (ikke i den interne
-// NVS): indstillinger, lærte radioværdier og senere beskeder, kontakter og
-// kortfliser. Kode og "varme" data bliver i flash/RAM: SD-kortet er langsommere
-// og deler SPI-bus med radioen.
+// Everything that must survive a restart is on the SD card (not in the internal
+// NVS): settings, learned radio values and messages, contacts and
+// map tiles. Code and "hot" data stay in flash/RAM: the SD card is slower
+// and shares the SPI bus with the radio.
 //
-// Alle DualMesh-filer ligger under /dualmesh/ på kortet. Andre filer (fx en
-// launchers firmwarefiler) røres aldrig; "nulstil" sletter kun /dualmesh/.
+// All DualMesh files are under /dualmesh/ on the card. Other files (e.g. a
+// launcher's firmware files) are never touched; "reset" deletes only /dualmesh/.
 //
-// Filformat: /sd/dualmesh/settings.ini, én "nøgle=værdi" pr. linje, '#' er
-// kommentar. Læsbart og redigerbart på en PC. Gemmes atomisk (tmp-fil + .bak),
-// så et strømsvigt midt i en skrivning aldrig efterlader en ødelagt fil.
+// File format: /sd/dualmesh/settings.ini, one "key=value" per line, '#' is a
+// comment. Readable and editable on a PC. Saved atomically (tmp file + .bak),
+// so a power failure in the middle of a write never leaves a broken file.
 //
-// Trådsikkerhed: begin() kaldes i setup() før radio-tasken starter; derefter
-// bruges resten kun fra loop()-tasken (senere GUI-tasken).
+// Thread safety: begin() is called in setup() before the radio task starts; after that
+// the rest is used only from the loop() task.
 #pragma once
 #include <cstddef>
 #include <cstdint>
@@ -25,38 +25,38 @@ namespace dm {
 
 enum class SdState : uint8_t {
   NotStarted,
-  NoCard,       // intet kort (eller det svarer ikke)
-  Ready,        // FAT monteret, DualMesh kan gemme
-  Unsupported,  // kortet har et filsystem vi ikke kan læse (exFAT, NTFS, ...): spørg før formatering
+  NoCard,       // no card (or it does not answer)
+  Ready,        // FAT mounted, DualMesh can save
+  Unsupported,  // the card has a file system we cannot read (exFAT, NTFS, ...): ask before formatting
   Error,
 };
 
 class SdStore {
  public:
-  // Monterer kortet på en allerede initialiseret SPI-bus. Et helt tomt kort
-  // (ingen boot-signatur) formateres automatisk som FAT: der er intet at miste.
-  // Et kort med et ukendt filsystem formateres ALDRIG uden formatCard().
+  // Mounts the card on an already initialized SPI bus. A completely empty card
+  // (no boot signature) is formatted automatically as FAT: there is nothing to lose.
+  // A card with an unknown file system is NEVER formatted without formatCard().
   SdState begin(spi_host_device_t host, int cs_pin, int max_khz = 20000);
   SdState state() const { return state_; }
   bool mounted() const { return state_ == SdState::Ready; }
-  const char* status() const;             // kort tekst til skærm/log
-  const char* foundFs() const { return fs_name_; }  // fx "exFAT" ved Unsupported
+  const char* status() const;             // short text for screen/log
+  const char* foundFs() const { return fs_name_; }  // e.g. "exFAT" on Unsupported
   bool autoFormatted() const { return auto_formatted_; }
-  int lastError() const { return last_err_; }  // esp_err_t fra sidste fejl (diagnose)
-  const char* diag() const { return diag_; }   // fx MBR/boot-sektor ved ukendt format
+  int lastError() const { return last_err_; }  // esp_err_t from the last error (diagnosis)
+  const char* diag() const { return diag_; }   // e.g. MBR/boot sector on an unknown format
 
-  // Formaterer HELE kortet som FAT (sletter alt). Kun efter brugerens
-  // udtrykkelige bekræftelse – i dag via seriel monitor, senere i GUI'en.
+  // Formats the WHOLE card as FAT (erases everything). Only after the user's
+  // explicit confirmation (serial monitor or the menu).
   bool formatCard();
 
-  // Sletter kun DualMesh' egne data (/dualmesh/) og glemmer indstillingerne i
-  // RAM. Alt andet på kortet (launcher, andre firmwares) bliver urørt, og
-  // eksporterede profiler (/dualmesh/eksport/) bevares.
+  // Deletes only DualMesh's own data (/dualmesh/) and forgets the settings in
+  // RAM. Everything else on the card (launcher, other firmwares) stays untouched, and
+  // exported profiles (/dualmesh/eksport/) and map packs are kept.
   bool resetDualMesh();
 
   bool load();  // reads settings.ini (or .bak if it is missing); old Danish values are converted
   void migrateValues();
-  bool save();  // skriver kun hvis noget er ændret
+  bool save();  // writes only if something has changed
 
   const char* get(const char* key) const;
   long getInt(const char* key, long def) const;
@@ -65,14 +65,14 @@ class SdStore {
   bool dirty() const { return dirty_; }
 
  private:
-  // Højst kMax nøgler (indstillinger + lærte radioværdier); 64 var for lidt (17. nov 2026: nye
-  // nøgler blev stille droppet). Ligger i PSRAM.
-  static constexpr size_t kMax = 192, kKey = 48, kVal = 128;  // fx testbeskedens tekst
+  // At most kMax keys (settings + learned radio values); 64 was too few (17 Nov 2026: new
+  // keys were silently dropped). Kept in PSRAM.
+  static constexpr size_t kMax = 192, kKey = 48, kVal = 128;  // e.g. the test message's text
   struct Entry { char key[kKey]; char val[kVal]; };
   int find(const char* key) const;
   bool parse(const char* path);
   bool mount(bool format_if_unreadable);
-  void probe();  // læser sektor 0 når FAT-montering fejler
+  void probe();  // reads sector 0 when FAT mounting fails
   void classifyVbr(const uint8_t* vbr);
 
   Entry* e_ = nullptr;  // PSRAM, kMax poster

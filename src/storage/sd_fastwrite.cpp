@@ -25,7 +25,7 @@ int g_pdrv = -1;
 // Statistik.
 uint32_t g_max_busy_ms = 0, g_sectors = 0, g_errors = 0;
 
-// SPI-buffere i intern, DMA-egnet RAM (FatFs' buffer kan ligge i PSRAM).
+// SPI buffers in internal, DMA-capable RAM (FatFs' buffer may be in PSRAM).
 alignas(4) uint8_t g_tx[520];
 alignas(4) uint8_t g_rx[16];
 
@@ -42,7 +42,7 @@ uint8_t crc7(const uint8_t* d, int n) {
   return crc & 0x7F;
 }
 
-uint16_t crc16(const uint8_t* d, int n) {  // CRC-16-CCITT (XMODEM), som SD-kort bruger
+uint16_t crc16(const uint8_t* d, int n) {  // CRC-16-CCITT (XMODEM), as SD cards use
   uint16_t crc = 0;
   for (int i = 0; i < n; ++i) {
     crc ^= uint16_t(d[i]) << 8;
@@ -51,7 +51,7 @@ uint16_t crc16(const uint8_t* d, int n) {  // CRC-16-CCITT (XMODEM), som SD-kort
   return crc;
 }
 
-// Én SPI-overførsel (bussen skal være taget). rx må være nullptr.
+// One SPI transfer (the bus must be taken). rx may be nullptr.
 void xfer(const uint8_t* tx, uint8_t* rx, size_t n) {
   spi_transaction_t t{};
   t.length = n * 8;
@@ -70,10 +70,10 @@ uint8_t xferByte(uint8_t b = 0xFF) {
 void csLow() { gpio_set_level(gpio_num_t(g_cs), 0); }
 void csHigh() {
   gpio_set_level(gpio_num_t(g_cs), 1);
-  xferByte();  // 8 ekstra clocks, så kortet slipper MISO
+  xferByte();  // 8 extra clocks, so the card releases MISO
 }
 
-// Vent til kortet ikke er optaget (MISO = 0xFF). Bussen holdes kun i få µs ad gangen.
+// Wait until the card is not busy (MISO = 0xFF). The bus is held only for a few µs at a time.
 bool waitReady(uint32_t timeout_ms) {
   const int64_t t0 = esp_timer_get_time();
   for (;;) {
@@ -88,16 +88,16 @@ bool waitReady(uint32_t timeout_ms) {
       return true;
     }
     if (esp_timer_get_time() - t0 > int64_t(timeout_ms) * 1000) return false;
-    vTaskDelay(1);  // radioen og skærmen kommer til
+    vTaskDelay(1);  // the radio and the screen get their turn
   }
 }
 
-// Skriv én sektor (CMD24). Kortet er bagefter optaget; det ventes der på før næste kommando.
+// Write one sector (CMD24). The card is busy afterwards; that is waited for before the next command.
 bool writeSector(const uint8_t* data, uint32_t sector) {
   if (!waitReady(1000)) return false;
   const uint32_t arg = (g_card->ocr & SD_OCR_SDHC_CAP) ? sector : sector * 512;
   uint8_t cmd[7];
-  cmd[0] = 0xFF;  // en tom byte først
+  cmd[0] = 0xFF;  // an empty byte first
   cmd[1] = 0x40 | 24;
   cmd[2] = uint8_t(arg >> 24);
   cmd[3] = uint8_t(arg >> 16);
@@ -112,7 +112,7 @@ bool writeSector(const uint8_t* data, uint32_t sector) {
   for (int i = 0; i < 10 && (r1 & 0x80); ++i) r1 = xferByte();
   bool ok = r1 == 0;
   if (ok) {
-    // Pause (Nwr), start-token, data og CRC16.
+    // Pause (Nwr), start token, data and CRC16.
     g_tx[0] = 0xFF;
     g_tx[1] = 0xFE;
     std::memcpy(g_tx + 2, data, 512);
@@ -123,7 +123,7 @@ bool writeSector(const uint8_t* data, uint32_t sector) {
     uint8_t resp = 0xFF;
     for (int i = 0; i < 10 && resp == 0xFF; ++i) resp = xferByte();
     ok = (resp & 0x1F) == 0x05;  // data accepteret
-    if (!ok) DLOG.printf("[SD] skrivning afvist: sektor %lu, svar 0x%02X\n", (unsigned long)sector, resp);
+    if (!ok) DLOG.printf("[SD] write rejected: sector %lu, answer 0x%02X\n", (unsigned long)sector, resp);
   } else {
     DLOG.printf("[SD] CMD24 afvist: sektor %lu, R1 0x%02X\n", (unsigned long)sector, r1);
   }
@@ -179,7 +179,7 @@ bool install(void* card, spi_host_device_t host, int cs_pin, int khz) {
   spi_device_interface_config_t d{};
   d.clock_speed_hz = khz * 1000;
   d.mode = 0;
-  d.spics_io_num = -1;  // CS styres her (som sdspi gør), så kommandoen kan gå over flere overførsler
+  d.spics_io_num = -1;  // CS is controlled here (as sdspi does), so the command can span several transfers
   d.queue_size = 1;
   if (spi_bus_add_device(host, &d, &g_dev) != ESP_OK) {
     g_dev = nullptr;
@@ -188,7 +188,7 @@ bool install(void* card, spi_host_device_t host, int cs_pin, int khz) {
   g_cs = cs_pin;
   g_pdrv = pdrv;
   ff_diskio_register(pdrv, &kImpl);
-  DLOG.printf("[SD] egen skrivedriver aktiv (drev %u, %d kHz): bussen slippes, mens kortet skriver\n",
+  DLOG.printf("[SD] own write driver active (drive %u, %d kHz): the bus is released while the card writes\n",
               unsigned(pdrv), khz);
   return true;
 }

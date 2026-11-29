@@ -14,9 +14,9 @@
 namespace dm {
 
 namespace {
-// Bekræftelsesordet i det valgte sprog (BRUG EFUSE / USE EFUSE). Det danske ord virker altid også.
+// The confirmation word in the selected language (USE EFUSE / BRUG EFUSE). The English word always works too.
 bool confirmed(const char* typed) {
-  static const char* const kWord = "USE EFUSE";  // oversættes i lang/*.txt (en: USE EFUSE)
+  static const char* const kWord = "USE EFUSE";  // translated in lang/*.txt (da: BRUG EFUSE)
   char w[24];
   const char* t = i18n::tr(kWord, w, sizeof(w));
   return strcmp(typed, kWord) == 0 || strcmp(typed, t) == 0;
@@ -106,7 +106,7 @@ void CryptoUi::view(PanelView& v, int) {
     const size_t n = strlen(buf_);
     if (input_ == Burn) {
       snprintf(v.input_text, sizeof(v.input_text), "%s_", buf_);
-    } else {  // koder vises som stjerner
+    } else {  // passphrases are shown as stars
       size_t k = 0;
       for (; k < n && k < sizeof(v.input_text) - 2; ++k) v.input_text[k] = '*';
       v.input_text[k++] = '_';
@@ -200,7 +200,7 @@ void CryptoUi::key(char c) {
       } while (l && (uint8_t(buf_[l]) & 0xC0) == 0x80);
       buf_[l] = 0;
     } else if (input_ == Unlock) {
-      requestClose();  // kan åbnes igen fra Indst. > System > SD-kryptering
+      requestClose();  // can be opened again from Settings > System > SD encryption
     } else {
       input_ = None;
     }
@@ -234,7 +234,7 @@ void CryptoUi::key(char c) {
       break;
     case RepeatCode:
       input_ = None;
-      if (strcmp(first_, buf_) != 0) note("Koderne er forskellige");
+      if (strcmp(first_, buf_) != 0) note("The passphrases differ");
       else finish(sdcrypt::Code, buf_);
       memset(first_, 0, sizeof(first_));
       break;

@@ -1,36 +1,36 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – T-Deck-tastatur (ESP32-C3 på I²C 0x55) og trackball (GPIO-pulser).
+// DualMesh – the T-Deck keyboard (ESP32-C3 on I²C 0x55) and trackball (GPIO pulses).
 //
-// Fakta fra LilyGos T-Deck-eksempler: tastaturet svarer med ét tegn pr.
-// I²C-læsning (0 = ingen tast) på SDA 18 / SCL 8. Trackballen giver en puls
-// (kant) pr. skridt: GPIO 2 = højre, 3 = op, 1 = venstre, 15 = ned; klik er
-// GPIO 0 (BOOT). Pulserne tælles i interrupts, så intet går tabt mellem polls.
+// Facts from LilyGo's T-Deck examples: the keyboard answers with one character per
+// I²C read (0 = no key) on SDA 18 / SCL 8. The trackball gives a pulse
+// (edge) per step: GPIO 2 = right, 3 = up, 1 = left, 15 = down; the click is
+// GPIO 0 (BOOT). The pulses are counted in interrupts, so nothing is lost between polls.
 #pragma once
 #include <cstdint>
 
 namespace dm {
 
-// Rå tilstand (standard): tastaturet sender hele matricen (5 kolonner x 7
-// rækker), så vi også ser Shift, Alt, Sym og Mic (fx til tastaturlyset), og selv
-// omsætter taster til tegn med samme tabeller som LilyGos tastaturfirmware.
-// keyboard_raw_mode=0 i settings.ini bruger tastaturets egen tegntilstand.
+// Raw mode (default): the keyboard sends the whole matrix (5 columns x 7
+// rows), so we also see Shift, Alt, Sym and Mic (e.g. for the keyboard backlight), and
+// translate keys to characters ourselves with the same tables as LilyGo's keyboard firmware.
+// keyboard_raw_mode=0 in settings.ini uses the keyboard's own character mode.
 class Keyboard {
  public:
   bool begin(int sda = 18, int scl = 8, uint8_t addr = 0x55, bool raw = true);
   bool present() const { return present_; }
   bool rawMode() const { return raw_; }
-  // Næste tegn, eller 0. Kald ca. hvert 10. ms.
+  // Next character, or 0. Call about every 10 ms.
   char poll();
-  // true hvis en tast (også en modifier) er trykket eller sluppet siden sidst.
+  // true if a key (also a modifier) was pressed or released since last time.
   bool takeActivity() {
     const bool a = activity_;
     activity_ = false;
     return a;
   }
   void setBacklight(uint8_t level);  // 0..255
-  // Holdes Backspace nede (rå tilstand), kommer denne kode efter kRepeatDelayMs og derefter
-  // hvert kRepeatMs. Den er adskilt fra 0x08, så en holdt tast kun sletter tekst og aldrig
-  // bekræfter "slet kontakt/kanal" eller går tilbage.
+  // If Backspace is held down (raw mode), this code comes after kRepeatDelayMs and then
+  // every kRepeatMs. It is separate from 0x08, so a held key only deletes text and never
+  // confirms "delete contact/channel" or goes back.
   static constexpr char kBackspaceRepeat = 0x1F;
   static constexpr uint32_t kRepeatDelayMs = 450, kRepeatMs = 60;
 
@@ -38,29 +38,29 @@ class Keyboard {
   char mapKey(int col, int row) const;
   uint8_t addr_ = 0x55;
   bool present_ = false, raw_ = true, activity_ = false;
-  uint32_t bs_next_ms_ = 0;  // næste gentagelse af Backspace
+  uint32_t bs_next_ms_ = 0;  // next repeat of Backspace
   uint8_t prev_[5] = {};
   char pending_[8] = {};
   uint8_t n_pending_ = 0;
 };
 
 struct TrackballEvent {
-  int dx = 0, dy = 0;  // skridt siden sidst (højre/ned positiv)
-  bool click = false;  // et klik (efter klik-forsinkelse)
+  int dx = 0, dy = 0;  // steps since last time (right/down positive)
+  bool click = false;  // a click (after the click delay)
 };
 
 class Trackball {
  public:
   void begin();
-  // Samler skridt og klik siden sidste kald. click_delay_ms: et nyt klik
-  // tæller først, når knappen har været sluppet (brugerens indstilling, 150 ms).
+  // Collects steps and clicks since the last call. click_delay_ms: a new click
+  // counts only when the button has been released (the user's setting, 150 ms).
   TrackballEvent read(uint32_t click_delay_ms = 150);
-  // Klikket holdes nede lige nu (rå tilstand, til "hold i 5 s" = SOS).
+  // The click is held down right now (raw mode, for "hold for 5 s" = SOS).
   bool held() const;
 };
 
-// Kapacitiv touch (GT911 på samme I²C-bus, adresse 0x5D eller 0x14).
-// LilyGo: koordinater 320x240 efter "swap XY" og spejlet Y i forhold til panelet.
+// Capacitive touch (GT911 on the same I²C bus, address 0x5D or 0x14).
+// LilyGo: coordinates 320x240 after "swap XY" and mirrored Y relative to the panel.
 class Touch {
  public:
   struct Orientation {
@@ -68,10 +68,10 @@ class Touch {
   };
   bool begin(const Orientation& o);
   bool present() const { return addr_ != 0; }
-  // true én gang pr. berøring (ved tryk), med skærmkoordinater 0..319 / 0..239.
+  // true once per touch (on press), with screen coordinates 0..319 / 0..239.
   bool tap(int& x, int& y);
-  // Berøringens forløb (til træk/scroll): Down ved første kontakt, Move mens fingeren er på
-  // (x/y = nuværende punkt), Up når den slippes (x/y = sidste punkt), None = intet nyt.
+  // The touch's course (for drag/scroll): Down at first contact, Move while the finger is on
+  // (x/y = current point), Up when it is released (x/y = last point), None = nothing new.
   enum class Phase : uint8_t { None, Down, Move, Up };
   Phase poll(int& x, int& y);
 

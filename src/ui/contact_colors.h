@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – farve pr. kontakt (brugerens ønske 15. nov 2026), så afsendere er lette
-// at skelne i Chat, og så en ny identitet ses: farven afledes af kontaktens offentlige
-// nøgle (første 6 byte), ikke af navnet. Brugeren kan vælge en anden farve pr. kontakt
-// (Indst. > Beskeder > Kontaktfarver); valget gemmes i /sd/dualmesh/meshcore/colors.txt
-// ("nøgle-hex<TAB>farve" pr. linje).
-// Kanalbeskeder har kun afsenderens navn: farven findes via kontakten med det navn.
-// Har flere kontakter samme navn (fx efter ny identitet), markeres afsenderen med '!'.
+// DualMesh – a color per contact (the user's wish 15 Nov 2026), so senders are easy
+// to tell apart in Chat, and so a new identity shows: the color is derived from the contact's public
+// key (first 6 bytes), not from the name. The user can choose another color per contact
+// (Settings > Messages > Contact colors); the choice is saved in /sd/dualmesh/meshcore/colors.txt
+// ("key-hex<TAB>color" per line).
+// Channel messages only have the sender's name: the color is found via the contact with that name.
+// If several contacts have the same name (e.g. after a new identity), the sender is marked with '!'.
 #pragma once
 #include <cstdint>
 
@@ -20,16 +20,16 @@ uint16_t rgb(int idx);
 const char* name(int idx);
 
 void load(bool sd);
-// Farve for en nøgle (6 byte er nok): brugerens valg eller automatisk.
+// Color for a key (6 bytes is enough): the user's choice or automatic.
 int forKey(const uint8_t* pub6);
 int autoFor(const uint8_t* pub6);
 bool custom(const uint8_t* pub6);
-void set(const uint8_t* pub6, int idx);  // -1 = automatisk igen
-// Farve ud fra navn (kanalbeskeder). dup = flere kontakter med det navn; known = fundet.
+void set(const uint8_t* pub6, int idx);  // -1 = automatic again
+// Color from a name (channel messages). dup = several contacts with that name; known = found.
 int forName(const char* name, bool* dup, bool* known);
-// Navneopslag bygges fra kontakterne (kald jævnligt, fx hvert 10. s).
+// The name lookup is built from the contacts (call regularly, e.g. every 10 s).
 void refresh(McNode* node);
-// Tæller, der stiger, når en farve kan have ændret sig (nyt navneopslag eller valg).
+// Counter that increases when a color may have changed (new name lookup or choice).
 uint32_t generation();
 
 }  // namespace ccolor

@@ -17,7 +17,7 @@ namespace dm {
 namespace ccolor {
 
 namespace {
-// Lyse farve på sort, forskellige fra vores egne beskeder (grøn/cyan).
+// Light colors on black, different from our own messages (green/cyan).
 struct C {
   uint16_t rgb;
   const char* name;
@@ -44,7 +44,7 @@ struct NameEntry {
   uint32_t name_hash;
   uint8_t key[6];
   uint8_t count;
-  uint32_t lastmod;  // for den valgte (nyeste) nøgle med navnet
+  uint32_t lastmod;  // for the selected (newest) key with the name
 };
 NameEntry* g_names = nullptr;  // PSRAM
 int g_n_names = 0;
@@ -142,7 +142,7 @@ void refresh(McNode* node) {
       g_names[n] = {h, {}, 0, c.lastmod};
       memcpy(g_names[n].key, c.id.pub_key, 6);
       ++n;
-    } else if (c.lastmod > g_names[k].lastmod) {  // nyeste identitet med navnet bestemmer farven
+    } else if (c.lastmod > g_names[k].lastmod) {  // the newest identity with the name decides the color
       memcpy(g_names[k].key, c.id.pub_key, 6);
       g_names[k].lastmod = c.lastmod;
     }
@@ -170,7 +170,7 @@ int forName(const char* nm, bool* dup, bool* known) {
     }
   if (dup) *dup = false;
   if (known) *known = false;
-  // Ukendt afsender (ingen advert hørt): farve ud fra navnet.
+  // Unknown sender (no advert heard): color from the name.
   uint8_t k[6] = {};
   const uint32_t a = h, b = h * 2654435761u;
   memcpy(k, &a, 4);

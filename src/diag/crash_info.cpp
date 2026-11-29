@@ -15,7 +15,7 @@ bool read(diag::CrashSummary& out) {
   out = diag::CrashSummary{};
   size_t addr = 0, size = 0;
   if (esp_core_dump_image_get(&addr, &size) != ESP_OK || size == 0) return false;
-  static esp_core_dump_summary_t s;  // ~200 byte; statisk for at skåne loop-stakken
+  static esp_core_dump_summary_t s;  // ~200 bytes; static to spare the loop stack
   std::memset(&s, 0, sizeof(s));
   if (esp_core_dump_get_summary(&s) != ESP_OK) return false;
   out.present = true;
@@ -60,18 +60,18 @@ void logAtBoot(Print& log) {
   if (r != ESP_RST_PANIC && r != ESP_RST_INT_WDT) return;
   diag::CrashSummary c;
   if (!read(c)) {
-    log.printf("[CRASH] forrige koersel gik ned (%s), men der er intet core dump i flash\n",
+    log.printf("[CRASH] the previous run crashed (%s), but there is no core dump in flash\n",
                resetCode());
     return;
   }
   char line[96], bt[400];
   diag::formatCrashLine(c, line, sizeof(line));
   diag::formatBacktrace(c, bt, sizeof(bt), true);
-  log.printf("[CRASH] forrige koersel gik ned (%s): %s\n", resetCode(), line);
-  // Samme form som ESP-IDF's egen udskrift, så esp32_exception_decoder kan oversætte den.
+  log.printf("[CRASH] the previous run crashed (%s): %s\n", resetCode(), line);
+  // Same form as ESP-IDF's own output, so esp32_exception_decoder can translate it.
   log.printf("[CRASH] Backtrace: %s\n", bt);
   log.printf("[CRASH] ELF-SHA256 %s (%s build)\n", c.elf,
-             fromOtherBuild(c) ? "ANDET" : "samme");
+             fromOtherBuild(c) ? "OTHER" : "same");
 }
 
 bool erase() { return esp_core_dump_image_erase() == ESP_OK; }

@@ -59,7 +59,7 @@ class Callbacks : public BLESecurityCallbacks, public BLEServerCallbacks {
   }
   void onConnect(BLEServer*, esp_ble_gatts_cb_param_t* param) override { g_conn_id = param->connect.conn_id; }
   void onDisconnect(BLEServer*, esp_ble_gatts_cb_param_t* param) override {
-    // Årsag (HCI): 0x08 forbindelsen tabt (timeout), 0x13 telefonen lukkede, 0x16 vi lukkede.
+    // Reason (HCI): 0x08 connection lost (timeout), 0x13 the phone closed, 0x16 we closed.
     g_disc_reason = param ? param->disconnect.reason : 0;
     g_connected = false;
     g_adv_restart = millis() + kAdvRestartMs;
@@ -71,7 +71,7 @@ class ToRadioCb : public BLECharacteristicCallbacks {
   void onWrite(BLECharacteristic* c, esp_ble_gatts_cb_param_t*) override {
     const size_t len = c->getLength();
     if (!len || len > MtBle::kMaxFrame || !g_rxq) return;
-    static Frame f;  // kun Bluetooth-tasken skriver her
+    static Frame f;  // only the Bluetooth task writes here
     f.len = uint16_t(len);
     std::memcpy(f.buf, c->getData(), len);
     xQueueSend(g_rxq, &f, 0);
@@ -79,7 +79,7 @@ class ToRadioCb : public BLECharacteristicCallbacks {
 };
 ToRadioCb g_to_cb;
 
-// Én FromRadio pr. læsning; tom = intet nyt (opstartsforløbet ligger klar i køen på forhånd).
+// One FromRadio per read; empty = nothing new (the startup sequence is ready in the queue beforehand).
 class FromRadioCb : public BLECharacteristicCallbacks {
   void onRead(BLECharacteristic* c, esp_ble_gatts_cb_param_t*) override {
     const size_t n = g_pop ? g_pop(g_read_buf, sizeof(g_read_buf)) : 0;
@@ -95,7 +95,7 @@ bool MtBle::begin(const char* name, uint32_t pin, PopFn pop) {
   g_pop = pop;
   g_rxq = xQueueCreate(kQueue, sizeof(Frame));
   char short_name[kBleNameMax + 1];
-  bleName(short_name, sizeof(short_name), name);  // for langt navn = nedbrud i Bluedroid
+  bleName(short_name, sizeof(short_name), name);  // a name that is too long = crash in Bluedroid
   name = short_name;
   BLEDevice::init(name);
   BLEDevice::setSecurityCallbacks(&g_cb);
@@ -121,7 +121,7 @@ bool MtBle::begin(const char* name, uint32_t pin, PopFn pop) {
   g_service->start();
   g_server->getAdvertising()->start();
   started_ = true;
-  DLOG.printf("[BLE] Meshtastic-app: klar som \"%s\" (PIN skjult)\n", name);
+  DLOG.printf("[BLE] Meshtastic app: ready as \"%s\" (PIN hidden)\n", name);
   return true;
 }
 
@@ -143,7 +143,7 @@ void MtBle::notify() {
 }
 
 void MtBle::loop() {
-  static bool was = false;  // skift logges her (loop), ikke i Bluetooth-tasken
+  static bool was = false;  // changes are logged here (loop), not in the Bluetooth task
   if (started_ && g_connected != was) {
     was = g_connected;
     if (was) {
@@ -151,9 +151,9 @@ void MtBle::loop() {
       DLOG.println("[BLE] Meshtastic-app: Bluetooth forbundet (parret)");
     } else {
       const int r = g_disc_reason;
-      DLOG.printf("[BLE] Meshtastic-app: Bluetooth afbrudt efter %lu s, aarsag 0x%02x (%s)\n",
+      DLOG.printf("[BLE] Meshtastic app: Bluetooth disconnected after %lu s, reason 0x%02x (%s)\n",
                   (unsigned long)((millis() - g_conn_ms) / 1000), r,
-                  r == 0x08 ? "forbindelsen tabt" : r == 0x13 ? "telefonen lukkede" : r == 0x16 ? "vi lukkede" : "andet");
+                  r == 0x08 ? "connection lost" : r == 0x13 ? "the phone closed" : r == 0x16 ? "we closed" : "other");
     }
   }
   if (started_ && g_adv_restart && int32_t(millis() - g_adv_restart) >= 0) {

@@ -11,9 +11,9 @@
 namespace dm {
 
 namespace {
-// Bekræftelsesordet i det valgte sprog (NULSTIL / RESET). Det danske ord virker altid også.
+// The confirmation word in the selected language (RESET / NULSTIL). The English word always works too.
 bool confirmed(const char* typed) {
-  static const char* const kWord = "RESET";  // oversættes i lang/*.txt (en: RESET)
+  static const char* const kWord = "RESET";  // translated in lang/*.txt (da: NULSTIL)
   char w[24];
   const char* t = i18n::tr(kWord, w, sizeof(w));
   return strcmp(typed, kWord) == 0 || strcmp(typed, t) == 0;
@@ -92,7 +92,7 @@ void ResetUi::view(PanelView& v, int) {
 
 void ResetUi::tapRow(int i) {
   if (step_ != Choose) return;
-  if (i == 4 || i == 5) {  // rækkerne efter de 3 forklaringslinjer og den tomme
+  if (i == 4 || i == 5) {  // the rows after the 3 explanation lines and the empty one
     sel_ = i - 4;
     enter();
   }
@@ -141,10 +141,10 @@ void ResetUi::enter() {
         note("Cancelled (not RESET)");
         step_ = Choose;
       } else {
-        DLOG.printf("[SD] Nulstil DualMesh fra menuen (eksport: %s)\n", exported_ ? file_ : "nej");
+        DLOG.printf("[SD] Reset DualMesh from the menu (export: %s)\n", exported_ ? file_ : "no");
         const bool ok = reset_ && reset_();
         note(ok ? "Reset - restarting" : "Reset partly failed");
-        if (restart_) restart_(0);  // straks: intet i RAM må skrive filerne igen
+        if (restart_) restart_(0);  // at once: nothing in RAM may write the files again
       }
       break;
   }

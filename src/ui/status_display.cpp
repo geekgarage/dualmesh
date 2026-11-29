@@ -87,9 +87,9 @@ void StatusDisplay::clear(uint16_t bg) {
   for (int y = 0; y < kH; y += 8) send(buf, sizeof(buf), true);
 }
 
-// Baggrundslyset på T-Deck styres af en LED-driver med 16 trin via én pin:
-// høj = tændt (fuld styrke efter start), hver kort lav puls (< 0,5 ms) går ét
-// trin ned (fra 1 rundt til 16), og lav i > 2,5 ms slukker den.
+// The backlight on the T-Deck is controlled by an LED driver with 16 steps via one pin:
+// high = on (full brightness after start), each short low pulse (< 0.5 ms) goes one
+// step down (from 1 around to 16), and low for > 2.5 ms turns it off.
 void StatusDisplay::applyLevel(uint8_t level) {
   const gpio_num_t pin = gpio_num_t(p_.backlight);
   if (level > kMaxLevel) level = kMaxLevel;
@@ -108,7 +108,7 @@ void StatusDisplay::applyLevel(uint8_t level) {
   const int pulses = (hw_level_ - level + kMaxLevel) % kMaxLevel;
   static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
   for (int i = 0; i < pulses; ++i) {
-    portENTER_CRITICAL(&mux);  // pulsen må ikke blive lang (ellers slukker den)
+    portENTER_CRITICAL(&mux);  // the pulse must not get long (otherwise it turns off)
     gpio_set_level(pin, 0);
     delayMicroseconds(2);
     gpio_set_level(pin, 1);

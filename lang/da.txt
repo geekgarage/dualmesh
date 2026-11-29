@@ -276,8 +276,6 @@ mint
 peach	fersken
 sky blue	himmelblå
 white	hvid
-; DualMesh contact colors: key (6 byte hex)<TAB>color number 0-%d\n	; DualMesh kontaktfarver: noegle (6 byte hex)<TAB>farvenummer 0-%d\n
-%02x%02x%02x%02x%02x%02x\t%d\n	
 # --- src/ui/crypto_ui.cpp
 USE EFUSE	BRUG EFUSE
 off      plain text	fra      almindelig tekst
@@ -327,6 +325,7 @@ No free eFuse slot	Ingen fri eFuse-plads
 Unlocked	Låst op
 Wrong password	Forkert adgangskode
 At least 4 characters	Mindst 4 tegn
+The passphrases differ	Koderne er forskellige
 Cancelled (not USE EFUSE)	Fortrudt (ikke BRUG EFUSE)
 eFuse burning failed	eFuse-brænding fejlede
 # --- src/ui/crypto_ui.h
@@ -362,19 +361,17 @@ maps
 %s%s/index.txt	
 %smaps/%s	
 Could not get the catalogue	Kataloget kunne ikke hentes
-> %63s %n	
-%63s %llu %7s %199s %n	
 %s%s/%s%s	
 %s.part	
 installed, %lu MB	installeret, %lu MB
 %u %% downloaded	%u %% hentet
+new version	ny version
 installed	installeret
 built-in	indbygget
 available	kan hentes
 Could not start the fetch	Kunne ikke starte hentningen
 %.40s is deleted	%.40s er slettet
 %s.tmp	
-%s %s\n	
 # --- src/ui/gps_ui.cpp
 GPS: %s	
 Module: %lu baud, %lu sentences	Modul: %lu baud, %lu sætninger
@@ -845,7 +842,6 @@ No changes to save	Ingen ændringer at gemme
 EU_868	
 The MT region does not exist	MT-regionen findes ikke
 The MT preset does not work in the region	MT-preset virker ikke i regionen
-%lu,%lu,%u,%u	
 MC own radio: Hz,bw,sf,cr	MC egen radio: Hz,bw,sf,cr
 NOT saved (no SD) - radio unchanged	IKKE gemt (intet SD) - radio uændret
 Applies until restart (no SD)	Gælder til genstart (intet SD)
@@ -953,6 +949,7 @@ adapting CAD	tilpasser CAD
 stable	stabil
 charging	lader
 battery	batteri
+%lu,%lu,%u,%u	
 > wifi.ssid is now %s (set wifi.pwd too)	
 > set wifi.ssid first	
 > wifi.pwd updated	
@@ -1012,6 +1009,7 @@ Largest gap MT/MC	Største hul MT/MC
 LONG_FAST	
 LongFast	
 Test: at least %lu min (10%% airtime)	Test: mindst %lu min (10%% airtime)
+At least one network must be turned on	Mindst ét net skal være slået til
 Flood advert: off or at least 3 h	Flood-advert: fra eller mindst 3 t
 MeshCore is not running	MeshCore kører ikke
 "Allow send" is off (MeshCore)	"Må sende" er fra (MeshCore)
@@ -1033,10 +1031,6 @@ No SD card: no log to clear	Intet SD-kort: ingen log at rydde
 Log cleared: %d files deleted	Log ryddet: %d filer slettet
 Unknown action	Ukendt handling
 \\r\n	
-; DualMesh Bluetooth (SECRET)\n	; DualMesh Bluetooth (HEMMELIG)\n
-pin=%s\n	
-; DualMesh MQTT (SECRET)\n	; DualMesh MQTT (HEMMELIG)\n
-pass=%s\n	
 "name":"%s","batt_v":%.2f,"usb":%s,"gps_fix":%s,"meshcore":%s,"meshtastic":%s	
 true	
 false	
@@ -1058,15 +1052,12 @@ radio
 found (GT911)	fundet (GT911)
 NOT found	IKKE fundet
 none	ingen
-DMtest	
 DualMesh test-wp	
 test from the monitor	test fra monitoren
 %skeyboards/index.txt	
 wrong-password	forkert-kode
 DualMesh	
 # --- src/net/wifi_mgr.cpp
-; DualMesh WiFi networks (SECRET): ssid<TAB>password<TAB>hidden\n	; DualMesh WiFi-netvaerk (HEMMELIG): ssid<TAB>kode<TAB>skjult\n
-%s\t%s\t%d\n	
 Wrong password (authentication failed)	Forkert kode (godkendelse fejlede)
 The network was not found	Netværket blev ikke fundet
 The router refused association	Routeren afviste tilknytning
@@ -1103,7 +1094,6 @@ DualMesh-SD-efuse-v1
 DualMesh-SD-chip-v1	
 DualMesh-test	
 DualMesh-check	
-; DualMesh SD encryption (passphrase mode): salt and check value, NO key\nsalt=%s\ncheck=%s\nkdf=%d\n	; DualMesh SD-kryptering (kode-tilstand): salt og kontroltal, INGEN noegle\nsalt=%s\ncheck=%s\nkdf=%d\n
 DMC1	
 %s, LOCKED	%s, LÅST
 passphrase	
@@ -1165,8 +1155,6 @@ large	stor
 other	anden
 lat	
 lon	
-%15[^\t]\t%lu\t%c	
-%s\t%lu\t%c\t\n	
 %Y-%m-%dT%H:%MZ	
 %s,%s,%s,""\\r\n	
 Found it	
@@ -1178,11 +1166,9 @@ Didn't find it
 &quot;	
 Cannot write to SD	Kan ikke skrive på SD
 <?xml version="1.0" encoding="utf-8"?>\n<gpx version="1.0" creator="DualMesh (Opencaching OKAPI)">\n	
-<wpt lat="%.*s" lon="%s"><name>	
 </name><sym>Geocache</sym><groundspeak:cache><groundspeak:name>	
 </groundspeak:name><groundspeak:type>	
 </groundspeak:type><groundspeak:container>	
-</groundspeak:container><groundspeak:difficulty>%s</groundspeak:difficulty><groundspeak:terrain>%s</groundspeak:terrain><groundspeak:encoded_hints>	
 </groundspeak:encoded_hints></groundspeak:cache></wpt>\n	
 </gpx>\n	
 No connection to Opencaching	Ingen forbindelse til Opencaching
@@ -1228,3 +1214,146 @@ Not enough memory right now; try again	For lidt hukommelse lige nu; prøv igen
 dl	
 Invalid version.txt (size/SHA-256)	Ugyldig version.txt (størrelse/SHA-256)
 %d:	
+# --- src/net/channel_scan.cpp
+AQ==	
+Name: 1-11 characters	Navn: 1-11 tegn
+PSK: base64 of 1, 16 or 32 bytes	PSK: base64 af 1, 16 eller 32 byte
+mtc_%08lx	
+The channel already exists	Kanalen findes allerede
+At most 8 Meshtastic channels	Højst 8 Meshtastic-kanaler
+Added (not saved: no SD)	Tilføjet (gemmes ikke: intet SD)
+Channel added and saved	Kanal tilføjet og gemt
+Added, but NOT saved	Tilføjet, men IKKE gemt
+# --- src/net/meshcore_node.cpp
+izOH6cXN6mrJ5e26oRXNcg==	
+repeater	
+DualMesh-%02X%02X	
+loaded from SD	hentet fra SD
+TEMPORARY (saved identity cannot be decrypted)	MIDLERTIDIG (gemt identitet kan ikke dekrypteres)
+temporary (no SD card)	midlertidig (intet SD-kort)
+new, saved on SD	ny, gemt på SD
+new, COULD NOT be saved	ny, KUNNE IKKE gemmes
+Public	
+mcc_%08lx	
+mcd_%02x%02x%02x%02x%02x%02x	
+The name is missing	Navnet mangler
+The key must be 16/32 bytes base64	Nøglen skal være 16/32 byte base64
+Type a name after #	Skriv et navn efter #
+Too many channels	For mange kanaler
+Could not add the channel	Kunne ikke tilføje kanalen
+%s: %s	
+# --- src/storage/sd_store.cpp
+EXFAT   	
+exFAT	
+NTFS    	
+NTFS	
+FAT32   	
+oem='%.8s' %s, %u B/sector, %u KB clusters, %lu clusters	oem='%.8s' %s, %u B/sektor, %u KB klynger, %lu klynger
+FAT32	
+FAT12/16	
+FAT32 with too few clusters (mkdosfs)	FAT32 med for få klynger (mkdosfs)
+FAT, but cannot be mounted	FAT, men kan ikke monteres
+empty	tomt
+FAT	
+MBR type 0x%02X start %lu; 	
+GPT	
+Linux	
+OK (formatted)	OK (formateret)
+no card	intet kort
+unknown format	ukendt format
+error	fejl
+starting	starter
+fra	
+præcis	
+omtrent	
+nej	
+alle	
+kontakter	
+ja	
+egne kanaler	
+# --- src/net/mqtt_bridge.cpp
+0123456789ABCDEF	
+\\u%04x	
+no broker	ingen broker
+waiting for WiFi	venter på WiFi
+stopped	stoppet
+dualmesh/%02x%02x%02x	
+%s/status	
+dualmesh-%02x%02x%02x	
+{"online":false}	
+{"online":true,"uptime_s":%lu,"tx_allowed":%s%s%s}	
+%s/tx/#	
+{"ok":true,"topic":"%s"}	
+{"ok":false,"topic":"%s","error":"%s"}	
+%s/result	
+the topic must be tx/<net>/<chan|dm>/<target>	emnet skal være tx/<net>/<chan|dm>/<mål>
+net must be meshcore or meshtastic	
+type must be chan or dm	
+sending from MQTT is turned off (Settings > MQTT)	afsendelse fra MQTT er slået fra (Indst. > MQTT)
+too fast: at most one per 10 s	for hurtigt: højst én pr. 10 s
+JSON without "text"	JSON uden "text"
+empty text	tom tekst
+not sent	ikke sendt
+meshtastic	
+meshcore	
+%s/rx/%s/%s/%s	
+dm	
+chan	
+{"net":"%s","type":"%s"	
+,"channel":"%s"	
+,"from":"%s"	
+,"from_name":"%s"	
+,"text":"%s","hops":%u	
+,"ts":%lu	
+,"rssi":%d,"snr":%.2f	
+# --- src/net/mt_node.cpp
+mtd_%08lx	
+T-Beam	
+RAK4631	
+Heltec V3	
+Heltec WSL V3	
+T-Deck	
+private	privat
+client	
+mute	
+router	
+router-client	
+tracker	
+tak	
+lost&found	
+tak-tracker	
+router-late	
+heard sent by another node	hørt sendt af en anden
+answer heard	svar hørt
+reacted with %s	reagerede med %s
+No answer to %s (error %lu: %s)	Intet svar på %s (fejl %lu: %s)
+the node does not have it or does not share it	noden har det ikke eller deler det ikke
+refused	afvist
+ACK from the recipient	ACK fra modtageren
+NAK %lu from !%08lx	NAK %lu fra !%08lx
+position	position
+telemetry	telemetri
+Position: %.5f, %.5f, %ld m	
+Telemetry: on power, %.2f V	Telemetri: på strøm, %.2f V
+Telemetry: battery %u %%, %.2f V	Telemetri: batteri %u %%, %.2f V
+NodeInfo: %s (%s)%s	
+, PKI key	, PKI-nøgle
+Answer to %s received	Svar på %s modtaget
+Traceroute: us	Traceroute: os
+ > %.12s (%s)	
+ > %.14s (%s dB)	
+ | back:	
+ > us (%s dB)	
+!7e57d00d	
+Self-test Æøå	
+TST	
+Hello from the self-test 😀	
+Secret PKI DM æøå	
+relayed, but no ACK	sendt videre, men ingen ACK
+no ACK after 3 attempts	ingen ACK efter 3 forsøg
+# obsolete (no longer in the code):
+#; DualMesh contact colors: key (6 byte hex)<TAB>color number 0-%d\n	; DualMesh kontaktfarver: noegle (6 byte hex)<TAB>farvenummer 0-%d\n
+#; DualMesh Bluetooth (SECRET)\n	; DualMesh Bluetooth (HEMMELIG)\n
+#; DualMesh MQTT (SECRET)\n	; DualMesh MQTT (HEMMELIG)\n
+#; DualMesh WiFi networks (SECRET): ssid<TAB>password<TAB>hidden\n	; DualMesh WiFi-netvaerk (HEMMELIG): ssid<TAB>kode<TAB>skjult\n
+#; DualMesh SD encryption (passphrase mode): salt and check value, NO key\nsalt=%s\ncheck=%s\nkdf=%d\n	; DualMesh SD-kryptering (kode-tilstand): salt og kontroltal, INGEN noegle\nsalt=%s\ncheck=%s\nkdf=%d\n

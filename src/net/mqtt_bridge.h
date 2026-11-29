@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – MQTT-bro (fase 6, se docs/spec.md "MQTT-bro").
+// DualMesh – MQTT bridge (phase 6, see docs/spec.md "MQTT bridge").
 //
-// Bygger på ESP-IDF's MQTT-klient (esp-mqtt, Apache-2.0), der kører i sin egen task.
-// Emner (<rod> = mqtt_root, standard "dualmesh/<6 hex af MAC>"):
-//   <rod>/rx/<net>/chan/<kanal>      modtaget kanalbesked (JSON)
-//   <rod>/rx/<net>/dm/<afsender>     modtaget DM til os (JSON)
-//   <rod>/tx/<net>/chan/<kanal>      send tekst på en kanal (tekst eller {"text":"..."})
-//   <rod>/tx/<net>/dm/<modtager>     send DM (MeshCore: navn eller hex-præfiks af nøglen)
-//   <rod>/result                     svar på hver tx (ok/fejl)
-//   <rod>/status                     online, batteri, GPS-fix, net (retained; LWT = offline)
-// <net> = meshcore | meshtastic. Kanalnavne URL-kodes (#test -> %23test).
-// Kun beskeder, vi selv har dekrypteret, sendes ud. Afsendelse fra MQTT er som standard
-// FRA, har en egen grænse (højst én pr. 10 s) og tæller med i schedulerens 10 %-kvote.
-// Broen kører kun, når WiFi er forbundet. Bruges kun fra loop()-tasken (undtagen
-// event-handleren, der kun lægger indgående tx i en kø).
+// Built on ESP-IDF's MQTT client (esp-mqtt, Apache-2.0), which runs in its own task.
+// Topics (<root> = mqtt_root, default "dualmesh/<6 hex of MAC>"):
+//   <root>/rx/<net>/chan/<channel>   received channel message (JSON)
+//   <root>/rx/<net>/dm/<sender>      received DM to us (JSON)
+//   <root>/tx/<net>/chan/<channel>   send text on a channel (text or {"text":"..."})
+//   <root>/tx/<net>/dm/<recipient>   send DM (MeshCore: name or hex prefix of the key)
+//   <root>/result                    answer to every tx (ok/error)
+//   <root>/status                    online, battery, GPS fix, networks (retained; LWT = offline)
+// <net> = meshcore | meshtastic. Channel names are URL-encoded (#test -> %23test).
+// Only messages we have decrypted ourselves are sent out. Sending from MQTT is OFF by
+// default, has its own limit (at most one per 10 s) and counts toward the scheduler's 10 % quota.
+// The bridge runs only when WiFi is connected. Used only from the loop() task (except
+// the event handler, which only puts incoming tx in a queue).
 #pragma once
 #include <cstddef>
 #include <cstdint>
@@ -26,31 +26,31 @@ class MqttBridge {
  public:
   struct Config {
     bool enabled = false;
-    char uri[128] = "";    // mqtt://host:1883 eller mqtts://host:8883
+    char uri[128] = "";    // mqtt://host:1883 or mqtts://host:8883
     char user[64] = "";
     char pass[128] = "";
-    char root[64] = "";    // tom = dualmesh/<id>
+    char root[64] = "";    // empty = dualmesh/<id>
     bool tx_allowed = false;
-    uint16_t status_min = 5;  // 0 = kun ved forbindelse
+    uint16_t status_min = 5;  // 0 = only on connect
   };
-  // Afsendelse fra MQTT: net = "meshcore"/"meshtastic", dm = DM (ellers kanal), target =
-  // kanalnavn/modtager (afkodet). Returnerer true = sat i kø; ellers fejltekst i err.
+  // Sending from MQTT: net = "meshcore"/"meshtastic", dm = DM (otherwise channel), target =
+  // channel name/recipient (decoded). Returns true = queued; otherwise the error text in err.
   using TxFn = bool (*)(const char* net, bool dm, const char* target, const char* text, char* err,
                         size_t err_n);
-  // Statusfelter (JSON uden { }), fx "\"batt_v\":4.10,\"gps_fix\":true".
+  // Status fields (JSON without { }), e.g. "\"batt_v\":4.10,\"gps_fix\":true".
   using StatusFn = void (*)(char* out, size_t n);
 
   void begin(TxFn tx, StatusFn status);
-  void configure(const Config& c);  // starter/stopper klienten efter behov
+  void configure(const Config& c);  // starts/stops the client as needed
   void tick(bool wifi_up);
-  void onMessage(const Msg& m);     // fra MsgStore (alle nye beskeder; kun indgående sendes)
+  void onMessage(const Msg& m);     // from MsgStore (all new messages; only incoming are sent)
 
   bool connected() const { return connected_; }
   const char* stateText() const;
   const char* root() const { return root_; }
   uint32_t published() const { return n_pub_; }
 
-  // Hjælpere (også brugt af test): URL-kodning af et emne-led og JSON-escape.
+  // Helpers (also used by tests): URL encoding of a topic level and JSON escape.
   static void urlEncode(const char* in, char* out, size_t n);
   static void urlDecode(const char* in, char* out, size_t n);
   static void jsonEscape(const char* in, char* out, size_t n);
@@ -65,7 +65,7 @@ class MqttBridge {
   void result(const char* topic, bool ok, const char* err);
   void flushPending();
 
-  // Indgående beskeder, mens broen ikke er forbundet (PSRAM, oprettes ved første behov).
+  // Incoming messages while the bridge is not connected (PSRAM, created on first need).
   static constexpr int kPendMax = 16;
   struct Pending {
     char topic[200];
@@ -79,8 +79,8 @@ class MqttBridge {
   TxFn tx_fn_ = nullptr;
   StatusFn status_fn_ = nullptr;
   void* client_ = nullptr;   // esp_mqtt_client_handle_t
-  void* rxq_ = nullptr;      // QueueHandle_t med indgående tx
-  char* ca_pem_ = nullptr;   // /sd/dualmesh/mqtt_ca.pem (PSRAM), hvis den findes
+  void* rxq_ = nullptr;      // QueueHandle_t with incoming tx
+  char* ca_pem_ = nullptr;   // /sd/dualmesh/mqtt_ca.pem (PSRAM), if it exists
   char root_[64] = "";
   char lwt_topic_[80] = "";
   volatile bool connected_ = false;

@@ -15,13 +15,13 @@
 #include "net/msg_store.h"
 #include "storage/sd_log.h"
 
-// ESP-IDF's indbyggede rodcertifikater (Arduinos egen esp_crt_bundle.h skygger for IDF's).
+// ESP-IDF's built-in root certificates (Arduino's own esp_crt_bundle.h shadows IDF's).
 extern "C" esp_err_t esp_crt_bundle_attach(void* conf);
 
 namespace dm {
 
 namespace {
-constexpr uint32_t kTxGapMs = 10000;  // højst én afsendelse fra MQTT pr. 10 s
+constexpr uint32_t kTxGapMs = 10000;  // at most one send from MQTT per 10 s
 constexpr const char* kCaFile = "/sd/dualmesh/mqtt_ca.pem";
 
 struct RxItem {
@@ -38,7 +38,7 @@ void MqttBridge::urlEncode(const char* in, char* out, size_t n) {
   for (; *in && o + 4 < n; ++in) {
     const uint8_t c = uint8_t(*in);
     if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' ||
-        c == '_' || c == '.' || c == '~' || c == '!') {  // '!' (Meshtastic-id) er lovligt i MQTT-emner
+        c == '_' || c == '.' || c == '~' || c == '!') {  // '!' (Meshtastic id) is allowed in MQTT topics
       out[o++] = char(c);
     } else {
       out[o++] = '%';
@@ -91,11 +91,11 @@ void MqttBridge::begin(TxFn tx, StatusFn status) {
 }
 
 const char* MqttBridge::stateText() const {
-  if (!cfg_.enabled) return "fra";
-  if (!cfg_.uri[0]) return "ingen broker";
-  if (!wifi_up_) return "venter på WiFi";
-  if (connected_) return "forbundet";
-  return client_ ? "forbinder" : "stoppet";
+  if (!cfg_.enabled) return "off";
+  if (!cfg_.uri[0]) return "no broker";
+  if (!wifi_up_) return "waiting for WiFi";
+  if (connected_) return "connected";
+  return client_ ? "connecting" : "stopped";
 }
 
 void MqttBridge::configure(const Config& c) {
@@ -110,13 +110,13 @@ void MqttBridge::configure(const Config& c) {
     snprintf(root_, sizeof(root_), "dualmesh/%02x%02x%02x", mac[3], mac[4], mac[5]);
   }
   size_t rl = strlen(root_);
-  while (rl && root_[rl - 1] == '/') root_[--rl] = 0;  // ingen afsluttende '/'
-  if (changed && client_) stop();  // startes igen i tick() med de nye værdier
+  while (rl && root_[rl - 1] == '/') root_[--rl] = 0;  // no trailing '/'
+  if (changed && client_) stop();  // started again in tick() with the new values
 }
 
-// TLS i PSRAM: Arduino-ESP32's mbedtls allokerer kun i intern RAM (CONFIG_MBEDTLS_INTERNAL_MEM_ALLOC),
-// og to TLS-buffere à 16 KB fik ikke plads ved siden af WiFi, BLE og LVGL (målt 22. nov 2026:
-// mbedtls_ssl_setup -0x7F00, RSA -0x4290). Store blokke lægges nu i PSRAM, små i intern RAM.
+// TLS in PSRAM: Arduino-ESP32's mbedtls allocates only in internal RAM (CONFIG_MBEDTLS_INTERNAL_MEM_ALLOC),
+// and two TLS buffers of 16 KB did not fit next to WiFi, BLE and LVGL (measured 22 Nov 2026:
+// mbedtls_ssl_setup -0x7F00, RSA -0x4290). Large blocks now go to PSRAM, small ones to internal RAM.
 static void* tlsCalloc(size_t n, size_t size) {
   const size_t total = n * size;
   if (total >= 2048) {
@@ -154,7 +154,7 @@ void MqttBridge::start() {
   mc.task_stack = 6144;
   mc.reconnect_timeout_ms = 15000;
   if (!strncmp(cfg_.uri, "mqtts://", 8) || !strncmp(cfg_.uri, "wss://", 6)) {
-    // Egen CA (fx selvsigneret Mosquitto) fra SD, ellers de almindelige rodcertifikater.
+    // Own CA (e.g. a self-signed Mosquitto) from SD, otherwise the ordinary root certificates.
     if (!ca_pem_) {
       if (FILE* f = fopen(kCaFile, "rb")) {
         fseek(f, 0, SEEK_END);
@@ -173,24 +173,24 @@ void MqttBridge::start() {
   const size_t before = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
   esp_mqtt_client_handle_t h = esp_mqtt_client_init(&mc);
   if (!h) {
-    DLOG.println("[MQTT] klienten kunne ikke oprettes (for lidt RAM?)");
+    DLOG.println("[MQTT] the client could not be created (too little RAM?)");
     return;
   }
   esp_mqtt_client_register_event(h, MQTT_EVENT_ANY, reinterpret_cast<esp_event_handler_t>(&onEvent), this);
   if (esp_mqtt_client_start(h) != ESP_OK) {
     esp_mqtt_client_destroy(h);
-    DLOG.println("[MQTT] klienten kunne ikke startes");
+    DLOG.println("[MQTT] the client could not be started");
     return;
   }
   client_ = h;
-  DLOG.printf("[MQTT] forbinder til %s som %s (rod %s, TLS %s, intern RAM %u KB fri, %u KB foer)\n",
-              cfg_.uri, client_id, root_, mc.cert_pem ? "egen CA" : (mc.crt_bundle_attach ? "rod-CA'er" : "nej"),
+  DLOG.printf("[MQTT] connecting to %s as %s (root %s, TLS %s, internal RAM %u KB free, %u KB before)\n",
+              cfg_.uri, client_id, root_, mc.cert_pem ? "own CA" : (mc.crt_bundle_attach ? "root CAs" : "no"),
               unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024), unsigned(before / 1024));
 }
 
 void MqttBridge::stop() {
   if (!client_) return;
-  if (connected_) {  // pæn afmelding (LWT sendes kun ved uventet afbrydelse)
+  if (connected_) {  // clean unsubscribe (LWT is only sent on an unexpected disconnect)
     char st[24] = "{\"online\":false}";
     esp_mqtt_client_publish(H(client_), lwt_topic_, st, 0, 1, 1);
   }
@@ -201,7 +201,7 @@ void MqttBridge::stop() {
   DLOG.println("[MQTT] stoppet");
 }
 
-// Kører i esp-mqtt's task: kun flag og kø, intet andet.
+// Runs in esp-mqtt's task: only flags and the queue, nothing else.
 void MqttBridge::onEvent(void* arg, const char*, int32_t id, void* data) {
   auto* self = static_cast<MqttBridge*>(arg);
   auto* e = static_cast<esp_mqtt_event_handle_t>(data);
@@ -217,7 +217,7 @@ void MqttBridge::onEvent(void* arg, const char*, int32_t id, void* data) {
       if (e && e->error_handle) self->last_err_ = e->error_handle->error_type;
       break;
     case MQTT_EVENT_DATA: {
-      // Kun hele beskeder (et emne + payload i ét stykke); store deles op og ignoreres.
+      // Only whole messages (a topic + payload in one piece); large ones are split up and ignored.
       if (!e || e->current_data_offset != 0 || e->data_len != e->total_data_len) break;
       RxItem it;
       const int tl = e->topic_len < int(sizeof(it.topic)) - 1 ? e->topic_len : int(sizeof(it.topic)) - 1;
@@ -236,7 +236,7 @@ void MqttBridge::onEvent(void* arg, const char*, int32_t id, void* data) {
 
 void MqttBridge::publish(const char* topic, const char* payload, bool retain) {
   if (!client_ || !connected_) return;
-  // enqueue = blokerer ikke loop-tasken; esp-mqtt sender fra sin egen task.
+  // enqueue = does not block the loop task; esp-mqtt sends from its own task.
   if (esp_mqtt_client_enqueue(H(client_), topic, payload, 0, retain ? 1 : 0, retain ? 1 : 0, true) >= 0)
     ++n_pub_;
 }
@@ -254,7 +254,7 @@ void MqttBridge::publishStatus() {
 void MqttBridge::tick(bool wifi_up) {
   if (wifi_up != wifi_up_) {
     wifi_up_ = wifi_up;
-    if (!wifi_up && client_) stop();  // startes igen, når WiFi er tilbage
+    if (!wifi_up && client_) stop();  // started again when WiFi is back
   }
   const bool want = cfg_.enabled && cfg_.uri[0] && wifi_up_;
   if (want && !client_) start();
@@ -271,7 +271,7 @@ void MqttBridge::tick(bool wifi_up) {
     flushPending();
   }
   if (last_err_) {
-    DLOG.printf("[MQTT] fejl (type %d) - proever igen om 15 s\n", last_err_);
+    DLOG.printf("[MQTT] error (type %d) - retrying in 15 s\n", last_err_);
     last_err_ = 0;
   }
   if (connected_ && cfg_.status_min && millis() - last_status_ms_ >= uint32_t(cfg_.status_min) * 60000u)
@@ -290,10 +290,10 @@ void MqttBridge::result(const char* topic, bool ok, const char* err) {
   char t[96];
   snprintf(t, sizeof(t), "%s/result", root_);
   publish(t, js, false);
-  DLOG.printf("[MQTT] tx %s: %s%s%s\n", topic, ok ? "sat i koe" : "AFVIST", ok ? "" : " - ", ok ? "" : et);
+  DLOG.printf("[MQTT] tx %s: %s%s%s\n", topic, ok ? "queued" : "REJECTED", ok ? "" : " - ", ok ? "" : et);
 }
 
-// <rod>/tx/<net>/<chan|dm>/<mål>
+// <root>/tx/<net>/<chan|dm>/<target>
 void MqttBridge::handleTx(const char* topic, const char* payload) {
   const size_t rl = strlen(root_);
   if (strncmp(topic, root_, rl) != 0 || strncmp(topic + rl, "/tx/", 4) != 0) return;
@@ -302,26 +302,26 @@ void MqttBridge::handleTx(const char* topic, const char* payload) {
   for (int i = 0; i < 3; ++i) {
     const char* slash = i < 2 ? strchr(p, '/') : nullptr;
     const size_t len = slash ? size_t(slash - p) : strlen(p);
-    if (!len || len >= sizeof(parts[i])) return result(topic, false, "emnet skal være tx/<net>/<chan|dm>/<mål>");
+    if (!len || len >= sizeof(parts[i])) return result(topic, false, "the topic must be tx/<net>/<chan|dm>/<target>");
     memcpy(parts[i], p, len);
-    if (!slash && i < 2) return result(topic, false, "emnet skal være tx/<net>/<chan|dm>/<mål>");
+    if (!slash && i < 2) return result(topic, false, "the topic must be tx/<net>/<chan|dm>/<target>");
     p = slash ? slash + 1 : p + len;
   }
   if (strcmp(parts[0], "meshcore") && strcmp(parts[0], "meshtastic"))
-    return result(topic, false, "net skal være meshcore eller meshtastic");
+    return result(topic, false, "net must be meshcore or meshtastic");
   const bool dm = !strcmp(parts[1], "dm");
-  if (!dm && strcmp(parts[1], "chan")) return result(topic, false, "type skal være chan eller dm");
-  if (!cfg_.tx_allowed) return result(topic, false, "afsendelse fra MQTT er slået fra (Indst. > MQTT)");
-  if (have_tx_ && millis() - last_tx_ms_ < kTxGapMs) return result(topic, false, "for hurtigt: højst én pr. 10 s");
+  if (!dm && strcmp(parts[1], "chan")) return result(topic, false, "type must be chan or dm");
+  if (!cfg_.tx_allowed) return result(topic, false, "sending from MQTT is turned off (Settings > MQTT)");
+  if (have_tx_ && millis() - last_tx_ms_ < kTxGapMs) return result(topic, false, "too fast: at most one per 10 s");
 
-  // Teksten: ren tekst eller {"text":"..."} (kun det felt læses; \" og \\ afkodes).
+  // The text: plain text or {"text":"..."} (only that field is read; \" and \\ are decoded).
   char text[200];
   const char* s = payload;
   while (*s == ' ' || *s == '\t' || *s == '\r' || *s == '\n') ++s;
   if (*s == '{') {
     const char* k = strstr(s, "\"text\"");
     k = k ? strchr(k + 6, '"') : nullptr;
-    if (!k) return result(topic, false, "JSON uden \"text\"");
+    if (!k) return result(topic, false, "JSON without \"text\"");
     size_t o = 0;
     for (++k; *k && *k != '"' && o + 1 < sizeof(text); ++k) {
       if (*k == '\\' && k[1]) {
@@ -339,7 +339,7 @@ void MqttBridge::handleTx(const char* topic, const char* payload) {
   }
   for (char* c = text; *c; ++c)
     if (*c == '\n' || *c == '\r' || *c == '\t') *c = ' ';
-  if (!text[0]) return result(topic, false, "tom tekst");
+  if (!text[0]) return result(topic, false, "empty text");
 
   char target[96];
   urlDecode(parts[2], target, sizeof(target));
@@ -349,7 +349,7 @@ void MqttBridge::handleTx(const char* topic, const char* payload) {
     last_tx_ms_ = millis();
     have_tx_ = true;
   }
-  result(topic, ok, ok ? nullptr : (err[0] ? err : "ikke sendt"));
+  result(topic, ok, ok ? nullptr : (err[0] ? err : "not sent"));
 }
 
 void MqttBridge::onMessage(const Msg& m) {
@@ -359,13 +359,13 @@ void MqttBridge::onMessage(const Msg& m) {
   const char* net = m.net == 2 ? "meshtastic" : "meshcore";
   const bool dm = m.kind == Msg::DirectIn;
 
-  // Kanal: teksten er "afsender: tekst" (MeshCore: navn, Meshtastic: !nodeid).
+  // Channel: the text is "sender: text" (MeshCore: name, Meshtastic: !nodeid).
   char from[48] = "", from_name[48] = "";
   const char* text = m.text;
   if (dm) {
-    // Afsenderen: MeshCore = de 6 første byte af nøglen (samtale-id "mcd_<12 hex>"),
-    // Meshtastic = "!nodeid" (samtale-id "mtd_<8 hex>"), så et svar kan sendes til samme navn
-    // under <rod>/tx/meshtastic/dm/.
+    // The sender: MeshCore = the first 6 bytes of the key (conversation id "mcd_<12 hex>"),
+    // Meshtastic = "!nodeid" (conversation id "mtd_<8 hex>"), so an answer can be sent to the same name
+    // under <root>/tx/meshtastic/dm/.
     if (!strncmp(m.conv, "mcd_", 4)) snprintf(from, sizeof(from), "%s", m.conv + 4);
     else if (!strncmp(m.conv, "mtd_", 4)) snprintf(from, sizeof(from), "!%s", m.conv + 4);
     else snprintf(from, sizeof(from), "%s", m.conv);
@@ -394,18 +394,18 @@ void MqttBridge::onMessage(const Msg& m) {
   if (from_name[0]) n += snprintf(js + n, sizeof(js) - n, ",\"from_name\":\"%s\"", e_name);
   n += snprintf(js + n, sizeof(js) - n, ",\"text\":\"%s\",\"hops\":%u", e_text, unsigned(m.hops));
   if (m.ts) n += snprintf(js + n, sizeof(js) - n, ",\"ts\":%lu", (unsigned long)m.ts);
-  if (m.has_sig)  // signalet ved modtagelsen (sidste hop)
+  if (m.has_sig)  // the signal at reception (last hop)
     n += snprintf(js + n, sizeof(js) - n, ",\"rssi\":%d,\"snr\":%.2f", int(m.rssi), m.snr_q4 / 4.0);
   snprintf(js + n, sizeof(js) - n, "}");
   if (client_ && connected_) {
     publish(topic, js, false);
     return;
   }
-  // Ikke forbundet endnu (opstart, WiFi forbinder, broker genforbindes): gem de seneste
-  // kPendMax og send dem, når forbindelsen er oppe (før gik de tabt).
+  // Not connected yet (boot, WiFi connecting, broker reconnecting): keep the latest
+  // kPendMax and send them when the connection is up (before, they were lost).
   if (!pend_) pend_ = static_cast<Pending*>(heap_caps_calloc(kPendMax, sizeof(Pending), MALLOC_CAP_SPIRAM));
   if (!pend_) return;
-  if (n_pend_ == kPendMax) {  // fuld: den ældste går tabt
+  if (n_pend_ == kPendMax) {  // full: the oldest is lost
     memmove(pend_, pend_ + 1, sizeof(Pending) * (kPendMax - 1));
     --n_pend_;
     ++n_dropped_;
@@ -418,8 +418,8 @@ void MqttBridge::onMessage(const Msg& m) {
 void MqttBridge::flushPending() {
   if (!n_pend_) return;
   for (int i = 0; i < n_pend_; ++i) publish(pend_[i].topic, pend_[i].js, false);
-  DLOG.printf("[MQTT] %d beskeder modtaget foer forbindelsen sendt nu%s\n", n_pend_,
-              n_dropped_ ? " (de aeldste gik tabt: koeen var fuld)" : "");
+  DLOG.printf("[MQTT] %d messages received before the connection sent now%s\n", n_pend_,
+              n_dropped_ ? " (the oldest were lost: the queue was full)" : "");
   n_pend_ = 0;
   n_dropped_ = 0;
 }

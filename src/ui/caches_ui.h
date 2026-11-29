@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – "Geocaches" (kortets menu): de nærmeste caches (fra GPS, ellers kortets midte),
-// venstre/højre = filter (alle / ikke fundet). Klik på en cache = detaljer: type, størrelse,
-// sværhed/terræn, afstand og kurs, hint (vises først ved klik) og valgene Navigér hertil,
-// Vis på kortet, Fundet, Ikke fundet. Backspace = tilbage (detaljer -> liste -> kortet).
+// DualMesh – "Geocaches" (the map's menu): the nearest caches (from GPS, otherwise the map's center),
+// left/right = filter (all / not found). Clicking a cache = details: type, size,
+// difficulty/terrain, distance and bearing, hint (shown only on click) and the choices Navigate here,
+// Show on the map, Found, Not found. Backspace = back (details -> list -> the map).
 #pragma once
 #include <Arduino.h>
 
@@ -16,9 +16,9 @@ namespace dm {
 
 class CachesUi : public Panel {
  public:
-  using HereFn = bool (*)(double& lat, double& lon);  // GPS-position (eller kortets midte)
+  using HereFn = bool (*)(double& lat, double& lon);  // GPS position (or the map's center)
   using ShowFn = void (*)(double lat, double lon);
-  using FetchFn = const char* (*)();  // hent fra Opencaching (returnerer en besked)
+  using FetchFn = const char* (*)();  // fetch from Opencaching (returns a message)
   void begin(Caches* c, HereFn here, ShowFn show, FetchFn fetch = nullptr) {
     c_ = c;
     here_ = here;
@@ -33,7 +33,7 @@ class CachesUi : public Panel {
   }
   void view(PanelView& v, int rows) override {
     v.clear();
-    if (millis() - last_ms_ > 3000) refresh();  // afstande følger med, mens man går
+    if (millis() - last_ms_ > 3000) refresh();  // distances follow along while you walk
     if (det_ >= 0) {
       detail(v);
       return;
@@ -96,7 +96,7 @@ class CachesUi : public Panel {
     } else if ((c == 'o' || c == 'O') && det_ < 0 && fetch_) {
       snprintf(fetch_msg_, sizeof(fetch_msg_), "%s", fetch_());
       fetch_ms_ = millis();
-    } else if ((c == 'e' || c == 'E') && det_ < 0 && c_) {  // field notes til geocaching.com/Opencaching
+    } else if ((c == 'e' || c == 'E') && det_ < 0 && c_) {  // field notes for geocaching.com/Opencaching
       const int n = c_->exportFieldNotes();
       if (n < 0) snprintf(fetch_msg_, sizeof(fetch_msg_), "Field notes: cannot write to SD");
       else snprintf(fetch_msg_, sizeof(fetch_msg_), "%d field notes in caches/geocache_visits.txt", n);
@@ -133,7 +133,7 @@ class CachesUi : public Panel {
     const Geocache& g = c_->at(det_);
     if (asel_ != 4) del_armed_ = false;
     switch (asel_) {
-      case 4:  // slet fra listen (to klik) / gendan
+      case 4:  // remove from the list (two clicks) / restore
         if (g.found == 3) {
           c_->mark(det_, 0);
           det_ = -1;
@@ -165,7 +165,7 @@ class CachesUi : public Panel {
   bool needsRedraw() const override { return true; }
 
  private:
-  // Detaljer: række 0 type/størrelse/D/T, 1 hint, 2-6 valgene (7 rækker i et panel).
+  // Details: row 0 type/size/D/T, 1 hint, 2-6 the choices (7 rows in a panel).
   static constexpr int kList = 30, kActs = 5, kHintRow = 1, kActRow0 = 2;
   static void fmtDist(double m, char* out, size_t n) {
     if (m < 1000) snprintf(out, n, "%d m", int(m + 0.5));

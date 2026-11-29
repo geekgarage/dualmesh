@@ -30,13 +30,13 @@ namespace {
 constexpr const char* kFile = "/sd/dualmesh/meshtastic/identity.txt";  // HEMMELIG
 
 uint8_t g_priv[32];      // clampet X25519-skalar
-uint8_t g_pub[32];       // X25519 offentlig nøgle
-uint8_t g_ed_a[32];      // XEdDSA-skalar (evt. negeret)
-uint8_t g_ed_pub[32];    // Ed25519 offentlig nøgle (fortegnsbit 0)
+uint8_t g_pub[32];       // X25519 public key
+uint8_t g_ed_a[32];      // XEdDSA scalar (possibly negated)
+uint8_t g_ed_pub[32];    // Ed25519 public key (sign bit 0)
 bool g_ready = false;
 uint32_t g_num = 0;
 
-// Cache af fælles nøgler (peer -> SHA-256(X25519)), så X25519 ikke regnes for hver pakke.
+// Cache of shared keys (peer -> SHA-256(X25519)), so X25519 is not computed for every packet.
 struct Shared {
   uint8_t peer[32];
   uint8_t key[32];
@@ -55,7 +55,7 @@ void wipe(void* p, size_t n) {
   while (n--) *v++ = 0;
 }
 
-// XEdDSA-nøglepar ud fra den clampede X25519-skalar: A = a·B; fortegnsbit 1 -> brug -a.
+// XEdDSA key pair from the clamped X25519 scalar: A = a·B; sign bit 1 -> use -a.
 void deriveEd() {
   ge_p3 A;
   ge_scalarmult_base(&A, g_priv);
@@ -115,7 +115,7 @@ bool sharedKey(const uint8_t* peer, uint8_t key[32]) {
   return true;
 }
 
-// ---- AES-CCM (RFC 3610), L = 2, M = 8, ingen AAD ----
+// ---- AES-CCM (RFC 3610), L = 2, M = 8, no AAD ----
 void ccmCtr(AES256& aes, const uint8_t nonce13[13], uint16_t i, uint8_t out[16]) {
   uint8_t a[16];
   a[0] = 1;  // L - 1
@@ -127,7 +127,7 @@ void ccmCtr(AES256& aes, const uint8_t nonce13[13], uint16_t i, uint8_t out[16])
 
 void ccmMac(AES256& aes, const uint8_t nonce13[13], const uint8_t* plain, size_t n, uint8_t tag[8]) {
   uint8_t x[16], b[16];
-  b[0] = uint8_t(((8 - 2) / 2) << 3 | (2 - 1));  // ingen AAD, M = 8, L = 2
+  b[0] = uint8_t(((8 - 2) / 2) << 3 | (2 - 1));  // no AAD, M = 8, L = 2
   memcpy(b + 1, nonce13, 13);
   b[14] = uint8_t(n >> 8);
   b[15] = uint8_t(n);
@@ -142,8 +142,8 @@ void ccmMac(AES256& aes, const uint8_t nonce13[13], const uint8_t* plain, size_t
 
 void makeNonce(uint32_t from, uint32_t id, uint32_t extra, uint8_t n13[13]) {
   uint8_t n[16] = {};
-  memcpy(n, &id, 4);         // pakke-id (64 bit LE; øverste 32 bit 0) ...
-  memcpy(n + 4, &extra, 4);  // ... byte 4-7 overskrives af den ekstra nonce
+  memcpy(n, &id, 4);         // packet id (64 bit LE; upper 32 bits 0) ...
+  memcpy(n + 4, &extra, 4);  // ... bytes 4-7 are overwritten by the extra nonce
   memcpy(n + 8, &from, 4);
   memcpy(n13, n, 13);
 }
@@ -192,7 +192,7 @@ bool begin(bool sd) {
       }
       sdcrypt::closeRead(f);
     } else if (sdcrypt::unreadable(kFile)) {
-      DLOG.println("[MT] identitet kan ikke dekrypteres - bruger en midlertidig noegle (filen roeres ikke)");
+      DLOG.println("[MT] identity cannot be decrypted - using a temporary key (the file is not touched)");
       sd = false;
     }
   }
@@ -205,20 +205,20 @@ bool begin(bool sd) {
         uint8_t c[32];
         memcpy(c, priv, 32);
         clamp(c);
-        fprintf(f, "; DualMesh Meshtastic-identitet (HEMMELIG): X25519 privat noegle\npriv=");
+        fprintf(f, "; DualMesh Meshtastic identity (SECRET): X25519 private key\npriv=");
         for (int i = 0; i < 32; ++i) fprintf(f, "%02x", c[i]);
         fprintf(f, "\n");
         wipe(c, sizeof(c));
         const bool ok = sdcrypt::commit(f, kFile);
-        DLOG.printf("[MT] ny identitet lavet og gemt krypteret: %s\n", ok ? "OK" : "FEJL");
+        DLOG.printf("[MT] new identity made and saved encrypted: %s\n", ok ? "OK" : "ERROR");
       }
     } else {
-      DLOG.println("[MT] ingen SD: midlertidig noegle (nyt nodenummer ved hver opstart)");
+      DLOG.println("[MT] no SD: temporary key (new node number at every boot)");
     }
   }
   const bool ok = setPrivate(priv);
   wipe(priv, sizeof(priv));
-  if (ok) DLOG.printf("[MT] identitet klar: nodenummer !%08lx (CRC-32 af noeglen)\n", (unsigned long)g_num);
+  if (ok) DLOG.printf("[MT] identity ready: node number !%08lx (CRC-32 of the key)\n", (unsigned long)g_num);
   return ok;
 }
 
@@ -281,7 +281,7 @@ bool sign(const SignFields& f, uint8_t sig[64]) {
   uint8_t msg[34 + 240];
   size_t len = 0;
   signingBuffer(f, msg, len);
-  // r = SHA-512(0xFE || 31 x 0xFF || a || M || Z) mod L, med 64 tilfældige byte Z (XEdDSA).
+  // r = SHA-512(0xFE || 31 x 0xFF || a || M || Z) mod L, with 64 random bytes Z (XEdDSA).
   uint8_t pad[32], z[64], r[64], h[64];
   pad[0] = 0xFE;
   memset(pad + 1, 0xFF, 31);
@@ -312,7 +312,7 @@ bool sign(const SignFields& f, uint8_t sig[64]) {
 
 bool verify(const uint8_t* peer_x25519, const SignFields& f, const uint8_t sig[64]) {
   if (f.payload_len > 240) return false;
-  // Ed25519-nøgle ud fra X25519-nøglen u: y = (u - 1) / (u + 1), fortegnsbit 0.
+  // Ed25519 key from the X25519 key u: y = (u - 1) / (u + 1), sign bit 0.
   fe u, one, um1, up1, inv, y;
   uint8_t pk[32];
   fe_frombytes(u, peer_x25519);
@@ -331,15 +331,15 @@ bool verify(const uint8_t* peer_x25519, const SignFields& f, const uint8_t sig[6
 
 bool selfTest() {
   if (!g_ready) return false;
-  // CRC-32 af "123456789" = 0xCBF43926 (standard testværdi).
+  // CRC-32 of "123456789" = 0xCBF43926 (standard test value).
   const bool crc_ok = crc32(reinterpret_cast<const uint8_t*>("123456789"), 9) == 0xCBF43926u;
-  // PKI med os selv som modpart (X25519 er symmetrisk).
-  const char* txt = "PKI-selvtest æøå 😀";
+  // PKI with ourselves as the peer (X25519 is symmetric).
+  const char* txt = "PKI self-test æøå 😀";
   uint8_t enc[96], dec[96];
   const size_t n = encrypt(g_pub, g_num, 0x1234, reinterpret_cast<const uint8_t*>(txt), strlen(txt), enc);
   const int m = n ? decrypt(g_pub, g_num, 0x1234, enc, n, dec) : -1;
   const bool ccm_ok = m == int(strlen(txt)) && memcmp(dec, txt, size_t(m)) == 0;
-  enc[3] ^= 1;  // én ændret bit skal afvises
+  enc[3] ^= 1;  // one changed bit must be rejected
   const bool tamper_ok = decrypt(g_pub, g_num, 0x1234, enc, n, dec) < 0;
   // Signatur
   SignFields f{};
@@ -354,9 +354,9 @@ bool selfTest() {
   f.id ^= 1;
   const bool sig_bad_ok = !verify(g_pub, f, sig);
   const bool ok = crc_ok && ccm_ok && tamper_ok && sig_ok && sig_bad_ok;
-  DLOG.printf("[MT] PKI-selvtest: crc32 %s, ccm %s, manipulation afvist %s, xeddsa %s, forkert signatur afvist %s -> %s\n",
-              crc_ok ? "OK" : "FEJL", ccm_ok ? "OK" : "FEJL", tamper_ok ? "OK" : "FEJL", sig_ok ? "OK" : "FEJL",
-              sig_bad_ok ? "OK" : "FEJL", ok ? "BESTAAET" : "FEJLEDE");
+  DLOG.printf("[MT] PKI self-test: crc32 %s, ccm %s, tampering rejected %s, xeddsa %s, wrong signature rejected %s -> %s\n",
+              crc_ok ? "OK" : "ERROR", ccm_ok ? "OK" : "ERROR", tamper_ok ? "OK" : "ERROR", sig_ok ? "OK" : "ERROR",
+              sig_bad_ok ? "OK" : "ERROR", ok ? "PASSED" : "FAILED");
   return ok;
 }
 

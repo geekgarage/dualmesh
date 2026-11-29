@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – "Opdatér firmware" (Indst. > System): finder den seneste udgivelse på GitHub
-// (releases/latest/download/version.txt, lavet af .github/workflows/release.yml) og installerer
-// den over WiFi i den anden app-partition (SHA-256 kontrolleres, før den vælges), hvorefter
-// T-Deck'en genstarter. Kører DualMesh under en launcher, røres partitionerne ikke: firmwaren
-// gemmes i stedet som /dualmesh/firmware/<fil> på SD-kortet, så launcheren kan installere den.
+// DualMesh – "Update firmware" (Settings > System): finds the latest release on GitHub
+// (releases/latest/download/version.txt, made by .github/workflows/release.yml) and installs
+// it over WiFi in the other app partition (SHA-256 is checked before it is selected), after which
+// the T-Deck restarts. If DualMesh runs under a launcher, the partitions are not touched: the firmware
+// is saved instead as /dualmesh/firmware/<file> on the SD card, so the launcher can install it.
 // version.txt: linjer "version 0.1.1", "rev abc1234", "file dualmesh-tdeck_plus.bin",
 // "size 3683104", "sha256 <64 hex>".
 #pragma once
@@ -22,8 +22,8 @@ namespace dm {
 class OtaUi : public Panel {
  public:
   using RestartFn = void (*)();
-  // to_launcher: genstart, der ender i launcheren (fx deep sleep; en almindelig genstart går
-  // direkte tilbage til DualMesh).
+  // to_launcher: a restart that ends in the launcher (e.g. deep sleep; an ordinary restart goes
+  // straight back to DualMesh).
   void begin(bool launcher, RestartFn restart, RestartFn to_launcher = nullptr) {
     launcher_ = launcher;
     restart_ = restart;
@@ -33,7 +33,7 @@ class OtaUi : public Panel {
   void onOpen() override {
     armed_ = false;
     sel_ = 0;
-    if (saved_) return;  // vejledningen bliver stående, til T-Deck'en genstarter
+    if (saved_) return;  // the instructions stay until the T-Deck restarts
     if (dl::busy()) {
       if (!mine_) snprintf(msg_, sizeof(msg_), "Another download is running; try again later");
       return;
@@ -58,7 +58,7 @@ class OtaUi : public Panel {
       installed_ = true;
       if (restart_) restart_();
     } else if (s == dl::State::Done) {
-      saved_ = true;  // vis vejledningen til launcheren
+      saved_ = true;  // show the instructions for the launcher
       msg_[0] = 0;
     }
   }
@@ -88,7 +88,7 @@ class OtaUi : public Panel {
       snprintf(v.status2, sizeof(v.status2), "Version %s is installed. Restarting ...", ver_);
       return;
     }
-    if (saved_) {  // under en launcher: filen ligger på SD-kortet, launcheren installerer den
+    if (saved_) {  // under a launcher: the file is on the SD card, the launcher installs it
       snprintf(v.status2, sizeof(v.status2), "Version %s is saved on the SD card", ver_);
       v.status_fg = color::Green;
       v.add(PanelRow::Info, color::White, "Install it from the launcher like this:");
@@ -130,7 +130,7 @@ class OtaUi : public Panel {
 
   void tapRow(int i) override {
     if (busy() || saved_) {
-      if (!saved_ || i == 5) click();  // under en launcher: kun "Genstart nu" (række 5)
+      if (!saved_ || i == 5) click();  // under a launcher: only "Restart now" (row 5)
       return;
     }
     if (!ver_[0]) {
@@ -154,7 +154,7 @@ class OtaUi : public Panel {
       dl::cancel();
       return;
     }
-    if (saved_) {  // "Genstart nu": ind i launcheren, så den kan installere filen
+    if (saved_) {  // "Restart now": into the launcher, so it can install the file
       if (to_launcher_) to_launcher_();
       else if (restart_) restart_();
       return;
@@ -175,7 +175,7 @@ class OtaUi : public Panel {
     if (launcher_) {
       char p[128];
       snprintf(p, sizeof(p), "/sd/dualmesh/firmware/%s", file_);
-      ok = dl::startFile(url, p, false, size_, sha_);  // SHA-256 tjekkes, før filen gemmes
+      ok = dl::startFile(url, p, false, size_, sha_);  // SHA-256 is checked before the file is saved
     } else {
       ok = dl::startOta(url, uint32_t(size_), sha_);
     }
@@ -248,7 +248,7 @@ class OtaUi : public Panel {
   RestartFn to_launcher_ = nullptr;
   Phase phase_ = Phase::Ready;
   bool mine_ = false, armed_ = false, installed_ = false;
-  bool saved_ = false;  // under en launcher: firmwaren er gemt på SD (vejledningen vises)
+  bool saved_ = false;  // under a launcher: the firmware is saved on SD (the instructions are shown)
   int sel_ = 0;
   char ver_[24] = "", rev_[16] = "", file_[64] = "", sha_[72] = "";
   uint64_t size_ = 0;

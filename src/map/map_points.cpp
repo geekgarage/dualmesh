@@ -28,7 +28,7 @@ void MapPoints::load(bool sd) {
   if (!f) return;
   char line[96];
   while (n_ < kMax && fgets(line, sizeof(line), f)) {
-    // bredde<TAB>længde<TAB>etiket
+    // latitude<TAB>longitude<TAB>label
     char* t1 = strchr(line, '\t');
     if (!t1) continue;
     char* t2 = strchr(t1 + 1, '\t');
@@ -49,7 +49,7 @@ void MapPoints::load(bool sd) {
     if (p.lat >= -90 && p.lat <= 90 && p.lon >= -180 && p.lon <= 180) ++n_;
   }
   fclose(f);
-  DLOG.printf("[KORT] %d gemte prikker\n", n_);
+  DLOG.printf("[MAP] %d gemte prikker\n", n_);
 }
 
 void MapPoints::save() {
@@ -57,7 +57,7 @@ void MapPoints::save() {
   mkdir(kDir, 0775);
   FILE* f = fopen(kTmp, "w");
   if (!f) {
-    DLOG.println("[KORT] kunne ikke gemme prikkerne");
+    DLOG.println("[MAP] could not save the points");
     return;
   }
   for (int i = 0; i < n_; ++i)
@@ -66,7 +66,7 @@ void MapPoints::save() {
   fclose(f);
   ::remove(kBak);
   rename(kFile, kBak);
-  if (rename(kTmp, kFile) != 0) DLOG.println("[KORT] kunne ikke omdoebe points.tmp");
+  if (rename(kTmp, kFile) != 0) DLOG.println("[MAP] could not rename points.tmp");
 }
 
 void MapPoints::add(double lat, double lon, const char* label) {
@@ -74,7 +74,7 @@ void MapPoints::add(double lat, double lon, const char* label) {
     if (std::fabs(pts_[i].lat - lat) < 1e-6 && std::fabs(pts_[i].lon - lon) < 1e-6 &&
         !strcmp(pts_[i].label, label ? label : ""))
       return;
-  if (n_ == kMax) {  // den ældste ryger (gemmes nedenfor)
+  if (n_ == kMax) {  // the oldest is dropped (saved below)
     for (int k = 0; k + 1 < n_; ++k) pts_[k] = pts_[k + 1];
     --n_;
   }
@@ -95,7 +95,7 @@ void MapPoints::upsertWaypoint(uint32_t id, double lat, double lon, const char* 
       save();
       return;
     }
-  if (n_ == kMax) {  // den ældste ryger
+  if (n_ == kMax) {  // the oldest is dropped
     for (int k = 0; k + 1 < n_; ++k) pts_[k] = pts_[k + 1];
     --n_;
   }
@@ -120,7 +120,7 @@ void MapPoints::removeWaypoint(uint32_t id) {
 void MapPoints::clear() {
   n_ = 0;
   save();
-  DLOG.println("[KORT] alle gemte prikker ryddet");
+  DLOG.println("[MAP] all saved points cleared");
 }
 
 void MapPoints::remove(int i) {

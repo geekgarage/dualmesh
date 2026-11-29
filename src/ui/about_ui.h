@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – "Omkring DualMesh" (Indst. > System): version, hvem der står bag, licenser og en
-// QR-kode til GitHub-projektet (brugerens ønske 17. nov 2026). Teksten står til venstre i
-// tekstgitteret; QR-koden tegnes af LVGL til højre (Panel::qrText).
+// DualMesh – "About DualMesh" (Settings > System): version, who is behind it, licenses and a
+// QR code to the GitHub project (the user's wish 17 Nov 2026). The text is on the left;
+// the QR code is drawn by LVGL on the right (Panel::qrText).
 #pragma once
 #include <cstdint>
 #include <cstdio>
@@ -14,14 +14,14 @@ namespace dm {
 
 class AboutUi : public Panel {
  public:
-  // Node-id'er til visning (kan være tomme, hvis nettet er slået fra).
+  // Node ids for display (may be empty if the network is turned off).
   void setIds(const char* mc_id, const char* mt_id) {
     snprintf(mc_id_, sizeof(mc_id_), "%s", mc_id ? mc_id : "");
     snprintf(mt_id_, sizeof(mt_id_), "%s", mt_id ? mt_id : "");
   }
   const char* title() const override { return "About DualMesh"; }
   const char* qrText() const override { return DM_PROJECT_URL; }
-  // LVGL: rækkerne står til venstre for QR-koden (AppUi gør dem smallere).
+  // LVGL: the rows are to the left of the QR code (AppUi makes them narrower).
   void view(PanelView& v, int) override {
     v.clear();
     snprintf(v.status, sizeof(v.status), "DualMesh %s", DM_FW_VERSION);

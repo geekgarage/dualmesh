@@ -25,11 +25,11 @@ namespace profile_io {
 
 namespace {
 constexpr const char* kExportDir = "/sd/dualmesh/eksport";
-constexpr size_t kMax = 96 * 1024;  // hele profilen (kontakter fylder mest)
+constexpr size_t kMax = 96 * 1024;  // the whole profile (contacts take the most)
 
 struct Part {
-  const char* rel;  // navn i profilen (relativt til /sd/dualmesh/)
-  bool secret;      // skrives/læses via SD-krypteringen
+  const char* rel;  // name in the profile (relative to /sd/dualmesh/)
+  bool secret;      // written/read via the SD encryption
 };
 const Part kParts[] = {
     {"meshcore/identity.txt", true},
@@ -44,7 +44,7 @@ const Part kParts[] = {
 
 void fullPath(const char* rel, char* out, size_t n) { snprintf(out, n, "/sd/dualmesh/%s", rel); }
 
-// Læs en fil (dekrypteret hvis hemmelig) ind i buf; returnerer længde eller -1.
+// Read a file (decrypted if secret) into buf; returns the length or -1.
 long readPart(const Part& p, char* buf, size_t cap) {
   char path[64];
   fullPath(p.rel, path, sizeof(path));
@@ -65,7 +65,7 @@ bool writePart(const Part& p, const char* data, size_t n) {
     mkdir(dir, 0775);
   }
   if (p.secret) {
-    sdcrypt::clearUnreadable(path);  // brugeren erstatter den bevidst
+    sdcrypt::clearUnreadable(path);  // the user replaces it deliberately
     FILE* f = sdcrypt::openWrite();
     if (!f) return false;
     fwrite(data, 1, n, f);
@@ -89,7 +89,7 @@ void wipe(void* p, size_t n) {
 
 char* alloc(size_t n) { return static_cast<char*>(heap_caps_calloc(1, n, MALLOC_CAP_SPIRAM)); }
 
-// Dekryptér en eksportfil til en ny buffer (nul-termineret). nullptr ved fejl.
+// Decrypt an export file into a new buffer (zero-terminated). nullptr on error.
 char* decryptFile(const char* path, const char* password, size_t* out_n, char* err, size_t en) {
   FILE* f = fopen(path, "rb");
   if (!f) {
@@ -105,7 +105,7 @@ char* decryptFile(const char* path, const char* password, size_t* out_n, char* e
     return nullptr;
   }
   uint8_t key[32];
-  // DMX2 = PBKDF2; DMX1 = gammel afledning (gamle eksportfiler kan stadig importeres).
+  // DMX2 = PBKDF2; DMX1 = old derivation (old export files can still be imported).
   sdcrypt::deriveKey(password, reinterpret_cast<uint8_t*>(raw + 4), key,
                      raw[3] == '2' ? sdcrypt::kKdfPbkdf2 : sdcrypt::kKdfOld);
   const size_t clen = n - 4 - 16 - 12 - 16;
@@ -129,8 +129,8 @@ char* decryptFile(const char* path, const char* password, size_t* out_n, char* e
   return plain;
 }
 
-// Gennemløb indholdet: header-linjer (navn=, kortnavn=) og "=== FIL rel len ===".
-// write = true: skriv filerne.
+// Walk the contents: header lines (navn=, kortnavn=) and "=== FIL rel len ===" (the file format keeps
+// its original Danish keys, so old exports can still be imported). write = true: write the files.
 bool parse(char* p, size_t n, Info& info, bool write, char* err, size_t en) {
   char* end = p + n;
   char* line = p + 18;
@@ -159,7 +159,7 @@ bool parse(char* p, size_t n, Info& info, bool write, char* err, size_t en) {
             for (const char* q = data; q < data + len; ++q)
               if (*q == '\n' && q + 1 < data + len && q[1] != ';') ++info.wifi;
           if (write && !writePart(part, data, len)) {
-            DLOG.printf("[PROFIL] kunne ikke skrive %s\n", rel);
+            DLOG.printf("[PROFILE] could not write %s\n", rel);
             all_ok = false;
           }
         }
@@ -195,7 +195,7 @@ bool exportTo(SdStore* store, const char* password, char* out_path, size_t n, ch
   bool fits = true;
   for (const Part& p : kParts) {
     const long pl = readPart(p, part, kMax);
-    if (pl < 0) continue;  // findes ikke (fx ingen WiFi gemt)
+    if (pl < 0) continue;  // does not exist (e.g. no WiFi saved)
     char hdr[80];
     const int hl = snprintf(hdr, sizeof(hdr), "=== FIL %s %ld ===\n", p.rel, pl);
     if (len + hl + pl + 16 >= kMax) {
@@ -231,7 +231,7 @@ bool exportTo(SdStore* store, const char* password, char* out_path, size_t n, ch
   wipe(key, sizeof(key));
   wipe(plain, kMax);
   heap_caps_free(plain);
-  // Filnavn: navn (kun bogstaver/tal) + dato
+  // File name: name (only letters/digits) + date
   char safe[24] = "";
   size_t k = 0;
   for (const char* c = name && *name ? name : "DualMesh"; *c && k + 1 < sizeof(safe); ++c)
@@ -258,7 +258,7 @@ bool exportTo(SdStore* store, const char* password, char* out_path, size_t n, ch
   }
   heap_caps_free(ct);
   if (!ok) snprintf(err, en, "Cannot write the file");
-  else DLOG.printf("[PROFIL] eksporteret til %s (%u byte)\n", out_path, unsigned(len));
+  else DLOG.printf("[PROFILE] exported to %s (%u bytes)\n", out_path, unsigned(len));
   return ok;
 }
 
@@ -271,7 +271,7 @@ bool retireIdentity(SdStore* store) {
     store->set("meshtastic_short_name", "");
     store->save();
   }
-  DLOG.printf("[PROFIL] gammel identitet slettet efter eksport (%s) - ny laves ved genstart\n",
+  DLOG.printf("[PROFILE] old identity deleted after export (%s) - a new one is made at restart\n",
               ok ? "OK" : "FEJL");
   return ok;
 }
@@ -315,7 +315,7 @@ bool importFrom(SdStore* store, const char* path, const char* password, Info& in
     store->set("meshtastic_short_name", info.short_name);
     store->save();
   }
-  DLOG.printf("[PROFIL] importeret fra %s: \"%s\", %d filer%s\n", path, info.name, info.files,
+  DLOG.printf("[PROFILE] imported from %s: \"%s\", %d files%s\n", path, info.name, info.files,
               ok ? "" : " (MED FEJL)");
   return ok;
 }

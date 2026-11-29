@@ -208,7 +208,7 @@ void Sx1262Hal::applyProfileNoDiag(const LoRaProfile& p) {
   const uint8_t sw[2] = {uint8_t((p.sync_word & 0xF0) | 0x04),
                          uint8_t(((p.sync_word & 0x0F) << 4) | 0x04)};
   writeReg(kRegSyncWord, sw, 2);
-  // Sendeeffekt pr. net (kun når den skifter, så profilskift ikke bliver dyrere).
+  // Transmit power per network (only when it changes, so profile switches do not get more expensive).
   if (p.tx_power_dbm != pins_.tx_power_dbm) setTxPower(p.tx_power_dbm);
 }
 
@@ -223,14 +223,14 @@ void Sx1262Hal::startCad(const CadParams& c, bool rx_on_detect, uint32_t to_us) 
   cmd(op::SetCad, nullptr, 0);
   rx_mode_ = false;
   rx_busy_ = false;
-  // Forrige CAD-hit uden præambel (falsk alarm) = en støjprøve.
+  // The previous CAD hit without a preamble (false alarm) = a noise sample.
   if (noise_pending_) noiseSample(noise_pending_freq_, noise_pending_dbm_);
   noise_pending_ = false;
 }
 
-// Støjgulv pr. frekvens (som MeshCores RadioLibWrapper): kun prøver under gulv + 14 dB tæller,
-// gennemsnit af 32 prøver, aldrig under -120 dBm. Afvises 64 i træk (gulvet sidder fast for lavt,
-// fx efter et skift i omgivelserne), starter målingen forfra.
+// Noise floor per frequency (as MeshCore's RadioLibWrapper): only samples below floor + 14 dB count,
+// average of 32 samples, never below -120 dBm. If 64 in a row are rejected (the floor is stuck too low,
+// e.g. after a change in the surroundings), the measurement starts over.
 void Sx1262Hal::noiseSample(uint32_t freq, int16_t dbm) {
   NoiseFloor* nf = nullptr;
   for (auto& n : noise_) {
@@ -280,8 +280,8 @@ void Sx1262Hal::startRx(uint32_t to_us) {
   rx_busy_ = false;
 }
 
-// Kun ét net (RxContinuous, ingen CAD): tag en støjprøve, når der ikke er en pakke undervejs.
-// Kaldes fra radio-tasken (fx hvert 250. ms).
+// Only one network (RxContinuous, no CAD): take a noise sample when no packet is in progress.
+// Called from the radio task (e.g. every 250 ms).
 void Sx1262Hal::sampleNoiseIdle() {
   if (!rx_mode_ || !rx_cont_ || rx_busy_) return;
   uint8_t r = 0;
@@ -399,8 +399,8 @@ void Sx1262Hal::serviceIrqOnce() {
       sched_->onRadioEvent(RadioEvt::CadClear);
       return;
     }
-    // CAD_RX: chippen lytter nu. Mål RSSI med det samme; bliver det ikke til en præambel, var hittet
-    // støj, og prøven bruges til støjgulvet (se startCad).
+    // CAD_RX: the chip is listening now. Measure RSSI at once; if it does not become a preamble, the hit was
+    // noise, and the sample is used for the noise floor (see startCad).
     if (!(f & (irq::PreambleDetected | irq::HeaderValid | irq::RxDone))) {
       uint8_t r = 0;
       cmdRead(op::GetRssiInst, &r, 1);
@@ -412,7 +412,7 @@ void Sx1262Hal::serviceIrqOnce() {
     // RX may already have progressed if the task was slow: fall through.
   }
   if (f & (irq::PreambleDetected | irq::HeaderValid | irq::RxDone | irq::HeaderErr | irq::CrcErr))
-    noise_pending_ = false;  // en rigtig pakke: ikke støj
+    noise_pending_ = false;  // a real packet: not noise
   if (f & (irq::PreambleDetected | irq::HeaderValid)) rx_busy_ = true;
   if (f & (irq::RxDone | irq::HeaderErr | irq::CrcErr | irq::Timeout)) rx_busy_ = false;
   if (f & irq::PreambleDetected) sched_->onRadioEvent(RadioEvt::PreambleDetected);
@@ -439,8 +439,8 @@ void Sx1262Hal::serviceIrqOnce() {
   else if (f & irq::Timeout) sched_->onRadioEvent(RadioEvt::RxTimeout);
 }
 
-// Frekvensfejl for den sidst modtagne LoRa-pakke: register 0x076B-0x076D, 20 bit med fortegn.
-// Omregning efter SX1262's estimator (som RadioLib, MIT): fejl = 1,55 * værdi / (1600 / BW_kHz) Hz.
+// Frequency error of the last received LoRa packet: register 0x076B-0x076D, 20 bits signed.
+// Conversion per the SX1262's estimator (as RadioLib, MIT): error = 1.55 * value / (1600 / BW_kHz) Hz.
 int32_t Sx1262Hal::freqErrorHz() {
   uint32_t v = uint32_t(readReg(0x076B)) << 16 | uint32_t(readReg(0x076C)) << 8 | readReg(0x076D);
   v &= 0x0FFFFF;

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – telemetri-tilladelser pr. kontakt (Indst. > MeshCore > Telem.-kontakter).
-// Som i MeshCore gemmes de i kontaktens flag (bit 1 telemetri, bit 2 position, bit 3
-// miljø; bit 0 er "favorit") og deles med MeshCore-appen.
-//   Op/ned: vælg kontakt.  Venstre/højre: - -> T -> TP -> TPM.  Klik/Bksp: tilbage.
+// DualMesh – telemetry permissions per contact (Settings > MeshCore > Telem. contacts).
+// As in MeshCore they are stored in the contact's flags (bit 1 telemetry, bit 2 position, bit 3
+// environment; bit 0 is "favorite") and shared with the MeshCore app.
+//   Up/down: select contact.  Left/right: - -> T -> TP -> TPM.  Click/Bksp: back.
 #pragma once
 #include <Arduino.h>
 

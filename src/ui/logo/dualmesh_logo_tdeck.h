@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Kopi af assets/logo/firmware/dualmesh_logo_tdeck.h (brugerens DualMesh-logo, 16. nov 2026).
+// Copy of assets/logo/firmware/dualmesh_logo_tdeck.h (the user's DualMesh logo, 16 Nov 2026).
 // DualMesh logo assets for LilyGo T-Deck / T-Deck Plus (ST7789, 320x240)
 // Generated - do not edit by hand. Source: assets/logo/svg/
 //

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – fælles ur (rigtig tid). T-Deck'en har intet batteri-RTC, så tiden
-// sættes fra den bedste kilde, der er til rådighed:
+// DualMesh – shared clock (real time). The T-Deck has no battery-backed RTC, so the time
+// is set from the best source available:
 //   GPS (bedst) > NTP over WiFi > Mesh (3 enige MeshCore-afsendere).
-// En dårligere kilde overskriver aldrig en bedre. Når tiden sættes, opdateres
-// både ESP32'ens systemur (time(), localtime med TZ fra settings.ini) og
-// MeshCores RTC (bruges i vores egne pakker).
+// A worse source never overwrites a better one. When the time is set, both the ESP32's
+// system clock (time(), localtime with the TZ from settings.ini) and MeshCore's RTC
+// (used in our own packets) are updated.
 #pragma once
 #include <cstdint>
 
@@ -15,18 +15,18 @@ class RTCClock;
 namespace dm {
 namespace wallclock {
 
-enum Source : uint8_t { None, Mesh, App, Ntp, Gps };  // App = telefonens tid via MeshCore-appen
+enum Source : uint8_t { None, Mesh, App, Ntp, Gps };  // App = the phone's time via the MeshCore app
 
 void setRtc(mesh::RTCClock* rtc);
-// Sæt tiden. Returnerer false, hvis en bedre kilde allerede har sat den
-// (samme kilde må gerne opdatere). Tider før 1/1-2025 afvises.
+// Set the time. Returns false if a better source has already set it
+// (the same source may update it). Times before 1 Jan 2025 are rejected.
 bool set(uint32_t unix, Source src);
 bool valid();
-uint32_t now();          // unix-tid, 0 hvis ukendt
+uint32_t now();          // unix time, 0 if unknown
 Source source();
 const char* sourceName(Source s);
-uint32_t setAtMs();      // millis() da tiden sidst blev sat
-// "TT:MM" i lokal tid (eller "--:--").
+uint32_t setAtMs();      // millis() when the time was last set
+// "HH:MM" in local time (or "--:--").
 void formatHm(uint32_t unix, char* out, int n);
 
 }  // namespace wallclock

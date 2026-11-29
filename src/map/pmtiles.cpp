@@ -32,7 +32,7 @@ bool varint(const uint8_t*& p, const uint8_t* end, uint64_t& v) {
 
 void* psram(size_t n) { return heap_caps_malloc(n ? n : 1, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT); }
 
-// Pakker gzip (eller zlib) ud til en ny PSRAM-buffer; max = højeste udpakkede størrelse.
+// Unpacks gzip (or zlib) into a new PSRAM buffer; max = largest unpacked size.
 uint8_t* inflate(const uint8_t* in, size_t n, size_t max, size_t& out) {
   size_t skip = 0;
   bool zlib = false;
@@ -73,7 +73,7 @@ void PmTiles::close() {
 }
 
 uint64_t PmTiles::tileId(int z, uint32_t x, uint32_t y) {
-  // Hilbert-kurve inden for zoomniveauet + antal fliser i alle lavere niveauer (spec v3).
+  // Hilbert curve within the zoom level + number of tiles in all lower levels (spec v3).
   uint64_t acc = 0;
   for (int t = 0; t < z; ++t) acc += uint64_t(1) << (2 * t);
   const uint64_t n = uint64_t(1) << z;
@@ -106,11 +106,11 @@ uint8_t* PmTiles::readBlock(uint64_t off, uint32_t len, size_t& out_len) {
     free(raw);
     return nullptr;
   }
-  if (internal_comp_ == 1) {  // ingen komprimering
+  if (internal_comp_ == 1) {  // no compression
     out_len = len;
     return raw;
   }
-  // gzip: mapper er højst ~10 x komprimeret; prøv med plads nok.
+  // gzip: directories are compressed at most ~10 x; try with enough room.
   uint8_t* out = inflate(raw, len, size_t(len) * 16 + 4096, out_len);
   free(raw);
   return out;
@@ -138,7 +138,7 @@ bool PmTiles::parseDir(const uint8_t* p, size_t n, Dir& d) {
   }
   for (uint64_t i = 0; i < count; ++i) {
     if (!varint(p, end, v)) goto bad;
-    // 0 = lige efter den forrige (offset + længde), ellers offset + 1.
+    // 0 = right after the previous one (offset + length), otherwise offset + 1.
     e[i].offset = (v == 0 && i > 0) ? e[i - 1].offset + e[i - 1].length : v - 1;
   }
   free(d.e);
@@ -157,7 +157,7 @@ bool PmTiles::probe(const char* path) {
   snprintf(path_, sizeof(path_), "%s", path);
   uint8_t h[127];
   if (!readAt(0, h, sizeof(h)) || memcmp(h, "PMTiles", 7) != 0 || h[7] != 3) {
-    DLOG.printf("[KORT] %s er ikke en PMTiles v3-fil\n", path);
+    DLOG.printf("[MAP] %s is not a PMTiles v3 file\n", path);
     close();
     return false;
   }
@@ -180,14 +180,14 @@ bool PmTiles::probe(const char* path) {
   fseek(f_, 0, SEEK_END);
   file_size_ = uint32_t(ftell(f_));
   if ((internal_comp_ != 1 && internal_comp_ != 2) || (tile_comp_ != 1 && tile_comp_ != 2)) {
-    DLOG.printf("[KORT] %s: ukendt komprimering (%u/%u)\n", path, internal_comp_, tile_comp_);
+    DLOG.printf("[MAP] %s: unknown compression (%u/%u)\n", path, internal_comp_, tile_comp_);
     close();
     return false;
   }
-  close();  // kun headeren: rodmappen læses først, når en flise skal hentes (ensureOpen)
-  // Navnet er filnavnet uden ".pmtiles" og med '-' som mellemrum ("Faroe-Islands" -> "Faroe
-  // Islands"), så det passer med kataloget (engelske filnavne). Metadataens "name" bruges ikke:
-  // den er JSON med \u-escapes (æøå blev vist som "Ã¦") og var dansk i ældre pakker.
+  close();  // header only: the root directory is read only when a tile is needed (ensureOpen)
+  // The name is the file name without ".pmtiles" and with '-' as space ("Faroe-Islands" -> "Faroe
+  // Islands"), so it matches the catalog (English file names). The metadata's "name" is not used:
+  // it is JSON with \u escapes (æøå were shown as "Ã¦") and was Danish in older packs.
   const char* base = strrchr(path, '/');
   snprintf(name_, sizeof(name_), "%s", base ? base + 1 : path);
   if (char* dot = strrchr(name_, '.')) *dot = 0;
@@ -202,7 +202,7 @@ bool PmTiles::ensureOpen() {
   if (!path_[0]) return false;
   f_ = fopen(path_, "rb");
   if (!f_) {
-    DLOG.printf("[KORT] %s kunne ikke aabnes\n", path_);
+    DLOG.printf("[MAP] %s could not be opened\n", path_);
     return false;
   }
   size_t n = 0;
@@ -210,7 +210,7 @@ bool PmTiles::ensureOpen() {
   const bool ok = rd && parseDir(rd, n, root_);
   free(rd);
   if (!ok) {
-    DLOG.printf("[KORT] %s: rodmappen kunne ikke laeses\n", path_);
+    DLOG.printf("[MAP] %s: the root directory could not be read\n", path_);
     close();
     return false;
   }
@@ -223,7 +223,7 @@ bool PmTiles::overlaps(double lat0, double lat1, double lon0, double lon1) const
 }
 
 const PmTiles::Entry* PmTiles::find(const Dir& d, uint64_t id) {
-  // Sidste post med id <= søgt.
+  // Last entry with id <= the one searched for.
   int32_t lo = 0, hi = int32_t(d.n) - 1, best = -1;
   while (lo <= hi) {
     const int32_t mid = (lo + hi) / 2;
@@ -236,8 +236,8 @@ const PmTiles::Entry* PmTiles::find(const Dir& d, uint64_t id) {
   }
   if (best < 0) return nullptr;
   const Entry& e = d.e[best];
-  if (e.run == 0) return &e;                    // bladmappe: skal undersøges
-  if (id < e.id + e.run) return &e;             // flise (eller gentagelse af den)
+  if (e.run == 0) return &e;                    // leaf directory: must be searched
+  if (id < e.id + e.run) return &e;             // tile (or a repeat of it)
   return nullptr;
 }
 
@@ -274,7 +274,7 @@ uint8_t* PmTiles::get(int z, uint32_t x, uint32_t y, size_t& len) {
         free(raw);
         return nullptr;
       }
-      if (tile_comp_ == 2) {  // gzip-komprimerede fliser (sjældent for PNG)
+      if (tile_comp_ == 2) {  // gzip-compressed tiles (rare for PNG)
         size_t n = 0;
         uint8_t* out = inflate(raw, e->length, 512 * 1024, n);
         free(raw);

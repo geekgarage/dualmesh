@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – beskeder til UI'et, opdelt i samtaler (en kanal eller en DM på ét net).
+// DualMesh – messages for the UI, divided into conversations (a channel or a DM on one network).
 //
-// - Seneste beskeder fra alle samtaler i en ringbuffer i PSRAM (bruges uden SD-kort).
-// - Hver samtale gemmes på SD i /sd/dualmesh/msgs/<id>.txt (én linje pr. besked,
-//   tab-separeret: unix-tid, art, status, hop, afsender/kanal, tekst). Filen
-//   beskæres til grænsen (msgs_per_channel / msgs_per_dm), når den åbnes og når
-//   den er blevet for stor.
-// - "Visningen" er den åbne samtale (Chat-fanen): indlæses fra SD ved skift,
-//   ellers fra ringbufferen. Nye beskeder i den åbne samtale lægges også i den.
-// - Ulæste tælles pr. samtale (i RAM; nulstilles ved genstart).
-// Samtale-id: "mcc_xxxxxxxx" (MeshCore-kanal), "mcd_xxxxxxxxxxxx" (MeshCore-DM,
-// offentlig nøgles første 6 byte), "mtc_xxxxxxxx" (Meshtastic-kanal).
-// Bruges kun fra loop()-tasken.
+// - The latest messages from all conversations in a ring buffer in PSRAM (used without an SD card).
+// - Each conversation is saved on SD in /sd/dualmesh/msgs/<id>.txt (one line per message,
+//   tab-separated: unix time, kind, status, hops, sender/channel, text). The file
+//   is trimmed to the limit (msgs_per_channel / msgs_per_dm) when it is opened and when
+//   it has grown too large.
+// - The "view" is the open conversation (Chat): loaded from SD on a switch,
+//   otherwise from the ring buffer. New messages in the open conversation are also put in it.
+// - Unread are counted per conversation (in RAM; reset at restart).
+// Conversation id: "mcc_xxxxxxxx" (MeshCore channel), "mcd_xxxxxxxxxxxx" (MeshCore DM,
+// the public key's first 6 bytes), "mtc_xxxxxxxx" (Meshtastic channel).
+// Used only from the loop() task.
 #pragma once
 #include <cstddef>
 #include <cstdint>
@@ -21,72 +21,72 @@ namespace dm {
 struct Msg {
   enum Kind : uint8_t { ChannelIn, ChannelOut, DirectIn, DirectOut };
   enum Status : uint8_t { None, Queued, Delivered, Failed };
-  uint32_t rx_ms = 0;     // millis() da den kom ind / blev sendt (0 = hentet fra SD)
-  uint32_t ts = 0;        // unix-tid (0 = uret var ikke sat)
-  uint32_t seq = 0;       // løbenummer (til statusopdatering af sendte DM'er)
+  uint32_t rx_ms = 0;     // millis() when it came in / was sent (0 = loaded from SD)
+  uint32_t ts = 0;        // unix time (0 = the clock was not set)
+  uint32_t seq = 0;       // sequence number (for status updates of sent DMs)
   uint8_t net = 1;        // bit i NetId (MeshCore = 1, Meshtastic = 2)
   Kind kind = ChannelIn;
   Status status = None;
   uint8_t hops = 0;
-  // Modtaget signal (kun for nye indgående beskeder; gemmes ikke på SD). Bruges af MQTT-broen.
+  // Received signal (only for new incoming messages; not saved on SD). Used by the MQTT bridge.
   bool has_sig = false;
   int16_t rssi = 0;       // dBm
   int8_t snr_q4 = 0;      // SNR x 4 (dB)
   char conv[20] = "";     // samtale-id
-  char peer[32] = "";     // kanalnavn, eller kontaktens navn ved DM
-  char text[168] = "";    // som modtaget (kanal: "afsender: tekst")
+  char peer[32] = "";     // channel name, or the contact's name for a DM
+  char text[168] = "";    // as received (channel: "sender: text")
 };
 
-// 32-bit FNV-1a (til samtale-id'er ud fra en kanalnøgle; ikke kryptografisk).
+// 32-bit FNV-1a (for conversation ids from a channel key; not cryptographic).
 uint32_t fnv1a(const void* data, size_t n, uint32_t h = 2166136261u);
 
 class MsgStore {
  public:
-  static constexpr int kMaxLimit = 1000;  // højeste grænse pr. samtale
-  static constexpr int kMaxConvs = 64;    // samtaler med ulæst-tælling
+  static constexpr int kMaxLimit = 1000;  // highest limit per conversation
+  static constexpr int kMaxConvs = 64;    // conversations with unread counting
 
   bool begin(size_t capacity = 100);
   void setSd(bool mounted) { sd_ = mounted; }
   void setLimits(int per_channel, int per_dm);
   int limitFor(const char* conv) const;
-  // Tidsgrænse for visning (dage, 0 = ingen); det antal eller den tid, der rammer
-  // først, bestemmer hvad Chat viser (brugerens ønske 15. nov 2026).
+  // Time limit for the view (days, 0 = none); the count or the time that hits
+  // first decides what Chat shows (the user's wish 15 Nov 2026).
   void setDayLimits(int channel_days, int dm_days);
-  // Ældste unix-tid, der vises i samtalen (0 = alle).
+  // Oldest unix time shown in the conversation (0 = all).
   uint32_t cutoffFor(const char* conv, uint32_t now_ts) const;
-  // Ryd én samtale / alle samtaler med et præfiks ("mcc_", "mtc_", "mcd_"):
-  // filen på SD, beskederne i RAM og de ulæste. Returnerer antal samtaler.
+  // Clear one conversation / all conversations with a prefix ("mcc_", "mtc_", "mcd_"):
+  // the file on SD, the messages in RAM and the unread. Returns the number of conversations.
   int clear(const char* conv);
   int clearPrefix(const char* prefix);
 
-  // Ny besked: i ringbufferen, i visningen (hvis samtalen er åben), på SD (persist)
-  // og som ulæst (hvis indgående og samtalen ikke er åben). Returnerer seq.
+  // New message: in the ring buffer, in the view (if the conversation is open), on SD (persist)
+  // and as unread (if incoming and the conversation is not open). Returns seq.
   uint32_t push(const Msg& m, bool persist = true);
-  // Kaldes for hver ny besked (fx MQTT-broen).
+  // Called for every new message (e.g. the MQTT bridge).
   using PushHook = void (*)(const Msg& m);
   void setPushHook(PushHook h) { hook_ = h; }
-  // Ny status for en sendt besked (fx DM kvitteret); write = gem den nu på SD.
+  // New status for a sent message (e.g. DM acknowledged); write = save it on SD now.
   void setStatus(uint32_t seq, Msg::Status st, bool write);
 
-  // Åben samtale (Chat-fanen).
+  // Open conversation (Chat).
   void open(const char* conv, const char* title);
   const char* openId() const { return open_id_; }
   const char* openTitle() const { return open_title_; }
   size_t viewSize() const { return v_count_; }
-  const Msg& viewAt(size_t i) const;  // 0 = ældste
-  bool viewActive() const { return view_active_; }  // Chat-fanen vises (læses straks)
+  const Msg& viewAt(size_t i) const;  // 0 = oldest
+  bool viewActive() const { return view_active_; }  // Chat is shown (read at once)
   void setViewActive(bool on);
 
   uint32_t unread(const char* conv) const;
   uint32_t totalUnread() const;
-  uint32_t unreadPrefix(const char* prefix) const;  // fx "mcd_" = alle DM'er
-  // Skriver 3 x grænsen + 5 testbeskeder til samtalen "zz_selvtest" (SD), åbner den
-  // igen og tjekker antal, rækkefølge, beskæring og ulæste; sletter filen bagefter
-  // og genåbner den samtale, der var åben. Monitor: M.
+  uint32_t unreadPrefix(const char* prefix) const;  // e.g. "mcd_" = all DMs
+  // Writes 3 x the limit + 5 test messages to the conversation "zz_selvtest" (SD), opens it
+  // again and checks count, order, trimming and unread; deletes the file afterwards
+  // and reopens the conversation that was open. Monitor: M.
   bool selfTest();
-  uint32_t version() const { return version_; }  // ændres ved hver ny/ændret besked
+  uint32_t version() const { return version_; }  // changes with every new/changed message
   void touch() { ++version_; }
-  // Antal ældre beskeder i ringbufferen (bruges ikke af UI'et længere).
+  // Number of older messages in the ring buffer (no longer used by the UI).
   size_t size() const { return count_; }
   const Msg& at(size_t i) const;
 
@@ -102,9 +102,9 @@ class MsgStore {
   void path(const char* id, char* out, size_t n, const char* ext = "txt") const;
   Msg& viewAdd();
 
-  Msg* buf_ = nullptr;  // ringbuffer, alle samtaler
+  Msg* buf_ = nullptr;  // ring buffer, all conversations
   size_t cap_ = 0, head_ = 0, count_ = 0;
-  Msg* view_ = nullptr;  // åben samtale (kMaxLimit)
+  Msg* view_ = nullptr;  // open conversation (kMaxLimit)
   size_t v_head_ = 0, v_count_ = 0, v_cap_ = 0;
   char open_id_[20] = "";
   char open_title_[40] = "";

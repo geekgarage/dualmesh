@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – Bluetooth-status (åbnes fra Indst. > Bluetooth-status). Kun visning.
-// Backspace/Enter eller trackball venstre: tilbage.
+// DualMesh – Bluetooth status (opened from Settings > Bluetooth status). Display only.
+// Backspace/Enter or trackball left: back.
 #pragma once
 #include <Arduino.h>
 
@@ -19,13 +19,13 @@ class BleUi : public Panel {
     comp_ = comp;
     enabled_ = enabled;
   }
-  // Meshtastic-appen (Indst. > Bluetooth > App = Meshtastic): transporten kører, navn og PIN.
+  // The Meshtastic app (Settings > Bluetooth > App = Meshtastic): the transport runs, name and PIN.
   void setMtApp(MtBle* mt, const char* name, uint32_t pin) {
     mt_ = mt;
     snprintf(mt_name_, sizeof(mt_name_), "%s", name ? name : "");
     mt_pin_ = pin;
   }
-  // Bluetooth ønsket i Indst., men appens net er slået fra (forklares på skærmen).
+  // Bluetooth wanted in Settings, but the app's network is turned off (explained on the screen).
   void setWanted(bool wanted, const char* app) {
     wanted_ = wanted;
     snprintf(app_, sizeof(app_), "%s", app ? app : "");
@@ -52,7 +52,7 @@ class BleUi : public Panel {
     } else if (!enabled_ || !ble_ || !ble_->started()) {
       snprintf(v.status, sizeof(v.status), "Bluetooth: turned off");
       v.status_fg = color::Gray;
-      if (wanted_) {  // slået til, men appens net kører ikke
+      if (wanted_) {  // turned on, but the app's network is not running
         v.add(PanelRow::Info, color::Yellow, "Bluetooth for app is turned on, but");
         char t[48];
         snprintf(t, sizeof(t), "%s is turned off (or not started).", app_);

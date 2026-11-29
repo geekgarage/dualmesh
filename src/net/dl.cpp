@@ -23,7 +23,7 @@
 #include "storage/sd_log.h"
 #include "version.h"
 
-// ESP-IDF's indbyggede rodcertifikater (Arduinos egen esp_crt_bundle.h skygger for IDF's).
+// ESP-IDF's built-in root certificates (Arduino's own esp_crt_bundle.h shadows IDF's).
 extern "C" esp_err_t esp_crt_bundle_attach(void* conf);
 
 namespace dm {
@@ -44,15 +44,15 @@ bool g_resume = false;
 uint64_t g_expect = 0;
 uint32_t g_ota_size = 0;
 uint8_t g_sha[32];
-bool g_file_sha = false;  // startFile med SHA-256 (fx firmware til en launcher)
+bool g_file_sha = false;  // startFile with SHA-256 (e.g. firmware for a launcher)
 char* g_text = nullptr;
 size_t g_text_len = 0;
 volatile uint64_t g_done = 0, g_total = 0;
 volatile uint32_t g_bps = 0;
 
-// Alle mbedtls-blokke i PSRAM (også de små: rodcertifikaterne parses til mange blokke under 2 KB,
-// ca. 10 KB i alt). Intern RAM er knap (35-40 KB fri med BLE+WiFi+MQTT), og hardware-AES/SHA skal
-// kunne få sine DMA-buffere dér; ellers fejler TLS ("ctr_drbg_seed -1"), og andre tasks får NULL.
+// All mbedtls blocks in PSRAM (also the small ones: the root certificates are parsed into many blocks under 2 KB,
+// about 10 KB in all). Internal RAM is scarce (35-40 KB free with BLE+WiFi+MQTT), and hardware AES/SHA must
+// be able to get their DMA buffers there; otherwise TLS fails ("ctr_drbg_seed -1"), and other tasks get NULL.
 void* tlsCalloc(size_t n, size_t size) {
   if (void* p = heap_caps_calloc(n, size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)) return p;
   return heap_caps_calloc(n, size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
@@ -108,18 +108,18 @@ void task(void*) {
 
   esp_http_client_config_t cfg = {};
   cfg.url = g_url;
-  // GitHubs egne rødder med mbedtls' almindelige kædetjek: IDF 4.4's certifikatbundt fejler på
-  // krydssignerede kæder (Let's Encrypt "Root YR" -> ISRG Root X1), se tools/gen_gh_roots.py.
-  // Andre værter (ikke GitHub) bruger bundtet.
+  // GitHub's own roots with mbedtls' ordinary chain check: IDF 4.4's certificate bundle fails on
+  // cross-signed chains (Let's Encrypt "Root YR" -> ISRG Root X1), see tools/gen_gh_roots.py.
+  // Other hosts (not GitHub) use the bundle.
   if (std::strstr(g_url, "github.com/") || std::strstr(g_url, "githubusercontent.com/")) cfg.cert_pem = kGithubRoots;
   else cfg.crt_bundle_attach = esp_crt_bundle_attach;
   cfg.timeout_ms = 20000;
-  // Over 4 KB, så malloc lægger bufferne i PSRAM (CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL = 4096).
-  // tx skal også rumme GitHubs viderestillinger med lange, signerede adresser.
+  // Over 4 KB, so malloc puts the buffers in PSRAM (CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL = 4096).
+  // tx must also hold GitHub's redirects with long, signed addresses.
   cfg.buffer_size = 8192;
   cfg.buffer_size_tx = 4352;
   cfg.user_agent = "DualMesh/" DM_FW_VERSION;
-  cfg.disable_auto_redirect = true;  // vi følger selv (open/read gør det ikke automatisk)
+  cfg.disable_auto_redirect = true;  // we follow them ourselves (open/read does not do it automatically)
   esp_http_client_handle_t c = buf ? esp_http_client_init(&cfg) : nullptr;
   int status = 0;
   int64_t clen = -1;
@@ -148,13 +148,13 @@ void task(void*) {
     snprintf(msg, sizeof(msg), "Not enough memory");
   } else if (err != ESP_OK) {
     snprintf(msg, sizeof(msg), "No connection");
-    DLOG.printf("[HENT] forbindelse fejlede: %s\n", esp_err_to_name(err));
+    DLOG.printf("[DL] forbindelse fejlede: %s\n", esp_err_to_name(err));
   } else if (status == 416 && offset && g_expect && offset == g_expect) {
-    ok = true;  // .part var allerede hentet helt
+    ok = true;  // the .part was already fully downloaded
   } else if (status != 200 && status != 206) {
     snprintf(msg, sizeof(msg), status == 404 ? "Not found (HTTP 404)" : "Error from the server (HTTP %d)", status);
   } else {
-    if (status == 200 && offset) offset = 0;  // serveren genoptager ikke: forfra
+    if (status == 200 && offset) offset = 0;  // the server does not resume: from the start
     g_done = offset;
     g_total = clen > 0 ? offset + uint64_t(clen) : g_expect;
     bool setup = true;
@@ -196,7 +196,7 @@ void task(void*) {
         mbedtls_sha256_init(&sha);
         mbedtls_sha256_starts_ret(&sha, 0);
         sha_on = true;
-        DLOG.printf("[OTA] skriver %lu byte til %s\n", (unsigned long)g_ota_size, part->label);
+        DLOG.printf("[OTA] writing %lu bytes to %s\n", (unsigned long)g_ota_size, part->label);
       }
     }
 
@@ -212,7 +212,7 @@ void task(void*) {
       }
       if (r == 0) {
         if (esp_http_client_is_complete_data_received(c)) break;
-        // Intet nyt endnu (eller forbindelsen er tabt): read venter op til timeout_ms.
+        // Nothing new yet (or the connection is lost): read waits up to timeout_ms.
         if (g_total && g_done < g_total) {
           io_err = true;
           break;
@@ -223,7 +223,7 @@ void task(void*) {
       if (g_sink == Sink::File) {
         wrote = fwrite(buf, 1, size_t(r), f) == size_t(r);
         if (wrote && sha_on) mbedtls_sha256_update_ret(&sha, buf, size_t(r));
-        if (wrote && g_done + r - synced >= 1024 * 1024) {  // FatFs opdaterer først størrelsen ved sync
+        if (wrote && g_done + r - synced >= 1024 * 1024) {  // FatFs updates the size only on sync
           fflush(f);
           fsync(fileno(f));
           synced = g_done + r;
@@ -248,7 +248,7 @@ void task(void*) {
         t_sec = now;
         b_sec = 0;
       }
-      vTaskDelay(1);  // giv radioen og SD-bussen luft
+      vTaskDelay(1);  // give the radio and the SD bus some air
     }
 
     if (setup) {
@@ -263,10 +263,10 @@ void task(void*) {
     }
   }
 
-  // Afslut og ryd op.
+  // Finish and clean up.
   if (f) {
     fclose(f);
-    if (ok && g_file_sha && sha_on) {  // firmware til en launcher: kun gemt, hvis SHA-256 passer
+    if (ok && g_file_sha && sha_on) {  // firmware for a launcher: only saved if SHA-256 matches
       uint8_t got[32];
       mbedtls_sha256_finish_ret(&sha, got);
       if (std::memcmp(got, g_sha, 32) != 0) {
@@ -298,7 +298,7 @@ void task(void*) {
     }
     if (!ok) {
       esp_ota_abort(oh);
-    } else if ((err = esp_ota_end(oh)) != ESP_OK) {  // tjekker også billedets eget format
+    } else if ((err = esp_ota_end(oh)) != ESP_OK) {  // also checks the image's own format
       ok = false;
       snprintf(msg, sizeof(msg), "The firmware is invalid (%s)", esp_err_to_name(err));
     } else if ((err = esp_ota_set_boot_partition(part)) != ESP_OK) {
@@ -314,7 +314,7 @@ void task(void*) {
     esp_http_client_cleanup(c);
   }
   heap_caps_free(buf);
-  DLOG.printf("[HENT] %s: HTTP %d, %llu af %llu byte, %s\n", g_sink == Sink::Ota ? "OTA" : g_sink == Sink::File ? "fil" : "tekst",
+  DLOG.printf("[DL] %s: HTTP %d, %llu of %llu bytes, %s\n", g_sink == Sink::Ota ? "OTA" : g_sink == Sink::File ? "file" : "text",
               status, (unsigned long long)g_done, (unsigned long long)g_total, ok ? "OK" : msg);
   g_bps = 0;
   finish(ok ? State::Done : State::Failed, msg);
@@ -333,16 +333,16 @@ bool launch(Sink s, const char* url) {
   g_done = g_total = 0;
   g_bps = 0;
   g_msg[0] = 0;
-  // Mindst 24 KB intern RAM: stakken (10 KB) + hardware-AES/SHA's DMA-buffere + resten af systemet.
+  // At least 24 KB internal RAM: the stack (10 KB) + hardware AES/SHA's DMA buffers + the rest of the system.
   const size_t fri = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
   if (fri < 24 * 1024) {
-    DLOG.printf("[HENT] for lidt intern RAM (%u KB fri)\n", unsigned(fri / 1024));
+    DLOG.printf("[DL] for lidt intern RAM (%u KB fri)\n", unsigned(fri / 1024));
     finish(State::Failed, "Not enough memory right now; try again");
     return false;
   }
   mbedtls_platform_set_calloc_free(tlsCalloc, tlsFree);
   g_state = State::Busy;
-  DLOG.printf("[HENT] %s\n", url);
+  DLOG.printf("[DL] %s\n", url);
   if (xTaskCreatePinnedToCore(task, "dl", 10240, nullptr, 2, nullptr, 0) != pdPASS) {
     finish(State::Failed, "Could not start the fetch");
     return false;

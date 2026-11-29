@@ -14,8 +14,8 @@
 namespace dm {
 
 namespace {
-constexpr int kPinA = 44, kPinB = 43;  // ESP RX / TX (LilyGo), prøves også omvendt
-constexpr uint32_t kDetectMs = 2500;   // så længe ventes på gyldige data pr. forsøg
+constexpr int kPinA = 44, kPinB = 43;  // ESP RX / TX (LilyGo), also tried the other way round
+constexpr uint32_t kDetectMs = 2500;   // how long to wait for valid data per attempt
 HardwareSerial& port() { return Serial1; }
 
 int hexv(char c) {
@@ -25,7 +25,7 @@ int hexv(char c) {
   return -1;
 }
 
-// "ddmm.mmmm" + N/S -> grader x 1e7 (heltal, ingen afrunding i float).
+// "ddmm.mmmm" + N/S -> degrees x 1e7 (integer, no rounding in float).
 bool parseCoord(const char* v, const char* hemi, int deg_digits, int32_t& out) {
   if (!v || !*v || !hemi || !*hemi) return false;
   const char* dot = std::strchr(v, '.');
@@ -53,9 +53,9 @@ int32_t x10(const char* v) {
   return int32_t(std::lround(std::atof(v) * 10.0));
 }
 
-// UTC (dato + tid) -> unix uden at bruge TZ (timegm findes ikke altid).
+// UTC (date + time) -> unix without using TZ (timegm is not always available).
 uint32_t unixUtc(int y, int mo, int d, int h, int mi, int s) {
-  // Dage siden 1970 (Howard Hinnants algoritme).
+  // Days since 1970 (Howard Hinnant's algorithm).
   y -= mo <= 2;
   const int era = (y >= 0 ? y : y - 399) / 400;
   const unsigned yoe = unsigned(y - era * 400);
@@ -91,19 +91,19 @@ void Gps::setEnabled(bool on) {
     swap_ = false;
     sleep_ = false;
     openPort();
-    wake();  // modulet kan stå i dvale fra en tidligere slukning
-    DLOG.println("[GPS] slaaet til, leder efter data (38400/9600/115200)");
+    wake();  // the module may be asleep from an earlier power-off
+    DLOG.println("[GPS] turned on, looking for data (38400/9600/115200)");
   } else {
-    if (found_ && !sleep_) sendPmreq();  // modulet i dvale (før kørte det videre og brugte strøm)
+    if (found_ && !sleep_) sendPmreq();  // the module asleep (before, it kept running and used power)
     port().end();
     fix_.valid = false;
     sleep_ = false;
-    DLOG.println("[GPS] slaaet fra");
+    DLOG.println("[GPS] turned off");
   }
 }
 
-// UBX-RXM-PMREQ (klasse 0x02, id 0x41, 16 byte): version 0, varighed 0 (til vækning), flag 0x06
-// (backup + force), vækkekilde 0x08 (UART RX). Fra u-blox' offentlige protokolbeskrivelse.
+// UBX-RXM-PMREQ (class 0x02, id 0x41, 16 bytes): version 0, duration 0 (until woken), flags 0x06
+// (backup + force), wake source 0x08 (UART RX). From u-blox' public protocol description.
 void Gps::sendPmreq() {
   uint8_t m[24] = {0xB5, 0x62, 0x02, 0x41, 16, 0};
   uint8_t* p = m + 6;
@@ -118,7 +118,7 @@ void Gps::sendPmreq() {
 }
 
 void Gps::wake() {
-  // Noget på UART RX vækker modulet; de første byte efter vækning kan gå tabt.
+  // Something on UART RX wakes the module; the first bytes after waking may be lost.
   static const uint8_t kWake[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
   port().write(kWake, sizeof(kWake));
   port().flush();
@@ -126,19 +126,19 @@ void Gps::wake() {
 
 void Gps::setSleep(bool sleep) {
   if (!enabled_ || sleep == sleep_) return;
-  if (sleep && !found_) return;  // modulet er ikke fundet endnu: intet at lægge i dvale
+  if (sleep && !found_) return;  // the module is not found yet: nothing to put to sleep
   sleep_ = sleep;
   if (sleep) {
     sendPmreq();
     fix_.valid = false;
     sleep_bytes_ = 0;
     sleep_ms_ = millis();
-    DLOG.println("[GPS] dvale (intet bruger GPS'en)");
+    DLOG.println("[GPS] sleep (nothing uses the GPS)");
   } else {
     wake();
-    last_ok_ms_ = millis();  // giv modulet tid, før baud-søgningen går i gang
+    last_ok_ms_ = millis();  // give the module time before the baud search starts
     wake_ms_ = millis();
-    DLOG.printf("[GPS] vaekket efter %lu s dvale (%lu byte fra modulet imens; 0 = det sov)\n",
+    DLOG.printf("[GPS] woken after %lu s of sleep (%lu bytes from the module meanwhile; 0 = it slept)\n",
                 (unsigned long)((millis() - sleep_ms_) / 1000), (unsigned long)sleep_bytes_);
   }
 }
@@ -170,12 +170,12 @@ bool Gps::lastPosition(int32_t& lat_e7, int32_t& lon_e7, int32_t& alt_m, uint32_
 
 void Gps::tick() {
   if (!enabled_) return;
-  if (sleep_) {  // i dvale: læs og smid væk (tælles: et sovende modul sender intet)
+  if (sleep_) {  // asleep: read and throw away (counted: a sleeping module sends nothing)
     while (port().available()) port().read(), ++sleep_bytes_;
     return;
   }
   const uint32_t now = millis();
-  int budget = 512;  // højst så mange tegn pr. kald (loop'en skal ikke hænge)
+  int budget = 512;  // at most this many characters per call (the loop must not hang)
   while (budget-- > 0 && port().available()) {
     const char c = char(port().read());
     if (c == '$') {
@@ -193,7 +193,7 @@ void Gps::tick() {
       len_ = 0;
     }
   }
-  // Automatisk søgning efter baudrate/pinne, indtil der kommer gyldige sætninger.
+  // Automatic search for baud rate/pin until valid sentences arrive.
   if (!found_ && now - open_ms_ > kDetectMs) {
     if (++baud_i_ >= 3) {
       baud_i_ = 0;
@@ -204,7 +204,7 @@ void Gps::tick() {
 }
 
 void Gps::handle(char* s) {
-  // Checksum: XOR af alt mellem '$' og '*'.
+  // Checksum: XOR of everything between '$' and '*'.
   char* star = std::strrchr(s, '*');
   if (!star || std::strlen(star) < 3) {
     ++bad_;
@@ -222,7 +222,7 @@ void Gps::handle(char* s) {
   last_ok_ms_ = millis();
   if (!found_) {
     found_ = true;
-    DLOG.printf("[GPS] modul fundet: %lu baud, RX %d / TX %d\n", (unsigned long)kBauds[baud_i_],
+    DLOG.printf("[GPS] module found: %lu baud, RX %d / TX %d\n", (unsigned long)kBauds[baud_i_],
                 swap_ ? kPinB : kPinA, swap_ ? kPinA : kPinB);
   }
   // Del i felter (tomme felter bevares).
@@ -237,7 +237,7 @@ void Gps::handle(char* s) {
     }
   const char* id = f[0];
   if (std::strlen(id) < 5) return;
-  const char* type = id + 2;  // efter talker (GP, GN, ...)
+  const char* type = id + 2;  // after the talker (GP, GN, ...)
   if (std::strcmp(type, "RMC") == 0) parseRmc(f, n);
   else if (std::strcmp(type, "GGA") == 0) parseGga(f, n);
   else if (std::strcmp(type, "GSV") == 0 && n > 3 && (id[1] == 'P' || id[1] == 'N'))
@@ -260,10 +260,10 @@ void Gps::parseRmc(char** f, int n) {
   }
   fix_.valid = active;
   if (active && wake_ms_) {
-    DLOG.printf("[GPS] fix %.1f s efter vaekning\n", (millis() - wake_ms_) / 1000.0);
+    DLOG.printf("[GPS] fix %.1f s after waking\n", (millis() - wake_ms_) / 1000.0);
     wake_ms_ = 0;
   }
-  // Tid: kun med fix (før fix kan u-blox' tid mangle skudsekunder).
+  // Time: only with a fix (before a fix u-blox' time may lack leap seconds).
   if (active && std::strlen(f[1]) >= 6 && std::strlen(f[9]) == 6) {
     auto two = [](const char* s) { return (s[0] - '0') * 10 + (s[1] - '0'); };
     const uint32_t t = unixUtc(2000 + two(f[9] + 4), two(f[9] + 2), two(f[9]), two(f[1]),
@@ -277,7 +277,7 @@ void Gps::parseRmc(char** f, int n) {
   }
 }
 
-// $xxGGA,hhmmss.ss,llll.ll,a,yyyyy.yy,a,kvalitet,sat,hdop,højde,M,...
+// $xxGGA,hhmmss.ss,llll.ll,a,yyyyy.yy,a,quality,sat,hdop,altitude,M,...
 void Gps::parseGga(char** f, int n) {
   if (n < 10) return;
   const int q = std::atoi(f[6]);

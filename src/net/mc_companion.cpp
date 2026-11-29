@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Rammeformater efter MeshCores examples/companion_radio/MyMesh.cpp (v1.18.0, MIT,
+// Frame formats after MeshCore's examples/companion_radio/MyMesh.cpp (v1.18.0, MIT,
 // Copyright (c) 2025 Scott Powell / rippleradios.com).
 #include "net/mc_companion.h"
 
@@ -30,7 +30,7 @@ enum : uint8_t {
   CMD_GET_CUSTOM_VARS = 40, CMD_SET_CUSTOM_VAR = 41, CMD_SET_AUTOADD_CONFIG = 58, CMD_GET_AUTOADD_CONFIG = 59,
   CMD_GET_ALLOWED_REPEAT_FREQ = 60, CMD_SEND_TELEMETRY_REQ = 39, CMD_RUN_CLI_COMMAND = 66,
 };
-// Svar og push (radio -> app)
+// Answers and pushes (radio -> app)
 enum : uint8_t {
   RESP_OK = 0, RESP_ERR = 1, RESP_CONTACTS_START = 2, RESP_CONTACT = 3, RESP_END_OF_CONTACTS = 4,
   RESP_SELF_INFO = 5, RESP_SENT = 6, RESP_CONTACT_MSG_RECV = 7, RESP_CHANNEL_MSG_RECV = 8,
@@ -48,7 +48,7 @@ enum : uint8_t {
 };
 enum : uint8_t { ERR_UNSUPPORTED = 1, ERR_NOT_FOUND = 2, ERR_TABLE_FULL = 3, ERR_BAD_STATE = 4,
                  ERR_FILE_IO = 5, ERR_ILLEGAL_ARG = 6 };
-// Kommandoer, der kom til 17. nov 2026 (koder fra MeshCores companion_radio).
+// Commands added 17 Nov 2026 (codes from MeshCore's companion_radio).
 enum : uint8_t {
   CMD_SHARE_CONTACT = 16, CMD_EXPORT_CONTACT = 17, CMD_IMPORT_CONTACT = 18, CMD_SET_TUNING_PARAMS = 21,
   CMD_SEND_RAW_DATA = 25, CMD_SEND_LOGIN = 26, CMD_SEND_STATUS_REQ = 27, CMD_HAS_CONNECTION = 28,
@@ -62,8 +62,8 @@ constexpr uint8_t kTelemPermBase = 0x01;
 constexpr uint8_t kReqTelemetry = 0x03;  // REQ_TYPE_GET_TELEMETRY_DATA
 constexpr uint8_t kFirmwareVer = 14;  // MeshCore companion v1.18.0
 constexpr const char* kBuildDate = "15 Nov 2026";
-// Versionen skal være ren "vX.Y.Z": appen læser den og slår funktioner (fx eksport af
-// identitetsnøglen) fra ved et ukendt format. DualMesh står i producentfeltet.
+// The version must be a plain "vX.Y.Z": the app reads it and turns features (e.g. export of
+// the identity key) off on an unknown format. DualMesh is in the manufacturer field.
 constexpr const char* kVersion = "v1.18.0";
 constexpr const char* kManufacturer = "LilyGo T-Deck Plus (DualMesh)";
 
@@ -118,15 +118,15 @@ void McCompanion::writeContact(uint8_t code, const ContactInfo& c) {
   write(out_, i);
 }
 
-// Kø til appen (også mens den ikke er forbundet). Fuld: den ældste kanalbesked
-// smides ud (som MeshCore), DM'er bevares.
+// Queue for the app (also while it is not connected). Full: the oldest channel message
+// is thrown out (as MeshCore), DMs are kept.
 void McCompanion::queueOffline(const uint8_t* d, size_t n, bool chan) {
   if (!off_) return;
   if (n_off_ >= kMaxOffline) {
     int drop = -1;
     for (int i = 0; i < n_off_ && drop < 0; ++i)
       if (off_[i].chan) drop = i;
-    if (drop < 0) return;  // kun DM'er i køen: den nye tabes
+    if (drop < 0) return;  // only DMs in the queue: the new one is dropped
     for (int i = drop; i + 1 < n_off_; ++i) off_[i] = off_[i + 1];
     --n_off_;
   }
@@ -142,7 +142,7 @@ void McCompanion::tickle() {
   write(&b, 1);
 }
 
-// --- hændelser fra MeshCore ----------------------------------------------
+// --- events from MeshCore ----------------------------------------------
 void McCompanion::onDmRecv(const ContactInfo& c, mesh::Packet* pkt, uint32_t ts, const char* text) {
   uint8_t f[BleSerial::kMaxFrame];
   size_t i = 0;
@@ -219,19 +219,19 @@ ContactInfo* McCompanion::onAckRecv(const uint8_t* data) {
     std::memcpy(f + 1, data, 4);
     put32(f + 5, millis() - a.sent_ms);
     if (connected()) write(f, 9);
-    a.ack = 0;  // samme kvittering kan komme flere gange
+    a.ack = 0;  // the same acknowledgment may come several times
     return a.c;
   }
   return nullptr;
 }
 
-// --- kommandoer fra appen -------------------------------------------------
+// --- commands from the app -------------------------------------------------
 void McCompanion::loop() {
   if (!ble_ || !node_) return;
   const size_t len = ble_->poll(cmd_);
   if (len) {
     handle(len);
-  } else if (iter_on_ && !ble_->writeBusy()) {  // kontaktlisten sendes én ad gangen
+  } else if (iter_on_ && !ble_->writeBusy()) {  // the contact list is sent one at a time
     ContactInfo c;
     if (iter_.hasNext(node_, c)) {
       if (c.lastmod > iter_since_) {
@@ -268,7 +268,7 @@ void McCompanion::handle(size_t len) {
     std::memset(out_ + i, 0, 20);
     std::strncpy(reinterpret_cast<char*>(out_ + i), kVersion, 19);
     i += 20;
-    out_[i++] = 0;  // repeater: fra (T-Deck'en er klient)
+    out_[i++] = 0;  // repeater: off (the T-Deck is a client)
     out_[i++] = 0;  // path_hash_mode
     write(out_, i);
     DLOG.printf("[BLE] app forespoerger enheden (protokol v%u)\n", unsigned(app_ver_));
@@ -351,7 +351,7 @@ void McCompanion::handle(size_t len) {
     if (h_.set_name) h_.set_name(name);
     ok();
   } else if (c == CMD_SET_ADVERT_LATLON) {
-    ok();  // vi bruger GPS'en; appens position ignoreres (privatliv styres i T-Deck'en)
+    ok();  // we use the GPS; the app's position is ignored (privacy is controlled on the T-Deck)
   } else if (c == CMD_GET_DEVICE_TIME) {
     out_[0] = RESP_CURR_TIME;
     put32(out_ + 1, node_->getRTCClock()->getCurrentTime());
@@ -359,7 +359,7 @@ void McCompanion::handle(size_t len) {
   } else if (c == CMD_SET_DEVICE_TIME && len >= 5) {
     const uint32_t t = get32(cmd_ + 1);
     if (t < 1735689600u) return err(ERR_ILLEGAL_ARG);
-    wallclock::set(t, wallclock::App);  // en bedre kilde (NTP/GPS) har forrang
+    wallclock::set(t, wallclock::App);  // a better source (NTP/GPS) takes precedence
     ok();
   } else if (c == CMD_SEND_SELF_ADVERT) {
     if (node_->sendAdvertMode(len >= 2 && cmd_[1] == 1)) ok();
@@ -421,7 +421,7 @@ void McCompanion::handle(size_t len) {
     const bool repeat = len > 11 && cmd_[11];
     DLOG.printf("[BLE] appen vaelger radio: %lu kHz, BW %lu Hz, SF%u, CR%u%s\n", (unsigned long)freq,
                 (unsigned long)bw, unsigned(sf), unsigned(cr), repeat ? ", repeater" : "");
-    if (repeat) return err(ERR_ILLEGAL_ARG);  // T-Deck'en er klient, ikke repeater
+    if (repeat) return err(ERR_ILLEGAL_ARG);  // the T-Deck is a client, not a repeater
     const int r = h_.set_radio ? h_.set_radio(freq, bw, sf, cr) : -1;
     if (r < 0) err(ERR_ILLEGAL_ARG);
     else ok();
@@ -434,7 +434,7 @@ void McCompanion::handle(size_t len) {
     if (len >= 4 && h_.set_share) h_.set_share(cmd_[3] != 0);  // advert_loc_policy
     ok();
   } else if (c == CMD_REBOOT && len >= 7 && std::memcmp(cmd_ + 1, "reboot", 6) == 0) {
-    DLOG.println("[BLE] genstart bedt om af appen");
+    DLOG.println("[BLE] restart requested by the app");
     DLOG.flush(true);
     delay(50);
     esp_restart();
@@ -458,7 +458,7 @@ void McCompanion::handle(size_t len) {
     i += 16;
     write(out_, i);
   } else if (c == CMD_SET_CHANNEL && len >= 2 + 32 + 32) {
-    err(ERR_UNSUPPORTED);  // 256-bit nøgler (som MeshCore)
+    err(ERR_UNSUPPORTED);  // 256-bit keys (as MeshCore)
   } else if (c == CMD_SET_CHANNEL && len >= 2 + 32 + 16) {
     ChannelDetails d;
     std::memset(&d, 0, sizeof(d));
@@ -466,22 +466,22 @@ void McCompanion::handle(size_t len) {
     d.name[31] = 0;
     std::memcpy(d.channel.secret, cmd_ + 34, 16);
     if (node_->setChannel(cmd_[1], d)) {
-      if (!d.name[0]) node_->compactChannels();  // appen sletter med et tomt navn
+      if (!d.name[0]) node_->compactChannels();  // the app deletes with an empty name
       node_->saveChannelsNow();
-      DLOG.printf("[BLE] kanal %u sat af appen: %s\n", unsigned(cmd_[1]), d.name);
+      DLOG.printf("[BLE] channel %u set by the app: %s\n", unsigned(cmd_[1]), d.name);
       ok();
     } else {
       err(ERR_NOT_FOUND);
     }
   } else if (c == CMD_SET_PATH_HASH_MODE && len >= 3 && cmd_[1] == 0) {
-    // Appens opsætning sender den fra presettet. Vi bruger MeshCores standard (1 byte)
-    // indtil videre; svaret er OK, så opsætningen kan gennemføres.
+    // The app's setup sends it from the preset. We use MeshCore's default (1 byte)
+    // for now; the answer is OK, so the setup can complete.
     if (cmd_[2] >= 3) return err(ERR_ILLEGAL_ARG);
-    DLOG.printf("[BLE] appen saetter path hash mode %u (bruges ikke endnu, standard 1 byte)\n", unsigned(cmd_[2]));
+    DLOG.printf("[BLE] the app sets path hash mode %u (not used yet, default 1 byte)\n", unsigned(cmd_[2]));
     ok();
   } else if (c == CMD_SET_FLOOD_SCOPE_KEY || c == CMD_SET_DEFAULT_FLOOD_SCOPE) {
-    // Region-scope (transport-nøgler) understøttes ikke endnu: vi sender uden scope.
-    DLOG.printf("[BLE] appen saetter flood scope (kommando %u) - ignoreret, sender uden scope\n", unsigned(c));
+    // Region scope (transport keys) is not supported yet: we send without scope.
+    DLOG.printf("[BLE] the app sets flood scope (command %u) - ignored, sending without scope\n", unsigned(c));
     ok();
   } else if (c == CMD_EXPORT_PRIVATE_KEY) {
     uint8_t r[65];
@@ -489,15 +489,15 @@ void McCompanion::handle(size_t len) {
     node_->exportPrivateKey(r + 1);
     write(r, 65);
     for (uint8_t& b : r) b = 0;
-    DLOG.println("[BLE] identitetsnoeglen er eksporteret til appen");
+    DLOG.println("[BLE] the identity key was exported to the app");
   } else if (c == CMD_IMPORT_PRIVATE_KEY && len >= 65) {
     if (!node_->importPrivateKey(cmd_ + 1)) return err(ERR_ILLEGAL_ARG);
     ok();
-    if (h_.restart) h_.restart(2000);  // kontakternes nøgler skal beregnes på ny
+    if (h_.restart) h_.restart(2000);  // the contacts' keys must be computed again
   } else if (c == CMD_SEND_TELEMETRY_REQ && len == 4) {
-    // Egen telemetri til appen (Cayenne LPP, kanal 1 = os selv): batteri, chiptemperatur
-    // og position ved GPS-fix. Andre noders telemetri-forespørgsler besvares ikke
-    // (privatliv); appens telemetri-indstillinger ændrer ikke på det.
+    // Own telemetry for the app (Cayenne LPP, channel 1 = ourselves): battery, chip temperature
+    // and position with a GPS fix. Other nodes' telemetry requests are answered by
+    // McNode per the user's settings; the app's telemetry settings are synced.
     size_t i = 0;
     out_[i++] = PUSH_TELEMETRY_RESPONSE;
     out_[i++] = 0;
@@ -519,7 +519,7 @@ void McCompanion::handle(size_t len) {
     if (h_.gps_pos && h_.gps_pos(lat, lon, alt)) {
       const int32_t la = int32_t(lat * 10000), lo = int32_t(lon * 10000), al = int32_t(alt * 100);
       out_[i++] = kSelf;
-      out_[i++] = 136;  // LPP_GPS: 3 byte bredde, 3 byte længde (0,0001°), 3 byte højde (0,01 m)
+      out_[i++] = 136;  // LPP_GPS: 3 byte latitude, 3 byte longitude (0.0001°), 3 byte altitude (0.01 m)
       for (int32_t v : {la, lo, al}) {
         out_[i++] = uint8_t(v >> 16);
         out_[i++] = uint8_t(v >> 8);
@@ -528,24 +528,24 @@ void McCompanion::handle(size_t len) {
     }
     write(out_, i);
   } else if (c == CMD_RUN_CLI_COMMAND && len >= 3) {
-    // MeshCores CLI (v14). Vi kender få kommandoer; ukendte besvares som i MeshCore
-    // med "Unknown command" (ikke som fejl). Teksten logges, så vi kan se, hvad appen vil.
+    // MeshCore's CLI (v14). We know a few commands; unknown ones are answered as in MeshCore
+    // with "Unknown command" (not as an error). The text is logged, so we can see what the app wants.
     const char* text = reinterpret_cast<const char*>(cmd_ + 1);
-    {  // log kommandoen, men aldrig en kode ("set wifi.pwd ...")
+    {  // log the command, but never a password ("set wifi.pwd ...")
       const char* pw = std::strstr(text, "wifi.pwd ");
-      if (pw) DLOG.printf("[BLE] CLI fra appen: %.*s(skjult)\n", int(pw - text + 9), text);
-      else DLOG.printf("[BLE] CLI fra appen: %.60s\n", text);
+      if (pw) DLOG.printf("[BLE] CLI from the app: %.*s(hidden)\n", int(pw - text + 9), text);
+      else DLOG.printf("[BLE] CLI from the app: %.60s\n", text);
     }
     char reply[BleSerial::kMaxFrame] = "";
     size_t rl = 0;
-    if (std::strlen(text) > 4 && text[2] == '|') {  // præfiks spejles tilbage
+    if (std::strlen(text) > 4 && text[2] == '|') {  // the prefix is mirrored back
       std::memcpy(reply, text, 3);
       rl = 3;
       text += 3;
     }
     while (*text == ' ') ++text;
     if (!std::strcmp(text, "reboot")) {
-      DLOG.println("[BLE] genstart via CLI");
+      DLOG.println("[BLE] restart via CLI");
       if (h_.restart) h_.restart(500);
       rl += snprintf(reply + rl, sizeof(reply) - rl, "OK");
     } else if (!std::strcmp(text, "ver") || !std::strcmp(text, "version")) {
@@ -562,7 +562,7 @@ void McCompanion::handle(size_t len) {
     std::memcpy(out_ + 1, reply, rl);
     write(out_, 1 + rl);
   } else if (c == CMD_GET_CUSTOM_VARS) {
-    // Som MeshCores companion med GPS: "gps:1" / "gps:0" (appens Position Settings).
+    // As MeshCore's companion with GPS: "gps:1" / "gps:0" (the app's Position Settings).
     out_[0] = RESP_CUSTOM_VARS;
     const int g = h_.gps_get ? h_.gps_get() : -1;
     size_t n = 1;
@@ -576,17 +576,17 @@ void McCompanion::handle(size_t len) {
     ok();
   } else if (c == CMD_GET_AUTOADD_CONFIG) {
     out_[0] = RESP_AUTOADD_CONFIG;
-    out_[1] = 0x1E;  // alle typer tilføjes automatisk (chat, repeater, rum, sensor)
-    out_[2] = 0;     // ingen grænse for hop
+    out_[1] = 0x1E;  // all types are added automatically (chat, repeater, room, sensor)
+    out_[2] = 0;     // no hop limit
     write(out_, 3);
   } else if (c == CMD_SET_AUTOADD_CONFIG) {
-    DLOG.println("[BLE] appens auto-tilfoej-indstilling ignoreret (alle kontakter tilfoejes)");
+    DLOG.println("[BLE] the app's auto-add setting ignored (all contacts are added)");
     ok();
   } else if (c == CMD_GET_ALLOWED_REPEAT_FREQ) {
-    out_[0] = RESP_ALLOWED_REPEAT_FREQ;  // ingen: T-Deck'en er klient, ikke repeater
+    out_[0] = RESP_ALLOWED_REPEAT_FREQ;  // none: the T-Deck is a client, not a repeater
     write(out_, 1);
   } else if (c == CMD_GET_DEFAULT_FLOOD_SCOPE) {
-    out_[0] = RESP_DEFAULT_FLOOD_SCOPE;  // intet navn/nøgle = ingen scope
+    out_[0] = RESP_DEFAULT_FLOOD_SCOPE;  // no name/key = no scope
     write(out_, 1);
   } else if (c == CMD_SET_DEVICE_PIN && len >= 5) {
     const uint32_t pin = get32(cmd_ + 1);
@@ -594,14 +594,14 @@ void McCompanion::handle(size_t len) {
     if (h_.set_pin) h_.set_pin(pin);
     ok();
   } else if (!handleExtra(c, len)) {
-    DLOG.printf("[BLE] kommando %u ikke understoettet\n", unsigned(c));
+    DLOG.printf("[BLE] command %u not supported\n", unsigned(c));
     err(ERR_UNSUPPORTED);
   }
 }
 
-// ---- Resten af den officielle companion (17. nov 2026) -----------------------------------
-// Rammeformater og forløb som MeshCores companion_radio/MyMesh.cpp (MIT, Copyright (c) 2025
-// Scott Powell / rippleradios.com), så MeshCore-appen virker uændret.
+// ---- The rest of the official companion (17 Nov 2026) -----------------------------------
+// Frame formats and flows as MeshCore's companion_radio/MyMesh.cpp (MIT, Copyright (c) 2025
+// Scott Powell / rippleradios.com), so the MeshCore app works unchanged.
 
 void McCompanion::sent(int result, uint32_t tag, uint32_t est_timeout) {
   out_[0] = RESP_SENT;
@@ -615,7 +615,7 @@ bool McCompanion::handleExtra(uint8_t c, size_t len) {
   if (c == CMD_SEND_LOGIN && len >= 1 + PUB_KEY_SIZE) {
     ContactInfo* to = node_->lookupContactByPubKey(cmd_ + 1, PUB_KEY_SIZE);
     if (!to) return err(ERR_NOT_FOUND), true;
-    cmd_[len] = 0;  // kodeordet slutter her
+    cmd_[len] = 0;  // the password ends here
     uint32_t est = 0;
     const int r = node_->sendLogin(*to, reinterpret_cast<const char*>(cmd_ + 1 + PUB_KEY_SIZE), est);
     if (r == MSG_SEND_FAILED) return err(ERR_TABLE_FULL), true;
@@ -630,7 +630,7 @@ bool McCompanion::handleExtra(uint8_t c, size_t len) {
     const int r = node_->sendRequest(*to, REQ_TYPE_GET_STATUS, tag, est);
     if (r == MSG_SEND_FAILED) return err(ERR_TABLE_FULL), true;
     clearPending();
-    std::memcpy(&pending_status_, to->id.pub_key, 4);  // MeshCores matching (nøgle-præfiks)
+    std::memcpy(&pending_status_, to->id.pub_key, 4);  // MeshCore's matching (key prefix)
     sent(r, tag, est);
   } else if (c == CMD_SEND_TELEMETRY_REQ && len >= 4 + PUB_KEY_SIZE) {
     ContactInfo* to = node_->lookupContactByPubKey(cmd_ + 4, PUB_KEY_SIZE);
@@ -653,7 +653,7 @@ bool McCompanion::handleExtra(uint8_t c, size_t len) {
   } else if (c == CMD_SEND_ANON_REQ && len > 1 + PUB_KEY_SIZE) {
     ContactInfo* to = node_->lookupContactByPubKey(cmd_ + 1, PUB_KEY_SIZE);
     ContactInfo anon;
-    if (!to) {  // også noder, der ikke er kontakter (direkte, nul hop)
+    if (!to) {  // also nodes that are not contacts (direct, zero hop)
       std::memset(&anon, 0, sizeof(anon));
       std::memcpy(anon.id.pub_key, cmd_ + 1, PUB_KEY_SIZE);
       anon.out_path_len = 0;
@@ -677,7 +677,7 @@ bool McCompanion::handleExtra(uint8_t c, size_t len) {
   } else if (c == CMD_SEND_PATH_DISCOVERY_REQ && len >= 2 + PUB_KEY_SIZE && cmd_[1] == 0) {
     ContactInfo* to = node_->lookupContactByPubKey(cmd_ + 2, PUB_KEY_SIZE);
     if (!to) return err(ERR_NOT_FOUND), true;
-    // "Find sti" = telemetri-forespørgsel (kun grunddata) sendt som flood.
+    // "Find path" = telemetry request (basic data only) sent as flood.
     uint8_t req[9];
     req[0] = kReqTelemetry;
     req[1] = uint8_t(~kTelemPermBase);
@@ -701,7 +701,7 @@ bool McCompanion::handleExtra(uint8_t c, size_t len) {
     out_[0] = RESP_SENT;
     out_[1] = 0;
     std::memcpy(out_ + 2, cmd_ + 1, 4);
-    put32(out_ + 6, 5000 + 2000u * (path_len >> sz));  // anslået ventetid
+    put32(out_ + 6, 5000 + 2000u * (path_len >> sz));  // estimated wait
     write(out_, 10);
   } else if (c == CMD_SHARE_CONTACT && len >= 1 + PUB_KEY_SIZE) {
     ContactInfo* ct = node_->lookupContactByPubKey(cmd_ + 1, PUB_KEY_SIZE);
@@ -709,7 +709,7 @@ bool McCompanion::handleExtra(uint8_t c, size_t len) {
     if (node_->shareContactZeroHop(*ct)) ok();
     else err(ERR_TABLE_FULL);
   } else if (c == CMD_EXPORT_CONTACT) {
-    if (len < 1 + PUB_KEY_SIZE) {  // os selv: vores advert (position kun efter "Del position")
+    if (len < 1 + PUB_KEY_SIZE) {  // ourselves: our advert (position only after "Share position")
       double lat = 0, lon = 0;
       const bool pos = h_.position && h_.position(lat, lon);
       mesh::Packet* pkt = pos ? node_->createSelfAdvert(node_->nodeName(), lat, lon)
@@ -818,7 +818,7 @@ bool McCompanion::handleExtra(uint8_t c, size_t len) {
   } else if (c == CMD_SEND_RAW_DATA && len >= 6) {
     size_t i = 1;
     const uint8_t path_len = cmd_[i++];
-    if (!mesh::Packet::isValidPathLen(path_len)) return err(ERR_UNSUPPORTED), true;  // flood: ikke endnu (som MeshCore)
+    if (!mesh::Packet::isValidPathLen(path_len)) return err(ERR_UNSUPPORTED), true;  // flood: not yet (as MeshCore)
     uint8_t path[MAX_PATH_SIZE];
     i += mesh::Packet::writePath(path, cmd_ + i, path_len);
     if (i + 4 > len) return err(ERR_ILLEGAL_ARG), true;
@@ -837,7 +837,7 @@ bool McCompanion::handleExtra(uint8_t c, size_t len) {
       err(ERR_ILLEGAL_ARG);
     }
   } else if (c == CMD_SET_TUNING_PARAMS && len >= 9) {
-    rx_delay_ = get32(cmd_ + 1);  // vi bruger schedulerens egen timing; værdierne huskes kun
+    rx_delay_ = get32(cmd_ + 1);  // we use the scheduler's own timing; the values are only remembered
     airtime_factor_ = get32(cmd_ + 5);
     ok();
   } else if (c == CMD_GET_TUNING_PARAMS) {
@@ -846,7 +846,7 @@ bool McCompanion::handleExtra(uint8_t c, size_t len) {
     put32(out_ + 5, airtime_factor_);
     write(out_, 9);
   } else if (c == CMD_FACTORY_RESET && len >= 6 && std::memcmp(cmd_ + 1, "reset", 5) == 0) {
-    DLOG.println("[BLE] fabriksnulstilling fra appen (= Nulstil DualMesh)");
+    DLOG.println("[BLE] factory reset from the app (= Reset DualMesh)");
     if (h_.factory_reset && h_.factory_reset()) ok();
     else err(ERR_FILE_IO);
   } else {
@@ -855,14 +855,14 @@ bool McCompanion::handleExtra(uint8_t c, size_t len) {
   return true;
 }
 
-// Svar på forespørgsler: login, status, telemetri, binær (ellers videre til appen som binær).
+// Answers to requests: login, status, telemetry, binary (otherwise on to the app as binary).
 void McCompanion::onResponse(const ContactInfo& c, const uint8_t* data, uint8_t len) {
   uint32_t tag;
   std::memcpy(&tag, data, 4);
   size_t i = 0;
   if (pending_login_ && std::memcmp(&pending_login_, c.id.pub_key, 4) == 0) {
     pending_login_ = 0;
-    if (len >= 6 && std::memcmp(data + 4, "OK", 2) == 0) {  // ældre repeatere
+    if (len >= 6 && std::memcmp(data + 4, "OK", 2) == 0) {  // older repeaters
       out_[i++] = PUSH_LOGIN_SUCCESS;
       out_[i++] = 0;
       std::memcpy(out_ + i, c.id.pub_key, 6), i += 6;
@@ -870,7 +870,7 @@ void McCompanion::onResponse(const ContactInfo& c, const uint8_t* data, uint8_t 
       const uint16_t keep_alive = uint16_t(data[5]) * 16;
       if (keep_alive) node_->connStart(c, keep_alive);
       out_[i++] = PUSH_LOGIN_SUCCESS;
-      out_[i++] = data[6];  // rettigheder (fx admin)
+      out_[i++] = data[6];  // permissions (e.g. admin)
       std::memcpy(out_ + i, c.id.pub_key, 6), i += 6;
       put32(out_ + i, tag), i += 4;
       out_[i++] = data[7];   // ACL-rettigheder
@@ -899,7 +899,7 @@ void McCompanion::onResponse(const ContactInfo& c, const uint8_t* data, uint8_t 
     out_[i++] = 0;
     put32(out_ + i, tag), i += 4;
     std::memcpy(out_ + i, data + 4, len - 4), i += len - 4;
-  } else {  // ukendt/uopfordret svar (fx skubbet telemetri): videre til appen
+  } else {  // unknown/unsolicited answer (e.g. pushed telemetry): on to the app
     out_[i++] = PUSH_BINARY_RESPONSE;
     out_[i++] = 0;
     std::memcpy(out_ + i, data, len), i += len;
@@ -925,7 +925,7 @@ bool McCompanion::onPathRecv(ContactInfo& c, const uint8_t* in_path, uint8_t in_
     i += mesh::Packet::writePath(out_ + i, in_path, in_len);
     write(out_, i);
   }
-  return true;  // send ikke vores sti tilbage
+  return true;  // do not send our path back
 }
 
 void McCompanion::onTrace(mesh::Packet* p, uint32_t tag, uint32_t auth, uint8_t flags, const uint8_t* snrs,
@@ -956,7 +956,7 @@ void McCompanion::onControlData(mesh::Packet* p) {
   write(out_, i);
 }
 
-// Appens "Rx Log": hver modtagen pakke som 0x88, SNR x 4, RSSI og de rå bytes (som MeshCores companion).
+// The app's "Rx Log": every received packet as 0x88, SNR x 4, RSSI and the raw bytes (as MeshCore's companion).
 void McCompanion::onRxRaw(float snr, float rssi, const uint8_t* raw, int len) {
   if (!connected() || len <= 0 || size_t(len) + 3 > sizeof(out_)) return;
   size_t i = 0;

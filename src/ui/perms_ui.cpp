@@ -12,7 +12,7 @@
 namespace dm {
 
 namespace {
-// Tilladelserne ligger i flag-bit 1-3 (bit 0 = favorit). Trin: -, T, TP, TPM.
+// The permissions are in flag bits 1-3 (bit 0 = favorite). Steps: -, T, TP, TPM.
 uint8_t level(uint8_t flags) {
   const uint8_t p = (flags >> 1) & 7;
   if (!(p & 1)) return 0;
@@ -61,7 +61,7 @@ void PermsUi::view(PanelView& v, int rows) {
 
 void PermsUi::tapRow(int i) {
   if (i < 0 || top_ + i >= n_) return;
-  if (sel_ == top_ + i) stepX(1);  // tryk igen på den valgte = næste trin
+  if (sel_ == top_ + i) stepX(1);  // tapping the selected one again = next step
   sel_ = top_ + i;
 }
 

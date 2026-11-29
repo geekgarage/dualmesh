@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – MeshCores radiogrænseflade (mesh::Radio) oven på vores scheduler.
+// DualMesh – MeshCore's radio interface (mesh::Radio) on top of our scheduler.
 //
-// MeshCore-biblioteket (Dispatcher) poller radioen fra loop()-tasken, mens
-// scheduleren og SX1262-driveren kører i radio-tasken. Al trafik mellem dem går
-// gennem FreeRTOS-køer, så de to tasks aldrig rører de samme data.
-//   modtag:  radio-task -> pushRx() -> kø -> recvRaw()        (loop-task)
-//   send:    loop-task  -> startSendRaw() -> kø -> popTx()     (radio-task)
+// The MeshCore library (Dispatcher) polls the radio from the loop() task, while
+// the scheduler and the SX1262 driver run in the radio task. All traffic between them goes
+// through FreeRTOS queues, so the two tasks never touch the same data.
+//   receive: radio task -> pushRx() -> queue -> recvRaw()        (loop task)
+//   send:    loop task  -> startSendRaw() -> queue -> popTx()    (radio task)
 //            radio-task -> onTxDone() -> isSendComplete()      (loop-task)
 #pragma once
 #include <Dispatcher.h>
@@ -26,7 +26,7 @@ struct McRadioFrame {
 
 class McRadio : public mesh::Radio {
  public:
-  // notify_task/bit: radio-tasken vækkes med denne bit, når der er noget at sende.
+  // notify_task/bit: the radio task is woken with this bit when there is something to send.
   bool begin(const LoRaProfile& profile, TaskHandle_t notify_task = nullptr,
              uint32_t notify_bit = 0);
   static constexpr uint32_t kTxNotifyBit = 0x40000000u;
@@ -34,8 +34,8 @@ class McRadio : public mesh::Radio {
   bool txEnabled() const { return tx_enabled_; }
 
   // --- radio-task side ---
-  bool pushRx(const RxPacket& p);         // false = kø fuld (pakken tabes)
-  bool popTx(McRadioFrame& out);          // næste pakke MeshCore vil sende
+  bool pushRx(const RxPacket& p);         // false = queue full (the packet is dropped)
+  bool popTx(McRadioFrame& out);          // next packet MeshCore wants to send
   void onTxDone() { tx_done_ = true; }
   void setBusy(bool receiving) { busy_ = receiving; }
   uint32_t rxDropped() const { return rx_dropped_; }
@@ -48,7 +48,7 @@ class McRadio : public mesh::Radio {
   bool isSendComplete() override { return tx_done_; }
   void onSendFinished() override { tx_pending_ = false; tx_done_ = false; }
   bool isInRecvMode() const override { return !tx_pending_; }
-  // Optaget: radioen modtager/sender (på et af nettene), eller en pakke venter.
+  // Busy: the radio is receiving/sending (on one of the networks), or a packet is waiting.
   bool isReceiving() override { return busy_ || tx_pending_; }
   float getLastRSSI() const override { return last_rssi_; }
   float getLastSNR() const override { return last_snr_; }

@@ -27,7 +27,7 @@ uint32_t fnv1a(const void* data, size_t n, uint32_t h) {
 }
 
 static Msg* allocMsgs(size_t n) {
-  // PSRAM: beskeder er store og bruges sjældent, så intern RAM skånes.
+  // PSRAM: messages are large and rarely used, so internal RAM is spared.
   void* p = heap_caps_calloc(n, sizeof(Msg), MALLOC_CAP_SPIRAM);
   if (!p) p = heap_caps_calloc(n, sizeof(Msg), MALLOC_CAP_8BIT);
   if (!p) return nullptr;
@@ -154,7 +154,7 @@ void MsgStore::path(const char* id, char* out, size_t n, const char* ext) const 
   snprintf(out, n, "%s/%s.%s", kDir, id, ext);
 }
 
-// Tekst uden tabulator og linjeskift (filformatet er én linje pr. besked).
+// Text without tab and newline (the file format is one line per message).
 static void clean(char* dst, size_t cap, const char* src) {
   size_t o = 0;
   for (; *src && o + 1 < cap; ++src) dst[o++] = (*src == '\t' || *src == '\n' || *src == '\r') ? ' ' : *src;
@@ -176,13 +176,13 @@ void MsgStore::appendFile(const Msg& m) {
   path(m.conv, p, sizeof(p));
   FILE* f = std::fopen(p, "a");
   if (!f) {
-    DLOG.printf("[BESKED] kunne ikke skrive %s\n", p);
+    DLOG.printf("[MSG] could not write %s\n", p);
     return;
   }
   writeLine(f, m);
   const long size = std::ftell(f);
   std::fclose(f);
-  // For stor: beskær (linjer er typisk < 200 B; grænsen giver god margen).
+  // Too large: trim (lines are typically < 200 B; the limit gives a good margin).
   const int limit = limitFor(m.conv);
   if (size > long(limit) * 300 + 8192) trimFile(m.conv, limit);
 }
@@ -222,10 +222,10 @@ void MsgStore::loadFile(const char* id) {
     m.net = net;
     snprintf(m.conv, sizeof(m.conv), "%s", id);
     viewAdd() = m;
-    if (++lines % 32 == 0) vTaskDelay(1);  // delt SPI-bus: lad radioen komme til
+    if (++lines % 32 == 0) vTaskDelay(1);  // shared SPI bus: let the radio get its turn
   }
   std::fclose(f);
-  DLOG.printf("[BESKED] %s: %d beskeder laest fra SD (%lu ms), viser %u\n", id, lines,
+  DLOG.printf("[MSG] %s: %d messages read from SD (%lu ms), showing %u\n", id, lines,
               (unsigned long)(millis() - t0), unsigned(v_count_));
   if (lines > int(v_cap_) + int(v_cap_) / 4) trimFile(id, int(v_cap_));
 }
@@ -238,7 +238,7 @@ void MsgStore::trimFile(const char* id, int keep) {
   if (!in) return;
   int total = 0;
   while (std::fgets(line, sizeof(line), in))
-    if (++total % 32 == 0) vTaskDelay(1);  // delt SPI-bus: lad radioen komme til
+    if (++total % 32 == 0) vTaskDelay(1);  // shared SPI bus: let the radio get its turn
   if (total <= keep) {
     std::fclose(in);
     return;
@@ -261,7 +261,7 @@ void MsgStore::trimFile(const char* id, int keep) {
   if (!ok) return;
   std::remove(p);
   std::rename(tmp, p);
-  DLOG.printf("[BESKED] %s beskaaret til %d beskeder (var %d)\n", id, keep, total);
+  DLOG.printf("[MSG] %s trimmed to %d messages (was %d)\n", id, keep, total);
 }
 
 bool MsgStore::selfTest() {
@@ -271,7 +271,7 @@ bool MsgStore::selfTest() {
   snprintf(prev_title, sizeof(prev_title), "%s", open_title_);
   const bool prev_active = view_active_;
   view_active_ = false;
-  open_id_[0] = 0;  // ingen samtale åben: alt tæller som ulæst
+  open_id_[0] = 0;  // no conversation open: everything counts as unread
   char p[64];
   path(kId, p, sizeof(p));
   std::remove(p);
@@ -284,7 +284,7 @@ bool MsgStore::selfTest() {
     m.kind = Msg::ChannelIn;
     snprintf(m.conv, sizeof(m.conv), "%s", kId);
     snprintf(m.peer, sizeof(m.peer), "selvtest");
-    snprintf(m.text, sizeof(m.text), "test\t%d", i);  // tab skal blive til mellemrum
+    snprintf(m.text, sizeof(m.text), "test\t%d", i);  // the tab must become a space
     push(m);
   }
   const uint32_t t_write = millis() - t0;
@@ -293,9 +293,9 @@ bool MsgStore::selfTest() {
   char want[16];
   snprintf(want, sizeof(want), "test %d", n);
   const bool sd_ok = !sd_ || (int(v_count_) == limit && std::strcmp(viewAt(v_count_ - 1).text, want) == 0);
-  // Uden SD kommer visningen fra ringbufferen (højst dens størrelse).
+  // Without SD the view comes from the ring buffer (at most its size).
   ok = ok && sd_ok && v_count_ > 0 && std::strcmp(viewAt(v_count_ - 1).text, want) == 0;
-  // Efter open() (beskæring) må filen højst have `limit` linjer.
+  // After open() (trimming) the file may have at most `limit` lines.
   int lines = 0;
   if (sd_) {
     if (FILE* f = std::fopen(p, "r")) {
@@ -307,10 +307,10 @@ bool MsgStore::selfTest() {
   }
   setViewActive(true);
   ok = ok && unread(kId) == 0;
-  DLOG.printf("[BESKED] selvtest: %d skrevet (%lu ms), vist %u (graense %d), fil %d linjer, "
-              "sidste '%s' -> %s\n",
+  DLOG.printf("[MSG] self-test: %d written (%lu ms), shown %u (limit %d), file %d lines, "
+              "last '%s' -> %s\n",
               n, (unsigned long)t_write, unsigned(v_count_), limit, lines,
-              v_count_ ? viewAt(v_count_ - 1).text : "-", ok ? "BESTAAET" : "FEJLEDE");
+              v_count_ ? viewAt(v_count_ - 1).text : "-", ok ? "PASSED" : "FAILED");
   std::remove(p);
   view_active_ = prev_active;
   if (prev_id[0]) open(prev_id, prev_title);
@@ -331,7 +331,7 @@ uint32_t MsgStore::cutoffFor(const char* id, uint32_t now_ts) const {
   return now_ts > span ? now_ts - span : 0;
 }
 
-// Glem beskeder i RAM (ringbuffer, visning) og ulæste for en samtale eller et præfiks.
+// Forget messages in RAM (ring buffer, view) and unread for a conversation or a prefix.
 void MsgStore::forget(const char* key, bool prefix) {
   const size_t kl = std::strlen(key);
   auto match = [&](const char* id) { return prefix ? std::strncmp(id, key, kl) == 0 : std::strcmp(id, key) == 0; };
@@ -353,7 +353,7 @@ int MsgStore::clear(const char* id) {
     std::remove(p);
   }
   forget(id, false);
-  DLOG.printf("[BESKED] samtale %s ryddet\n", id);
+  DLOG.printf("[MSG] samtale %s ryddet\n", id);
   return 1;
 }
 
@@ -372,12 +372,12 @@ int MsgStore::clearPrefix(const char* prefix) {
         char p[64];
         snprintf(p, sizeof(p), "%s/%s", kDir, names[i]);
         if (std::remove(p) == 0) ++n;
-        if (i % 8 == 7) vTaskDelay(1);  // delt SPI-bus: lad radioen komme til
+        if (i % 8 == 7) vTaskDelay(1);  // shared SPI bus: let the radio get its turn
       }
     }
   }
   forget(prefix, true);
-  DLOG.printf("[BESKED] alle %s-samtaler ryddet (%d filer)\n", prefix, n);
+  DLOG.printf("[MSG] all %s conversations cleared (%d files)\n", prefix, n);
   return n;
 }
 
@@ -388,7 +388,7 @@ void MsgStore::open(const char* id, const char* title) {
   v_cap_ = size_t(limitFor(open_id_));
   if (sd_) {
     loadFile(open_id_);
-  } else {  // uden SD: det, der er i ringbufferen
+  } else {  // without SD: what is in the ring buffer
     for (size_t i = 0; i < count_; ++i)
       if (std::strcmp(at(i).conv, open_id_) == 0) viewAdd() = at(i);
   }

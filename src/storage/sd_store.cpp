@@ -32,9 +32,9 @@ SdState SdStore::begin(spi_host_device_t host, int cs_pin, int max_khz) {
   cs_ = cs_pin;
   khz_ = max_khz;
   if (mount(false)) return state_ = SdState::Ready;
-  probe();  // hvorfor kunne det ikke monteres?
+  probe();  // why could it not be mounted?
   if (state_ == SdState::NotStarted) {
-    // Helt tomt kort: formatér uden at spørge (der er intet at miste).
+    // Completely empty card: format without asking (there is nothing to lose).
     if (mount(true)) {
       auto_formatted_ = true;
       return state_ = SdState::Ready;
@@ -53,18 +53,18 @@ bool SdStore::mount(bool format_if_unreadable) {
   dev.gpio_cs = gpio_num_t(cs_);
   esp_vfs_fat_mount_config_t mc = {};
   mc.format_if_mount_failed = format_if_unreadable;
-  // Åbne filer på én gang: log, indstillinger/beskeder, spor, en hentning og op til
-  // MapView::kOpen kortpakker. Med 4 kunne kun 2-3 kortpakker åbnes, og resten blev sprunget over.
+  // Open files at once: log, settings/messages, track, a download and up to
+  // MapView::kOpen map packs. With 4 only 2-3 map packs could be opened, and the rest were skipped.
   mc.max_files = 10;
-  mc.allocation_unit_size = 32 * 1024;  // store klynger: hurtigere til kortfliser/arkiv
+  mc.allocation_unit_size = 32 * 1024;  // large clusters: faster for map tiles/archives
   sdmmc_card_t* card = nullptr;
   last_err_ = esp_vfs_fat_sdspi_mount(kRoot, &h, &dev, &mc, &card);
   if (last_err_ != ESP_OK) return false;
   card_ = card;
-  // Egen skrivedriver: bussen slippes, mens kortet skriver (radioen må ikke vente).
+  // Own write driver: the bus is released while the card writes (the radio must not wait).
   const int khz = card->max_freq_khz && card->max_freq_khz < khz_ ? card->max_freq_khz : khz_;
-  if (!sdfw::install(card, host_, cs_, khz)) DLOG.println("[SD] egen skrivedriver kunne ikke startes - bruger ESP-IDF's");
-  mkdir(kDir, 0775);  // findes den allerede, er det fint
+  if (!sdfw::install(card, host_, cs_, khz)) DLOG.println("[SD] own write driver could not start - using ESP-IDF's");
+  mkdir(kDir, 0775);  // if it already exists, that is fine
   return true;
 }
 
@@ -73,7 +73,7 @@ static uint32_t rd32(const uint8_t* p) {
 }
 static uint16_t rd16(const uint8_t* p) { return uint16_t(p[0] | p[1] << 8); }
 
-// Navngiver filsystemet i en boot-sektor og forklarer, hvorfor FAT ikke kunne monteres.
+// Names the file system in a boot sector and explains why FAT could not be mounted.
 void SdStore::classifyVbr(const uint8_t* v) {
   const size_t n = std::strlen(diag_);
   if (!std::memcmp(v + 3, "EXFAT   ", 8)) { fs_name_ = "exFAT"; return; }
@@ -85,22 +85,22 @@ void SdStore::classifyVbr(const uint8_t* v) {
   const uint16_t root = rd16(v + 17);
   const uint32_t tot = rd16(v + 19) ? rd16(v + 19) : rd32(v + 32);
   const uint32_t fsz = rd16(v + 22) ? rd16(v + 22) : rd32(v + 36);
-  if (!bps || !spc) { fs_name_ = "ukendt"; return; }
+  if (!bps || !spc) { fs_name_ = "unknown"; return; }
   const uint32_t root_secs = (uint32_t(root) * 32 + bps - 1) / bps;
   const uint32_t data = tot - rsv - nfat * fsz - root_secs;
   const uint32_t clusters = data / spc;
   const bool is32 = !std::memcmp(v + 82, "FAT32   ", 8);
   std::snprintf(diag_ + n, sizeof(diag_) - n,
-                "oem='%.8s' %s, %u B/sektor, %u KB klynger, %lu klynger", v + 3,
+                "oem='%.8s' %s, %u B/sector, %u KB clusters, %lu clusters", v + 3,
                 is32 ? "FAT32" : "FAT12/16", bps, unsigned(spc) * bps / 1024,
                 (unsigned long)clusters);
-  // FatFs (og FAT-specifikationen) afgør FAT-typen ud fra antal klynger:
-  // FAT32 kræver mindst 65 525. Linux' mkdosfs laver gerne FAT32 med færre.
-  fs_name_ = (is32 && clusters < 65525) ? "FAT32 med for faa klynger (mkdosfs)"
-                                         : "FAT, men kan ikke monteres";
+  // FatFs (and the FAT specification) decides the FAT type from the number of clusters:
+  // FAT32 requires at least 65 525. Linux' mkdosfs happily makes FAT32 with fewer.
+  fs_name_ = (is32 && clusters < 65525) ? "FAT32 with too few clusters (mkdosfs)"
+                                         : "FAT, but cannot be mounted";
 }
 
-// Læser kortets sektor 0 for at skelne "tomt" fra "andet filsystem".
+// Reads the card's sector 0 to tell "empty" from "another file system".
 void SdStore::probe() {
   state_ = SdState::NoCard;
   sdmmc_host_t h = SDSPI_HOST_DEFAULT();
@@ -117,13 +117,13 @@ void SdStore::probe() {
   uint8_t* sec = static_cast<uint8_t*>(heap_caps_malloc(512, MALLOC_CAP_DMA));
   if (sec && (last_err_ = sdmmc_card_init(&h, &card)) == ESP_OK &&
       (last_err_ = sdmmc_read_sectors(&card, sec, 0, 1)) == ESP_OK) {
-    last_err_ = mount_err;  // kortet svarer: den interessante fejl er monteringens
+    last_err_ = mount_err;  // the card answers: the interesting error is the mount's
     if (sec[510] != 0x55 || sec[511] != 0xAA) {
-      state_ = SdState::NotStarted;  // ingen boot-signatur: tomt kort
-      fs_name_ = "tomt";
+      state_ = SdState::NotStarted;  // no boot signature: empty card
+      fs_name_ = "empty";
     } else {
       state_ = SdState::Unsupported;
-      // Superfloppy (filsystem direkte i sektor 0) eller MBR med første partition.
+      // Superfloppy (file system directly in sector 0) or MBR with the first partition.
       uint32_t lba = 0;
       if (std::memcmp(sec + 3, "EXFAT   ", 8) && std::memcmp(sec + 3, "NTFS    ", 8) &&
           std::memcmp(sec + 82, "FAT32   ", 8) && std::memcmp(sec + 54, "FAT", 3)) {
@@ -131,7 +131,7 @@ void SdStore::probe() {
         lba = rd32(sec + 0x1BE + 8);
         std::snprintf(diag_, sizeof(diag_), "MBR type 0x%02X start %lu; ", t, (unsigned long)lba);
         if (!lba || sdmmc_read_sectors(&card, sec, lba, 1) != ESP_OK) {
-          fs_name_ = t == 0xEE ? "GPT" : t == 0x83 ? "Linux" : "ukendt";
+          fs_name_ = t == 0xEE ? "GPT" : t == 0x83 ? "Linux" : "unknown";
           heap_caps_free(sec);
           sdspi_host_remove_device(handle);
           return;
@@ -151,8 +151,8 @@ bool SdStore::formatCard() {
     esp_vfs_fat_sdcard_unmount(kRoot, static_cast<sdmmc_card_t*>(card_));
     card_ = nullptr;
   }
-  // Ødelæg boot-sektoren, så montering fejler og ESP-IDF formaterer forfra
-  // (virker både for exFAT/NTFS og for et FAT-kort, brugeren vil have tømt).
+  // Destroy the boot sector, so mounting fails and ESP-IDF formats from scratch
+  // (works both for exFAT/NTFS and for a FAT card the user wants emptied).
   sdmmc_host_t h = SDSPI_HOST_DEFAULT();
   h.max_freq_khz = khz_;
   sdspi_device_config_t dev = SDSPI_DEVICE_CONFIG_DEFAULT();
@@ -202,9 +202,9 @@ static bool endsWith(const char* s, const char* suf) {
   return a >= b && strcasecmp(s + a - b, suf) == 0;
 }
 
-// /dualmesh/maps/: kortpakkerne (*.pmtiles og halvt hentede *.pmtiles.part) bliver; de er store,
-// skrives aldrig af DualMesh og indeholder ingen personlige data. Alt andet (gemte prikker,
-// installed.txt, undermapper) slettes.
+// /dualmesh/maps/: the map packs (*.pmtiles and partially downloaded *.pmtiles.part) stay; they are large,
+// never written by DualMesh and contain no personal data. Everything else (saved points,
+// installed.txt, subfolders) is deleted.
 static bool clearMapsKeepPacks(const char* dir) {
   DIR* d = opendir(dir);
   if (!d) return true;
@@ -228,10 +228,10 @@ static bool clearMapsKeepPacks(const char* dir) {
 bool SdStore::resetDualMesh() {
   n_ = 0;
   dirty_ = false;
-  if (!mounted()) return true;  // intet gemt, intet at slette
-  // Alt i /dualmesh/ slettes UNDTAGEN eksporterede profiler (/dualmesh/eksport/), så en
-  // profil, der er eksporteret lige før nulstillingen, kan importeres igen, og kortpakkerne i
-  // /dualmesh/maps/ (store filer, man ikke selv skriver; ønske 23. nov 2026).
+  if (!mounted()) return true;  // nothing saved, nothing to delete
+  // Everything in /dualmesh/ is deleted EXCEPT exported profiles (/dualmesh/eksport/), so a
+  // profile exported right before the reset can be imported again, and the map packs in
+  // /dualmesh/maps/ (large files you do not write yourself; wish 23 Nov 2026).
   bool ok = true;
   DIR* d = opendir(kDir);
   if (d) {
@@ -255,11 +255,11 @@ bool SdStore::resetDualMesh() {
 
 const char* SdStore::status() const {
   switch (state_) {
-    case SdState::Ready: return auto_formatted_ ? "OK (formateret)" : "OK";
-    case SdState::NoCard: return "intet kort";
-    case SdState::Unsupported: return "ukendt format";
-    case SdState::Error: return "fejl";
-    default: return "starter";
+    case SdState::Ready: return auto_formatted_ ? "OK (formatted)" : "OK";
+    case SdState::NoCard: return "no card";
+    case SdState::Unsupported: return "unknown format";
+    case SdState::Error: return "error";
+    default: return "starting";
   }
 }
 
@@ -367,14 +367,14 @@ bool SdStore::save() {
   if (!mounted() || !dirty_) return true;
   FILE* f = std::fopen(kTmp, "w");
   if (!f) return false;
-  std::fprintf(f, "# DualMesh-indstillinger. Maa redigeres paa en PC (noegle=vaerdi).\n");
+  std::fprintf(f, "# DualMesh settings. May be edited on a PC (key=value).\n");
   for (size_t i = 0; i < n_; ++i) std::fprintf(f, "%s=%s\n", e_[i].key, e_[i].val);
   std::fflush(f);
   fsync(fileno(f));
   const bool ok = std::ferror(f) == 0;
   std::fclose(f);
   if (!ok) return false;
-  // FAT kan ikke omdøbe oven i en eksisterende fil: ini -> bak, tmp -> ini.
+  // FAT cannot rename on top of an existing file: ini -> bak, tmp -> ini.
   std::remove(kBak);
   std::rename(kFile, kBak);
   if (std::rename(kTmp, kFile) != 0) return false;
@@ -400,7 +400,7 @@ void SdStore::set(const char* key, const char* value) {
   int i = find(key);
   if (i < 0) {
     if (n_ >= kMax) {
-      DLOG.printf("[SD] settings.ini er fuld (%u noegler) - '%s' gemmes IKKE\n", unsigned(kMax), key);
+      DLOG.printf("[SD] settings.ini is full (%u keys) - '%s' is NOT saved\n", unsigned(kMax), key);
       return;
     }
     i = int(n_++);

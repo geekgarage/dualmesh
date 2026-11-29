@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – GPS-status (åbnes fra Indst. > GPS-status). Kun visning:
-// fix, satellitter, position, højde, fart, tid og SOS-tilstand.
-// Klik/Enter: GPS til/fra. Backspace eller trackball venstre: tilbage.
+// DualMesh – GPS status (opened from Settings > GPS status). Display only:
+// fix, satellites, position, altitude, speed, time and SOS state.
+// Click/Enter: GPS on/off. Backspace or trackball left: back.
 #pragma once
 #include <cstdint>
 
@@ -14,7 +14,7 @@ class SdStore;
 
 class GpsUi : public Panel {
  public:
-  using SosTextFn = const char* (*)();  // kort SOS-status (nullptr = ingen linje)
+  using SosTextFn = const char* (*)();  // short SOS status (nullptr = no line)
   void begin(Gps* g, SdStore* store, SosTextFn sos) {
     gps_ = g;
     store_ = store;

@@ -36,7 +36,7 @@ size_t varint(uint8_t* p, uint64_t v) {
   return n;
 }
 
-// Header + kryptering af Data (plain, pl byte) -> out.
+// Header + encryption of Data (plain, pl bytes) -> out.
 size_t finish(const MtChannel& ch, const uint8_t* plain, size_t pl, uint8_t hop_limit, uint8_t* out,
               size_t cap, uint32_t to = 0xFFFFFFFFu, bool want_ack = false, uint32_t* id_out = nullptr,
               uint32_t id = 0) {
@@ -70,7 +70,7 @@ size_t data(uint8_t* p, uint32_t port, const uint8_t* payload, size_t n) {
   size_t k = 0;
   p[k++] = 0x08;  // felt 1, varint
   k += varint(p + k, port);
-  p[k++] = 0x12;  // felt 2, længde
+  p[k++] = 0x12;  // field 2, length
   k += varint(p + k, n);
   std::memcpy(p + k, payload, n);
   return k + n;
@@ -97,7 +97,7 @@ void header(uint8_t* out, uint32_t to, uint32_t id, uint8_t hop_limit, bool want
   // Flag: bit 0-2 hop_limit, bit 3 want_ack, bit 5-7 hop_start.
   out[12] = uint8_t((hop_limit & 7) | (want_ack ? 0x08 : 0) | ((hop_limit & 7) << 5));
   out[13] = hash;
-  out[14] = 0;                     // next_hop: ingen (flood)
+  out[14] = 0;                     // next_hop: none (flood)
   out[15] = uint8_t(from & 0xFF);  // relay_node: os
 }
 

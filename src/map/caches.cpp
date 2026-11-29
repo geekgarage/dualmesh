@@ -23,7 +23,7 @@ constexpr const char* kFound = "/sd/dualmesh/caches/found.txt";
 constexpr uint32_t kPool = 512 * 1024;  // hints i PSRAM
 constexpr double kPi = 3.14159265358979323846;
 
-// Buffret læsning tegn for tegn.
+// Buffered reading character by character.
 struct Reader {
   FILE* f;
   char buf[4096];
@@ -38,13 +38,13 @@ struct Reader {
   }
 };
 
-// Navnet uden navnerum ("groundspeak:name" -> "name").
+// The name without namespace ("groundspeak:name" -> "name").
 const char* local(const char* tag) {
   const char* c = std::strrchr(tag, ':');
   return c ? c + 1 : tag;
 }
 
-// XML-entiteter -> UTF-8 (på stedet).
+// XML entities -> UTF-8 (in place).
 void unentity(char* s) {
   char* w = s;
   for (char* r = s; *r;) {
@@ -152,12 +152,12 @@ const char* Caches::sizeName(uint8_t s) {
 
 uint16_t Caches::typeColor(uint8_t t) {
   switch (t) {
-    case Geocache::Traditional: return 0x07E0;  // grøn
+    case Geocache::Traditional: return 0x07E0;  // green
     case Geocache::Multi: return 0xFE00;        // gul/orange
-    case Geocache::Mystery: return 0x041F;      // blå
+    case Geocache::Mystery: return 0x041F;      // blue
     case Geocache::Event: return 0xF81F;        // magenta
     case Geocache::Earth: return 0xA145;        // brun
-    default: return 0xC618;                     // grå
+    default: return 0xC618;                     // gray
   }
 }
 
@@ -199,7 +199,7 @@ void Caches::parseFile(const char* path) {
       if (xn + 1 < sizeof(text)) text[xn++] = char(c);
       continue;
     }
-    // Et mærke: læs til '>'.
+    // A tag: read up to '>'.
     tn = 0;
     while ((c = rd->get()) >= 0 && c != '>')
       if (tn + 1 < sizeof(tag)) tag[tn++] = char(c);
@@ -242,7 +242,7 @@ void Caches::parseFile(const char* path) {
       } else if (!std::strcmp(name, "urlname") && !cur.name[0]) {
         snprintf(cur.name, sizeof(cur.name), "%s", text);
       } else if (!std::strcmp(ln, "type")) {
-        // wpt <type>Geocache|Traditional Cache</type> eller groundspeak:type
+        // wpt <type>Geocache|Traditional Cache</type> or groundspeak:type
         const char* bar = std::strchr(text, '|');
         cur.type = typeOf(bar ? bar + 1 : text);
       } else if (!std::strcmp(ln, "container")) {
@@ -257,8 +257,8 @@ void Caches::parseFile(const char* path) {
         cur.found = 1;
       } else if (!std::strcmp(name, "wpt")) {
         in_wpt = false;
-        // Kun caches (ikke ekstra waypoints som parkering): koden starter med GC/OC/..., og
-        // der er en type eller sværhed.
+        // Only caches (not extra waypoints such as parking): the code starts with GC/OC/..., and
+        // there is a type or difficulty.
         if (!std::isnan(cur.lat) && !std::isnan(cur.lon) && cur.code[0] && (cur.diff2 || cur.terr2) &&
             n_ < kMax && find(cur.code) < 0) {
           if (!cur.name[0]) snprintf(cur.name, sizeof(cur.name), "%s", cur.code);
@@ -328,14 +328,14 @@ void Caches::mark(int i, uint8_t st) {
   ++version_;
   if (!sd_) return;
   mkdir(kDir, 0775);
-  if (FILE* f = fopen(kFound, "a")) {  // nyeste linje gælder (læses i rækkefølge)
+  if (FILE* f = fopen(kFound, "a")) {  // the newest line wins (read in order)
     fprintf(f, "%s\t%lu\t%c\t\n", c_[i].code, (unsigned long)time(nullptr),
             st == 1 ? 'F' : st == 2 ? 'N' : st == 3 ? 'H' : '-');
     fclose(f);
   }
-  if (st == 3 && target_ == i) target_ = -1;  // en slettet cache er ikke længere et mål
+  if (st == 3 && target_ == i) target_ = -1;  // a removed cache is no longer a target
   DLOG.printf("[CACHE] %s markeret %s\n", c_[i].code,
-              st == 1 ? "fundet" : st == 2 ? "ikke fundet" : st == 3 ? "slettet" : "nulstillet");
+              st == 1 ? "found" : st == 2 ? "not found" : st == 3 ? "removed" : "reset");
 }
 
 int Caches::exportFieldNotes() const {
@@ -347,7 +347,7 @@ int Caches::exportFieldNotes() const {
     fclose(in);
     return -1;
   }
-  // UTF-16LE med BOM (som Garmin-enheder skriver den); koderne er ASCII.
+  // UTF-16LE with BOM (as Garmin devices write it); the codes are ASCII.
   auto put = [&](const char* s) {
     for (; *s; ++s) {
       fputc(*s, out);
@@ -363,7 +363,7 @@ int Caches::exportFieldNotes() const {
     unsigned long ts;
     char st;
     if (sscanf(line, "%15[^\t]\t%lu\t%c", code, &ts, &st) != 3 || (st != 'F' && st != 'N')) continue;
-    // Kun den nyeste status pr. cache (found.txt skrives løbende); en fortrudt markering springes over.
+    // Only the newest status per cache (found.txt is written continuously); an undone mark is skipped.
     const int i = find(code);
     if (i >= 0 && c_[i].found != (st == 'F' ? 1 : 2)) continue;
     const time_t t = time_t(ts);
@@ -382,7 +382,7 @@ int Caches::exportFieldNotes() const {
 }
 
 int Caches::nearest(double lat, double lon, int filter, int* out, int max) const {
-  // Udvælg de max nærmeste (indsættelsessortering; max er lille).
+  // Pick the max nearest (insertion sort; max is small).
   static double dist[64];
   if (max > 64) max = 64;
   int n = 0;

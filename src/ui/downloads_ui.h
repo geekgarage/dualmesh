@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – "Hent fra GitHub": tastaturlayouts (Indst. > Tastatur), sprog (Indst. > System) og
-// kortpakker (Indst. > Kort). Kataloget hentes, når panelet åbnes (<mappe>/index.txt i repoet);
-// hver linje er én fil:
-//   keyboards/index.txt, lang/index.txt:  <id> <version> <navn ...>
-//   maps/catalog.txt og undermapper:      <fil> <byte> <zoom> <url> <navn ...>
-//                                         > <underkatalog> <navn ...>   (fx "> c/germany.txt Germany")
-// Kortkataloget er i lag (verdensdel > land > pakker); Backspace går et lag op. maps/index.txt er
-// det gamle katalog uden lag til firmware før 0.1.5.
-// Klik = hent (kortpakker: to klik, de er store; en afbrudt hentning genoptages). Klik på en
-// installeret = "Hent igen" eller "Slet" (to klik); på en halvt hentet = "Fortsæt hentningen" eller
-// "Slet" (sletter .part-filen). Hentningen fortsætter, hvis panelet lukkes.
-// Installerede versioner står i <mappe på SD>/installed.txt ("<id> <version>").
+// DualMesh – "Download from GitHub": keyboard layouts (Settings > Keyboard), languages (Settings > System) and
+// map packs (Settings > Map). The catalog is fetched when the panel opens (<folder>/index.txt in the repo);
+// each line is one file:
+//   keyboards/index.txt, lang/index.txt:  <id> <version> <name ...>
+//   maps/catalog.txt and subfolders:      <file> <bytes> <zoom> <url> <name ...>
+//                                         > <subcatalog> <name ...>   (e.g. "> c/germany.txt Germany")
+// The map catalog is layered (continent > country > packs); Backspace goes one layer up. maps/index.txt is
+// the old catalog without layers for firmware before 0.1.5.
+// Click = download (map packs: two clicks, they are large; an interrupted download is resumed). Clicking an
+// installed one = "Download again" or "Delete" (two clicks); a partially downloaded one = "Resume download" or
+// "Delete" (deletes the .part file). The download continues if the panel is closed.
+// Installed versions are in <folder on SD>/installed.txt ("<id> <version>").
 #pragma once
 #include <Arduino.h>
 #include <sys/stat.h>
@@ -27,7 +27,7 @@ namespace dm {
 class DownloadsUi : public Panel {
  public:
   enum class Kind : uint8_t { Keyboards, Languages, Maps };
-  // Kaldes efter en installation eller sletning (fx genindlæs layouts/sprog, find kortpakker).
+  // Called after an installation or deletion (e.g. reload layouts/languages, find map packs).
   using ChangedFn = void (*)(Kind k, const char* id, bool installed);
   using BuiltinFn = bool (*)(const char* id);
 
@@ -42,17 +42,17 @@ class DownloadsUi : public Panel {
 
   void onOpen() override {
     sel_ = top_ = 0;
-    if (!dl::busy()) depth_ = 0;  // start i toppen (under en hentning: bliv, hvor den er)
+    if (!dl::busy()) depth_ = 0;  // start at the top (during a download: stay where it is)
     act_ = -1;
     armed_ = false;
-    if (dl::busy()) {  // en hentning kører stadig (vores vises i listen)
+    if (dl::busy()) {  // a download is still running (ours is shown in the list)
       if (owner() != this) snprintf(msg_, sizeof(msg_), "Another download is running; try again later");
       return;
     }
     loadIndex();
   }
 
-  // Fra loop() hele tiden (også når panelet er lukket): fang slutningen på vores hentning.
+  // From loop() all the time (also when the panel is closed): catch the end of our download.
   void tick() {
     if (owner() != this) return;
     char msg[80];
@@ -81,7 +81,7 @@ class DownloadsUi : public Panel {
       snprintf(v.hint, sizeof(v.hint), "Backspace: back");
       return;
     }
-    // Igangværende hentning.
+    // Running download.
     const bool running = dl::busy() && owner() == this && job_ >= 0;
     if (running) {
       uint64_t done, total;
@@ -170,7 +170,7 @@ class DownloadsUi : public Panel {
     } else if (c == 0x08 || c == 0x7F || c == 0x1B) {
       if (act_ >= 0) {
         act_ = -1;
-      } else if (depth_ > 0 && !(dl::busy() && owner() == this)) {  // et lag op
+      } else if (depth_ > 0 && !(dl::busy() && owner() == this)) {  // one layer up
         --depth_;
         sel_ = top_ = 0;
         loadIndex();
@@ -222,13 +222,13 @@ class DownloadsUi : public Panel {
       loadIndex();
       return;
     }
-    if (onSd(sel_) != 0) {  // installeret eller halvt hentet: valg (fortsæt/hent igen eller slet)
+    if (onSd(sel_) != 0) {  // installed or partially downloaded: choice (resume/download again or delete)
       act_ = sel_;
       asel_ = 0;
       armed_ = false;
       return;
     }
-    // Store filer (kortpakker) kræver et ekstra klik.
+    // Large files (map packs) require an extra click.
     if (items_[sel_].bytes > 20u * 1024 * 1024 && !armed_) {
       armed_ = true;
       return;
@@ -241,15 +241,15 @@ class DownloadsUi : public Panel {
  private:
   enum class Phase : uint8_t { Index, List };
   struct Item {
-    char id[64];      // id (layouts/sprog), filnavn (kortpakker) eller underkatalog
-    bool group;       // underkatalog ("> sti navn")
+    char id[64];      // id (layouts/languages), file name (map packs) or subcatalog
+    bool group;       // subcatalog ("> path name")
     char ver[16];
     char name[48];
     char zoom[8];
     char url[200];
     uint64_t bytes;
   };
-  static constexpr int kMax = 200;   // lande i en verdensdel, pakker i et stort land
+  static constexpr int kMax = 200;   // countries in a continent, packs in a large country
   static constexpr int kDepth = 3;  // verdensdel > land
 
   static DownloadsUi*& owner() {
@@ -311,12 +311,12 @@ class DownloadsUi : public Panel {
       }
       snprintf(it.name, sizeof(it.name), "%s", pos ? line + pos : it.id);
       if (!it.name[0]) snprintf(it.name, sizeof(it.name), "%s", it.id);
-      if (!it.group && (std::strchr(it.id, '/') || std::strstr(it.id, ".."))) continue;  // kun filnavne
+      if (!it.group && (std::strchr(it.id, '/') || std::strstr(it.id, ".."))) continue;  // file names only
       ++n_;
     }
   }
 
-  // 0 = ikke på SD, 1 = delvis hentet (.part), 2 = installeret.
+  // 0 = not on SD, 1 = partially downloaded (.part), 2 = installed.
   int onSd(int i) const {
     if (items_[i].group) return 0;
     char p[128];
@@ -350,7 +350,7 @@ class DownloadsUi : public Panel {
     char have[16] = "";
     if (sd == 2) {
       installedVer(items_[i].id, have, sizeof(have));
-      if (have[0] && std::strcmp(have, items_[i].ver) != 0) snprintf(s, sizeof(s), "ny version");
+      if (have[0] && std::strcmp(have, items_[i].ver) != 0) snprintf(s, sizeof(s), "new version");
       else snprintf(s, sizeof(s), "installed");
     } else if (builtin_ && builtin_(items_[i].id)) {
       snprintf(s, sizeof(s), "built-in");
@@ -394,7 +394,7 @@ class DownloadsUi : public Panel {
     if (changed_) changed_(kind_, items_[i].id, false);
   }
 
-  // installed.txt: "<id> <version>" pr. linje.
+  // installed.txt: "<id> <version>" per line.
   void installedVer(const char* id, char* out, size_t n) const {
     out[0] = 0;
     char p[96], line[128], vid[72], ver[24];
@@ -432,8 +432,8 @@ class DownloadsUi : public Panel {
   Phase phase_ = Phase::List;
   Item* items_ = nullptr;
   int n_ = 0, sel_ = 0, top_ = 0, act_ = -1, asel_ = 0, job_ = -1, depth_ = 0;
-  char path_[kDepth][64] = {};   // stien til hvert underkatalog
-  char pname_[kDepth][48] = {};  // og dets navn (vises øverst)
+  char path_[kDepth][64] = {};   // the path to each subcatalog
+  char pname_[kDepth][48] = {};  // and its name (shown at the top)
   bool armed_ = false;
   char msg_[80] = "";
   char job_name_[48] = "";

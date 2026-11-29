@@ -32,7 +32,7 @@ struct Sx1262Pins {
 #ifdef DM_TCXO_DELAY_US
   uint32_t tcxo_delay_us = DM_TCXO_DELAY_US;
 #else
-  uint32_t tcxo_delay_us = 1000;  // 250 us testet uden XOSC_START_ERR; 4x margin
+  uint32_t tcxo_delay_us = 1000;  // 250 us tested without XOSC_START_ERR; 4x margin
 #endif
   bool dio2_rf_switch = true;
   int8_t tx_power_dbm = 22;
@@ -68,10 +68,10 @@ class Sx1262Hal : public IRadioHal {
 
   // Diagnostics for bring-up.
   uint8_t chipStatus();          // GetStatus: bits 6:4 mode, 3:1 cmd status
-  int32_t freqErrorHz();         // målt frekvensfejl for den sidst modtagne pakke (Hz)
-  // Målt støjgulv (dBm) på en frekvens; 0 = ikke målt endnu. rounds = antal færdige målerunder.
+  int32_t freqErrorHz();         // measured frequency error of the last received packet (Hz)
+  // Measured noise floor (dBm) on a frequency; 0 = not measured yet. rounds = number of finished rounds.
   int16_t noiseFloorDbm(uint32_t freq_hz, uint32_t* rounds = nullptr) const;
-  void sampleNoiseIdle();  // kun ét net: støjprøve i RxContinuous (radio-tasken)
+  void sampleNoiseIdle();  // only one network: noise sample in RxContinuous (radio task)
   uint16_t deviceErrors();       // GetDeviceErrors (bit 5 = XOSC/TCXO start error)
   void clearDeviceErrors();
   uint16_t syncWordRegister();   // 0x1424 after reset, 0x3444 public LoRa
@@ -83,18 +83,18 @@ class Sx1262Hal : public IRadioHal {
     uint32_t retunes = 0, busy_waits_long = 0;                       // busy > 1 ms
     uint64_t retune_sum_us = 0, busy_sum_us = 0;
     uint32_t retune_max_us = 0, busy_max_us = 0;
-    uint32_t retune_win_max_us = 0;   // siden resetWindow() (logvinduet)
-    uint64_t retune_win_at_us = 0;    // hvornår (esp_timer) det længste skift sluttede
+    uint32_t retune_win_max_us = 0;   // since resetWindow() (the log window)
+    uint64_t retune_win_at_us = 0;    // when (esp_timer) the longest switch ended
     uint32_t err_checks = 0, xosc_errs = 0;  // GetDeviceErrors sampled after CAD
     uint16_t err_bits = 0;                   // OR of all error bits seen
-    // Modtagefejl (22. nov 2026): header- og CRC-fejl hver for sig, og pakkestatus ved den
-    // seneste (RSSI dBm, SNR i kvarte dB, frekvens), så årsagen kan ses i [DIAG].
+    // Receive errors (22 Nov 2026): header and CRC errors separately, and the packet status of the
+    // latest one (RSSI dBm, SNR in quarter dB, frequency), so the cause can be seen in [DIAG].
     uint32_t hdr_errs = 0, crc_errs = 0;
     int16_t err_rssi = 0;
     int8_t err_snr_q4 = 0;
     uint32_t err_freq_hz = 0;
-    // Målt frekvensfejl (Hz, senderens frekvens minus vores) for den seneste modtagne pakke og den
-    // seneste fejlede (SX1262 FreqError-registret 0x076B, gyldigt efter headeren).
+    // Measured frequency error (Hz, the sender's frequency minus ours) of the latest received packet and the
+    // latest failed one (SX1262 FreqError register 0x076B, valid after the header).
     int32_t fe_ok_hz = 0, fe_err_hz = 0;
     bool fe_ok_valid = false, fe_err_valid = false;
   };
@@ -115,7 +115,7 @@ class Sx1262Hal : public IRadioHal {
   void applyProfileNoDiag(const LoRaProfile& p);
   void noiseSample(uint32_t freq, int16_t dbm);
 
-  // Støjgulv: RSSI målt lige efter falske CAD-hit (radio-tasken skriver, loop læser floor_dbm).
+  // Noise floor: RSSI measured right after false CAD hits (the radio task writes, loop reads floor_dbm).
   struct NoiseFloor {
     uint32_t freq_hz = 0;
     int32_t sum = 0;
@@ -138,8 +138,8 @@ class Sx1262Hal : public IRadioHal {
   RadioScheduler* sched_ = nullptr;
   LoRaProfile cur_{};
   bool rx_mode_ = false;
-  bool rx_cont_ = false;  // RxContinuous (kun ét net)
-  bool rx_busy_ = false;  // præambel/header set, pakken er ikke færdig
+  bool rx_cont_ = false;  // RxContinuous (only one network)
+  bool rx_busy_ = false;  // preamble/header seen, the packet is not finished
   volatile uint32_t irq_count_ = 0;
   Diag diag_{};
 };

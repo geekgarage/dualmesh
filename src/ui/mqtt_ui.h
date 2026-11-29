@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – MQTT-status (åbnes fra Indst. > MQTT > MQTT-status). Kun visning.
-// Backspace/Enter/klik: tilbage.
+// DualMesh – MQTT status (opened from Settings > MQTT > MQTT status). Display only.
+// Backspace/Enter/click: back.
 #pragma once
 #include <Arduino.h>
 

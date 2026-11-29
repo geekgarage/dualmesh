@@ -31,7 +31,7 @@ bool decode565(const uint8_t* d, size_t len, uint16_t* out, int w, int h) {
   size_t pos = 8;
   int width = 0, height = 0, depth = 0, ctype = -1;
   uint16_t pal[256] = {};
-  // IDAT-data samles i én buffer (kortfliser er små: typisk 10-40 KB).
+  // The IDAT data is collected in one buffer (map tiles are small: typically 10-40 KB).
   uint8_t* z = static_cast<uint8_t*>(heap_caps_malloc(len, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
   if (!z) return false;
   size_t zn = 0;
@@ -45,7 +45,7 @@ bool decode565(const uint8_t* d, size_t len, uint16_t* out, int w, int h) {
       height = int(be32(c + 4));
       depth = c[8];
       ctype = c[9];
-      if (c[12] != 0) {  // interlace understøttes ikke
+      if (c[12] != 0) {  // interlacing is not supported
         free(z);
         return false;
       }
@@ -59,7 +59,7 @@ bool decode565(const uint8_t* d, size_t len, uint16_t* out, int w, int h) {
     }
     pos += 12 + n;
   }
-  int bpp;  // bit pr. pixel
+  int bpp;  // bits per pixel
   if (ctype == 3 && (depth == 1 || depth == 2 || depth == 4 || depth == 8)) bpp = depth;
   else if (ctype == 0 && depth == 8) bpp = 8;
   else if (ctype == 2 && depth == 8) bpp = 24;
@@ -82,8 +82,8 @@ bool decode565(const uint8_t* d, size_t len, uint16_t* out, int w, int h) {
     free(raw);
     return false;
   }
-  // Fjern linjefiltrene (PNG-spec: None, Sub, Up, Average, Paeth) på stedet.
-  const int bpx = bpp >= 8 ? bpp / 8 : 1;  // byte pr. pixel (mindst 1) til filtrene
+  // Remove the line filters (PNG spec: None, Sub, Up, Average, Paeth) in place.
+  const int bpx = bpp >= 8 ? bpp / 8 : 1;  // bytes per pixel (at least 1) for the filters
   uint8_t* prev = nullptr;
   for (int y = 0; y < height; ++y) {
     uint8_t* line = raw + size_t(y) * (stride + 1);

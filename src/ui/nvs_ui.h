@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – Intern NVS (Indst. > System > Intern NVS). Se storage/nvs_tool.h.
-//   Øverst: forbrug og om DualMesh kører fra en launcher.
-//   Handlinger (klik to gange): ryd Bluetooth-parringer, ryd WiFi-/radiodata,
-//   ryd ét navnerum fra listen. "Ryd HELE NVS" kræver, at man skriver SLET ALT
-//   (sletter også launcherens og andre firmwares indstillinger). Genstart bagefter,
-//   når det berører Bluetooth/WiFi eller hele NVS.
+// DualMesh – Internal NVS (Settings > System > Internal NVS). See storage/nvs_tool.h.
+//   Top: usage and whether DualMesh runs from a launcher.
+//   Actions (click twice): clear Bluetooth pairings, clear WiFi/radio data,
+//   clear one namespace from the list. "Clear ALL NVS" requires typing ERASE ALL
+//   (also erases the launcher's and other firmwares' settings). Restart afterwards
+//   when it affects Bluetooth/WiFi or all of NVS.
 #pragma once
 #include <cstdint>
 

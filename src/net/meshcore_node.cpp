@@ -24,7 +24,7 @@ static constexpr const char* kContactsFile = "/sd/dualmesh/meshcore/contacts.txt
 static constexpr const char* kContactsTmp = "/sd/dualmesh/meshcore/contacts.tmp";
 static constexpr const char* kChannelsFile = "/sd/dualmesh/meshcore/channels.txt";
 static constexpr const char* kChannelsTmp = "/sd/dualmesh/meshcore/channels.tmp";
-// MeshCores offentlige kanal (fælles nøgle, som i alle MeshCore-apps).
+// MeshCore's public channel (shared key, as in all MeshCore apps).
 static constexpr const char* kPublicPsk = "izOH6cXN6mrJ5e26oRXNcg==";
 
 void EspRng::random(uint8_t* dest, size_t sz) { esp_fill_random(dest, sz); }
@@ -33,14 +33,14 @@ static const char* advType(uint8_t t) {
   switch (t) {
     case ADV_TYPE_CHAT: return "chat";
     case ADV_TYPE_REPEATER: return "repeater";
-    case ADV_TYPE_ROOM: return "rum";
+    case ADV_TYPE_ROOM: return "room";
     case ADV_TYPE_SENSOR: return "sensor";
     default: return "?";
   }
 }
 
-// Identiteten gemmes som én hex-linje i MeshCores eget binære format
-// (LocalIdentity::writeTo/readFrom: privat nøgle efterfulgt af offentlig nøgle).
+// The identity is saved as one hex line in MeshCore's own binary format
+// (LocalIdentity::writeTo/readFrom: private key followed by public key).
 static constexpr size_t kIdBytes = PRV_KEY_SIZE + PUB_KEY_SIZE;
 
 bool McNode::loadIdentity() {
@@ -66,7 +66,7 @@ bool McNode::saveIdentity() {
   mkdir(kDir, 0775);
   FILE* f = sdcrypt::openWrite();
   if (!f) return false;
-  std::fprintf(f, "# DualMesh MeshCore-identitet. HEMMELIG: indeholder den private noegle.\nid=%s\n", hex);
+  std::fprintf(f, "# DualMesh MeshCore identity. SECRET: contains the private key.\nid=%s\n", hex);
   return sdcrypt::commit(f, kIdFile);
 }
 
@@ -79,16 +79,16 @@ void McNode::setName(const char* name) {
 
 void McNode::start(bool sd_ok, const char* name) {
   if (sd_ok && loadIdentity()) {
-    id_note_ = "hentet fra SD";
+    id_note_ = "loaded from SD";
   } else if (sd_ok && sdcrypt::unreadable(kIdFile)) {
-    // Krypteret med en anden nøgle (låst/andet kort): brug en midlertidig identitet
-    // og overskriv ALDRIG den gemte.
+    // Encrypted with another key (locked/other card): use a temporary identity
+    // and NEVER overwrite the saved one.
     self_id = mesh::LocalIdentity(&rng_);
-    id_note_ = "MIDLERTIDIG (gemt identitet kan ikke dekrypteres)";
+    id_note_ = "TEMPORARY (saved identity cannot be decrypted)";
   } else {
-    self_id = mesh::LocalIdentity(&rng_);  // nyt Ed25519-nøglepar
-    id_note_ = !sd_ok ? "midlertidig (intet SD-kort)"
-                      : (saveIdentity() ? "ny, gemt paa SD" : "ny, KUNNE IKKE gemmes");
+    self_id = mesh::LocalIdentity(&rng_);  // new Ed25519 key pair
+    id_note_ = !sd_ok ? "temporary (no SD card)"
+                      : (saveIdentity() ? "new, saved on SD" : "new, COULD NOT be saved");
   }
   if (name && *name) {
     std::snprintf(name_, sizeof(name_), "%s", name);
@@ -101,7 +101,7 @@ void McNode::start(bool sd_ok, const char* name) {
   if (sd_ok_) {
     loadChannels();
     const int n = loadContacts();
-    if (n > 0) dm::DLOG.printf("[MC] %d kontakter hentet fra SD\n", n);
+    if (n > 0) dm::DLOG.printf("[MC] %d contacts loaded from SD\n", n);
   }
 }
 
@@ -121,7 +121,7 @@ int McNode::channelCount() {
   return n;
 }
 
-// Nøglelængde: 16 byte, medmindre de sidste 16 ikke er nul (som MeshCore selv).
+// Key length: 16 bytes, unless the last 16 are not zero (as MeshCore itself).
 static int keyLen(const mesh::GroupChannel& ch) {
   for (int i = 16; i < 32; ++i)
     if (ch.secret[i]) return 32;
@@ -147,7 +147,7 @@ int McNode::addUserChannel(const char* name_in, const char* psk_b64, const char*
   snprintf(name, sizeof(name), "%s", name_in ? name_in : "");
   while (std::strlen(name) && name[std::strlen(name) - 1] == ' ') name[std::strlen(name) - 1] = 0;
   if (!name[0]) {
-    *note = "Navnet mangler";
+    *note = "The name is missing";
     return -1;
   }
   uint8_t key[32] = {};
@@ -156,44 +156,44 @@ int McNode::addUserChannel(const char* name_in, const char* psk_b64, const char*
   if (psk_b64 && *psk_b64) {
     klen = b64Decode(psk_b64, key, sizeof(key));
     if (klen != 16 && klen != 32) {
-      *note = "Nøglen skal være 16/32 byte base64";
+      *note = "The key must be 16/32 bytes base64";
       return -1;
     }
   } else if (hashtag) {
     for (char* p = name; *p; ++p) *p = char(std::tolower(uint8_t(*p)));
     if (std::strlen(name) < 2) {
-      *note = "Skriv et navn efter #";
+      *note = "Type a name after #";
       return -1;
     }
     mesh::Utils::sha256(key, 16, reinterpret_cast<const uint8_t*>(name), int(std::strlen(name)));
     klen = 16;
   } else {
-    esp_fill_random(key, 16);  // ny privat kanal
+    esp_fill_random(key, 16);  // new private channel
     klen = 16;
   }
-  // Findes den allerede (samme nøgle)?
+  // Does it already exist (same key)?
   const int n = channelCount();
   for (int i = 0; i < n; ++i) {
     ChannelDetails d;
     if (getChannel(i, d) && std::memcmp(d.channel.secret, key, 32) == 0) {
-      *note = "Kanalen findes allerede";
+      *note = "The channel already exists";
       return i;
     }
   }
   if (n >= MAX_GROUP_CHANNELS) {
-    *note = "For mange kanaler";
+    *note = "Too many channels";
     return -1;
   }
   char b64[48];
   b64Encode(key, size_t(klen), b64, sizeof(b64));
   if (putChannel(name, b64) < 0) {
-    *note = "Kunne ikke tilføje kanalen";
+    *note = "Could not add the channel";
     return -1;
   }
-  *note = !sd_ok_ ? "Tilføjet (gemmes ikke: intet SD)"
-                  : (saveChannels() ? "Kanal tilføjet og gemt" : "Tilføjet, men IKKE gemt");
-  dm::DLOG.printf("[MC] kanal tilfoejet: %s (%s, %d byte noegle)\n", name,
-                  psk_b64 && *psk_b64 ? "egen noegle" : (hashtag ? "hashtag" : "ny tilfaeldig"),
+  *note = !sd_ok_ ? "Added (not saved: no SD)"
+                  : (saveChannels() ? "Channel added and saved" : "Added, but NOT saved");
+  dm::DLOG.printf("[MC] channel added: %s (%s, %d byte key)\n", name,
+                  psk_b64 && *psk_b64 ? "own key" : (hashtag ? "hashtag" : "new random"),
                   klen);
   return n;
 }
@@ -227,7 +227,7 @@ void McNode::compactChannels() {
 
 bool McNode::removeChannel(int idx) {
   const int n = channelCount();
-  if (idx < 1 || idx >= n) return false;  // Public (0) kan ikke slettes
+  if (idx < 1 || idx >= n) return false;  // Public (0) cannot be deleted
   ChannelDetails gone;
   getChannel(idx, gone);
   for (int i = idx; i + 1 < n; ++i) {
@@ -239,11 +239,11 @@ bool McNode::removeChannel(int idx) {
   std::memset(&z, 0, sizeof(z));
   setChannel(n - 1, z);
   const bool saved = saveChannels();
-  dm::DLOG.printf("[MC] kanal slettet: %s (%s)\n", gone.name, saved ? "gemt" : sd_ok_ ? "IKKE gemt" : "intet SD");
+  dm::DLOG.printf("[MC] channel deleted: %s (%s)\n", gone.name, saved ? "saved" : sd_ok_ ? "NOT saved" : "no SD");
   return true;
 }
 
-// Kanaler ud over Public: "navn<TAB>nøgle-base64" pr. linje.
+// Channels besides Public: "name<TAB>key-base64" per line.
 bool McNode::loadChannels() {
   FILE* f = sdcrypt::openRead(kChannelsFile);
   if (!f) return false;
@@ -259,7 +259,7 @@ bool McNode::loadChannels() {
     if (putChannel(line, tab + 1) >= 0) ++n;
   }
   sdcrypt::closeRead(f);
-  dm::DLOG.printf("[MC] %d kanaler hentet fra SD\n", n);
+  dm::DLOG.printf("[MC] %d channels loaded from SD\n", n);
   return true;
 }
 
@@ -268,7 +268,7 @@ bool McNode::saveChannels() {
   mkdir(kDir, 0775);
   FILE* f = sdcrypt::openWrite();
   if (!f) return false;
-  std::fprintf(f, "# DualMesh MeshCore-kanaler (Public er indbygget). navn<TAB>noegle-base64. HEMMELIG.\n");
+  std::fprintf(f, "# DualMesh MeshCore channels (Public is built in). name<TAB>key-base64. SECRET.\n");
   const int n = channelCount();
   for (int i = 1; i < n; ++i) {
     ChannelDetails d;
@@ -280,11 +280,11 @@ bool McNode::saveChannels() {
   return sdcrypt::commit(f, kChannelsFile);
 }
 
-// Ur uden RTC/GPS: saml afsendernes tid (som forskel til vores oppetid) og stol
-// først på den, når 3 forskellige afsendere er enige inden for 2 min (én node med
-// forkert ur kan ikke flytte os). Medianen af de enige bruges. Kun én gang pr. opstart.
+// Clock without RTC/GPS: collect the senders' time (as a difference to our uptime) and trust
+// it only when 3 different senders agree within 2 min (one node with a
+// wrong clock cannot move us). The median of those that agree is used. Only once per boot.
 void McNode::noteRemoteTime(uint32_t ts, uint32_t src) {
-  if (wallclock::valid() || ts < 1735689600u) return;  // før 1/1-2025 = uret er ikke sat hos afsenderen
+  if (wallclock::valid() || ts < 1735689600u) return;  // before 1/1-2025 = the sender's clock is not set
   const int64_t up = int64_t(millis() / 1000);
   const int64_t off = int64_t(ts) - up;
   int slot = -1;
@@ -305,7 +305,7 @@ void McNode::noteRemoteTime(uint32_t ts, uint32_t src) {
     if (n < 3) continue;
     std::sort(agree, agree + n);
     const uint32_t now = uint32_t(agree[n / 2] + up);
-    DLOG.printf("[UR] %d MeshCore-afsendere er enige om tiden\n", n);
+    DLOG.printf("[CLOCK] %d MeshCore senders agree on the time\n", n);
     wallclock::set(now, wallclock::Mesh);
     return;
   }
@@ -322,7 +322,7 @@ const McNode::AdvertPathRec* McNode::findAdvertPath(const uint8_t* pub_prefix) c
 
 void McNode::onDiscoveredContact(ContactInfo& c, bool is_new, uint8_t path_len, const uint8_t* path) {
   stats_.adverts++;
-  // Advertens sti gemmes (nyeste 16, ældste overskrives), så appen kan vise den.
+  // The advert's path is saved (newest 16, the oldest is overwritten), so the app can show it.
   if (path && mesh::Packet::isValidPathLen(path_len)) {
     AdvertPathRec* p = &advert_paths_[0];
     for (AdvertPathRec& r : advert_paths_) {
@@ -337,7 +337,7 @@ void McNode::onDiscoveredContact(ContactInfo& c, bool is_new, uint8_t path_len, 
     if (!p->ts) p->ts = 1;
     p->path_len = mesh::Packet::copyPath(p->path, path, path_len);
   }
-  if (!clock_set_ && !wallclock::valid()) {  // intet RTC: fortsæt fra kontakternes tid (monotont)
+  if (!clock_set_ && !wallclock::valid()) {  // no RTC: continue from the contacts' time (monotonic)
     bootstrapRTCfromContacts();
     clock_set_ = true;
   }
@@ -355,7 +355,7 @@ void McNode::onMessageRecv(const ContactInfo& c, mesh::Packet* pkt, uint32_t sen
   stats_.direct_msgs++;
   if (listener_) listener_->onDmRecv(c, pkt, sender_ts, text);
   noteRemoteTime(sender_ts, fnv1a(c.id.pub_key, 4));
-  dm::DLOG.printf("[MC] DM fra \"%s\": %s\n", c.name, text);
+  dm::DLOG.printf("[MC] DM from \"%s\": %s\n", c.name, text);
   if (store_) {
     Msg m;
     m.rx_ms = millis();
@@ -376,13 +376,13 @@ void McNode::onMessageRecv(const ContactInfo& c, mesh::Packet* pkt, uint32_t sen
 void McNode::onSignedMessageRecv(const ContactInfo& c, mesh::Packet*, uint32_t, const uint8_t*,
                                  const char* text) {
   stats_.direct_msgs++;
-  dm::DLOG.printf("[MC] signeret DM fra \"%s\": %s\n", c.name, text);
+  dm::DLOG.printf("[MC] signed DM from \"%s\": %s\n", c.name, text);
 }
 
 void McNode::onChannelMessageRecv(const mesh::GroupChannel& ch, mesh::Packet* pkt, uint32_t sender_ts,
                                   const char* text) {
   stats_.channel_msgs++;
-  {  // afsenderen står før ": " i teksten
+  {  // the sender comes before ": " in the text
     const char* colon = std::strstr(text, ": ");
     noteRemoteTime(sender_ts, fnv1a(text, colon ? size_t(colon - text) : std::strlen(text)));
   }
@@ -407,29 +407,29 @@ void McNode::onChannelMessageRecv(const mesh::GroupChannel& ch, mesh::Packet* pk
 bool McNode::importPrivateKey(const uint8_t prv[64]) {
   if (!mesh::LocalIdentity::validatePrivateKey(prv)) return false;
   mesh::LocalIdentity id;
-  id.readFrom(prv, 64);  // den offentlige nøgle udledes
+  id.readFrom(prv, 64);  // the public key is derived
   const mesh::LocalIdentity old = self_id;
   self_id = id;
   if (!sd_ok_ || !saveIdentity()) {
     self_id = old;
     return false;
   }
-  dm::DLOG.println("[MC] ny identitet importeret fra MeshCore-appen (gemt) - genstart kræves");
+  dm::DLOG.println("[MC] new identity imported from the MeshCore app (saved) - restart required");
   return true;
 }
 
-// Andre noders forespørgsler. Kun telemetri (REQ_TYPE_GET_TELEMETRY_DATA = 3) besvares,
-// og kun som brugeren har tilladt (Indst. > MeshCore > Telemetri-svar m.fl.).
+// Other nodes' requests. Only telemetry (REQ_TYPE_GET_TELEMETRY_DATA = 3) is answered,
+// and only as the user has allowed (Settings > MeshCore > Telemetry reply etc.).
 uint8_t McNode::onContactRequest(const ContactInfo& c, uint32_t ts, const uint8_t* data, uint8_t len,
                                  uint8_t* reply) {
   if (!len || data[0] != 0x03 || !telem_fn_) return 0;
   const uint8_t n = telem_fn_(c, len > 1 ? data[1] : 0, reply + 4, 100);
   if (!n) {
-    dm::DLOG.printf("[MC] telemetri-forespoergsel fra \"%s\" afvist (ikke tilladt)\n", c.name);
+    dm::DLOG.printf("[MC] telemetry request from \"%s\" rejected (not allowed)\n", c.name);
     return 0;
   }
-  std::memcpy(reply, &ts, 4);  // afsenderens tid spejles tilbage (som MeshCore)
-  dm::DLOG.printf("[MC] telemetri sendt til \"%s\" (%u byte)\n", c.name, unsigned(n));
+  std::memcpy(reply, &ts, 4);  // the sender's time is mirrored back (as MeshCore)
+  dm::DLOG.printf("[MC] telemetry sent to \"%s\" (%u bytes)\n", c.name, unsigned(n));
   return uint8_t(4 + n);
 }
 
@@ -449,7 +449,7 @@ int McNode::sendDirectFromApp(const ContactInfo& to, uint32_t ts, uint8_t attemp
     snprintf(m.text, sizeof(m.text), "%s", text);
     store_->push(m, true);
   }
-  dm::DLOG.printf("[BLE] DM fra appen til \"%s\" %s\n", to.name, r == MSG_SEND_FAILED ? "FEJLEDE" : "sendt");
+  dm::DLOG.printf("[BLE] DM from the app to \"%s\" %s\n", to.name, r == MSG_SEND_FAILED ? "FAILED" : "sent");
   return r;
 }
 
@@ -468,7 +468,7 @@ bool McNode::sendChannelFromApp(int idx, uint32_t ts, const char* text) {
     snprintf(m.text, sizeof(m.text), "%s", text);
     store_->push(m);
   }
-  dm::DLOG.printf("[BLE] kanalbesked fra appen til %s %s\n", d.name, ok ? "sendt" : "FEJLEDE");
+  dm::DLOG.printf("[BLE] channel message from the app to %s %s\n", d.name, ok ? "sent" : "FAILED");
   return ok;
 }
 
@@ -476,7 +476,7 @@ bool McNode::sendAdvertMode(bool flood) {
   double lat = 0, lon = 0;
   const bool pos = pos_fn_ && pos_fn_(lat, lon);
   mesh::Packet* p = pos ? createSelfAdvert(name_, lat, lon) : createSelfAdvert(name_);
-  dm::DLOG.printf("[MC] advert %s%s\n", pos ? "MED position" : "uden position", flood ? "" : " (nul hop)");
+  dm::DLOG.printf("[MC] advert %s%s\n", pos ? "WITH position" : "without position", flood ? "" : " (zero hop)");
   if (!p) return false;
   if (flood) sendFlood(p);
   else sendZeroHop(p);
@@ -516,7 +516,7 @@ bool McNode::sendDirect(const ContactInfo& to, const char* text) {
     dmConvId(to.id.pub_key, m.conv, sizeof(m.conv));
     snprintf(m.peer, sizeof(m.peer), "%s", to.name);
     snprintf(m.text, sizeof(m.text), "%s", text);
-    // Gemmes på SD, når status er endelig (leveret/fejl).
+    // Saved on SD when the status is final (delivered/error).
     seq = store_->push(m, r == MSG_SEND_FAILED);
   }
   if (r == MSG_SEND_FAILED) return false;
@@ -524,8 +524,8 @@ bool McNode::sendDirect(const ContactInfo& to, const char* text) {
   pending_ack_ = ack;
   std::memcpy(pending_pub_, to.id.pub_key, PUB_KEY_SIZE);
   pending_seq_ = seq;
-  dm::DLOG.printf("[MC] DM til \"%s\" sendt (%s), venter paa kvittering\n", to.name,
-                r == MSG_SEND_SENT_DIRECT ? "direkte" : "flood");
+  dm::DLOG.printf("[MC] DM to \"%s\" sent (%s), waiting for acknowledgment\n", to.name,
+                r == MSG_SEND_SENT_DIRECT ? "direct" : "flood");
   return true;
 }
 
@@ -542,14 +542,14 @@ ContactInfo* McNode::processAck(const uint8_t* data) {
 void McNode::onSendTimeout() {
   if (pending_seq_) {
     if (store_) store_->setStatus(pending_seq_, Msg::Failed, true);
-    dm::DLOG.println("[MC] DM: ingen kvittering (timeout)");
+    dm::DLOG.println("[MC] DM: no acknowledgment (timeout)");
   }
   pending_seq_ = 0;
   pending_ack_ = 0;
 }
 
-// Kontakter: én linje pr. kontakt, tab-separeret, navnet sidst:
-// pub_hex  type  flags  out_path_len  out_path_hex  last_advert  lastmod  lat  lon  navn
+// Contacts: one line per contact, tab-separated, the name last:
+// pub_hex  type  flags  out_path_len  out_path_hex  last_advert  lastmod  lat  lon  name
 int McNode::loadContacts() {
   FILE* f = std::fopen(kContactsFile, "r");
   if (!f) return 0;
@@ -597,7 +597,7 @@ bool McNode::saveContactsIfDirty(uint32_t min_interval_ms) {
   mkdir(kDir, 0775);
   FILE* f = std::fopen(kContactsTmp, "w");
   if (!f) return false;
-  std::fprintf(f, "# DualMesh MeshCore-kontakter (tab-separeret). Navnet er sidste felt.\n");
+  std::fprintf(f, "# DualMesh MeshCore contacts (tab-separated). The name is the last field.\n");
   ContactsIterator it = startContactsIterator();
   ContactInfo c;
   int n = 0;
@@ -617,7 +617,7 @@ bool McNode::saveContactsIfDirty(uint32_t min_interval_ms) {
   std::remove(kContactsFile);
   if (std::rename(kContactsTmp, kContactsFile) != 0) return false;
   contacts_dirty_ = false;
-  dm::DLOG.printf("[MC] %d kontakter gemt paa SD\n", n);
+  dm::DLOG.printf("[MC] %d contacts saved on SD\n", n);
   return true;
 }
 
@@ -626,7 +626,7 @@ int McNode::contactsSnapshot(ContactInfo* out, int max) {
   ContactsIterator it = startContactsIterator();
   ContactInfo c;
   while (n < max && it.hasNext(this, c)) out[n++] = c;
-  // nyeste først (sidst ændret efter vores ur)
+  // newest first (last changed according to our clock)
   for (int i = 1; i < n; ++i)
     for (int j = i; j > 0 && out[j].lastmod > out[j - 1].lastmod; --j) {
       ContactInfo t = out[j];
@@ -636,7 +636,7 @@ int McNode::contactsSnapshot(ContactInfo* out, int max) {
   return n;
 }
 
-// Samme tidsgrænser som MeshCores companion-firmware (MIT).
+// The same time limits as MeshCore's companion firmware (MIT).
 uint32_t McNode::calcFloodTimeoutMillisFor(uint32_t airtime) const { return 500 + 16 * airtime; }
 uint32_t McNode::calcDirectTimeoutMillisFor(uint32_t airtime, uint8_t path_len) const {
   return 500 + (airtime * 6 + 250) * ((path_len & 63) + 1);

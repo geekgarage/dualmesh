@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – WiFi-skærm (åbnes fra Indst. > WiFi-netværk).
+// DualMesh – WiFi screen (opened from Settings > WiFi networks).
 //
-//   Række 1-3: status (forbundet/IP/signal) og tid (NTP).
-//   Række 4-12: "WiFi: til/fra", "Scan efter netværk", "Skjult netværk ...",
-//               scannede netværk (stærkeste først; * = gemt, > = forbundet) og
-//               gemte netværk, der ikke er set.
-//   Række 13: note / spørgsmål.  Række 14: hjælp eller indtastning.
-//   Klik/Enter: udfør / forbind (kode spørges om ved låste netværk); klik på det
-//   forbundne netværk to gange = afbryd. Backspace på et gemt netværk = glem
-//   (tryk to gange). Tom Backspace eller trackball venstre = tilbage.
+//   Rows 1-3: status (connected/IP/signal) and time (NTP).
+//   Rows 4-12: "WiFi: on/off", "Scan for networks", "Hidden network ...",
+//               scanned networks (strongest first; * = saved, > = connected) and
+//               saved networks not seen.
+//   Row 13: note / question.  Row 14: help or input.
+//   Click/Enter: run / connect (the password is asked for on locked networks); clicking the
+//   connected network twice = disconnect. Backspace on a saved network = forget
+//   (press twice). Empty Backspace or trackball left = back.
 #pragma once
 #include <cstdint>
 
@@ -45,10 +45,10 @@ class WifiUi : public Panel {
   WifiMgr* wifi_ = nullptr;
   int sel_ = 0, top_ = 0;
   uint32_t drawn_version_ = 0, last_draw_ms_ = 0;
-  int armed_ = -1;  // emne, der venter på andet klik/backspace
+  int armed_ = -1;  // item waiting for a second click/backspace
   uint8_t armed_kind_ = 0;  // 1 = afbryd, 2 = glem
   uint32_t armed_ms_ = 0;
-  // Indtastning: 0 = ingen, 1 = SSID (skjult), 2 = kode.
+  // Input: 0 = none, 1 = SSID (hidden), 2 = password.
   uint8_t input_ = 0;
   bool input_hidden_ = false;
   char in_ssid_[33] = "";

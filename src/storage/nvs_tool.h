@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – den interne NVS (flash-partition "nvs") deles med launcheren og andre
-// firmwares på T-Deck'en. DualMesh lægger ikke egne data dér; kun ESP-IDF selv gemmer
-// Bluetooth-parringer ("bt_config.conf"), WiFi-opsætning ("nvs.net80211") og radio-
-// kalibrering ("phy"). Her kan brugeren se navnerummene og rydde dem selektivt eller
-// rydde det hele (Indst. > System > Intern NVS).
-// Launcher: kører DualMesh fra en OTA-partition, og indeholder factory-partitionen en
-// anden app, regnes den for en launcher (navnet læses fra dens app-beskrivelse).
+// DualMesh – the internal NVS (flash partition "nvs") is shared with the launcher and other
+// firmwares on the T-Deck. DualMesh does not put its own data there; only ESP-IDF itself stores
+// Bluetooth pairings ("bt_config.conf"), WiFi setup ("nvs.net80211") and radio
+// calibration ("phy"). Here the user can see the namespaces and clear them selectively or
+// clear everything (Settings > System > Internal NVS).
+// Launcher: if DualMesh runs from an OTA partition, and the factory partition holds another
+// app, it counts as a launcher (the name is read from its app description).
 #pragma once
 #include <cstdint>
 
@@ -26,15 +26,15 @@ struct Stats {
 
 struct Launcher {
   bool found = false;
-  char name[32] = "";     // fx "Launcher" (factory-appens projektnavn)
-  char running[17] = "";  // partitionen DualMesh kører fra (fx "app0", "ota_0")
+  char name[32] = "";     // e.g. "Launcher" (the factory app's project name)
+  char running[17] = "";  // the partition DualMesh runs from (e.g. "app0", "ota_0")
 };
 
 bool stats(Stats& out);
-int list(Ns* out, int max);  // navnerum med antal poster
+int list(Ns* out, int max);  // namespaces with entry counts
 const char* kindText(Kind k);
 bool eraseNamespace(const char* ns);
-bool eraseAll();  // hele NVS-partitionen (genstart bagefter)
+bool eraseAll();  // the whole NVS partition (restart afterwards)
 const Launcher& launcher();
 
 }  // namespace nvstool

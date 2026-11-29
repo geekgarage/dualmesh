@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – den nye brugerflade (fase 4, LVGL). AppUi beholder al logik (input,
-// faner, skrivning, afsendelse, scroll, skærmslukning); her tegnes skærmene med LVGL.
-// Skærme, der endnu ikke er flyttet, tegnes stadig af den gamle tekstvisning.
+// DualMesh – the user interface drawn with LVGL (phase 4). AppUi keeps all the logic (input,
+// tabs, typing, sending, scroll, screen off); here the screens are drawn with LVGL.
+// Subscreens describe themselves as a PanelView (ui/panel.h).
 #include <cstdio>
 #include <cmath>
 #include <cstring>
@@ -17,7 +17,7 @@
 
 namespace dm {
 
-// Fra app_ui.cpp (fælles for begge visninger).
+// From app_ui.cpp (shared with the logic).
 uint32_t chatMsgTs(const Msg& m, uint32_t now_ts);
 int chatDayKey(uint32_t ts);
 void chatDayText(uint32_t ts, uint32_t now_ts, char* out, size_t n);
@@ -28,21 +28,21 @@ namespace {
 
 constexpr int kW = 320;
 constexpr int kTabH = 22;
-constexpr int kScrollStepPx = 20;  // én trackball-"linje" i chatten
-constexpr int kMaxMsgs = 60;       // beskeder bygget som objekter (resten: gamle)
-constexpr int kCRows = 8, kCRowH = 20;  // synlige kontaktrækker (genbruges ved scroll)
-constexpr int kKRows = 8, kKRowH = 19;  // synlige kanalrækker
-constexpr int kSRows = 7, kSRowH = 18;  // synlige rækker i Indst. (14 px skrift)
-constexpr int kPTitleH = 18;             // underskærmens titelbjælke
+constexpr int kScrollStepPx = 20;  // one trackball "line" in the chat
+constexpr int kMaxMsgs = 60;       // messages built as objects (the rest: older)
+constexpr int kCRows = 8, kCRowH = 20;  // visible contact rows (reused on scroll)
+constexpr int kKRows = 8, kKRowH = 19;  // visible channel rows
+constexpr int kSRows = 7, kSRowH = 18;  // visible rows in Settings (14 px font)
+constexpr int kPTitleH = 18;             // the subscreen's title bar
 
 lv_color_t c565(uint16_t v) {
   return lv_color_make(uint8_t(((v >> 11) & 0x1F) * 255 / 31), uint8_t(((v >> 5) & 0x3F) * 255 / 63),
                        uint8_t((v & 0x1F) * 255 / 31));
 }
 
-// Sæt kun teksten, hvis den er ændret (ellers tegner LVGL objektet igen).
-// Brugerfladens tekster oversættes her, når de tegnes (dansk = nøglen, se lib/dualmesh/src/i18n.h).
-// Brugerindhold (beskedtekst, afsendernavne) sættes direkte med lv_label_set_text og oversættes ikke.
+// Set the text only if it has changed (otherwise LVGL redraws the object).
+// The UI texts are translated here when drawn (English = the key, see lib/dualmesh/src/i18n.h).
+// User content (message text, sender names) is set directly with lv_label_set_text and not translated.
 void setText(lv_obj_t* l, const char* t) {
   char buf[400];
   t = i18n::tr(t, buf, sizeof(buf));
@@ -54,7 +54,7 @@ void noStyle(lv_obj_t* o) {
   lv_obj_set_style_radius(o, 0, 0);
   lv_obj_set_style_border_width(o, 0, 0);
   lv_obj_set_style_pad_all(o, 0, 0);
-  lv_obj_set_style_pad_gap(o, 0, 0);  // temaets mellemrum mellem børn (gjorde listerne for høje)
+  lv_obj_set_style_pad_gap(o, 0, 0);  // the theme's gap between children (made the lists too tall)
   lv_obj_set_style_shadow_width(o, 0, 0);
   lv_obj_clear_flag(o, LV_OBJ_FLAG_SCROLLABLE);
 }
@@ -79,19 +79,19 @@ struct AppUi::LvChat {
   lv_obj_t* input = nullptr;
   lv_obj_t* inrow = nullptr;   // ikon + indtastning
   lv_obj_t* emobtn = nullptr;  // 😀 foran indtastningen
-  lv_obj_t* emo = nullptr;     // emoji-vælgeren over indtastningen
+  lv_obj_t* emo = nullptr;     // the emoji picker above the input
   lv_obj_t* emocell[AppUi::kEmoCols * AppUi::kEmoRows] = {};
-  int emo_top = 0;             // første viste række
-  char mnames[kMaxMsgs + 1][33] = {};  // afsendere i kanalen (tryk = @-omtale)
-  lv_obj_t* gear[kMaxMsgs + 1] = {};   // tandhjulet i en andens boble (samme indeks som mnames)
-  // Tandhjulsmenuen (svæver over chatten).
+  int emo_top = 0;             // first shown row
+  char mnames[kMaxMsgs + 1][33] = {};  // senders in the channel (tap = @ mention)
+  lv_obj_t* gear[kMaxMsgs + 1] = {};   // the gear in another's bubble (same index as mnames)
+  // The gear menu (floats over the chat).
   lv_obj_t* menu = nullptr;
   lv_obj_t* mtitle = nullptr;
   lv_obj_t* minfo = nullptr;
   lv_obj_t* mitem[AppUi::kMenuMax] = {};
   uint32_t sig = 0;
   int scroll_shown = -1;
-  // Kontakt-fanen: faste rækker, der fyldes med de synlige kontakter.
+  // The Contact tab: fixed rows filled with the visible contacts.
   lv_obj_t* clist = nullptr;
   lv_obj_t* crow[kCRows] = {};
   lv_obj_t* cbadge[kCRows] = {};
@@ -99,7 +99,7 @@ struct AppUi::LvChat {
   lv_obj_t* cinfo[kCRows] = {};
   lv_obj_t* cempty = nullptr;
   int ctop = 0;
-  // Kanal-fanen (filteret står i titellinjen).
+  // The Channel tab (the filter is in the title line).
   lv_obj_t* klist = nullptr;
   lv_obj_t* krow[kKRows] = {};
   lv_obj_t* knet[kKRows] = {};
@@ -107,7 +107,7 @@ struct AppUi::LvChat {
   lv_obj_t* kunread[kKRows] = {};
   lv_obj_t* kinfo[kKRows] = {};
   lv_obj_t* kdetail = nullptr;
-  // Indst. (menuen; underskærmene bruger endnu tekstvisningen).
+  // Settings (the menu).
   lv_obj_t* sp = nullptr;
   lv_obj_t* srow[kSRows] = {};
   lv_obj_t* slab[kSRows] = {};
@@ -115,10 +115,10 @@ struct AppUi::LvChat {
   lv_obj_t* shelp = nullptr;
   lv_obj_t* shint = nullptr;
   lv_obj_t* sbtn[2] = {};
-  // Underskærm med datamodel (PanelView): titelbjælke, status, liste, note og hjælp/indtastning.
+  // Subscreen with a data model (PanelView): title bar, status, list, note and help/input.
   lv_obj_t* pp = nullptr;
-  lv_obj_t* ptb = nullptr;      // titelbjælken
-  lv_obj_t* pside[3] = {};      // ved siden af en stor QR-kode: side, note og hint
+  lv_obj_t* ptb = nullptr;      // the title bar
+  lv_obj_t* pside[3] = {};      // next to a large QR code: side, note and hint
   lv_obj_t* ptitle = nullptr;
   lv_obj_t* ptime = nullptr;
   lv_obj_t* pstat = nullptr;
@@ -129,35 +129,35 @@ struct AppUi::LvChat {
   lv_obj_t* pval[AppUi::kPanelRows] = {};
   lv_obj_t* pnote = nullptr;
   lv_obj_t* pbottom = nullptr;
-  // Kortet (fase 7): op til 3 x 2 fliser, markører og to tekstlinjer.
+  // The map (phase 7): up to 3 x 2 tiles, markers and two text lines.
   static constexpr int kMapImgs = 6, kMapMarks = 40;
-  static constexpr int kTrkSeg = 6, kTrkPts = 160;  // spor: stykker à højst 160 punkter pr. spor
+  static constexpr int kTrkSeg = 6, kTrkPts = 160;  // tracks: segments of at most 160 points per track
   lv_obj_t* tline[2][kTrkSeg] = {};
   lv_point_t tpts[2][kTrkSeg][kTrkPts] = {};
-  static constexpr int kCacheMarks = 30;  // geocaches i udsnittet (målet altid med)
+  static constexpr int kCacheMarks = 30;  // geocaches in the view (the target always included)
   lv_obj_t* cdot[kCacheMarks] = {};
   lv_obj_t* clab[kCacheMarks] = {};
-  lv_obj_t* cnav = nullptr;  // linje fra egen position til målet
+  lv_obj_t* cnav = nullptr;  // line from own position to the target
   lv_point_t cnav_pts[2] = {};
-  lv_obj_t* harrow = nullptr;  // pil i kørselsretningen på egen position
+  lv_obj_t* harrow = nullptr;  // arrow in the direction of travel on own position
   lv_point_t harrow_pts[4] = {};
   lv_obj_t* mp = nullptr;
   lv_obj_t* mimg[kMapImgs] = {};
   lv_img_dsc_t mdsc[kMapImgs] = {};
   lv_obj_t* mdot[kMapMarks] = {};
   lv_obj_t* mlab[kMapMarks] = {};
-  lv_obj_t* mapinfo = nullptr;  // zoom og koordinater
+  lv_obj_t* mapinfo = nullptr;  // zoom and coordinates
   lv_obj_t* mattr = nullptr;   // "Kortdata © OpenStreetMap"
-  lv_obj_t* mbtn[4] = {};      // touch-knapper: zoom ind, zoom ud, centrér på GPS, menu
-  static constexpr int kLocs = 16;  // bobler med en lokation (tryk = vis/gem)
+  lv_obj_t* mbtn[4] = {};      // touch buttons: zoom in, zoom out, center on GPS, menu
+  static constexpr int kLocs = 16;  // bubbles with a location (tap = show/save)
   lv_obj_t* locobj[kLocs] = {};
   double loclat[kLocs] = {}, loclon[kLocs] = {};
   int nlocs = 0;
-  lv_obj_t* mcross[4] = {};    // sigtekorn midt på kortet, når det ikke følger GPS (4 streger)
-  lv_obj_t* mempty = nullptr;  // ingen kort på SD
-  lv_obj_t* pqr = nullptr;      // QR-kode (Panel::qrText): lille til højre for listen, stor til venstre
+  lv_obj_t* mcross[4] = {};    // crosshair in the middle of the map when it does not follow GPS (4 lines)
+  lv_obj_t* mempty = nullptr;  // no maps on SD
+  lv_obj_t* pqr = nullptr;      // QR code (Panel::qrText): small to the right of the list, large on the left
   int pqr_size = 0;
-  char pqr_text[320] = "";      // Fejlrapportens issue-link er op til 287 tegn
+  char pqr_text[320] = "";      // the bug report's issue link is up to 287 characters
 };
 
 void AppUi::lvBuildChat() {
@@ -169,7 +169,7 @@ void AppUi::lvBuildChat() {
   lv_obj_set_flex_flow(c->scr, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_style_pad_row(c->scr, 0, 0);
 
-  // Fanelinjen (lyseblå er forbeholdt fanelinjen og valget). Aktiv fane: sort streg under.
+  // The tab bar (light blue is reserved for the tab bar and the selection). Active tab: black line below.
   c->tabs = lv_obj_create(c->scr);
   noStyle(c->tabs);
   lv_obj_set_size(c->tabs, kW, kTabH);
@@ -185,11 +185,11 @@ void AppUi::lvBuildChat() {
     lv_obj_set_style_pad_top(t, 0, 0);
     lv_obj_set_style_border_side(t, LV_BORDER_SIDE_BOTTOM, 0);
     lv_obj_set_style_border_color(t, lv_color_black(), 0);
-    lv_obj_set_style_border_width(t, 3, 0);  // alle faner: samme tekstplacering
+    lv_obj_set_style_border_width(t, 3, 0);  // all tabs: the same text position
     c->tab[i] = t;
   }
 
-  // Samtalens navn (eller en kort besked som "sendt").
+  // The conversation's name (or a short message such as "sent").
   c->title = lv_label_create(c->scr);
   lv_obj_set_width(c->title, kW);
   lv_obj_set_style_bg_color(c->title, c565(0x2945), 0);
@@ -213,7 +213,7 @@ void AppUi::lvBuildChat() {
   lv_obj_set_scroll_dir(c->list, LV_DIR_VER);
   lv_obj_set_scrollbar_mode(c->list, LV_SCROLLBAR_MODE_AUTO);
 
-  // Kontakter (skjult, når Chat vises).
+  // Contacts (hidden when Chat is shown).
   c->clist = lv_obj_create(c->scr);
   noStyle(c->clist);
   lv_obj_set_width(c->clist, kW);
@@ -250,7 +250,7 @@ void AppUi::lvBuildChat() {
   setText(c->cempty, "No contacts yet.\nWaiting for adverts from other nodes.");
   lv_obj_add_flag(c->clist, LV_OBJ_FLAG_HIDDEN);
 
-  // Kanaler (skjult, når Chat/Kontakt vises).
+  // Channels (hidden when Chat/Contact is shown).
   c->klist = lv_obj_create(c->scr);
   noStyle(c->klist);
   lv_obj_set_width(c->klist, kW);
@@ -290,7 +290,7 @@ void AppUi::lvBuildChat() {
   lv_obj_add_flag(c->klist, LV_OBJ_FLAG_HIDDEN);
   lv_obj_add_flag(c->kdetail, LV_OBJ_FLAG_HIDDEN);
 
-  // Indst.: rækker, forklaring, hjælpelinje og knapperne Gem / Annuller.
+  // Settings: rows, explanation, help line and the buttons Save / Cancel.
   c->sp = lv_obj_create(c->scr);
   noStyle(c->sp);
   lv_obj_set_width(c->sp, kW);
@@ -298,8 +298,8 @@ void AppUi::lvBuildChat() {
   lv_obj_set_style_bg_color(c->sp, lv_color_black(), 0);
   lv_obj_set_flex_flow(c->sp, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_style_pad_top(c->sp, 2, 0);
-  // Rækkerne i en beholder med fast højde, så forklaring og knapper altid står samme
-  // sted (tomme rækker er kun 6 px; uden beholderen hoppede bunden op og ned).
+  // The rows in a container with a fixed height, so the explanation and buttons always stay in the same
+  // place (empty rows are only 6 px; without the container the bottom jumped up and down).
   lv_obj_t* rows = lv_obj_create(c->sp);
   noStyle(rows);
   lv_obj_set_size(rows, kW, kSRows * kSRowH);
@@ -326,7 +326,7 @@ void AppUi::lvBuildChat() {
     c->srow[r] = row;
   }
   c->shelp = lv_label_create(c->sp);
-  lv_obj_set_size(c->shelp, kW, 50);  // 3 linjer + luft til hjælpelinjen
+  lv_obj_set_size(c->shelp, kW, 50);  // 3 lines + room for the help line
   lv_obj_set_style_pad_hor(c->shelp, 6, 0);
   lv_obj_set_style_pad_top(c->shelp, 3, 0);
   lv_obj_set_style_text_font(c->shelp, &dm_font_12, 0);
@@ -349,14 +349,14 @@ void AppUi::lvBuildChat() {
     lv_obj_set_style_text_font(l, &dm_font_14, 0);
     lv_obj_set_style_radius(l, 6, 0);
     lv_obj_set_style_border_width(l, 1, 0);
-    lv_obj_set_style_pad_ver(l, 1, 0);  // knappen (ca. 20 px) skal kunne være i rækken
+    lv_obj_set_style_pad_ver(l, 1, 0);  // the button (about 20 px) must fit in the row
     lv_obj_set_style_bg_color(l, c565(color::Select), 0);
     setText(l, b == 0 ? "Save" : "Cancel");
     c->sbtn[b] = l;
   }
   lv_obj_add_flag(c->sp, LV_OBJ_FLAG_HIDDEN);
 
-  // Underskærm med datamodel, i samme stil som Indst.
+  // Subscreen with a data model, in the same style as Settings.
   c->pp = lv_obj_create(c->scr);
   noStyle(c->pp);
   lv_obj_set_width(c->pp, kW);
@@ -364,7 +364,7 @@ void AppUi::lvBuildChat() {
   lv_obj_set_style_bg_color(c->pp, lv_color_black(), 0);
   lv_obj_set_flex_flow(c->pp, LV_FLEX_FLOW_COLUMN);
   {
-    lv_obj_t* tb = lv_obj_create(c->pp);  // titel til venstre, tid til højre
+    lv_obj_t* tb = lv_obj_create(c->pp);  // title on the left, time on the right
     c->ptb = tb;
     noStyle(tb);
     lv_obj_set_size(tb, kW, kPTitleH);
@@ -392,7 +392,7 @@ void AppUi::lvBuildChat() {
   lv_obj_set_style_text_font(c->pstat2, &dm_font_12, 0);
   lv_obj_set_style_text_color(c->pstat2, c565(color::Gray), 0);
   lv_label_set_long_mode(c->pstat2, LV_LABEL_LONG_DOT);
-  c->plist = lv_obj_create(c->pp);  // fast højde, så note og hjælp står samme sted
+  c->plist = lv_obj_create(c->pp);  // fixed height, so the note and help stay in the same place
   noStyle(c->plist);
   lv_obj_set_size(c->plist, kW, AppUi::kPanelRows * kSRowH);
   lv_obj_set_style_bg_opa(c->plist, LV_OPA_TRANSP, 0);
@@ -423,14 +423,14 @@ void AppUi::lvBuildChat() {
   lv_obj_set_style_pad_top(c->pnote, 2, 0);
   lv_obj_set_style_text_font(c->pnote, &dm_font_12, 0);
   lv_label_set_long_mode(c->pnote, LV_LABEL_LONG_DOT);
-  c->pbottom = lv_label_create(c->pp);  // hjælp eller indtastning (gul)
+  c->pbottom = lv_label_create(c->pp);  // help or input (yellow)
   lv_obj_set_width(c->pbottom, kW);
   lv_obj_set_style_pad_hor(c->pbottom, 6, 0);
   lv_obj_set_style_pad_ver(c->pbottom, 3, 0);
   lv_obj_set_style_text_font(c->pbottom, &dm_font_12, 0);
   lv_label_set_long_mode(c->pbottom, LV_LABEL_LONG_DOT);
   lv_obj_set_style_bg_color(c->pbottom, c565(color::Yellow), 0);
-  // Tekst til højre for en stor QR-kode (svæver; placeres i lvDrawPanel).
+  // Text to the right of a large QR code (floats; placed in lvDrawPanel).
   for (lv_obj_t*& l : c->pside) {
     l = lv_label_create(c->pp);
     lv_obj_add_flag(l, LV_OBJ_FLAG_IGNORE_LAYOUT);
@@ -440,12 +440,12 @@ void AppUi::lvBuildChat() {
   }
   lv_obj_add_flag(c->pp, LV_OBJ_FLAG_HIDDEN);
 
-  // Kortet: et lærred under fanelinjen; fliser og markører placeres frit (ingen flex).
+  // The map: a canvas below the tab bar; tiles and markers are placed freely (no flex).
   c->mp = lv_obj_create(c->scr);
   noStyle(c->mp);
   lv_obj_set_width(c->mp, kW);
   lv_obj_set_flex_grow(c->mp, 1);
-  lv_obj_set_style_bg_color(c->mp, c565(0xC618), 0);  // grå, hvor der ingen flise er
+  lv_obj_set_style_bg_color(c->mp, c565(0xC618), 0);  // gray where there is no tile
   lv_obj_set_style_bg_opa(c->mp, LV_OPA_COVER, 0);
   for (int i = 0; i < LvChat::kMapImgs; ++i) {
     lv_img_dsc_t& ds = c->mdsc[i];
@@ -460,7 +460,7 @@ void AppUi::lvBuildChat() {
     lv_obj_add_flag(im, LV_OBJ_FLAG_HIDDEN);
     c->mimg[i] = im;
   }
-  // Spor: linjer over fliserne og under prikkerne (0 = optagelsen, rød; 1 = vist spor, violet).
+  // Tracks: lines above the tiles and below the points (0 = the recording, red; 1 = shown track, violet).
   for (int k = 0; k < 2; ++k)
     for (int s = 0; s < LvChat::kTrkSeg; ++s) {
       lv_obj_t* l = lv_line_create(c->mp);
@@ -472,7 +472,7 @@ void AppUi::lvBuildChat() {
       lv_obj_add_flag(l, LV_OBJ_FLAG_HIDDEN);
       c->tline[k][s] = l;
     }
-  // Geocaches: navigationslinje og firkanter i typens farve (med kode ved høj zoom).
+  // Geocaches: navigation line and squares in the type's color (with the code at high zoom).
   c->cnav = lv_line_create(c->mp);
   lv_obj_add_flag(c->cnav, LV_OBJ_FLAG_IGNORE_LAYOUT);
   lv_obj_set_pos(c->cnav, 0, 0);
@@ -561,8 +561,8 @@ void AppUi::lvBuildChat() {
       lv_label_set_text(b, kBtn[i]);
       c->mbtn[i] = b;
     }
-    // Sigtekorn (ønske 22. nov 2026: tyndt, så man kan sigte præcist): fire streger à 1 px med
-    // et hul på 5 px om centrum; centrum = koordinaterne i infolinjen.
+    // Crosshair (wish 22 Nov 2026: thin, so you can aim precisely): four lines of 1 px with
+    // a gap of 5 px around the center; the center = the coordinates in the info line.
     {
       constexpr int kLen = 12, kGap = 2;
       const int cx = kW / 2, cy = (240 - kTabH) / 2;
@@ -592,7 +592,7 @@ void AppUi::lvBuildChat() {
                     "No maps on the SD card.\n\nPut a .pmtiles file in /dualmesh/maps/ (e.g. with Settings > System > SD as USB drive). Map packs are made with tools/maps/make_map.py.");
   lv_obj_add_flag(c->mp, LV_OBJ_FLAG_HIDDEN);
 
-  // Specialtegn: bjælke med varianterne; det valgte tegn er forstørret.
+  // Special characters: a bar with the variants; the selected character is enlarged.
   c->varbar = lv_obj_create(c->scr);
   noStyle(c->varbar);
   lv_obj_set_size(c->varbar, kW, 34);
@@ -610,7 +610,7 @@ void AppUi::lvBuildChat() {
   }
   lv_obj_add_flag(c->varbar, LV_OBJ_FLAG_HIDDEN);
 
-  // Emoji-vælgeren: 4 rækker à 10, lige over indtastningen (teksten kan stadig ses).
+  // The emoji picker: 4 rows of 10, right above the input (the text can still be seen).
   c->emo = lv_obj_create(c->scr);
   noStyle(c->emo);
   lv_obj_set_size(c->emo, kW, AppUi::kEmoRows * 24 + 6);
@@ -633,7 +633,7 @@ void AppUi::lvBuildChat() {
   }
   lv_obj_add_flag(c->emo, LV_OBJ_FLAG_HIDDEN);
 
-  // Indtastning (eller en grå hjælpelinje), med emoji-ikonet foran.
+  // Input (or a gray help line), with the emoji icon in front.
   c->inrow = lv_obj_create(c->scr);
   noStyle(c->inrow);
   lv_obj_set_size(c->inrow, kW, LV_SIZE_CONTENT);
@@ -655,7 +655,7 @@ void AppUi::lvBuildChat() {
   lv_obj_set_style_pad_ver(c->input, 5, 0);
   lv_label_set_long_mode(c->input, LV_LABEL_LONG_WRAP);
 
-  // Tandhjulsmenuen: en boks midt på skærmen over chatten (svæver uden for layoutet).
+  // The gear menu: a box in the middle of the screen over the chat (floats outside the layout).
   c->menu = lv_obj_create(c->scr);
   noStyle(c->menu);
   lv_obj_add_flag(c->menu, LV_OBJ_FLAG_FLOATING);
@@ -720,7 +720,7 @@ void AppUi::lvDrawMenu() {
     }
     lv_obj_clear_flag(l, LV_OBJ_FLAG_HIDDEN);
     setText(l, menu_items_[i].label);
-    const bool sel = i == menu_sel_;  // valgbjælken er lyseblå (som overalt)
+    const bool sel = i == menu_sel_;  // the selection bar is light blue (as everywhere)
     lv_obj_set_style_bg_color(l, c565(color::Select), 0);
     lv_obj_set_style_bg_opa(l, sel ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
     lv_obj_set_style_text_color(l, sel ? lv_color_black() : lv_color_white(), 0);
@@ -728,7 +728,7 @@ void AppUi::lvDrawMenu() {
   if (menu_sel_ >= 0 && menu_sel_ < menu_n_) lv_obj_scroll_to_view(c->mitem[menu_sel_], LV_ANIM_OFF);
 }
 
-// Tryk mens menuen er åben: på et punkt = vælg og udfør, uden for menuen = luk.
+// Tap while the menu is open: on an item = select and run, outside the menu = close.
 bool AppUi::lvMenuTap(int x, int y) {
   LvChat* c = lvc_;
   lv_area_t a;
@@ -749,12 +749,12 @@ bool AppUi::lvMenuTap(int x, int y) {
   return true;
 }
 
-// ---- Emoji-vælger ---------------------------------------------------------------
+// ---- Emoji picker ---------------------------------------------------------------
 extern "C" int dm_emoji_count(void);
 extern "C" uint32_t dm_emoji_at(int i);
 
 namespace {
-// Rækkefølge i vælgeren: smileys og hænder først, derefter resten.
+// Order in the picker: smileys and hands first, then the rest.
 const uint32_t kOrder[][2] = {{0x1F600, 0x1F650}, {0x1F910, 0x1F930}, {0x1F970, 0x1F980},
                               {0x1F440, 0x1F500}, {0x1F90C, 0x1F910}, {0x1F930, 0x1F970},
                               {0x1F980, 0x1FA00}, {0x2600, 0x27C0},   {0x1F300, 0x1F440},
@@ -792,7 +792,7 @@ int AppUi::emojiCount() const {
 }
 
 void AppUi::emojiToggle() {
-  if (!typing_) {  // som når man begynder at skrive
+  if (!typing_) {  // as when you start typing
     if (scr_ == ScrContacts && contactRows() > 0) openContact(sel_);
     else if (scr_ != ScrChat) switchTo(ScrChat);
     startTyping(false);
@@ -825,11 +825,11 @@ void AppUi::mentionInsert(const char* name) {
   dirty_ = true;
 }
 
-// Byg beskedlisten igen (kun når samtalen eller beskederne har ændret sig).
+// Rebuild the message list (only when the conversation or the messages have changed).
 void AppUi::lvRebuildMsgs() {
   LvChat* c = lvc_;
   lv_obj_clean(c->list);
-  std::memset(c->gear, 0, sizeof(c->gear));  // de gamle tandhjul er slettet med listen
+  std::memset(c->gear, 0, sizeof(c->gear));  // the old gears are deleted with the list
   const uint32_t now_ts = node_ ? node_->nowTs() : 0;
   const int count = int(store_ ? store_->viewSize() : 0);
   const uint32_t cutoff = store_ ? store_->cutoffFor(store_->openId(), now_ts) : 0;
@@ -852,13 +852,13 @@ void AppUi::lvRebuildMsgs() {
   int last_day = -1;
   int nnames = 0;
   c->nlocs = 0;
-  // DM-visning (bobler, intet navn pr. besked) for begge net: MeshCore "mcd_", Meshtastic "mtd_".
+  // DM view (bubbles, no name per message) for both networks: MeshCore "mcd_", Meshtastic "mtd_".
   const bool dm = std::strncmp(store_->openId(), "mcd_", 4) == 0 || std::strncmp(store_->openId(), "mtd_", 4) == 0;
   for (int mi = oldest; mi < count; ++mi) {
     const Msg& m = store_->viewAt(size_t(mi));
     const uint32_t ts = chatMsgTs(m, now_ts);
     const int day = chatDayKey(ts);
-    if (day != last_day) {  // datolinje over dagens første besked
+    if (day != last_day) {  // date line above the day's first message
       last_day = day;
       char dt[48];
       chatDayText(ts, now_ts, dt, sizeof(dt));
@@ -908,10 +908,10 @@ void AppUi::lvRebuildMsgs() {
           ok = !*e;
         }
         if (!ok && std::strncmp(id, "mtd_", 4) == 0 && std::strlen(id) >= 12) {
-          // Meshtastic: farven ud fra nodenummeret (4 byte), så den er fast for noden.
+          // Meshtastic: the color from the node number (4 bytes), so it is fixed for the node.
           const uint32_t num = uint32_t(std::strtoul(id + 4, nullptr, 16));
           for (int b = 0; b < 4; ++b) k[b] = uint8_t(num >> (24 - 8 * b));
-          k[4] = 0x4D;  // 'M' - adskiller fra MeshCore-nøgler
+          k[4] = 0x4D;  // 'M' - separates from MeshCore keys
           k[5] = 0x54;  // 'T'
           ok = true;
         }
@@ -920,20 +920,20 @@ void AppUi::lvRebuildMsgs() {
       }
       case Msg::ChannelOut:
       case Msg::DirectOut: {
-        // MeshCore lægger afsendernavnet foran kanalteksten ("Navn: tekst"): vis kun "Mig".
+        // MeshCore puts the sender name in front of the channel text ("Name: text"): strip our own name.
         const char* me = node_ ? node_->nodeName() : "";
         const size_t ml = std::strlen(me);
         if (ml && std::strncmp(body, me, ml) == 0 && body[ml] == ':' && body[ml + 1] == ' ')
           body += ml + 2;
         snprintf(sender, sizeof(sender), "Me");
-        scol = color::Green;  // egne beskeder er grønne
+        scol = color::Green;  // own messages are green
         break;
       }
     }
-    // Bobler for både DM'er og kanaler (brugerens ønsker 16. og 17. nov 2026): andres til
-    // venstre, mine til højre; runde hjørner, lidt lysere baggrund, ramme i afsenderens
-    // kontaktfarve (mine: grøn). I en kanal står afsenderens navn øverst i andres bobler (i en
-    // DM står navnet kun i titellinjen). Tid og status småt under teksten.
+    // Bubbles for both DMs and channels (the user's wishes 16 and 17 Nov 2026): others' on
+    // the left, mine on the right; round corners, slightly lighter background, border in the sender's
+    // contact color (mine: green). In a channel the sender's name is at the top of others' bubbles (in a
+    // DM the name is only in the title line). Time and status small below the text.
     const bool mine = m.kind == Msg::DirectOut || m.kind == Msg::ChannelOut;
     lv_obj_t* row = lv_obj_create(c->list);
     noStyle(row);
@@ -943,7 +943,7 @@ void AppUi::lvRebuildMsgs() {
     lv_obj_set_flex_align(row, mine ? LV_FLEX_ALIGN_END : LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START,
                           LV_FLEX_ALIGN_START);
     if (!dm && m.kind == Msg::ChannelIn && sender[0] && nnames < kMaxMsgs) {
-      ++nnames;  // tryk på boblen = @-omtale af afsenderen (uden '!' for dubletter)
+      ++nnames;  // tap on the bubble = @ mention of the sender (without '!' for duplicates)
       snprintf(c->mnames[nnames], sizeof(c->mnames[0]), "%s", sender[0] == '!' ? sender + 1 : sender);
       lv_obj_set_user_data(row, reinterpret_cast<void*>(intptr_t(nnames)));
     }
@@ -962,7 +962,7 @@ void AppUi::lvRebuildMsgs() {
     lv_obj_set_flex_flow(b, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(b, LV_FLEX_ALIGN_START, mine ? LV_FLEX_ALIGN_END : LV_FLEX_ALIGN_START,
                           LV_FLEX_ALIGN_START);
-    {  // en lokation i teksten: tryk på boblen = vis/gem på kortet
+    {  // a location in the text: tap on the bubble = show/save on the map
       double la, lo;
       if (c->nlocs < LvChat::kLocs && geo::parseLoc(body, la, lo)) {
         c->locobj[c->nlocs] = b;
@@ -971,7 +971,7 @@ void AppUi::lvRebuildMsgs() {
         ++c->nlocs;
       }
     }
-    if (!dm && !mine && sender[0]) {  // afsenderen i en kanal
+    if (!dm && !mine && sender[0]) {  // the sender in a channel
       lv_obj_t* nl = lv_label_create(b);
       lv_obj_set_style_text_font(nl, &dm_font_12, 0);
       lv_obj_set_style_text_color(nl, c565(scol), 0);
@@ -979,10 +979,10 @@ void AppUi::lvRebuildMsgs() {
       lv_obj_set_style_max_width(nl, 236, 0);
       lv_label_set_text(nl, sender);
     }
-    // Teksten som spans i én skriftstørrelse (14 px): MeshCores omtaler "@[navn]" vises som
-    // "@navn", i grønt (vores farve), hvis det er os, så beskeder til os er lette at finde,
-    // ellers i lyseblå (ikke Cyan, som er forbeholdt bjælkerne). (LVGL's recolor-koder blev
-    // prøvet 17. nov 2026 og slugte tegnet efter en omtale.)
+    // The text as spans in one font size (14 px): MeshCore's mentions "@[name]" are shown as
+    // "@name", in green (our color) if it is us, so messages to us are easy to find,
+    // otherwise in light blue (not Cyan, which is reserved for the bars). (LVGL's recolor codes were
+    // tried 17 Nov 2026 and swallowed the character after a mention.)
     struct Part {
       const char* p;
       size_t n;
@@ -991,7 +991,7 @@ void AppUi::lvRebuildMsgs() {
     };
     Part parts[12];
     int np = 0;
-    char plain[240];  // samme tekst uden "[ ]", til at måle bredden
+    char plain[240];  // the same text without "[ ]", to measure the width
     size_t pk = 0;
     {
       const char* me = node_ ? node_->nodeName() : "";
@@ -1016,7 +1016,7 @@ void AppUi::lvRebuildMsgs() {
       }
       plain[pk] = 0;
     }
-    lv_point_t sz;  // bredeste linje efter ombrydning ved højst 236 px
+    lv_point_t sz;  // widest line after wrapping at most 236 px
     lv_txt_get_size(&sz, plain, &dm_font_14, 0, 0, 236, LV_TEXT_FLAG_NONE);
     lv_obj_t* tl = lv_spangroup_create(b);
     lv_obj_set_style_text_font(tl, &dm_font_14, 0);
@@ -1037,7 +1037,7 @@ void AppUi::lvRebuildMsgs() {
     char mt[24];
     snprintf(mt, sizeof(mt), "%s%s", when, st);
     lv_label_set_text(meta, mt);
-    // Tandhjulet til højre for en andens boble i en kanal: afsenderens funktioner (tryk).
+    // The gear to the right of another's bubble in a channel: the sender's functions (tap).
     const intptr_t uid = reinterpret_cast<intptr_t>(lv_obj_get_user_data(row));
     if (uid > 0) {
       lv_obj_t* g = lv_label_create(row);
@@ -1056,8 +1056,8 @@ void AppUi::lvDrawChat(bool force) {
   LvChat* c = lvc_;
   if (lv_scr_act() != c->scr) lv_scr_load(c->scr);
 
-  // Faner med '*' for ulæste. Chatten er en underside: dens fane er den, den blev åbnet fra.
-  static const char* names[kTabs] = {"Channel", "Contact", "Map", "Settings"};  // som Screen fra kFirstTab
+  // Tabs with '*' for unread. The chat is a subpage: its tab is the one it was opened from.
+  static const char* names[kTabs] = {"Channel", "Contact", "Map", "Settings"};  // as Screen from kFirstTab
   bool mark[kTabs] = {};
   if (store_) {
     mark[ScrChannels - kFirstTab] = store_->unreadPrefix("mcc_") + store_->unreadPrefix("mtc_") > 0;
@@ -1072,17 +1072,17 @@ void AppUi::lvDrawChat(bool force) {
     snprintf(t, sizeof(t), "%s%s", names[i], mark[i] ? "*" : "");
     setText(c->tab[i], t);
     const bool act = tab_scr == Screen(kFirstTab + i);
-    // Stregen under den aktive fane: kun den er synlig (alle har samme bredde, så
-    // teksten står ens - LVGL trækker kanten fra tekstområdet).
+    // The line under the active tab: only it is visible (all have the same width, so
+    // the text sits the same - LVGL subtracts the border from the text area).
     lv_obj_set_style_border_opa(c->tab[i], act ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
-    // Markøren i fanelinjen: den aktive fane vendes om (sort med fanelinjens farve).
+    // The cursor in the tab bar: the active tab is inverted (black with the tab bar's color).
     const bool focus = act && tab_focus_;
     lv_obj_set_style_bg_color(c->tab[i], lv_color_black(), 0);
     lv_obj_set_style_bg_opa(c->tab[i], focus ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
     lv_obj_set_style_text_color(c->tab[i], focus ? c565(bar) : sos ? lv_color_white() : lv_color_black(), 0);
   }
 
-  // Titel / kort besked.
+  // Title / short message.
   const bool contacts = scr_ == ScrContacts;
   const bool chans = scr_ == ScrChannels && chan_;
   if (contacts && millis() - last_contacts_ms_ > 5000) refreshContacts();
@@ -1105,7 +1105,7 @@ void AppUi::lvDrawChat(bool force) {
     lv_obj_set_style_text_color(c->title, lv_color_white(), 0);
   } else {
     const char* t = store_ && store_->openTitle()[0] ? store_->openTitle() : "No conversation selected";
-    if (std::strncmp(t, "DM ", 3) == 0) t += 3;  // DM: kun navnet på den, man skriver med
+    if (std::strncmp(t, "DM ", 3) == 0) t += 3;  // DM: only the name of the one you are writing with
     char tt[64];
     if (gearAllowed())  // tandhjulet foran titlen: kanalens/DM-partnerens funktioner
       snprintf(tt, sizeof(tt), LV_SYMBOL_SETTINGS "  %s", t);
@@ -1115,12 +1115,12 @@ void AppUi::lvDrawChat(bool force) {
     lv_obj_set_style_text_color(c->title, lv_color_white(), 0);
   }
 
-  // Indholdet: kanaler, kontakter eller beskeder.
+  // The content: channels, contacts or messages.
   auto show = [](lv_obj_t* o, bool on) {
     if (on) lv_obj_clear_flag(o, LV_OBJ_FLAG_HIDDEN);
     else lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN);
   };
-  const bool pnl = lv_panel_;  // underskærm/Status/SOS erstatter listerne og indtastningen
+  const bool pnl = lv_panel_;  // subscreen/Status/SOS replaces the lists and the input
   const bool sets = !pnl && scr_ == ScrSettings && menu_;
   const bool mapv = !pnl && scr_ == ScrMap;
   show(c->list, !pnl && !contacts && !chans && !sets && !mapv);
@@ -1139,8 +1139,8 @@ void AppUi::lvDrawChat(bool force) {
   else if (sets) lvDrawSettings();
   else lvDrawMsgs(force);
   lvDrawBottom();
-  lvDrawMenu();  // tandhjulsmenuen svæver over chatten (skjules uden for Chat)
-  if (chans) {  // nederst: indtastning (navn/nøgle) eller hjælp
+  lvDrawMenu();  // the gear menu floats over the chat (hidden outside Chat)
+  if (chans) {  // at the bottom: input (name/key) or help
     char in[96];
     if (kv.input) snprintf(in, sizeof(in), "> %s_", kv.input_text);
     else snprintf(in, sizeof(in), "%s", kv.input_text);
@@ -1152,7 +1152,7 @@ void AppUi::lvDrawChat(bool force) {
 
 void AppUi::lvDrawMsgs(bool force) {
   LvChat* c = lvc_;
-  // Beskeder: byg kun igen ved ændring (samtale, antal, status, dato).
+  // Messages: rebuild only on change (conversation, count, status, date).
   const uint32_t now_ts = node_ ? node_->nowTs() : 0;
   uint32_t sig = 2166136261u;
   if (store_) {
@@ -1165,7 +1165,7 @@ void AppUi::lvDrawMsgs(bool force) {
     sig = fnv(sig, &today, sizeof(today));
     for (size_t i = n > kMaxMsgs ? n - kMaxMsgs : 0; i < n; ++i) {
       const Msg& m = store_->viewAt(i);
-      const uint32_t t = chatMsgTs(m, now_ts) / 60;  // minuttet (ts=0 regnes fra oppetiden)
+      const uint32_t t = chatMsgTs(m, now_ts) / 60;  // the minute (ts=0 is computed from the uptime)
       sig = fnv(sig, &t, sizeof(t));
       sig = fnv(sig, &m.status, sizeof(m.status));
       sig = fnv(sig, m.text, std::strlen(m.text));
@@ -1184,14 +1184,14 @@ void AppUi::lvDrawMsgs(bool force) {
     lv_coord_t y = max - chat_scroll_ * kScrollStepPx;
     if (y < 0) {
       y = 0;
-      chat_scroll_ = (max + kScrollStepPx - 1) / kScrollStepPx;  // ikke længere op end toppen
+      chat_scroll_ = (max + kScrollStepPx - 1) / kScrollStepPx;  // not further up than the top
     }
     lv_obj_scroll_to_y(c->list, y, LV_ANIM_OFF);
     c->scroll_shown = chat_scroll_;
   }
 }
 
-// Kontaktlisten: de synlige rækker fyldes med kontakterne fra `ctop` (valget holdes synligt).
+// The contact list: the visible rows are filled with the contacts from `ctop` (the selection is kept visible).
 void AppUi::lvDrawContacts() {
   LvChat* c = lvc_;
   const int rows = contactRows();
@@ -1209,7 +1209,7 @@ void AppUi::lvDrawContacts() {
       continue;
     }
     lv_obj_clear_flag(c->crow[r], LV_OBJ_FLAG_HIDDEN);
-    const bool sel = i == sel_ && !tab_focus_;  // fanelinjen har markøren: intet valg i listen
+    const bool sel = i == sel_ && !tab_focus_;  // the tab bar has the cursor: no selection in the list
     char a[8], info[48], conv[20], un[8] = "", name[40];
     uint16_t ncol = color::Gray;
     if (i < n_contacts_) {  // MeshCore-kontakt
@@ -1232,7 +1232,7 @@ void AppUi::lvDrawContacts() {
       snprintf(info, sizeof(info), "MT %s  %u hop  %s", e.short_name[0] ? e.short_name : "-", e.hops, a);
       MtNode::dmConvId(e.num, conv, sizeof(conv));
       mt_->nameOf(e.num, name, sizeof(name));
-      uint8_t k6[6];  // farve ud fra nodenummeret (som MeshCore ud fra nøglen)
+      uint8_t k6[6];  // color from the node number (as MeshCore from the key)
       for (int b = 0; b < 6; ++b) k6[b] = uint8_t(e.num >> (8 * (b % 4))) ^ uint8_t(b * 37);
       ncol = ccolor::rgb(ccolor::autoFor(k6));
     }
@@ -1248,7 +1248,7 @@ void AppUi::lvDrawContacts() {
   }
 }
 
-// Kanallisten ud fra ChannelsUi's datamodel (samme logik som tekstvisningen).
+// The channel list from ChannelsUi's data model.
 void AppUi::lvDrawChannels(const ChannelsUi::View& v) {
   LvChat* c = lvc_;
   for (int r = 0; r < kKRows; ++r) {
@@ -1278,8 +1278,8 @@ void AppUi::lvDrawChannels(const ChannelsUi::View& v) {
   lv_obj_set_style_text_color(c->kdetail, c565(v.detail_fg), 0);
 }
 
-// Indst.: gruppeoverskrifter i gruppens farve, etiket til venstre og værdi til højre,
-// valgt række = lyseblå bjælke (gul under ændring, grå når låst).
+// Settings: group headers in the group's color, label on the left and value on the right,
+// selected row = light blue bar (yellow while changing, gray when locked).
 void AppUi::lvDrawSettings() {
   LvChat* c = lvc_;
   static SettingsUi::View v;
@@ -1298,7 +1298,7 @@ void AppUi::lvDrawSettings() {
     switch (w.kind) {
       case SettingsUi::ViewRow::Header:
         fill = true;
-        bg = w.sel && !tab_focus_ ? color::Select : w.color;  // valgt overskrift = valgbjælken
+        bg = w.sel && !tab_focus_ ? color::Select : w.color;  // selected header = the selection bar
         fl = color::Black;
         snprintf(lab, sizeof(lab), "%s", w.label);
         break;
@@ -1344,13 +1344,13 @@ void AppUi::lvDrawSettings() {
   }
 }
 
-// Underskærm med datamodel: rækkerne i Indst.-stil (etiket til venstre, værdi til højre,
-// valgt = lyseblå bjælke, gul når den venter på andet klik). En stor QR-kode (qrSize > 104,
-// fx Fejlrapport) fylder venstre side, og kun PanelView::side vises til højre.
+// Subscreen with a data model: the rows in Settings style (label on the left, value on the right,
+// selected = light blue bar, yellow when it waits for a second click). A large QR code (qrSize > 104,
+// e.g. Bug report) fills the left side, and only PanelView::side is shown on the right.
 void AppUi::lvDrawPanel() {
   LvChat* c = lvc_;
   const PanelView& v = pview_;
-  // Hvilket panel tegnes: SOS-bekræftelsen har intet, Status er AppUi's eget.
+  // Which panel is drawn: the SOS confirmation has none, Status is AppUi's own.
   const Panel* p = (sos_confirm_ || upd_notice_) ? nullptr : scr_ == ScrStatus ? &status_panel_ : panel_;
   const char* q = p ? p->qrText() : nullptr;
   const int qs = q ? p->qrSize() : 0;
@@ -1370,7 +1370,7 @@ void AppUi::lvDrawPanel() {
   setText(c->pstat, v.status);
   lv_obj_set_style_text_color(c->pstat, c565(v.status_fg), 0);
   setText(c->pstat2, v.status2);
-  // QR-kode: lille (fx "Omkring") til højre for listen, stor øverst til venstre.
+  // QR code: small (e.g. "About") to the right of the list, large at the top left.
   if (c->pqr && (!q || qs != c->pqr_size)) {
     lv_obj_del(c->pqr);
     c->pqr = nullptr;
@@ -1389,7 +1389,7 @@ void AppUi::lvDrawPanel() {
     snprintf(c->pqr_text, sizeof(c->pqr_text), "%s", q);
     lv_qrcode_update(c->pqr, q, uint32_t(std::strlen(q)));
   }
-  if (big) {  // teksten til højre for koden, med luft: forklaring, advarsel, hjælp nederst
+  if (big) {  // the text to the right of the code, with space: explanation, warning, help at the bottom
     const int x = qs + 8 + 12;
     const char* txt[3] = {v.side, v.note, v.hint};
     const uint16_t col[3] = {color::White, v.note_fg, color::Gray};
@@ -1400,7 +1400,7 @@ void AppUi::lvDrawPanel() {
       lv_obj_set_style_text_color(l, c565(col[i]), 0);
       if (i == 0) {
         lv_obj_set_pos(l, x, 4);
-        lv_obj_update_layout(l);  // højden efter ombrydning, før advarslen placeres under
+        lv_obj_update_layout(l);  // the height after wrapping, before the warning is placed below
       } else if (i == 1) lv_obj_align_to(l, c->pside[0], LV_ALIGN_OUT_BOTTOM_LEFT, 0, 12);
       else lv_obj_align(l, LV_ALIGN_BOTTOM_LEFT, x, -4);
     }
@@ -1429,13 +1429,13 @@ void AppUi::lvDrawPanel() {
     }
     setText(c->plab[r], w.label);
     setText(c->pval[r], w.value);
-    // Værdien (højrestillet) får pladsen ved siden af etiketten, ikke en fast bredde: før blev
-    // fx GPS-status' "9 brugt, 12 set, HDOP 1.2" afkortet, selv om etiketten var kort.
+    // The value (right-aligned) gets the room next to the label, not a fixed width: before,
+    // e.g. GPS status' "9 used, 12 seen, HDOP 1.2" was shortened even though the label was short.
     {
       lv_point_t ls;
       lv_txt_get_size(&ls, lv_label_get_text(c->plab[r]), &dm_font_14, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
       int maxv = roww - 10 /* pad */ - 6 /* mellemrum */ - ls.x;
-      if (maxv < 80) maxv = 80;  // etiketten afkortes så, ikke værdien
+      if (maxv < 80) maxv = 80;  // then the label is shortened, not the value
       lv_obj_set_style_max_width(c->pval[r], maxv, 0);
     }
     lv_obj_set_style_bg_color(row, c565(bg), 0);
@@ -1473,7 +1473,7 @@ int AppUi::lvPanelRowAt(int y) const {
 
 int AppUi::lvPanelTop() const { return kTabH; }
 
-// Kortet: fliserne omkring centrum (op til 3 x 2), derefter markører og tekstlinjerne.
+// The map: the tiles around the center (up to 3 x 2), then markers and the text lines.
 void AppUi::lvDrawMap() {
   LvChat* c = lvc_;
   const int W = kW, H = 240 - kTabH;
@@ -1483,7 +1483,7 @@ void AppUi::lvDrawMap() {
   int used = 0;
   if (have) {
     const int z = map_->zoom();
-    const double ox = map_->cx() - W / 2.0, oy = map_->cy() - H / 2.0;  // skærmens øverste venstre
+    const double ox = map_->cx() - W / 2.0, oy = map_->cy() - H / 2.0;  // the screen's top left
     const int tx0 = int(std::floor(ox / MapView::kTile)), ty0 = int(std::floor(oy / MapView::kTile));
     for (int ty = ty0; ty * MapView::kTile < oy + H && used < LvChat::kMapImgs; ++ty) {
       for (int tx = tx0; tx * MapView::kTile < ox + W && used < LvChat::kMapImgs; ++tx) {
@@ -1497,7 +1497,7 @@ void AppUi::lvDrawMap() {
           continue;
         }
         if (ds.data != reinterpret_cast<const uint8_t*>(px)) {
-          lv_img_cache_invalidate_src(&ds);  // samme beskrivelse, nyt indhold
+          lv_img_cache_invalidate_src(&ds);  // same descriptor, new content
           ds.data = reinterpret_cast<const uint8_t*>(px);
           lv_img_set_src(im, &ds);
           lv_obj_invalidate(im);
@@ -1510,8 +1510,8 @@ void AppUi::lvDrawMap() {
   }
   for (int i = used; i < LvChat::kMapImgs; ++i) lv_obj_add_flag(c->mimg[i], LV_OBJ_FLAG_HIDDEN);
 
-  // Spor: punkterne (Mercator 0..1) omregnes til skærmen; kun stykker i/nær udsnittet, og
-  // punkter under 2 px fra det forrige springes over (så et langt spor koster lidt).
+  // Tracks: the points (Mercator 0..1) are converted to the screen; only segments in/near the view, and
+  // points less than 2 px from the previous one are skipped (so a long track costs little).
   for (int k = 0; k < 2; ++k) {
     int seg = 0;
     const Track* tr = nullptr;
@@ -1532,7 +1532,7 @@ void AppUi::lvDrawMap() {
       const TrackPt* p = tr->points();
       for (int i = 0; i < tr->count() && seg < LvChat::kTrkSeg; ++i) {
         const double x = p[i].mx * ws - ox, y = p[i].my * ws - oy;
-        if (x < -W || x > 2 * W || y < -H || y > 2 * H) {  // langt uden for: afbryd stykket
+        if (x < -W || x > 2 * W || y < -H || y > 2 * H) {  // far outside: break the segment
           finish();
           continue;
         }
@@ -1540,7 +1540,7 @@ void AppUi::lvDrawMap() {
         if (n && std::abs(ix - lx) < 2 && std::abs(iy - ly) < 2 && i + 1 < tr->count()) continue;
         c->tpts[k][seg][n++] = {lv_coord_t(ix), lv_coord_t(iy)};
         lx = ix, ly = iy;
-        if (n == LvChat::kTrkPts) {  // fuldt stykke: næste begynder i samme punkt
+        if (n == LvChat::kTrkPts) {  // full segment: the next one starts at the same point
           finish();
           if (seg < LvChat::kTrkSeg) c->tpts[k][seg][n++] = {lv_coord_t(ix), lv_coord_t(iy)};
         }
@@ -1550,7 +1550,7 @@ void AppUi::lvDrawMap() {
     for (int s = seg; s < LvChat::kTrkSeg; ++s) lv_obj_add_flag(c->tline[k][s], LV_OBJ_FLAG_HIDDEN);
   }
 
-  // Geocaches (fra zoom 10): målet først, derefter dem i udsnittet.
+  // Geocaches (from zoom 10): the target first, then those in the view.
   {
     int shown_c = 0;
     const int tgt = caches_ ? caches_->target() : -1;
@@ -1559,7 +1559,7 @@ void AppUi::lvDrawMap() {
       const double ox = map_->cx() - W / 2.0, oy = map_->cy() - H / 2.0;
       auto place = [&](int i) {
         const Geocache& g = caches_->at(i);
-        if (g.found == 3) return;  // slettet fra listen
+        if (g.found == 3) return;  // removed from the list
         const double x = g.mx * ws - ox, y = g.my * ws - oy;
         if (x < -6 || x > W + 6 || y < -6 || y > H + 6 || shown_c >= LvChat::kCacheMarks) return;
         lv_obj_t* d = c->cdot[shown_c];
@@ -1586,7 +1586,7 @@ void AppUi::lvDrawMap() {
       lv_obj_add_flag(c->cdot[i], LV_OBJ_FLAG_HIDDEN);
       lv_obj_add_flag(c->clab[i], LV_OBJ_FLAG_HIDDEN);
     }
-    // Navigationslinjen fra egen position til målet.
+    // The navigation line from own position to the target.
     MapMarker self[1];
     bool nav = false;
     if (have && tgt >= 0 && markers_ && markers_(self, 1) > 0 && self[0].kind == 0) {
@@ -1603,7 +1603,7 @@ void AppUi::lvDrawMap() {
     else lv_obj_add_flag(c->cnav, LV_OBJ_FLAG_HIDDEN);
   }
 
-  // Markører: egen position (blå) og noder i kontaktfarven, med navn.
+  // Markers: own position (blue) and nodes in the contact color, with name.
   static MapMarker mk[LvChat::kMapMarks];
   const int nm = (have && markers_) ? markers_(mk, LvChat::kMapMarks) : 0;
   int shown = 0;
@@ -1635,7 +1635,7 @@ void AppUi::lvDrawMap() {
     lv_obj_add_flag(c->mdot[i], LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(c->mlab[i], LV_OBJ_FLAG_HIDDEN);
   }
-  // Kørselsretning: en pil (spids 18 px fra prikken) på egen position, når GPS'en giver en kurs.
+  // Direction of travel: an arrow (tip 18 px from the dot) on own position when the GPS gives a heading.
   {
     bool arrow = false;
     if (nm > 0 && mk[0].kind == 0 && mk[0].heading >= 0) {
@@ -1663,7 +1663,7 @@ void AppUi::lvDrawMap() {
     if (note_[0]) {
       snprintf(t, sizeof(t), "%s", note_);
     } else if (tgt >= 0 && markers_ && markers_(self, 1) > 0 && self[0].kind == 0) {
-      // Navigation: afstand og retning til målet.
+      // Navigation: distance and direction to the target.
       const Geocache& g = caches_->at(tgt);
       const double d = geoDistance(self[0].lat, self[0].lon, g.lat, g.lon);
       const double b = geoBearing(self[0].lat, self[0].lon, g.lat, g.lon);
@@ -1701,7 +1701,7 @@ void AppUi::lvDrawMap() {
 void AppUi::lvDrawBottom() {
   LvChat* c = lvc_;
 
-  // Specialtegn-bjælken.
+  // The special character bar.
   if (overlayOn()) {
     lv_obj_clear_flag(c->varbar, LV_OBJ_FLAG_HIDDEN);
     for (int i = 0; i < KeyMap::kMaxVariants; ++i) {
@@ -1727,7 +1727,7 @@ void AppUi::lvDrawBottom() {
     lv_obj_add_flag(c->varbar, LV_OBJ_FLAG_HIDDEN);
   }
 
-  // Emoji-ikonet (kun i Chat) og vælgeren.
+  // The emoji icon (only in Chat) and the picker.
   const bool chat = scr_ == ScrChat && !lv_panel_;
   if (!typing_) emo_open_ = false;
   const bool emo = emo_open_ && chat;
@@ -1769,19 +1769,19 @@ void AppUi::lvDrawBottom() {
 bool AppUi::lvTap(int x, int y) {
   LvChat* c = lvc_;
   if (!c) return false;
-  if (menu_open_) {  // tandhjulsmenuen fanger tryk; på fanerne lukkes den, og fanen skiftes
+  if (menu_open_) {  // the gear menu catches taps; on the tabs it closes, and the tab changes
     if (y >= kTabH) return lvMenuTap(x, y);
     menuClose();
   }
-  if (y < kTabH) {  // fanerne: tre lige brede felter; tryk = ind i fanens liste
+  if (y < kTabH) {  // the tabs: equally wide fields; tap = into the tab's list
     const int i = x * kTabs / kW;
     const Screen s = Screen(kFirstTab + (i < 0 ? 0 : i >= kTabs ? kTabs - 1 : i));
     tab_focus_ = false;
-    if (s != scr_) switchTo(s);  // også fra chatten: tilbage til listen (kladden gemmes)
+    if (s != scr_) switchTo(s);  // also from the chat: back to the list (the draft is saved)
     else if ((s == ScrSettings || s == ScrMap) && panel_) openPanel(nullptr);
     return true;
   }
-  if (scr_ == ScrMap) {  // zoom-/GPS-knapperne (lidt større felt end knappen)
+  if (scr_ == ScrMap) {  // the zoom/GPS buttons (a slightly larger field than the button)
     for (int i = 0; i < 4; ++i) {
       if (!c->mbtn[i] || lv_obj_has_flag(c->mbtn[i], LV_OBJ_FLAG_HIDDEN)) continue;
       lv_area_t a;
@@ -1815,13 +1815,13 @@ bool AppUi::lvTap(int x, int y) {
         return true;
       }
     }
-    // Tryk på titellinjen (med tandhjulet): kanalens eller DM-partnerens menu.
+    // Tap on the title line (with the gear): the channel's or the DM partner's menu.
     lv_obj_get_coords(c->title, &a);
     if (y >= a.y1 && y <= a.y2 && gearAllowed()) {
       openTitleMenu();
       return true;
     }
-    // Tryk på en boble med en lokation: vis/gem på kortet (tandhjulet virker stadig).
+    // Tap on a bubble with a location: show/save on the map (the gear still works).
     for (int k = 0; k < c->nlocs; ++k) {
       lv_obj_get_coords(c->locobj[k], &a);
       if (x >= a.x1 && x <= a.x2 && y >= a.y1 && y <= a.y2) {
@@ -1829,8 +1829,8 @@ bool AppUi::lvTap(int x, int y) {
         return true;
       }
     }
-    // Tryk på en andens besked i en kanal: tandhjulet = afsenderens menu, ellers
-    // "@[navn] " i indtastningen.
+    // Tap on another's message in a channel: the gear = the sender's menu, otherwise
+    // "@[name] " in the input.
     const uint32_t n = lv_obj_get_child_cnt(c->list);
     for (uint32_t k = 0; k < n; ++k) {
       lv_obj_t* ch = lv_obj_get_child(c->list, k);
@@ -1885,7 +1885,7 @@ bool AppUi::lvTap(int x, int y) {
       }
     }
   }
-  if (scr_ == ScrContacts && !typing_) {  // tryk = vælg; tryk på den valgte = skriv DM
+  if (scr_ == ScrContacts && !typing_) {  // tap = select; tap on the selected one = write a DM
     for (int r = 0; r < kCRows; ++r) {
       if (lv_obj_has_flag(c->crow[r], LV_OBJ_FLAG_HIDDEN)) continue;
       lv_area_t a;

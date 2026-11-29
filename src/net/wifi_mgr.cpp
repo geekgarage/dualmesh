@@ -21,8 +21,8 @@ constexpr const char* kFile = "/sd/dualmesh/wifi.txt";
 constexpr const char* kTmp = "/sd/dualmesh/wifi.tmp";
 constexpr uint32_t kConnectTimeoutMs = 20000;
 volatile bool g_ntp_synced = false;
-// Fra WiFi-hændelser (kører i WiFi-tasken): seneste afbrydelsesårsag og om vi nåede at blive
-// tilknyttet (så en manglende IP kan skelnes fra en afvisning).
+// From WiFi events (runs in the WiFi task): the latest disconnect reason and whether we managed to get
+// associated (so a missing IP can be told apart from a rejection).
 volatile uint16_t g_reason = 0;
 volatile bool g_associated = false;
 
@@ -35,7 +35,7 @@ void onNtpSync(struct timeval*) { g_ntp_synced = true; }
 
 void copyStr(char* out, size_t n, const char* s) { snprintf(out, n, "%s", s ? s : ""); }
 
-void wipe(char* p, size_t n) {  // overskriv en kode i RAM (volatile, så det ikke optimeres væk)
+void wipe(char* p, size_t n) {  // overwrite a password in RAM (volatile, so it is not optimized away)
   volatile char* v = p;
   while (n--) *v++ = 0;
 }
@@ -43,9 +43,9 @@ void wipe(char* p, size_t n) {  // overskriv en kode i RAM (volatile, så det ik
 
 void WifiMgr::begin(SdStore* store) {
   store_ = store;
-  // Gem aldrig noget i den interne NVS (brugerens regel): kun RAM, filerne er på SD.
+  // Never store anything in the internal NVS (the user's rule): only RAM, the files are on SD.
   WiFi.persistent(false);
-  WiFi.setAutoReconnect(false);  // vi styrer selv genforbindelse
+  WiFi.setAutoReconnect(false);  // we control reconnecting ourselves
   WiFi.onEvent(onWifiEvent);
   load();
   applySettings();
@@ -70,11 +70,11 @@ void WifiMgr::setEnabled(bool on, bool persist) {
   if (on) {
     WiFi.mode(WIFI_STA);
     state_ = State::Idle;
-    // Første auto-forsøg om 3 s (lige efter WIFI_STA fejler et scan med -2).
+    // First auto attempt in 3 s (right after WIFI_STA a scan fails with -2).
     auto_left_ = kAutoTries;
     try_last_ = true;
     next_auto_ms_ = millis() + 3000;
-    DLOG.println("[WIFI] slaaet til");
+    DLOG.println("[WIFI] turned on");
   } else {
     if (ntp_started_) {
       sntp_stop();
@@ -87,12 +87,12 @@ void WifiMgr::setEnabled(bool on, bool persist) {
     scanning_ = false;
     n_nets_ = 0;
     cur_ssid_[0] = 0;
-    DLOG.println("[WIFI] slaaet fra");
+    DLOG.println("[WIFI] turned off");
   }
   ++version_;
 }
 
-// --- gemte netværk (SD) ---------------------------------------------------
+// --- saved networks (SD) ---------------------------------------------------
 void WifiMgr::load() {
   n_known_ = 0;
   FILE* f = sdcrypt::openRead(kFile);  // dekrypteret (se storage/sd_crypt.h)
@@ -149,10 +149,10 @@ bool WifiMgr::forget(const char* ssid) {
 // --- scan / forbind -------------------------------------------------------
 void WifiMgr::startScan() {
   if (!enabled_ || scanning_) return;
-  // Asynkront, med skjulte netværk (vises uden navn og udelades).
-  // 500 ms pr. kanal giver Arduino-timeout 10 s (300 ms -> 6 s var for kort her).
+  // Asynchronous, with hidden networks (shown without a name and left out).
+  // 500 ms per channel gives an Arduino timeout of 10 s (300 ms -> 6 s was too short here).
   if (WiFi.scanNetworks(true, false, false, 500) == WIFI_SCAN_FAILED) {
-    DLOG.println("[WIFI] scan kunne ikke starte");
+    DLOG.println("[WIFI] scan could not start");
     return;
   }
   scanning_ = true;
@@ -163,8 +163,8 @@ void WifiMgr::startScan() {
 void WifiMgr::connect(const char* ssid, const char* pass, bool hidden, bool remember) {
   if (!ssid || !*ssid) return;
   if (!enabled_) setEnabled(true, true);
-  // Nettet gemmes først, når forbindelsen er lykkedes (brugerens krav 17. nov 2026): en forkert
-  // kode må ikke gemmes, og en tidligere gemt, rigtig kode bevares.
+  // The network is saved only when the connection has succeeded (the user's requirement 17 Nov 2026): a wrong
+  // password must not be saved, and an earlier saved, correct password is kept.
   pending_save_ = remember;
   if (remember) {
     copyStr(pending_.ssid, sizeof(pending_.ssid), ssid);
@@ -181,7 +181,7 @@ void WifiMgr::connect(const char* ssid, const char* pass, bool hidden, bool reme
   state_ = State::Connecting;
   connect_ms_ = millis();
   ++version_;
-  DLOG.printf("[WIFI] forbinder til \"%s\"%s\n", ssid, hidden ? " (skjult)" : "");
+  DLOG.printf("[WIFI] connecting to \"%s\"%s\n", ssid, hidden ? " (hidden)" : "");
 }
 
 void WifiMgr::disconnect() {
@@ -192,7 +192,7 @@ void WifiMgr::disconnect() {
   WiFi.disconnect(false);
   if (enabled_) state_ = State::Idle;
   cur_ssid_[0] = 0;
-  auto_left_ = 0;  // brugeren afbrød: ingen automatiske forsøg
+  auto_left_ = 0;  // the user disconnected: no automatic attempts
   ++version_;
   DLOG.println("[WIFI] afbrudt");
 }
@@ -200,16 +200,16 @@ void WifiMgr::disconnect() {
 void WifiMgr::autoFailed(const char* why) {
   next_auto_ms_ = millis() + kAutoGapMs;
   if (auto_left_ > 0)
-    DLOG.printf("[WIFI] auto-forbind: %s (forsoeg %d af %d, naeste om 10 s)\n", why,
+    DLOG.printf("[WIFI] auto connect: %s (attempt %d of %d, next in 10 s)\n", why,
                 kAutoTries - auto_left_, kAutoTries);
   else
-    DLOG.printf("[WIFI] auto-forbind: %s - stopper efter %d forsoeg (brug WiFi-skaermen)\n", why,
+    DLOG.printf("[WIFI] auto connect: %s - stopping after %d attempts (use the WiFi screen)\n", why,
                 kAutoTries);
 }
 
 bool WifiMgr::autoConnect() {
   if (!n_known_) return false;
-  // Stærkeste gemte netværk fra seneste scan.
+  // The strongest saved network from the latest scan.
   int best = -1;
   for (int i = 0; i < n_nets_; ++i)
     if (nets_[i].known && (best < 0 || nets_[i].rssi > nets_[best].rssi)) best = i;
@@ -219,7 +219,7 @@ bool WifiMgr::autoConnect() {
     auto_conn_ = true;
     return true;
   }
-  // Skjulte netværk ses ikke i et scan: prøv dem på skift.
+  // Hidden networks are not seen in a scan: try them in turn.
   for (int n = 0; n < n_known_; ++n) {
     const int k = (hidden_try_ + n) % n_known_;
     if (known_[k].hidden) {
@@ -236,25 +236,25 @@ void WifiMgr::storePending() {
   pending_save_ = false;
   int i = findKnown(pending_.ssid);
   if (i < 0 && n_known_ < kMaxKnown) i = n_known_++;
-  if (i < 0) i = kMaxKnown - 1;  // fuld: erstat den sidste
+  if (i < 0) i = kMaxKnown - 1;  // full: replace the last one
   known_[i] = pending_;
   wipe(pending_.pass, sizeof(pending_.pass));
   for (int k = 0; k < n_nets_; ++k)
     if (std::strcmp(nets_[k].ssid, known_[i].ssid) == 0) nets_[k].known = true;
-  save();  // rememberLast flytter det øverst bagefter (og gemmer igen, hvis nødvendigt)
-  DLOG.printf("[WIFI] \"%s\" gemt (forbindelsen lykkedes)\n", known_[i].ssid);
+  save();  // rememberLast moves it to the top afterwards (and saves again if needed)
+  DLOG.printf("[WIFI] \"%s\" saved (the connection succeeded)\n", known_[i].ssid);
 }
 
 void WifiMgr::rememberLast(const char* ssid) {
   const int i = findKnown(ssid);
-  if (i <= 0) return;  // allerede øverst (eller ikke gemt)
+  if (i <= 0) return;  // already at the top (or not saved)
   const Known k = known_[i];
   for (int j = i; j > 0; --j) known_[j] = known_[j - 1];
   known_[0] = k;
   save();
 }
 
-// ESP-IDF's årsagskoder (wifi_err_reason_t) som dansk tekst, højst 40 tegn.
+// ESP-IDF's reason codes (wifi_err_reason_t) as text, at most 40 characters.
 void WifiMgr::failReason(char* out, size_t n) const {
   const uint16_t r = g_reason;
   const char* t = nullptr;
@@ -279,7 +279,7 @@ void WifiMgr::startNtp() {
   sntp_set_time_sync_notification_cb(onNtpSync);
   configTzTime(tz && *tz ? tz : "CET-1CEST,M3.5.0,M10.5.0/3", ntp_server_);
   ntp_started_ = true;
-  DLOG.printf("[WIFI] henter tid fra %s\n", ntp_server_);
+  DLOG.printf("[WIFI] fetching time from %s\n", ntp_server_);
 }
 
 void WifiMgr::tick() {
@@ -293,7 +293,7 @@ void WifiMgr::tick() {
       for (int i = 0; i < n && n_nets_ < kMaxNets; ++i) {
         const String s = WiFi.SSID(i);
         if (!s.length()) continue;
-        // Samme navn fra flere access points: behold det stærkeste.
+        // The same name from several access points: keep the strongest.
         int dup = -1;
         for (int k = 0; k < n_nets_; ++k)
           if (std::strcmp(nets_[k].ssid, s.c_str()) == 0) dup = k;
@@ -306,7 +306,7 @@ void WifiMgr::tick() {
         e.known = findKnown(e.ssid) >= 0;
         if (dup < 0) ++n_nets_;
       }
-      // Stærkeste først.
+      // Strongest first.
       for (int a = 0; a < n_nets_; ++a)
         for (int b = a + 1; b < n_nets_; ++b)
           if (nets_[b].rssi > nets_[a].rssi) {
@@ -336,15 +336,15 @@ void WifiMgr::tick() {
       if (pending_save_) storePending();
       rememberLast(cur_ssid_);
       ++version_;
-      DLOG.printf("[WIFI] forbundet til \"%s\", IP %s, %d dBm\n", cur_ssid_,
+      DLOG.printf("[WIFI] connected to \"%s\", IP %s, %d dBm\n", cur_ssid_,
                   WiFi.localIP().toString().c_str(), int(WiFi.RSSI()));
       if (ntp_on_) startNtp();
     } else if (int32_t(millis() - connect_ms_) > int32_t(kConnectTimeoutMs) || st == WL_CONNECT_FAILED) {
-      // (frisk klokke: connect() kan have stemplet connect_ms_ efter `now` i dette kald)
+      // (fresh clock: connect() may have stamped connect_ms_ after `now` in this call)
       failReason(err_, sizeof(err_));
-      DLOG.printf("[WIFI] kunne ikke forbinde til \"%s\": %s (aarsag %u, status %d)\n", cur_ssid_, err_,
+      DLOG.printf("[WIFI] could not connect to \"%s\": %s (reason %u, status %d)\n", cur_ssid_, err_,
                   unsigned(g_reason), int(st));
-      if (pending_save_) DLOG.printf("[WIFI] \"%s\" er IKKE gemt (forbindelsen lykkedes ikke)\n", cur_ssid_);
+      if (pending_save_) DLOG.printf("[WIFI] \"%s\" is NOT saved (the connection did not succeed)\n", cur_ssid_);
       pending_save_ = false;
       wipe(pending_.pass, sizeof(pending_.pass));
       WiFi.disconnect(false);
@@ -353,23 +353,23 @@ void WifiMgr::tick() {
       if (auto_conn_) autoFailed("could not connect");
     }
   } else if (state_ == State::Connected && st != WL_CONNECTED) {
-    DLOG.printf("[WIFI] forbindelsen til \"%s\" er tabt (aarsag %u)\n", cur_ssid_, unsigned(g_reason));
+    DLOG.printf("[WIFI] the connection to \"%s\" is lost (reason %u)\n", cur_ssid_, unsigned(g_reason));
     if (ntp_started_) {
       sntp_stop();
       ntp_started_ = false;
     }
     state_ = State::Idle;
-    auto_left_ = kAutoTries;  // forbindelsen tabt: nye 6 forsøg, det samme net først
+    auto_left_ = kAutoTries;  // connection lost: 6 new attempts, the same network first
     try_last_ = true;
     next_auto_ms_ = now + 5000;
     ++version_;
   }
-  // Auto-forbind: scan først, så vælges det stærkeste gemte netværk.
+  // Auto connect: scan first, then the strongest saved network is chosen.
   if ((state_ == State::Idle || state_ == State::Failed) && n_known_ && !scanning_ &&
       auto_left_ > 0 && int32_t(millis() - next_auto_ms_) >= 0) {
     --auto_left_;
-    // Først det sidst forbundne net direkte (det står øverst i wifi.txt), derefter scan og
-    // det stærkeste gemte net.
+    // First the last connected network directly (it is at the top of wifi.txt), then scan and
+    // the strongest saved network.
     if (try_last_) {
       try_last_ = false;
       DLOG.printf("[WIFI] auto-forbind: proever sidst forbundne net \"%s\" foerst\n", known_[0].ssid);
@@ -388,7 +388,7 @@ void WifiMgr::tick() {
     g_ntp_synced = false;
     ntp_ms_ = now ? now : 1;
     const bool used = wallclock::set(uint32_t(time(nullptr)), wallclock::Ntp);
-    DLOG.printf("[WIFI] NTP-tid modtaget%s\n", used ? "" : " (GPS-tiden har forrang)");
+    DLOG.printf("[WIFI] NTP time received%s\n", used ? "" : " (the GPS time takes precedence)");
     ++version_;
   }
 }

@@ -30,7 +30,7 @@ bool begin(StatusDisplay* d) {
   lv_init();
   void* buf = heap_caps_malloc(kW * kBufRows * sizeof(lv_color_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
   if (!buf) {
-    DLOG.println("[LVGL] ingen PSRAM til tegnebufferen");
+    DLOG.println("[LVGL] no PSRAM for the draw buffer");
     return false;
   }
   lv_disp_draw_buf_init(&g_buf, buf, nullptr, kW * kBufRows);

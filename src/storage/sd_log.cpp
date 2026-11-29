@@ -19,10 +19,10 @@ SdLog DLOG;
 
 namespace {
 constexpr const char* kDir = "/sd/dualmesh/logs";
-uint8_t* g_out = nullptr;  // kopi af bufferen, der skrives uden lås
+uint8_t* g_out = nullptr;  // copy of the buffer, written without the lock
 
 int fileNumber(const char* name) {
-  // "NNNN.log" -> NNNN, ellers -1
+  // "NNNN.log" -> NNNN, otherwise -1
   char* end = nullptr;
   const long n = std::strtol(name, &end, 10);
   return (end != name && std::strcmp(end, ".log") == 0 && n >= 0) ? int(n) : -1;
@@ -36,7 +36,7 @@ void SdLog::put(uint8_t c) {
   buf_[pos] = c;
   if (len_ < kBuf) {
     ++len_;
-  } else {  // fuld: ældste byte overskrives
+  } else {  // full: the oldest byte is overwritten
     head_ = (head_ + 1) % kBuf;
     ++dropped_;
   }
@@ -47,7 +47,7 @@ size_t SdLog::write(uint8_t c) { return write(&c, 1); }
 size_t SdLog::write(const uint8_t* data, size_t n) {
   if (!mute_serial_) Serial.write(data, n);
   if (!buf_) {
-    // Første kald (statisk konstruktion er for tidligt til PSRAM-allokering).
+    // First call (static construction is too early for PSRAM allocation).
     void* p = heap_caps_malloc(kBuf, MALLOC_CAP_SPIRAM);
     if (!p) return n;
     buf_ = static_cast<uint8_t*>(p);
@@ -61,11 +61,11 @@ size_t SdLog::write(const uint8_t* data, size_t n) {
   portENTER_CRITICAL(&mux_);
   for (size_t i = 0; i < n; ++i) {
     const uint8_t c = data[i];
-    if (c == '\r') continue;  // filen bruger kun \n
+    if (c == '\r') continue;  // the file uses only \n
     if (line_start_) {
       if (c == '\n') {
         put(c);
-        continue;  // tomme linjer uden tidsstempel
+        continue;  // empty lines without a timestamp
       }
       for (int k = 0; k < sl; ++k) put(uint8_t(stamp[k]));
       line_start_ = false;
@@ -89,7 +89,7 @@ void SdLog::cleanup() {
     if (count < int(sizeof(nums) / sizeof(nums[0]))) nums[count++] = n;
   }
   closedir(d);
-  // Slet de ældste (laveste numre), så der er plads til én ny fil.
+  // Delete the oldest (lowest numbers), so there is room for one new file.
   while (total >= kMaxFiles && count > 0) {
     int lo = 0;
     for (int i = 1; i < count; ++i)
@@ -126,15 +126,15 @@ void SdLog::begin(bool sd_ok) {
   file_no_ = (max_no + 1) % 10000;
   openNext();
   sd_ok_ = true;
-  // Opret filen og skriv opstartslinjerne nu, før radioen kører: den første
-  // skrivning til en ny fil (mappeindgang + første klynge) målte 37-149 ms og gav
-  // lige så lange huller i radiolytningen, når den skete 30 s efter opstart.
+  // Create the file and write the boot lines now, before the radio runs: the first
+  // write to a new file (directory entry + first cluster) measured 37-149 ms and gave
+  // equally long gaps in radio listening when it happened 30 s after boot.
   flush(true);
 }
 
 int SdLog::clearAll() {
   if (!sd_ok_) return -1;
-  flush(true);  // tøm bufferen først, så intet gammelt lander i den nye fil
+  flush(true);  // empty the buffer first, so nothing old lands in the new file
   DIR* d = opendir(kDir);
   if (!d) return -1;
   char names[kMaxFiles + 8][16];
@@ -167,7 +167,7 @@ void SdLog::flush(bool force) {
   const uint32_t now = millis();
   if (!force && len_ < kFlushAt && now - last_flush_ms_ < kIntervalMs) return;
   last_flush_ms_ = now;
-  // Byt buffere under låsen (O(1)); skriv den gamle uden lås.
+  // Swap buffers under the lock (O(1)); write the old one without the lock.
   portENTER_CRITICAL(&mux_);
   uint8_t* full = buf_;
   const size_t head = head_, n = len_;
@@ -181,8 +181,8 @@ void SdLog::flush(bool force) {
     file_no_ = (file_no_ + 1) % 10000;
     openNext();
   }
-  // Måles: det længste enkelte skridt (åbn / én bid / fsync+luk), dvs. hvor længe
-  // bussen højst var optaget i ét stræk – ikke pauserne mellem bidderne.
+  // Measured: the longest single step (open / one chunk / fsync+close), i.e. how long
+  // the bus was busy at most in one stretch – not the pauses between the chunks.
   uint32_t step_max = 0, step_at = now;
   int64_t t0 = esp_timer_get_time();
   auto step = [&]() {
@@ -200,9 +200,9 @@ void SdLog::flush(bool force) {
     dropped_ += n;
     return;
   }
-  // Skriv i bidder på 512 B med en kort pause imellem: SD-kortet deler SPI-bus med
-  // radioen, og én lang skrivning holder bussen, så et profilskift kan vente
-  // > 100 ms. Med små bidder kommer radio-tasken til mellem hver.
+  // Write in chunks of 512 B with a short pause in between: the SD card shares the SPI bus with
+  // the radio, and one long write holds the bus, so a profile switch can wait
+  // > 100 ms. With small chunks the radio task gets its turn between each.
   setvbuf(f, nullptr, _IONBF, 0);
   constexpr size_t kChunk = 512;
   size_t w = 0;
@@ -210,7 +210,7 @@ void SdLog::flush(bool force) {
     const size_t pos = (head + done) % kBuf;
     size_t c = n - done;
     if (c > kChunk) c = kChunk;
-    if (pos + c > kBuf) c = kBuf - pos;  // ringbufferen løber rundt
+    if (pos + c > kBuf) c = kBuf - pos;  // the ring buffer wraps around
     const size_t k = std::fwrite(g_out + pos, 1, c, f);
     step();
     w += k;
@@ -249,14 +249,14 @@ void SdLog::dumpToSerial(int newest) {
     }
     closedir(d);
   }
-  // Ældste først.
+  // Oldest first.
   for (int i = 1; i < count; ++i)
     for (int j = i; j > 0 && nums[j] < nums[j - 1]; --j) {
       const int t = nums[j];
       nums[j] = nums[j - 1];
       nums[j - 1] = t;
     }
-  mute_serial_ = true;  // andre logudskrifter må ikke blande sig i dumpet
+  mute_serial_ = true;  // other log output must not mix into the dump
   static uint8_t chunk[2048];
   const int first = (newest > 0 && count > newest) ? count - newest : 0;
   for (int i = first; i < count; ++i) {

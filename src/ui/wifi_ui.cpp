@@ -21,7 +21,7 @@ void WifiUi::onOpen() {
   input_ = 0;
   armed_ = -1;
   drawn_version_ = 0;
-  // Åbnes skærmen med WiFi slået til, scannes der med det samme.
+  // If the screen is opened with WiFi on, a scan starts at once.
   if (wifi_ && wifi_->enabled() && !wifi_->scanning()) wifi_->startScan();
 }
 
@@ -45,7 +45,7 @@ int WifiUi::collect(Item* out) const {
   out[n++] = {Scan, 0};
   out[n++] = {Hidden, 0};
   for (int i = 0; i < wifi_->netCount() && n < kMaxItems; ++i) out[n++] = {Seen, i};
-  // Gemte netværk, der ikke er i scannet (fx skjulte eller uden for rækkevidde).
+  // Saved networks that are not in the scan (e.g. hidden or out of range).
   for (int k = 0; k < wifi_->knownCount() && n < kMaxItems; ++k) {
     bool seen = false;
     for (int i = 0; i < wifi_->netCount(); ++i)
@@ -61,7 +61,7 @@ const char* WifiUi::itemSsid(const Item& it) const {
   return "";
 }
 
-// LVGL-modellen (samme indhold som draw(), men som rækker med etiket og værdi).
+// The LVGL model (rows with label and value).
 void WifiUi::view(PanelView& v, int rows) {
   last_draw_ms_ = millis();
   v.clear();
@@ -142,7 +142,7 @@ void WifiUi::view(PanelView& v, int rows) {
       }
     }
   }
-  if (n == 1) {  // kun "WiFi: FRA"
+  if (n == 1) {  // only "WiFi: OFF"
     PanelRow& w = v.rows[v.nrows++];
     w.kind = PanelRow::Info;
     snprintf(w.label, sizeof(w.label), "Turn WiFi on to scan");
@@ -261,7 +261,7 @@ void WifiUi::key(char c) {
         if (!len) return;
         snprintf(in_ssid_, sizeof(in_ssid_), "%s", in_buf_);
         in_buf_[0] = 0;
-        input_ = 2;  // åbent skjult netværk: tom kode + Enter
+        input_ = 2;  // open hidden network: empty password + Enter
       } else {
         wifi_->connect(in_ssid_, in_buf_, input_hidden_, true);
         note("Connecting to %.28s", in_ssid_);
@@ -276,7 +276,7 @@ void WifiUi::key(char c) {
         } while (l && (uint8_t(in_buf_[l]) & 0xC0) == 0x80);
         in_buf_[l] = 0;
       } else {
-        input_ = 0;  // tom Backspace fortryder
+        input_ = 0;  // empty Backspace undoes
       }
     } else if (uint8_t(c) >= 0x20 && len + 1 < sizeof(in_buf_)) {
       in_buf_[len] = c;

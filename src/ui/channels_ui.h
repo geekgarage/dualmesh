@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – fanen "Kanal": vores kanaler (MeshCore og Meshtastic) med ulæste
-// beskeder, tilføjelse og sletning. (Hørte kanaler/scanning fjernet 17. nov 2026.)
+// DualMesh – the "Channel" tab: our channels (MeshCore and Meshtastic) with unread
+// messages, adding and deleting. (Heard channels/scanning removed 17 Nov 2026.)
 //
-//   Række 1: filter. Står der "(Enter for filter)", vælges det med klik/Enter;
-//            derefter skifter venstre/højre mellem < Alle > / < MeshCore > /
-//            < Meshtastic >, og klik/Enter afslutter. Ellers skifter venstre/højre
-//            fane som overalt.
-//   Række 2-12: vores kanaler (grøn, gul ved ulæste [n]) og
-//            "+ Tilføj MeshCore-/Meshtastic-kanal".
-//   Række 13: detaljer / spørgsmål.  Række 14: hjælp eller indtastning.
-//   Klik/Enter: vores kanal = åbn i Chat; "+ Tilføj" = skriv navn (og nøgle). Tom
-//   Backspace fortryder. Backspace to gange på en kanal = slet (ikke Public/primær).
+//   Row 1: filter. If it says "(Enter for filter)", it is selected with click/Enter;
+//            then left/right switches between < All > / < MeshCore > /
+//            < Meshtastic >, and click/Enter finishes. Otherwise left/right switches
+//            tab as everywhere.
+//   Rows 2-12: our channels (green, yellow with unread [n]) and
+//            "+ Add MeshCore/Meshtastic channel".
+//   Row 13: details / question.  Row 14: help or input.
+//   Click/Enter: our channel = open in Chat; "+ Add" = type name (and key). Empty
+//   Backspace undoes. Backspace twice on a channel = delete (not Public/primary).
 #pragma once
 #include <cstddef>
 #include <cstdint>
@@ -28,30 +28,30 @@ class ChannelsUi {
   enum Filter : uint8_t { All, OnlyMc, OnlyMt, FilterCount };
   // net 0 = MeshCore (idx = kanalindeks i McNode), 1 = Meshtastic (idx i ChannelScan).
   using OpenFn = void (*)(void* ctx, int net, int idx);
-  // Kaldes efter en sletning, så Chat kan rette sit kanalindeks (net, slettet indeks).
+  // Called after a deletion, so Chat can fix its channel index (network, deleted index).
   using RemovedFn = void (*)(void* ctx, int net, int idx);
   void setRemovedFn(RemovedFn f) { removed_ = f; }
 
   void begin(ChannelScan* scan, McNode* node, MsgStore* store, OpenFn open, void* ctx);
   void onEnter();
-  // Hvilke net er slået til (Indst.). Et slået-fra net vises ikke (kanaler, hørte
-  // kanaler og "+ Tilføj"); med kun ét net er der intet filter at vælge.
+  // Which networks are turned on (Settings). A turned-off network is not shown (channels, heard
+  // channels and "+ Add"); with only one network there is no filter to choose.
   void setNets(bool mc, bool mt) {
     mc_on_ = mc;
     mt_on_ = mt;
   }
   bool bothNets() const { return mc_on_ && mt_on_; }
-  bool mtOn() const { return mt_on_; }  // fanen vælges: markøren på første kanal, intet filter i gang
+  bool mtOn() const { return mt_on_; }  // the tab is selected: the cursor on the first channel, no filter running
 
-  // Det, der skal vises (fælles for tekstvisningen og LVGL): filter, de synlige
-  // rækker, detaljelinjen og hjælp/indtastning. rows = antal synlige rækker.
+  // What to show (shared by the text display and LVGL): filter, the visible
+  // rows, the detail line and help/input. rows = number of visible rows.
   static constexpr int kViewRows = 12;
   struct ViewRow {
-    char net[3];        // "MC"/"MT" ("" for "+ Tilføj")
-    char name[48];      // kanalnavn eller "+ Tilføj ...-kanal"
-    char unread[8];     // "3" eller ""
-    char pkts[8];       // antal hørte pakker eller ""
-    char age[8];        // tid siden sidst hørt eller ""
+    char net[3];        // "MC"/"MT" ("" for "+ Add")
+    char name[48];      // channel name or "+ Add ... channel"
+    char unread[8];     // "3" or ""
+    char pkts[8];       // number of heard packets or ""
+    char age[8];        // time since last heard or ""
     uint16_t fg;        // tekstfarve (RGB565)
     bool add, sel, confirm;
   };
@@ -62,15 +62,15 @@ class ChannelsUi {
     ViewRow rows[kViewRows];
     char detail[96];
     uint16_t detail_fg;
-    bool input;          // der skrives (navn eller nøgle)
-    char input_text[64]; // det skrevne (eller hjælpeteksten)
+    bool input;          // typing (name or key)
+    char input_text[64]; // what is typed (or the help text)
   };
   void view(View& v, int rows);
-  // Tryk fra LVGL: filteret eller række nr. r af de synlige.
+  // Tap from LVGL: the filter or row no. r of the visible ones.
   void tapFilter();
   void tapRow(int r);
   void key(char c);
-  // Navnefeltet under "+ Tilføj" (specialtegn tilladt); nøglen er base64 og har ingen.
+  // The name field under "+ Add" (special characters allowed); the key is base64 and has none.
   bool textField(char*& buf, size_t& cap) {
     if (input_step_ != 1) return false;
     buf = in_name_;
@@ -78,8 +78,8 @@ class ChannelsUi {
     return true;
   }
   void stepY(int dir);
-  // Navigation (22. nov 2026): op fra filteret går til fanelinjen; inputLen > 0 = en holdt
-  // Backspace må slette i navne-/nøglefeltet.
+  // Navigation (22 Nov 2026): up from the filter goes to the tab bar; inputLen > 0 = a held
+  // Backspace may delete in the name/key field.
   bool atTop() const { return sel_ < 0 && !filter_edit_ && !input_step_; }
   bool inputActive() const { return input_step_ != 0; }
   size_t inputLen() const { return !input_step_ ? 0 : strlen(input_step_ == 1 ? in_name_ : in_key_); }
@@ -112,15 +112,15 @@ class ChannelsUi {
   Filter filter_ = All;
   bool mc_on_ = true, mt_on_ = true;
   bool filter_edit_ = false;
-  int sel_ = 0;  // -1 = filteret, ellers position i listen
+  int sel_ = 0;  // -1 = the filter, otherwise position in the list
   int top_ = 0;
-  int view_rows_ = 11;  // synlige rækker i den sidste visning (til tryk)
+  int view_rows_ = 11;  // visible rows in the last view (for taps)
   uint32_t drawn_version_ = 0, drawn_store_ = 0;
   bool dirty_ = true;
 
-  // Bekræft sletning (indeks i listen, -1 = ingen).
+  // Confirm deletion (index in the list, -1 = none).
   int confirm_ = -1;
-  // Indtastning af ny kanal: 0 = ingen, 1 = navn, 2 = nøgle.
+  // Input of a new channel: 0 = none, 1 = name, 2 = key.
   uint8_t input_step_ = 0;
   uint8_t input_net_ = 0;
   char in_name_[32] = "";

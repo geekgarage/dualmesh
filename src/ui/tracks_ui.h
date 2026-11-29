@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – "Gemte spor" (kortets menu): optagne spor, nyeste først. Klik/Enter på et spor
-// giver valgene "Vis på kortet" og "Slet sporet" (to klik). Backspace betyder altid tilbage
-// (fra valgene til listen, fra listen til kortet), så man ikke kan slette ved et uheld.
+// DualMesh – "Saved tracks" (the map's menu): recorded tracks, newest first. Click/Enter on a track
+// gives the choices "Show on the map" and "Delete the track" (two clicks). Backspace always means back
+// (from the choices to the list, from the list to the map), so you cannot delete by accident.
 #pragma once
 #include <Arduino.h>
 
@@ -82,8 +82,8 @@ class TracksUi : public Panel {
     if (c == '\r' || c == '\n') {
       click();
     } else if (c == 0x08 || c == 0x7F || c == 0x1B) {
-      if (act_ >= 0) act_ = -1;  // tilbage til listen
-      else requestClose();       // tilbage til kortet
+      if (act_ >= 0) act_ = -1;  // back to the list
+      else requestClose();       // back to the map
       del_armed_ = false;
     }
   }
@@ -98,7 +98,7 @@ class TracksUi : public Panel {
     if (sel_ >= n_) sel_ = n_ ? n_ - 1 : 0;
   }
   void click() override {
-    if (act_ < 0) {  // åbn valgene for det valgte spor
+    if (act_ < 0) {  // open the choices for the selected track
       if (sel_ < n_) {
         act_ = sel_;
         asel_ = 0;
@@ -109,7 +109,7 @@ class TracksUi : public Panel {
     if (asel_ == 0) {
       if (show_) show_(names_[act_]);
     } else if (!del_armed_) {
-      del_armed_ = true;  // første klik: bekræft
+      del_armed_ = true;  // first click: confirm
     } else {
       if (t_) t_->remove(names_[act_]);
       onOpen();
@@ -118,7 +118,7 @@ class TracksUi : public Panel {
   bool needsRedraw() const override { return true; }
 
  private:
-  // "20261122-143005" -> "22-11-2026 14:30"; andre navne uændret.
+  // "20261122-143005" -> "22-11-2026 14:30"; other names unchanged.
   static void pretty(const char* n, char* out, size_t len) {
     if (std::strlen(n) == 15 && n[8] == '-')
       snprintf(out, len, "%.2s-%.2s-%.4s %.2s:%.2s", n + 6, n + 4, n, n + 9, n + 11);

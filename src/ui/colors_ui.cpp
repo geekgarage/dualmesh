@@ -46,7 +46,7 @@ void ColorsUi::view(PanelView& v, int rows) {
 
 void ColorsUi::tapRow(int i) {
   if (i < 0 || top_ + i >= n_) return;
-  sel_ = top_ + i;  // tryk vælger; farven skiftes med trackballen
+  sel_ = top_ + i;  // a tap selects; the color is changed with the trackball
 }
 
 void ColorsUi::stepY(int dir) {

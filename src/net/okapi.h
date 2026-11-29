@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – geocaches fra Opencaching over WiFi (OKAPI, den åbne API på opencaching.de m.fl.).
-// Kræver brugerens egen gratis API-nøgle (consumer key, Level 1). Hentningen kører i en egen
-// task (TLS tager et par sekunder) og gemmer resultatet som GPX i
-// /sd/dualmesh/caches/opencaching.gpx, så den almindelige GPX-læser bruges, og cachene også
-// virker uden net bagefter.
+// DualMesh – geocaches from Opencaching over WiFi (OKAPI, the open API on opencaching.de and others).
+// Requires the user's own free API key (consumer key, Level 1). The download runs in its own
+// task (TLS takes a few seconds) and saves the result as GPX in
+// /sd/dualmesh/caches/opencaching.gpx, so the ordinary GPX reader is used, and the caches also
+// work offline afterwards.
 #pragma once
 #include <cstddef>
 
@@ -12,9 +12,9 @@ namespace okapi {
 
 enum class State { Idle, Busy, Done, Failed };
 
-// Start en hentning omkring (lat, lon). false = mangler nøgle/WiFi eller er allerede i gang.
+// Start a download around (lat, lon). false = missing key/WiFi or already running.
 bool start(const char* site, const char* key, double lat, double lon, int radius_km);
-// Done/Failed meldes én gang (msg = kort besked til brugeren); derefter Idle.
+// Done/Failed is reported once (msg = short message to the user); then Idle.
 State poll(char* msg, size_t n);
 
 }  // namespace okapi

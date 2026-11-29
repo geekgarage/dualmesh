@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – LVGL koblet på skærmen (fase 4). LVGL tegner i en buffer i PSRAM (320 x 40
-// pixel ad gangen), og StatusDisplay::pushRect sender den i små bidder over den delte
-// SPI-bus. Startes først, når den nye brugerflade bruges (sparer RAM ellers).
+// DualMesh – LVGL connected to the screen (phase 4). LVGL draws into a buffer in PSRAM (320 x 40
+// pixels at a time), and StatusDisplay::pushRect sends it in small chunks over the shared
+// SPI bus. Started only when it is used (saves RAM otherwise).
 #pragma once
 
 namespace dm {
 class StatusDisplay;
 
 namespace lvport {
-bool begin(StatusDisplay* d);  // kan kaldes flere gange; true = klar
+bool begin(StatusDisplay* d);  // can be called several times; true = ready
 bool ready();
-void handle();      // lv_timer_handler(): kald ofte, når LVGL ejer skærmen
-void invalidate();  // tegn hele skærmen igen (fx efter den gamle tekstvisning)
+void handle();      // lv_timer_handler(): call often while LVGL owns the screen
+void invalidate();  // redraw the whole screen
 }  // namespace lvport
 }  // namespace dm

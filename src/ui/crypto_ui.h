@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
-// DualMesh – SD-kryptering (Indst. > System > SD-kryptering) og oplåsning ved opstart
+// DualMesh – SD encryption (Settings > System > SD encryption) and unlocking at boot
 // i kode-tilstand. Se storage/sd_crypt.h.
-//   Låst (kode): skriv koden + Enter.
-//   Ellers: vælg fra / chip-ID / kode / eFuse med op/ned og klik:
-//     fra, chip-ID: klik to gange.  kode: skriv ny kode to gange.
-//     eFuse: findes der en nøgle i chippen, klik to gange for at bruge den; ellers
-//     skriv BRUG EFUSE for at brænde en ny (UOMVENDELIGT; kun A-Z og mellemrum).
+//   Locked (passphrase): type the passphrase + Enter.
+//   Otherwise: choose off / chip-id / passphrase / efuse with up/down and click:
+//     off, chip-id: click twice.  passphrase: type a new passphrase twice.
+//     efuse: if there is a key in the chip, click twice to use it; otherwise
+//     type USE EFUSE to burn a new one (IRREVERSIBLE; only A-Z and space).
 #pragma once
 #include <Arduino.h>
 
@@ -19,7 +19,7 @@ namespace dm {
 class CryptoUi : public Panel {
  public:
   using UnlockedFn = void (*)();
-  using ModeFn = void (*)(sdcrypt::Mode m);  // gem valget (settings.ini)
+  using ModeFn = void (*)(sdcrypt::Mode m);  // save the choice (settings.ini)
   void begin(UnlockedFn on_unlocked, ModeFn on_mode) {
     on_unlocked_ = on_unlocked;
     on_mode_ = on_mode;
