@@ -12,6 +12,8 @@ ROM bootloader by itself.
     python tools/dev/heltec_switch.py save mt|mc  save the running firmware as that snapshot
     python tools/dev/heltec_switch.py status      which snapshot is running, and whether it answers
 
+Add -q to print only the result line (errors always go to stderr).
+
 Options: --port (default: the only /dev/serial/by-id/*Espressif* device), --dir (default
 $HELTEC_SNAPSHOTS or ~/tools/heltec/snapshots), --no-save. The snapshots hold the peer's private keys:
 keep them out of the repository. Needs esptool, meshtastic and meshcore-cli (the mtvenv).
@@ -26,6 +28,12 @@ import time
 
 NAMES = {'mt': 'meshtastic', 'mc': 'meshcore'}
 FLASH_SIZE = 0x800000  # 8 MB (Wireless Tracker: ESP32-S3FN8)
+QUIET = False
+
+
+def log(*args):
+    if not QUIET:
+        print(*args, flush=True)
 
 
 def tool(name):
@@ -42,7 +50,7 @@ def default_port():
 
 
 def run(cmd, timeout):
-    print('$', ' '.join(cmd), flush=True)
+    log('$', ' '.join(cmd))
     r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
     return r.returncode, r.stdout
 
@@ -50,7 +58,7 @@ def run(cmd, timeout):
 def esptool(port, *rest, timeout=300):
     code, out = run([tool('esptool'), '--chip', 'esp32s3', '--port', port, *rest], timeout)
     last = [ln for ln in out.splitlines() if ln.strip() and '━' not in ln][-3:]
-    print('\n'.join('  ' + ln for ln in last))
+    log('\n'.join('  ' + ln for ln in last))
     if code != 0:
         sys.exit(f'esptool failed ({code})')
 
@@ -68,7 +76,7 @@ def answers(fw, port, tries=6):
             ok = 'Connected to' in out
             info = next((ln.split('INFO:meshcore:')[-1] for ln in out.splitlines() if 'Connected to' in ln), '')
         if ok:
-            print(f'  {NAMES[fw]} answers: {info}')
+            log(f'  {NAMES[fw]} answers: {info}')
             return True
         time.sleep(5)
     return False
@@ -102,7 +110,7 @@ def save(fw, port, d):
     if os.path.exists(path):
         os.replace(path, path + '.bak')
     os.replace(tmp, path)
-    print(f'saved {path}')
+    log(f'saved {path}')
 
 
 def main():
@@ -113,7 +121,10 @@ def main():
     p.add_argument('--dir', default=os.environ.get('HELTEC_SNAPSHOTS',
                                                    os.path.expanduser('~/tools/heltec/snapshots')))
     p.add_argument('--no-save', action='store_true', help='do not save the running firmware first')
+    p.add_argument('-q', '--quiet', action='store_true', help='print only the result')
     a = p.parse_args()
+    global QUIET
+    QUIET = a.quiet
     port = a.port or default_port()
     os.makedirs(a.dir, mode=0o700, exist_ok=True)
     cur = read_current(a.dir)
@@ -138,7 +149,7 @@ def main():
         print(f'{NAMES[want]} is already running (per {current_file(a.dir)})')
         return
     if a.no_save:
-        print('not saving the running firmware (--no-save)')
+        log('not saving the running firmware (--no-save)')
     elif cur is None:
         sys.exit(f'unknown which firmware runs: run "save mt|mc" first, or give --no-save')
     else:
