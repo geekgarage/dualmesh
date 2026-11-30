@@ -1,2 +1,3 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 Chile-01.pmtiles 795882711 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Chile-01.pmtiles Chile 01 (56.6S-39.2S 109.5W-71.7W)
+Chile-02.pmtiles 971647861 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Chile-02.pmtiles Chile 02 (56.6S-39.2S 71.7W-66.0W)
