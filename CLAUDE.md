@@ -100,6 +100,30 @@ pio device monitor -e tdeck_plus      # serial log, 115200; runs until stopped
   ban applies again.
 - You cannot see the screen or feel the trackball: ask the user how the UI looks and feels.
 
+## Development on Linux (since 30 Nov 2026)
+
+Development moved from the Windows PC to a Linux container (Ubuntu 24.04). The Windows notes above
+still apply on the PC; here:
+- Repo in `~/work/dualmesh`, PlatformIO 6.2.0 at `/opt/pio/bin/pio` (packages in `~/.platformio`),
+  venvs in `/opt/venvs/` (`mtvenv`: meshtastic, meshcore-cli, esptool, pyserial; `mqtt-venv`;
+  `fontvenv`), local tools and test files in `~/tools/` (never in the repo). No PowerShell.
+- The build and the host tests work unchanged (GCC 13); the simulation output is identical to
+  `host/sim_results.txt`. The first build fetches the platform; a stalled PlatformIO download never ends
+  by itself: stop it and run again.
+- **The T-Deck stays on the PC** and is reached through `tools/dev/tdeck_bridge.py` (RFC 2217):
+  `rfc2217://<pc-ip>:2217?ign_set_control` works as the port for `fetch_logs.py`, `pio device monitor`,
+  `serial_bridge.py` and self-tests (the T-Deck does not restart when a client connects). Fetching logs
+  over it runs at ~16 KB/s. **Flashing through the bridge does not work:** flash on the PC or install
+  from the SD card via the launcher.
+- **The Heltec test peer is on this machine's USB** (`/dev/ttyACM0`; the stable name is
+  `/dev/serial/by-id/*Espressif*`). `python tools/dev/heltec_switch.py -q mt|mc|status` switches it
+  between stock Meshtastic and stock MeshCore (~1¼ min, no buttons: esptool enters the bootloader over
+  native USB). Each firmware is a full flash snapshot outside the repo (it holds the peer's keys); the
+  running one is saved before a switch, so identities, channels and contacts are kept. Always use `-q`
+  (one result line). `meshcore-cli` cannot take a by-id path (it reads the ':' of the MAC as options):
+  give it the real `/dev/ttyACMn`.
+- Machine-specific values (IP addresses, device ids) are kept in local notes, never in the repo.
+
 ## Code structure
 
 | Path | Contents |
