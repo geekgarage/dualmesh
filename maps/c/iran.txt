@@ -1,0 +1,5 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Iran-01.pmtiles 1077686128 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Iran-01.pmtiles Iran 01 (24.8N-33.4N 43.9E-52.3E)
+Iran-02.pmtiles 889329247 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Iran-02.pmtiles Iran 02 (24.8N-33.4N 52.3E-63.4E)
+Iran-03.pmtiles 960197474 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Iran-03.pmtiles Iran 03 (33.4N-39.8N 43.9E-49.6E)
+Iran-04.pmtiles 965580296 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Iran-04.pmtiles Iran 04 (33.4N-39.8N 49.6E-63.4E)

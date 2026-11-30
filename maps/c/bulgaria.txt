@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Bulgaria-01.pmtiles 1209645904 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Bulgaria-01.pmtiles Bulgaria 01 (41.2N-44.3N 22.3E-28.9E)

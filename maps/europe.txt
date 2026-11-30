@@ -2,3 +2,14 @@
 > c/akrotiri-and-dhekelia.txt Akrotiri-and-Dhekelia
 > c/albania.txt Albania
 > c/andorra.txt Andorra
+> c/austria.txt Austria
+> c/austria-liechtenstein.txt Austria-Liechtenstein
+> c/austria-switzerland.txt Austria-Switzerland
+> c/belarus.txt Belarus
+> c/belgium.txt Belgium
+> c/bosnia-and-herzegovina.txt Bosnia-and-Herzegovina
+> c/bulgaria.txt Bulgaria
+> c/guernsey.txt Guernsey
+> c/hungary.txt Hungary
+> c/hungary-slovenia.txt Hungary-Slovenia
+> c/iceland.txt Iceland

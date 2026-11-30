@@ -1,0 +1,5 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Indonesia-01.pmtiles 1379958387 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Indonesia-01.pmtiles Indonesia 01 (11.3S-0.9S 95.0E-111.8E)
+Indonesia-02.pmtiles 1293880686 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Indonesia-02.pmtiles Indonesia 02 (0.9S-6.3N 95.0E-111.8E)
+Indonesia-03.pmtiles 1336324684 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Indonesia-03.pmtiles Indonesia 03 (11.3S-6.3N 111.8E-119.9E)
+Indonesia-04.pmtiles 1012221782 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Indonesia-04.pmtiles Indonesia 04 (11.3S-6.3N 119.9E-141.1E)

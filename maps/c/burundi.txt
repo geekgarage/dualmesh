@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Burundi-01.pmtiles 291729190 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Burundi-01.pmtiles Burundi 01 (4.5S-2.3S 28.9E-30.9E)

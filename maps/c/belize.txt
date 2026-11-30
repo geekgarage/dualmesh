@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Belize-01.pmtiles 109263107 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Belize-01.pmtiles Belize 01 (15.9N-18.6N 89.3W-87.4W)

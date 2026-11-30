@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Guinea-Bissau-01.pmtiles 139613711 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Guinea-Bissau-01.pmtiles Guinea Bissau 01 (10.6N-12.7N 16.9W-13.6W)

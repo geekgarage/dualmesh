@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Central-African-Republic-01.pmtiles 1319543229 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Central-African-Republic-01.pmtiles Central African Republic 01 (2.2N-11.0N 14.4E-27.5E)

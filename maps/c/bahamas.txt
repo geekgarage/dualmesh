@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Bahamas-01.pmtiles 356207542 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Bahamas-01.pmtiles Bahamas 01 (20.6N-27.5N 80.8W-72.4W)

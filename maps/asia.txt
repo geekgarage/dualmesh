@@ -1,3 +1,14 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
-> c/armenia.txt Armenia
 > c/afghanistan.txt Afghanistan
+> c/armenia.txt Armenia
+> c/azerbaijan.txt Azerbaijan
+> c/bahrain.txt Bahrain
+> c/bangladesh.txt Bangladesh
+> c/bhutan.txt Bhutan
+> c/british-indian-ocean-territory.txt British-Indian-Ocean-Territory
+> c/brunei.txt Brunei
+> c/cambodia.txt Cambodia
+> c/india.txt India
+> c/indonesia.txt Indonesia
+> c/iran.txt Iran
+> c/iraq.txt Iraq

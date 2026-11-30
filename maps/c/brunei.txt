@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Brunei-01.pmtiles 32770361 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Brunei-01.pmtiles Brunei 01 (4.0N-5.3N 114.0E-115.4E)

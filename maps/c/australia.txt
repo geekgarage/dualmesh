@@ -1,2 +1,7 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 Australia-01.pmtiles 1247301 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Australia-01.pmtiles Australia 01 (55.1S-35.2S 72.5E-134.7E)
+Australia-02.pmtiles 1816159068 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Australia-02.pmtiles Australia 02 (55.1S-31.7S 144.1E-168.3E)
+Australia-03.pmtiles 1499084513 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Australia-03.pmtiles Australia 03 (35.2S-9.0S 72.5E-134.7E)
+Australia-04.pmtiles 769800284 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Australia-04.pmtiles Australia 04 (55.1S-32.1S 134.7E-144.1E)
+Australia-05.pmtiles 1161016938 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Australia-05.pmtiles Australia 05 (32.1S-9.0S 134.7E-144.1E)
+Australia-06.pmtiles 1819148360 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Australia-06.pmtiles Australia 06 (31.7S-9.0S 144.1E-168.3E)

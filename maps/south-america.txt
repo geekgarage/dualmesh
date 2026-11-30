@@ -1,2 +1,6 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 > c/argentina.txt Argentina
+> c/bolivia.txt Bolivia
+> c/brazil.txt Brazil
+> c/chile.txt Chile
+> c/guyana.txt Guyana

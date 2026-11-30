@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Bangladesh-01.pmtiles 1279904280 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Bangladesh-01.pmtiles Bangladesh 01 (20.3N-26.7N 88.0E-92.7E)

@@ -1,0 +1,3 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Iraq-01.pmtiles 796512039 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Iraq-01.pmtiles Iraq 01 (29.0N-34.5N 38.8E-49.1E)
+Iraq-02.pmtiles 797357148 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Iraq-02.pmtiles Iraq 02 (34.5N-37.4N 38.8E-49.1E)

@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Guinea-01.pmtiles 999981961 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Guinea-01.pmtiles Guinea 01 (7.2N-12.7N 15.6W-7.6W)

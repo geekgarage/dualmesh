@@ -1,3 +1,13 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 > c/algeria.txt Algeria
 > c/angola.txt Angola
+> c/benin.txt Benin
+> c/botswana.txt Botswana
+> c/burkina-faso.txt Burkina-Faso
+> c/burundi.txt Burundi
+> c/cameroon.txt Cameroon
+> c/cape-verde.txt Cape-Verde
+> c/central-african-republic.txt Central-African-Republic
+> c/chad.txt Chad
+> c/guinea.txt Guinea
+> c/guinea-bissau.txt Guinea-Bissau

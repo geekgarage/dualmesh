@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+British-Indian-Ocean-Territory-01.pmtiles 970548 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/British-Indian-Ocean-Territory-01.pmtiles British Indian Ocean Territory 01 (7.5S-5.2S 71.2E-72.5E)

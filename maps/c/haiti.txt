@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Haiti-01.pmtiles 155311096 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Haiti-01.pmtiles Haiti 01 (17.8N-20.3N 75.3W-71.5W)

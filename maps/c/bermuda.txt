@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Bermuda-01.pmtiles 2039066 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Bermuda-01.pmtiles Bermuda 01 (32.2N-32.4N 65.0W-64.6W)

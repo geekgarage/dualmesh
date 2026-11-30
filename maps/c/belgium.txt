@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Belgium-01.pmtiles 1377119029 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Belgium-01.pmtiles Belgium 01 (49.5N-51.6N 2.4E-6.4E)

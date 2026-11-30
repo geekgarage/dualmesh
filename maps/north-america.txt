@@ -1,3 +1,13 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 > c/anguilla.txt Anguilla
 > c/antigua-and-barbuda.txt Antigua-and-Barbuda
+> c/bahamas.txt Bahamas
+> c/barbados.txt Barbados
+> c/belize.txt Belize
+> c/bermuda.txt Bermuda
+> c/british-virgin-islands.txt British-Virgin-Islands
+> c/canada.txt Canada
+> c/cayman-islands.txt Cayman-Islands
+> c/guatemala.txt Guatemala
+> c/haiti.txt Haiti
+> c/honduras.txt Honduras

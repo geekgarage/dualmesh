@@ -1,0 +1,5 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Belarus-01.pmtiles 960520099 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Belarus-01.pmtiles Belarus 01 (51.2N-54.1N 23.1E-27.6E)
+Belarus-02.pmtiles 878392510 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Belarus-02.pmtiles Belarus 02 (51.2N-54.1N 27.6E-32.8E)
+Belarus-03.pmtiles 921077326 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Belarus-03.pmtiles Belarus 03 (54.1N-56.2N 23.1E-27.4E)
+Belarus-04.pmtiles 848708119 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Belarus-04.pmtiles Belarus 04 (54.1N-56.2N 27.4E-32.8E)

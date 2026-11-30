@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Barbados-01.pmtiles 6822696 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Barbados-01.pmtiles Barbados 01 (13.0N-13.4N 59.7W-59.4W)

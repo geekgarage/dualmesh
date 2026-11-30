@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Burkina-Faso-01.pmtiles 1077506716 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Burkina-Faso-01.pmtiles Burkina Faso 01 (9.4N-15.1N 5.5W-2.5E)

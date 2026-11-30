@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Guyana-01.pmtiles 245653994 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Guyana-01.pmtiles Guyana 01 (1.1N-8.7N 61.4W-56.4W)

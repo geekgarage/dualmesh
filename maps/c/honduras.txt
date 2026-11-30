@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Honduras-01.pmtiles 666958077 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Honduras-01.pmtiles Honduras 01 (12.9N-17.6N 89.4W-82.4W)

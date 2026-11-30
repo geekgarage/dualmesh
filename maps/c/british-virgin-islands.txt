@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+British-Virgin-Islands-01.pmtiles 4378321 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/British-Virgin-Islands-01.pmtiles British Virgin Islands 01 (18.2N-18.8N 65.0W-64.2W)

@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Cayman-Islands-01.pmtiles 2812843 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Cayman-Islands-01.pmtiles Cayman Islands 01 (19.2N-19.8N 81.5W-79.7W)

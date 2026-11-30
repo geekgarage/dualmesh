@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Guatemala-01.pmtiles 666157001 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Guatemala-01.pmtiles Guatemala 01 (13.5N-17.9N 92.4W-88.2W)

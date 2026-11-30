@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Azerbaijan-01.pmtiles 678947205 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Azerbaijan-01.pmtiles Azerbaijan 01 (38.3N-42.0N 44.7E-50.9E)

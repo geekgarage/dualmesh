@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Guernsey-01.pmtiles 5059638 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Guernsey-01.pmtiles Guernsey 01 (49.2N-49.8N 2.7W-2.0W)

@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Botswana-01.pmtiles 1058549457 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Botswana-01.pmtiles Botswana 01 (27.0S-17.7S 20.0E-29.4E)

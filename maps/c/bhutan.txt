@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Bhutan-01.pmtiles 196617435 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Bhutan-01.pmtiles Bhutan 01 (26.7N-28.3N 88.7E-92.2E)

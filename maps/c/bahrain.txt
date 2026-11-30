@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Bahrain-01.pmtiles 16422395 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Bahrain-01.pmtiles Bahrain 01 (25.5N-26.6N 50.2E-51.0E)

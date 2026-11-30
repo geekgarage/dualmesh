@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Chad-01.pmtiles 1363974349 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Chad-01.pmtiles Chad 01 (7.4N-23.5N 13.4E-24.1E)
