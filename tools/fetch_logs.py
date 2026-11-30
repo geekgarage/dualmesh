@@ -24,7 +24,7 @@ def main():
     port = sys.argv[1] if len(sys.argv) > 1 else 'COM5'
     out_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.join('logs', 'sd')
     os.makedirs(out_dir, exist_ok=True)
-    s = serial.Serial(port, 115200, timeout=0.5)
+    s = serial.serial_for_url(port, baudrate=115200, timeout=0.5)  # also rfc2217://host:port (tools/dev/tdeck_bridge.py)
     # Wait until the boot is done (SD mounted, loop running).
     print('waiting for the boot (25 s)...')
     t0 = time.time()

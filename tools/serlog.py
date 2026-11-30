@@ -23,7 +23,7 @@ def main():
     t0 = time.time()
     while True:
         try:
-            s = serial.Serial(port, 115200, timeout=0.3)
+            s = serial.serial_for_url(port, baudrate=115200, timeout=0.3)  # also rfc2217://host:port
             break
         except Exception:
             if time.time() - t0 > 10:

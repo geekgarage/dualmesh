@@ -6,7 +6,8 @@ import os, sys, time, serial
 here = os.path.dirname(os.path.abspath(__file__))
 log = open(os.path.join(here, "serial.log"), "ab")
 cmd = os.path.join(here, "cmd.txt")
-s = serial.Serial(sys.argv[1] if len(sys.argv) > 1 else "COM5", 115200, timeout=0.2)
+# A port name or a URL such as rfc2217://host:port (tools/dev/tdeck_bridge.py).
+s = serial.serial_for_url(sys.argv[1] if len(sys.argv) > 1 else "COM5", baudrate=115200, timeout=0.2)
 while True:
     d = s.read(4096)
     if d:
