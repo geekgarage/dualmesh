@@ -3,7 +3,7 @@
 What is added, changed and fixed in each DualMesh firmware release. The newest version is at the
 top. A release is only built when its version has a section here (`tools/release.py check`).
 
-## [0.1.9] - unreleased
+## [0.1.9] - 2026-11-30
 
 ### Changed
 - The firmware file now says what it is: its built-in app name is "DualMesh" with the firmware
