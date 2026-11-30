@@ -1068,9 +1068,13 @@ void AppUi::lvDrawChat(bool force) {
   lv_obj_set_style_bg_color(c->tabs, c565(bar), 0);
   const Screen tab_scr = scr_ == ScrChat ? chat_parent_ : scr_;
   for (int i = 0; i < kTabs; ++i) {
-    char t[16];
-    snprintf(t, sizeof(t), "%s%s", names[i], mark[i] ? "*" : "");
-    setText(c->tab[i], t);
+    // Translate the name alone: "Channel*" is not a key, so the unread mark must be added afterwards.
+    char tn[32];
+    const char* name = i18n::tr(names[i], tn, sizeof(tn));
+    char t[40];
+    snprintf(t, sizeof(t), "%s%s", name, mark[i] ? "*" : "");
+    const char* cur = lv_label_get_text(c->tab[i]);
+    if (!cur || std::strcmp(cur, t) != 0) lv_label_set_text(c->tab[i], t);
     const bool act = tab_scr == Screen(kFirstTab + i);
     // The line under the active tab: only it is visible (all have the same width, so
     // the text sits the same - LVGL subtracts the border from the text area).

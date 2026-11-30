@@ -3,6 +3,12 @@
 What is added, changed and fixed in each DualMesh firmware release. The newest version is at the
 top. A release is only built when its version has a section here (`tools/release.py check`).
 
+## [0.1.10] - unreleased
+
+### Fixed
+- A tab with unread messages (e.g. "Channel*") was shown in English even when the screen language is
+  Danish; it switched to "Kanal" only after the messages were read.
+
 ## [0.1.9] - 2026-11-30
 
 ### Changed
