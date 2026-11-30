@@ -917,7 +917,9 @@ no server: the user creates the issue with their own GitHub account (also for GD
   name), v0.1.5 (layered map catalog, delete partial packs, popup for new firmware; first with notes from
   CHANGELOG.md), v0.1.6 (Restart now under a Launcher starts the Launcher via deep sleep), v0.1.7 (4258c82,
   28 Nov 2026: keyboard without raw mode, issues #1/#3 closed by the workflow, Language setting), v0.1.8
-  (29 Nov 2026: packs as one map, English source language, debug log setting, unused LVGL widgets off).
+  (29 Nov 2026: packs as one map, English source language, debug log setting, unused LVGL widgets off),
+  v0.1.9 (30 Nov 2026: app description "DualMesh" + version, Semgrep hardening; the first release built on
+  the self-hosted runner).
 - **Self-hosted release builds (30 Nov 2026, the user's choice):** `release.yml` takes `runs-on` from the
   repo variable `BUILD_RUNNER` (now `["self-hosted","dm-build"]`, the user's build server; `gh variable
   delete BUILD_RUNNER` = back to `ubuntu-latest`). ONLY the release workflow may use it: the repo is
