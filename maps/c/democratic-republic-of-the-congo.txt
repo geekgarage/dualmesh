@@ -1,3 +1,4 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 Democratic-Republic-of-the-Congo-01.pmtiles 1107449683 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Democratic-Republic-of-the-Congo-01.pmtiles Democratic Republic of the Congo 01
 Democratic-Republic-of-the-Congo-02.pmtiles 1248726199 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Democratic-Republic-of-the-Congo-02.pmtiles Democratic Republic of the Congo 02
+Democratic-Republic-of-the-Congo-03.pmtiles 1041403738 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Democratic-Republic-of-the-Congo-03.pmtiles Democratic Republic of the Congo 03
