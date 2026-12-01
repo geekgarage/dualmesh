@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Equatorial-Guinea-01.pmtiles 196245287 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Equatorial-Guinea-01.pmtiles Equatorial Guinea 01 (1.8S-4.0N 5.5E-11.4E)
