@@ -1,2 +1,3 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 Czechia-01.pmtiles 1293333932 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Czechia-01.pmtiles Czechia 01 (48.5N-51.1N 12.0E-15.4E)
+Czechia-02.pmtiles 1236778842 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Czechia-02.pmtiles Czechia 02 (48.5N-51.1N 15.4E-18.9E)
