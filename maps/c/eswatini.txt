@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Eswatini-01.pmtiles 129561179 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Eswatini-01.pmtiles Eswatini 01 (27.4S-25.6S 30.8E-32.2E)

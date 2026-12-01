@@ -79,3 +79,4 @@
 > c/equatorial-guinea.txt Equatorial-Guinea
 > c/eritrea.txt Eritrea
 > c/estonia.txt Estonia
+> c/eswatini.txt Eswatini
