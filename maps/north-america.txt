@@ -14,3 +14,4 @@
 > c/costa-rica.txt Costa-Rica
 > c/cuba.txt Cuba
 > c/dominica.txt Dominica
+> c/dominican-republic.txt Dominican-Republic
