@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Djibouti-01.pmtiles 42257183 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Djibouti-01.pmtiles Djibouti 01 (10.8N-12.8N 41.7E-43.7E)
