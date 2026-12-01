@@ -21,3 +21,4 @@
 > c/eswatini.txt Eswatini
 > c/ethiopia.txt Ethiopia
 > c/gabon.txt Gabon
+> c/ghana.txt Ghana

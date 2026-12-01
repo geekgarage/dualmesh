@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Ghana-01.pmtiles 653263400 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Ghana-01.pmtiles Ghana 01 (4.7N-11.2N 3.3W-1.3E)

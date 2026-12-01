@@ -98,3 +98,4 @@
 > c/germany-austria.txt Germany-Austria
 > c/germany-luxembourg.txt Germany-Luxembourg
 > c/germany-switzerland.txt Germany-Switzerland
+> c/ghana.txt Ghana
