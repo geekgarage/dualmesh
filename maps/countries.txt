@@ -77,3 +77,4 @@
 > c/egypt.txt Egypt
 > c/el-salvador.txt El-Salvador
 > c/equatorial-guinea.txt Equatorial-Guinea
+> c/eritrea.txt Eritrea

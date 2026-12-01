@@ -17,3 +17,4 @@
 > c/djibouti.txt Djibouti
 > c/egypt.txt Egypt
 > c/equatorial-guinea.txt Equatorial-Guinea
+> c/eritrea.txt Eritrea

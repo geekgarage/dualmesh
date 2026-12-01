@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Eritrea-01.pmtiles 381833884 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Eritrea-01.pmtiles Eritrea 01 (12.3N-18.1N 36.4E-43.3E)
