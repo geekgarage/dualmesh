@@ -87,3 +87,4 @@
 > c/finland.txt Finland
 > c/france-andorra.txt France-Andorra
 > c/france-belgium.txt France-Belgium
+> c/france-germany.txt France-Germany

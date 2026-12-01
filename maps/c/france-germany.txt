@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+France-Germany-01.pmtiles 640361523 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/France-Germany-01.pmtiles France Germany 01 (47.6N-49.5N 6.3E-8.3E)
