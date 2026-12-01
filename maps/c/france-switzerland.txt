@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+France-Switzerland-01.pmtiles 478923668 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/France-Switzerland-01.pmtiles France Switzerland 01 (45.9N-47.6N 5.9E-7.6E)
