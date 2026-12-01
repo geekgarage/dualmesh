@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+China-01.pmtiles 1614382679 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/China-01.pmtiles China 01 (8.6N-16.0N 95.3E-106.4E)

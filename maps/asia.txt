@@ -12,3 +12,4 @@
 > c/indonesia.txt Indonesia
 > c/iran.txt Iran
 > c/iraq.txt Iraq
+> c/china.txt China
