@@ -74,3 +74,4 @@
 > c/dominican-republic.txt Dominican-Republic
 > c/east-timor.txt East-Timor
 > c/ecuador.txt Ecuador
+> c/egypt.txt Egypt

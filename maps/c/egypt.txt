@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Egypt-01.pmtiles 1025714762 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Egypt-01.pmtiles Egypt 01 (21.9N-31.9N 24.6E-37.2E)
