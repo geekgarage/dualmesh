@@ -20,3 +20,4 @@
 > c/denmark.txt Denmark
 > c/estonia.txt Estonia
 > c/faroe-islands.txt Faroe-Islands
+> c/finland.txt Finland

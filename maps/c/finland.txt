@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Finland-01.pmtiles 1124695164 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Finland-01.pmtiles Finland 01 (59.4N-62.0N 19.1E-25.6E)
