@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Gibraltar-01.pmtiles 940690 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Gibraltar-01.pmtiles Gibraltar 01 (36.0N-36.2N 5.4W-5.3W)
