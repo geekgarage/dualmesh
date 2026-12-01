@@ -93,3 +93,4 @@
 > c/france-spain.txt France-Spain
 > c/france-suriname-border.txt France-Suriname-border
 > c/france-switzerland.txt France-Switzerland
+> c/gabon.txt Gabon

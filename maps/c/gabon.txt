@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Gabon-01.pmtiles 347656717 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Gabon-01.pmtiles Gabon 01 (4.1S-2.4N 8.5E-14.6E)

@@ -20,3 +20,4 @@
 > c/eritrea.txt Eritrea
 > c/eswatini.txt Eswatini
 > c/ethiopia.txt Ethiopia
+> c/gabon.txt Gabon
