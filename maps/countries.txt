@@ -66,3 +66,4 @@
 > c/croatia-slovenia.txt Croatia-Slovenia
 > c/cuba.txt Cuba
 > c/cyprus.txt Cyprus
+> c/czechia.txt Czechia

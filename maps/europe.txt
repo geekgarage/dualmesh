@@ -16,3 +16,4 @@
 > c/croatia.txt Croatia
 > c/croatia-slovenia.txt Croatia-Slovenia
 > c/cyprus.txt Cyprus
+> c/czechia.txt Czechia
