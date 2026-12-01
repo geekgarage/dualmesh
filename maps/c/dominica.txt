@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Dominica-01.pmtiles 6691368 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Dominica-01.pmtiles Dominica 01 (15.2N-15.7N 61.5W-61.1W)
