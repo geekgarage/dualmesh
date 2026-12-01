@@ -30,3 +30,4 @@
 > c/france-switzerland.txt France-Switzerland
 > c/germany-austria.txt Germany-Austria
 > c/germany-luxembourg.txt Germany-Luxembourg
+> c/germany-switzerland.txt Germany-Switzerland
