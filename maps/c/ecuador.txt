@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Ecuador-01.pmtiles 870924372 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Ecuador-01.pmtiles Ecuador 01 (5.1S-1.9N 92.0W-75.1W)

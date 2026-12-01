@@ -5,3 +5,4 @@
 > c/chile.txt Chile
 > c/guyana.txt Guyana
 > c/colombia.txt Colombia
+> c/ecuador.txt Ecuador
