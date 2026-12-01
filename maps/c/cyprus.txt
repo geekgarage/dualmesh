@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Cyprus-01.pmtiles 111588709 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Cyprus-01.pmtiles Cyprus 01 (34.5N-35.7N 32.3E-34.6E)
