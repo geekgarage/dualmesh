@@ -11,3 +11,4 @@
 > c/chad.txt Chad
 > c/guinea.txt Guinea
 > c/guinea-bissau.txt Guinea-Bissau
+> c/comoros.txt Comoros

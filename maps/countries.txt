@@ -58,3 +58,4 @@
 > c/iraq.txt Iraq
 > c/china.txt China
 > c/colombia.txt Colombia
+> c/comoros.txt Comoros
