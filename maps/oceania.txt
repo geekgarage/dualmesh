@@ -1,2 +1,3 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 > c/australia.txt Australia
+> c/cook-islands.txt Cook-Islands

@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Cook-Islands-01.pmtiles 3310847 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Cook-Islands-01.pmtiles Cook Islands 01 (22.0S-8.8S 165.9W-157.2W)
