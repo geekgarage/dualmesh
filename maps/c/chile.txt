@@ -2,3 +2,4 @@
 Chile-01.pmtiles 795882711 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Chile-01.pmtiles Chile 01 (56.6S-39.2S 109.5W-71.7W)
 Chile-02.pmtiles 971647861 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Chile-02.pmtiles Chile 02 (56.6S-39.2S 71.7W-66.0W)
 Chile-03.pmtiles 994878125 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Chile-03.pmtiles Chile 03 (39.2S-17.5S 109.5W-69.9W)
+Chile-04.pmtiles 1028427939 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Chile-04.pmtiles Chile 04 (39.2S-17.5S 69.9W-66.0W)
