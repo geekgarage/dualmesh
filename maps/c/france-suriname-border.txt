@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+France-Suriname-border-01.pmtiles 35695930 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/France-Suriname-border-01.pmtiles France Suriname border 01 (2N-6N 55W-54W)
