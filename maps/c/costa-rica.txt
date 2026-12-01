@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Costa-Rica-01.pmtiles 267450912 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Costa-Rica-01.pmtiles Costa Rica 01 (5.4N-11.3N 87.2W-82.4W)
