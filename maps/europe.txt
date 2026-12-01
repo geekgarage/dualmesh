@@ -14,3 +14,4 @@
 > c/hungary-slovenia.txt Hungary-Slovenia
 > c/iceland.txt Iceland
 > c/croatia.txt Croatia
+> c/croatia-slovenia.txt Croatia-Slovenia

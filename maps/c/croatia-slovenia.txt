@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Croatia-Slovenia-01.pmtiles 591421755 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Croatia-Slovenia-01.pmtiles Croatia Slovenia 01 (45.4N-46.6N 13.4E-16.7E)
