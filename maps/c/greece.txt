@@ -1,2 +1,3 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 Greece-01.pmtiles 1164268443 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Greece-01.pmtiles Greece 01 (34.7N-39.6N 19.2E-29.7E)
+Greece-02.pmtiles 1214694928 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Greece-02.pmtiles Greece 02 (39.6N-41.8N 19.2E-29.7E)
