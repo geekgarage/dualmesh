@@ -1,2 +1,3 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 Greenland-01.pmtiles 1084809853 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Greenland-01.pmtiles Greenland 01 (59.5N-64.8N 74.2W-67.8W)
+Greenland-02.pmtiles 997646531 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Greenland-02.pmtiles Greenland 02 (64.8N-67.8N 74.2W-67.8W)
