@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+East-Timor-01.pmtiles 82587346 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/East-Timor-01.pmtiles East Timor 01 (9.6S-8.1S 124.0E-127.6E)

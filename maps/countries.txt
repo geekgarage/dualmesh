@@ -72,3 +72,4 @@
 > c/djibouti.txt Djibouti
 > c/dominica.txt Dominica
 > c/dominican-republic.txt Dominican-Republic
+> c/east-timor.txt East-Timor
