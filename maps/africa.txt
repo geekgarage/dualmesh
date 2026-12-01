@@ -19,3 +19,4 @@
 > c/equatorial-guinea.txt Equatorial-Guinea
 > c/eritrea.txt Eritrea
 > c/eswatini.txt Eswatini
+> c/ethiopia.txt Ethiopia

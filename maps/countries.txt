@@ -80,3 +80,4 @@
 > c/eritrea.txt Eritrea
 > c/estonia.txt Estonia
 > c/eswatini.txt Eswatini
+> c/ethiopia.txt Ethiopia

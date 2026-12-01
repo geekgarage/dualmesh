@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Ethiopia-01.pmtiles 1150981812 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Ethiopia-01.pmtiles Ethiopia 01 (3.3N-14.9N 33.0E-39.3E)
