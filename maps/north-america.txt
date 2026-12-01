@@ -15,3 +15,4 @@
 > c/cuba.txt Cuba
 > c/dominica.txt Dominica
 > c/dominican-republic.txt Dominican-Republic
+> c/el-salvador.txt El-Salvador

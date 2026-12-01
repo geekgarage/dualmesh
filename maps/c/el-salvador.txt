@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+El-Salvador-01.pmtiles 172496416 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/El-Salvador-01.pmtiles El Salvador 01 (12.9N-14.5N 90.3W-87.5W)
