@@ -68,3 +68,4 @@
 > c/cyprus.txt Cyprus
 > c/czechia.txt Czechia
 > c/democratic-republic-of-the-congo.txt Democratic-Republic-of-the-Congo
+> c/denmark.txt Denmark

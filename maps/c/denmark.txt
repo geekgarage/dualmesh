@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Denmark-01.pmtiles 1807339762 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Denmark-01.pmtiles Denmark 01 (54.4N-58.0N 7.6E-15.6E)
