@@ -57,3 +57,4 @@
 > c/iran.txt Iran
 > c/iraq.txt Iraq
 > c/china.txt China
+> c/colombia.txt Colombia

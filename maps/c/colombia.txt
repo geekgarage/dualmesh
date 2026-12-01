@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Colombia-01.pmtiles 873235806 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Colombia-01.pmtiles Colombia 01 (4.3S-4.7N 82.2W-75.9W)
