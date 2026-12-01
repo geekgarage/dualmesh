@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Congo-Brazzaville-01.pmtiles 746802451 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Congo-Brazzaville-01.pmtiles Congo Brazzaville 01 (5.2S-3.8N 11.0E-18.7E)
