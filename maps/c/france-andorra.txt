@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+France-Andorra-01.pmtiles 9378784 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/France-Andorra-01.pmtiles France Andorra 01 (42.5N-42.7N 1.4E-1.8E)

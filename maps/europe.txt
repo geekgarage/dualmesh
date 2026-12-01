@@ -21,3 +21,4 @@
 > c/estonia.txt Estonia
 > c/faroe-islands.txt Faroe-Islands
 > c/finland.txt Finland
+> c/france-andorra.txt France-Andorra
