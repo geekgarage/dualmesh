@@ -62,3 +62,4 @@
 > c/congo-brazzaville.txt Congo-Brazzaville
 > c/cook-islands.txt Cook-Islands
 > c/costa-rica.txt Costa-Rica
+> c/croatia.txt Croatia

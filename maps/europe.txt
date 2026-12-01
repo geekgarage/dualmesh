@@ -13,3 +13,4 @@
 > c/hungary.txt Hungary
 > c/hungary-slovenia.txt Hungary-Slovenia
 > c/iceland.txt Iceland
+> c/croatia.txt Croatia
