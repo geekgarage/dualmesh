@@ -1,2 +1,3 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 Croatia-01.pmtiles 973082792 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Croatia-01.pmtiles Croatia 01 (42.2N-45.0N 13.2E-19.5E)
+Croatia-02.pmtiles 1119864867 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Croatia-02.pmtiles Croatia 02 (45.0N-46.6N 13.2E-19.5E)
