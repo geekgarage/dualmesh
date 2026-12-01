@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Falkland-Islands-01.pmtiles 56083788 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Falkland-Islands-01.pmtiles Falkland Islands 01 (53.0S-51.0S 61.5W-57.7W)

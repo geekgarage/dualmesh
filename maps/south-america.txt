@@ -6,3 +6,4 @@
 > c/guyana.txt Guyana
 > c/colombia.txt Colombia
 > c/ecuador.txt Ecuador
+> c/falkland-islands.txt Falkland-Islands
