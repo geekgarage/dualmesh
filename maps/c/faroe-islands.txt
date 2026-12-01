@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Faroe-Islands-01.pmtiles 26277677 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Faroe-Islands-01.pmtiles Faroe Islands 01 (61.3N-62.4N 7.7W-6.2W)

@@ -82,3 +82,4 @@
 > c/eswatini.txt Eswatini
 > c/ethiopia.txt Ethiopia
 > c/falkland-islands.txt Falkland-Islands
+> c/faroe-islands.txt Faroe-Islands
