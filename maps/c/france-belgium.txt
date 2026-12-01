@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+France-Belgium-01.pmtiles 924505680 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/France-Belgium-01.pmtiles France Belgium 01 (49.5N-51.1N 2.5E-5.9E)

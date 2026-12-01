@@ -86,3 +86,4 @@
 > c/federated-states-of-micronesia.txt Federated-States-of-Micronesia
 > c/finland.txt Finland
 > c/france-andorra.txt France-Andorra
+> c/france-belgium.txt France-Belgium
