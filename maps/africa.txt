@@ -13,3 +13,4 @@
 > c/guinea-bissau.txt Guinea-Bissau
 > c/comoros.txt Comoros
 > c/congo-brazzaville.txt Congo-Brazzaville
+> c/democratic-republic-of-the-congo.txt Democratic-Republic-of-the-Congo
