@@ -18,3 +18,4 @@
 > c/cyprus.txt Cyprus
 > c/czechia.txt Czechia
 > c/denmark.txt Denmark
+> c/estonia.txt Estonia

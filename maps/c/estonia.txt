@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Estonia-01.pmtiles 716743968 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Estonia-01.pmtiles Estonia 01 (57.5N-60.0N 21.4E-28.2E)
