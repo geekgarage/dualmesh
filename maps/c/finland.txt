@@ -5,3 +5,4 @@ Finland-03.pmtiles 1055267759 0-15 https://github.com/geekgarage/dualmesh/releas
 Finland-04.pmtiles 1081103461 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Finland-04.pmtiles Finland 04 (63.2N-64.7N 19.1E-31.6E)
 Finland-05.pmtiles 953559880 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Finland-05.pmtiles Finland 05 (64.7N-66.2N 19.1E-31.6E)
 Finland-06.pmtiles 915747819 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Finland-06.pmtiles Finland 06 (66.2N-67.5N 19.1E-31.6E)
+Finland-07.pmtiles 878018819 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Finland-07.pmtiles Finland 07 (67.5N-69.0N 19.1E-31.6E)
