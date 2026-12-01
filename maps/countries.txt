@@ -83,3 +83,4 @@
 > c/ethiopia.txt Ethiopia
 > c/falkland-islands.txt Falkland-Islands
 > c/faroe-islands.txt Faroe-Islands
+> c/federated-states-of-micronesia.txt Federated-States-of-Micronesia
