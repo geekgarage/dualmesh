@@ -22,3 +22,4 @@ China-20.pmtiles 1367385490 0-15 https://github.com/geekgarage/dualmesh/releases
 China-21.pmtiles 1385272147 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/China-21.pmtiles China 21 (34.1N-38.8N 101.9E-111.7E)
 China-22.pmtiles 1298674121 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/China-22.pmtiles China 22 (34.8N-39.4N 111.7E-118.7E)
 China-23.pmtiles 1590849646 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/China-23.pmtiles China 23 (30.0N-39.4N 118.7E-127.0E)
+China-24.pmtiles 964196937 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/China-24.pmtiles China 24 (30.0N-34.7N 127.0E-134.8E)
