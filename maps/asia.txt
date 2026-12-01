@@ -14,3 +14,4 @@
 > c/iraq.txt Iraq
 > c/china.txt China
 > c/east-timor.txt East-Timor
+> c/georgia.txt Georgia

@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Georgia-01.pmtiles 838956149 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Georgia-01.pmtiles Georgia 01 (41.0N-43.6N 39.8E-46.8E)
