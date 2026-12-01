@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Cuba-01.pmtiles 376873926 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Cuba-01.pmtiles Cuba 01 (19.6N-23.5N 85.0W-73.9W)

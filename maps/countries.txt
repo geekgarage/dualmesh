@@ -64,3 +64,4 @@
 > c/costa-rica.txt Costa-Rica
 > c/croatia.txt Croatia
 > c/croatia-slovenia.txt Croatia-Slovenia
+> c/cuba.txt Cuba

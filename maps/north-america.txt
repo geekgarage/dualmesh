@@ -12,3 +12,4 @@
 > c/haiti.txt Haiti
 > c/honduras.txt Honduras
 > c/costa-rica.txt Costa-Rica
+> c/cuba.txt Cuba
