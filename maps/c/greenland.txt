@@ -3,4 +3,4 @@ Greenland-01.pmtiles 1084809823 0-15 https://github.com/geekgarage/dualmesh/rele
 Greenland-02.pmtiles 997646530 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Greenland-02.pmtiles Greenland 02 (64.8N-67.8N 74.2W-67.8W)
 Greenland-03.pmtiles 959807663 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Greenland-03.pmtiles Greenland 03 (59.5N-67.8N 67.8W-46.1W)
 Greenland-04.pmtiles 910814104 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Greenland-04.pmtiles Greenland 04 (59.5N-67.8N 46.1W-11.3W)
-Greenland-05.pmtiles 949525959 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Greenland-05.pmtiles Greenland 05 (67.8N-70.6N 74.2W-11.3W)
+Greenland-05.pmtiles 949525958 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Greenland-05.pmtiles Greenland 05 (67.8N-70.6N 74.2W-11.3W)
