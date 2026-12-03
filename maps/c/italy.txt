@@ -1,2 +1,3 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 Italy-02.pmtiles 1068096753 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Italy-02.pmtiles Italy 02 (41.9N-44.5N 6.6E-12.7E)
+Italy-03.pmtiles 794764066 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Italy-03.pmtiles Italy 03 (41.9N-44.5N 12.7E-18.8E)
