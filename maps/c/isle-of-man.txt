@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Isle-of-Man-01.pmtiles 14654985 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Isle-of-Man-01.pmtiles Isle of Man 01 (54.0N-54.4N 4.9W-4.2W)
