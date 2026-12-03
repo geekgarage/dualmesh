@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Israel-01.pmtiles 357862481 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Israel-01.pmtiles Israel 01 (29.4N-33.4N 34.2E-35.9E)

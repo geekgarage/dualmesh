@@ -15,3 +15,4 @@
 > c/china.txt China
 > c/east-timor.txt East-Timor
 > c/georgia.txt Georgia
+> c/israel.txt Israel
