@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Grenada-01.pmtiles 4149800 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Grenada-01.pmtiles Grenada 01 (12.0N-12.6N 61.9W-61.3W)

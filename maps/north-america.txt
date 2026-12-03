@@ -17,3 +17,4 @@
 > c/dominican-republic.txt Dominican-Republic
 > c/el-salvador.txt El-Salvador
 > c/greenland.txt Greenland
+> c/grenada.txt Grenada
