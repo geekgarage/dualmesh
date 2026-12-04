@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Liechtenstein-01.pmtiles 14661496 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Liechtenstein-01.pmtiles Liechtenstein 01 (47.0N-47.3N 9.4E-9.7E)

@@ -39,3 +39,4 @@
 > c/jersey.txt Jersey
 > c/kosovo.txt Kosovo
 > c/latvia.txt Latvia
+> c/liechtenstein.txt Liechtenstein
