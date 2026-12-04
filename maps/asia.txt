@@ -22,3 +22,4 @@
 > c/kuwait.txt Kuwait
 > c/kyrgyzstan.txt Kyrgyzstan
 > c/laos.txt Laos
+> c/lebanon.txt Lebanon

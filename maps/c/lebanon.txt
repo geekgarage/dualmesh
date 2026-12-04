@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Lebanon-01.pmtiles 183642025 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Lebanon-01.pmtiles Lebanon 01 (33.0N-34.7N 35.1E-36.6E)

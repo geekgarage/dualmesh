@@ -119,3 +119,4 @@
 > c/kyrgyzstan.txt Kyrgyzstan
 > c/laos.txt Laos
 > c/latvia.txt Latvia
+> c/lebanon.txt Lebanon
