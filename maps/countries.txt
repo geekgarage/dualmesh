@@ -128,3 +128,4 @@
 > c/luxembourg.txt Luxembourg
 > c/madagascar.txt Madagascar
 > c/malawi.txt Malawi
+> c/malaysia.txt Malaysia
