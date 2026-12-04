@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Marshall-Islands-01.pmtiles 6506419 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Marshall-Islands-01.pmtiles Marshall Islands 01 (4.6N-14.7N 160.7E-172.2E)

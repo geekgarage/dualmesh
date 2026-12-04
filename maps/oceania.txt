@@ -2,3 +2,4 @@
 > c/australia.txt Australia
 > c/cook-islands.txt Cook-Islands
 > c/federated-states-of-micronesia.txt Federated-States-of-Micronesia
+> c/marshall-islands.txt Marshall-Islands
