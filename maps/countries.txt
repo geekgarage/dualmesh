@@ -111,3 +111,4 @@
 > c/jamaica.txt Jamaica
 > c/japan.txt Japan
 > c/jersey.txt Jersey
+> c/jordan.txt Jordan

@@ -17,3 +17,4 @@
 > c/georgia.txt Georgia
 > c/israel.txt Israel
 > c/japan.txt Japan
+> c/jordan.txt Jordan
