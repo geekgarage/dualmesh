@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Madagascar-01.pmtiles 1589889439 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Madagascar-01.pmtiles Madagascar 01 (25.6S-11.7S 43.2E-50.5E)
