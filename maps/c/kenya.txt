@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Kenya-01.pmtiles 1769157124 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Kenya-01.pmtiles Kenya 01 (4.9S-4.7N 33.8E-41.9E)
