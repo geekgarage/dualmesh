@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Kuwait-01.pmtiles 54861885 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Kuwait-01.pmtiles Kuwait 01 (28.5N-30.1N 46.5E-49.0E)
