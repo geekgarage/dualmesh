@@ -36,3 +36,4 @@
 > c/isle-of-man.txt Isle-of-Man
 > c/italy.txt Italy
 > c/italy-slovenia.txt Italy-Slovenia
+> c/jersey.txt Jersey

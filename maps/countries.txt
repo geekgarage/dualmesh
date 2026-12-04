@@ -110,3 +110,4 @@
 > c/ivory-coast.txt Ivory-Coast
 > c/jamaica.txt Jamaica
 > c/japan.txt Japan
+> c/jersey.txt Jersey
