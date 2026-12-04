@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Mauritania-01.pmtiles 667968791 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Mauritania-01.pmtiles Mauritania 01 (14.7N-27.4N 17.3W-4.7W)

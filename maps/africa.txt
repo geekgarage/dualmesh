@@ -30,3 +30,4 @@
 > c/madagascar.txt Madagascar
 > c/malawi.txt Malawi
 > c/mali.txt Mali
+> c/mauritania.txt Mauritania
