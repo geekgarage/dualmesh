@@ -25,3 +25,4 @@
 > c/ivory-coast.txt Ivory-Coast
 > c/kenya.txt Kenya
 > c/lesotho.txt Lesotho
+> c/liberia.txt Liberia

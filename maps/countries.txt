@@ -121,3 +121,4 @@
 > c/latvia.txt Latvia
 > c/lebanon.txt Lebanon
 > c/lesotho.txt Lesotho
+> c/liberia.txt Liberia

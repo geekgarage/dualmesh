@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Liberia-01.pmtiles 312383728 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Liberia-01.pmtiles Liberia 01 (4.3N-8.6N 11.7W-7.3W)
