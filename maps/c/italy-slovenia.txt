@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Italy-Slovenia-01.pmtiles 98941774 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Italy-Slovenia-01.pmtiles Italy Slovenia 01 (45.5N-46.6N 13.4E-14.0E)
