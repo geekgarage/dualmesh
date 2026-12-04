@@ -1,2 +1,3 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 Mali-01.pmtiles 1232217231 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Mali-01.pmtiles Mali 01 (10.1N-25.0N 12.3W-3.7W)
+Mali-02.pmtiles 1261550854 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Mali-02.pmtiles Mali 02 (10.1N-25.0N 3.7W-4.3E)
