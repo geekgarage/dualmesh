@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Latvia-01.pmtiles 1317173697 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Latvia-01.pmtiles Latvia 01 (55.6N-58.1N 20.9E-28.3E)
