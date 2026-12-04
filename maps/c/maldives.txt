@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Maldives-01.pmtiles 8213440 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Maldives-01.pmtiles Maldives 01 (0.8S-7.2N 72.6E-73.8E)

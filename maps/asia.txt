@@ -24,3 +24,4 @@
 > c/laos.txt Laos
 > c/lebanon.txt Lebanon
 > c/malaysia.txt Malaysia
+> c/maldives.txt Maldives
