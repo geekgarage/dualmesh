@@ -42,3 +42,4 @@
 > c/liechtenstein.txt Liechtenstein
 > c/lithuania.txt Lithuania
 > c/luxembourg.txt Luxembourg
+> c/malta.txt Malta

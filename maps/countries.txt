@@ -131,3 +131,4 @@
 > c/malaysia.txt Malaysia
 > c/maldives.txt Maldives
 > c/mali.txt Mali
+> c/malta.txt Malta

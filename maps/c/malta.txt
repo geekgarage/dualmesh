@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Malta-01.pmtiles 7377867 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Malta-01.pmtiles Malta 01 (35.7N-36.1N 14.2E-14.7E)
