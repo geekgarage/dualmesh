@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Lesotho-01.pmtiles 385477242 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Lesotho-01.pmtiles Lesotho 01 (30.8S-28.5S 27.0E-29.5E)
