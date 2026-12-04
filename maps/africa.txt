@@ -28,3 +28,4 @@
 > c/liberia.txt Liberia
 > c/libya.txt Libya
 > c/madagascar.txt Madagascar
+> c/malawi.txt Malawi

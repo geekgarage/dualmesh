@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Malawi-01.pmtiles 758501194 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Malawi-01.pmtiles Malawi 01 (17.1S-9.4S 32.6E-35.9E)
