@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Laos-01.pmtiles 1149653207 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Laos-01.pmtiles Laos 01 (13.8N-17.8N 100.0E-107.7E)
