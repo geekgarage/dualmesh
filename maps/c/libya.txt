@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Libya-01.pmtiles 812174602 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Libya-01.pmtiles Libya 01 (19.5N-33.4N 9.3E-25.4E)
