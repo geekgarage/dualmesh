@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Lithuania-01.pmtiles 1465473903 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Lithuania-01.pmtiles Lithuania 01 (53.9N-56.5N 20.7E-26.9E)

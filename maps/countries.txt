@@ -124,3 +124,4 @@
 > c/liberia.txt Liberia
 > c/libya.txt Libya
 > c/liechtenstein.txt Liechtenstein
+> c/lithuania.txt Lithuania
