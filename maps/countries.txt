@@ -116,3 +116,4 @@
 > c/kenya.txt Kenya
 > c/kosovo.txt Kosovo
 > c/kuwait.txt Kuwait
+> c/kyrgyzstan.txt Kyrgyzstan

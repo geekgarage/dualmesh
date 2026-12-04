@@ -20,3 +20,4 @@
 > c/jordan.txt Jordan
 > c/kazakhstan.txt Kazakhstan
 > c/kuwait.txt Kuwait
+> c/kyrgyzstan.txt Kyrgyzstan

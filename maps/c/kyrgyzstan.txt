@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Kyrgyzstan-01.pmtiles 1100822203 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Kyrgyzstan-01.pmtiles Kyrgyzstan 01 (39.2N-43.3N 69.3E-80.2E)
