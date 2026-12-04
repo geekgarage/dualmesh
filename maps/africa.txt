@@ -22,3 +22,4 @@
 > c/ethiopia.txt Ethiopia
 > c/gabon.txt Gabon
 > c/ghana.txt Ghana
+> c/ivory-coast.txt Ivory-Coast

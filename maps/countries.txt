@@ -107,3 +107,4 @@
 > c/israel.txt Israel
 > c/italy.txt Italy
 > c/italy-slovenia.txt Italy-Slovenia
+> c/ivory-coast.txt Ivory-Coast

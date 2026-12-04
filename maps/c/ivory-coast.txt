@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Ivory-Coast-01.pmtiles 798434376 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Ivory-Coast-01.pmtiles Ivory Coast 01 (4.3N-10.7N 8.6W-2.5W)
