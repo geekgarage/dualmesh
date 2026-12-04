@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Jamaica-01.pmtiles 70711581 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Jamaica-01.pmtiles Jamaica 01 (16.9N-18.6N 78.4W-75.9W)

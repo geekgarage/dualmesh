@@ -18,3 +18,4 @@
 > c/el-salvador.txt El-Salvador
 > c/greenland.txt Greenland
 > c/grenada.txt Grenada
+> c/jamaica.txt Jamaica
