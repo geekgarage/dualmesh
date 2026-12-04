@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Kazakhstan-01.pmtiles 1230727702 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Kazakhstan-01.pmtiles Kazakhstan 01 (40.5N-44.0N 68.6E-87.4E)
