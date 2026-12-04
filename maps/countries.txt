@@ -134,3 +134,4 @@
 > c/malta.txt Malta
 > c/marshall-islands.txt Marshall-Islands
 > c/mauritania.txt Mauritania
+> c/mauritius.txt Mauritius

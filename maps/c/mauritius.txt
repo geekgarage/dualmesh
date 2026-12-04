@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Mauritius-01.pmtiles 22629430 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Mauritius-01.pmtiles Mauritius 01 (20.6S-10.3S 56.5E-63.5E)
