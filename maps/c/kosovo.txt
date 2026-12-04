@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Kosovo-01.pmtiles 245467909 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Kosovo-01.pmtiles Kosovo 01 (41.8N-43.3N 20.0E-21.8E)

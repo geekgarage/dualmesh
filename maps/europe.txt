@@ -37,3 +37,4 @@
 > c/italy.txt Italy
 > c/italy-slovenia.txt Italy-Slovenia
 > c/jersey.txt Jersey
+> c/kosovo.txt Kosovo
