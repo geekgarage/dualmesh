@@ -109,3 +109,4 @@
 > c/italy-slovenia.txt Italy-Slovenia
 > c/ivory-coast.txt Ivory-Coast
 > c/jamaica.txt Jamaica
+> c/japan.txt Japan

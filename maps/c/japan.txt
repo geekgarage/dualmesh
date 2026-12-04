@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Japan-03.pmtiles 1342058464 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Japan-03.pmtiles Japan 03 (37.9N-45.8N 122.7E-129.0E)

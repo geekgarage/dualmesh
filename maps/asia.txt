@@ -16,3 +16,4 @@
 > c/east-timor.txt East-Timor
 > c/georgia.txt Georgia
 > c/israel.txt Israel
+> c/japan.txt Japan
