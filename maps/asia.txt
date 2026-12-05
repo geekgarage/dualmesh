@@ -27,3 +27,4 @@
 > c/maldives.txt Maldives
 > c/mongolia.txt Mongolia
 > c/myanmar.txt Myanmar
+> c/nepal.txt Nepal

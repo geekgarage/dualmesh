@@ -146,3 +146,4 @@
 > c/myanmar.txt Myanmar
 > c/namibia.txt Namibia
 > c/nauru.txt Nauru
+> c/nepal.txt Nepal

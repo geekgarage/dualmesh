@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Nepal-01.pmtiles 1579149741 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Nepal-01.pmtiles Nepal 01 (26.3N-30.4N 80.0E-88.2E)
