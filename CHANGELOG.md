@@ -3,7 +3,7 @@
 What is added, changed and fixed in each DualMesh firmware release. The newest version is at the
 top. A release is only built when its version has a section here (`tools/release.py check`).
 
-## [0.1.10] - unreleased
+## [0.1.10] - 2026-12-05
 
 ### Added
 - Alt + letter types a symbol in every language, like AltGr on a PC: Alt+E €, Alt+L £, Alt+Y ¥,
