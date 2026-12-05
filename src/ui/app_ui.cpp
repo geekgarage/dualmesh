@@ -568,7 +568,9 @@ void AppUi::showVariants(char key, bool ext) {
   ov_alt_ = false;
   ov_key_ = key;
   ov_sel_ = -1;
-  ov_n_ = km_ ? km_->variants(key, ov_vars_, kOvMaxCells) : 0;
+  // A keyboard in character mode cannot report Alt: its letters' bar also holds the Alt symbols.
+  const bool syms = kb_ && !kb_->rawMode();
+  ov_n_ = km_ ? km_->variants(key, ov_vars_, kOvMaxCells, syms) : 0;
 }
 
 // Alt + letter (e.g. Alt + e = €): types the first symbol of keyboards/symbols.kbd where text is typed (Chat,

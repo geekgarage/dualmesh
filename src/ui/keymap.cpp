@@ -114,11 +114,17 @@ bool KeyMap::hasBuiltin(const char* id) {
   return false;
 }
 
-int KeyMap::variants(char key, const char* out[], int max) const {
+int KeyMap::variants(char key, const char* out[], int max, bool with_symbols) const {
   if (uint8_t(key) < 32 || uint8_t(key) >= 127) return 0;
   const int k = key - 32;
   int n = 0;
   for (; n < count_[k] && n < max; ++n) out[n] = var_[k][n];
+  if (with_symbols && key >= 'a' && key <= 'z')
+    for (int i = 0; i < sym_n_[key - 'a'] && n < max; ++i) {
+      bool dup = false;
+      for (int j = 0; j < n; ++j) dup |= !strcmp(out[j], sym_[key - 'a'][i]);
+      if (!dup) out[n++] = sym_[key - 'a'][i];
+    }
   return n;
 }
 

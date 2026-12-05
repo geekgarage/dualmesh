@@ -333,7 +333,8 @@ Measured on the T-Deck Plus 14 Nov 2026:
   `keyboard_extra` ("Extra characters", default empty, e.g. `de,latin`); the old `keyboard_layouts` is ignored
   (wish 5 Dec 2026: English users were confused by the Danish bar). **Alt + letter** (raw mode only,
   `Keyboard::kAltFlag`) types the first symbol of the built-in `keyboards/symbols.kbd` (not in the download
-  catalog) and shows the rest in the bar (`AppUi::handleAlt`, `ov_alt_`). Installed layouts are in
+  catalog) and shows the rest in the bar (`AppUi::handleAlt`, `ov_alt_`); a keyboard in character mode (no Alt)
+  gets the symbols in the letter's bar instead (`KeyMap::variants(..., with_symbols)`, the user's wish). Installed layouts are in
   `/sd/dualmesh/keyboards/<id>.kbd` and take precedence over built-in ones. The overlay also works in Settings
   (Name/Long Name, Short Name, test message text) and in the channel name under "+ Add"
   (`SettingsUi::textField`, `ChannelsUi::textField`); technical fields stay ASCII.

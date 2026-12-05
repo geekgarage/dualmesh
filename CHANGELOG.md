@@ -8,7 +8,8 @@ top. A release is only built when its version has a section here (`tools/release
 ### Added
 - Alt + letter types a symbol in every language, like AltGr on a PC: Alt+E €, Alt+L £, Alt+Y ¥,
   Alt+C ©, Alt+R ®, Alt+T ™, Alt+D °, Alt+S §, Alt+M µ, Alt+X ×, Alt+P ±; the bar shows the key's
-  other symbols (e.g. Alt+E: € ¢ £ ¥). Needs a keyboard with raw mode (all current keyboard firmware).
+  other symbols (e.g. Alt+E: € ¢ £ ¥). On an older keyboard in character mode (Alt cannot be read)
+  the symbols are in the letter's bar instead (e: € ¢ £ ¥).
 
 ### Changed
 - The special characters on letters now follow the screen language: Danish gives å æ ø, English gives

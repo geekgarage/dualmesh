@@ -18,8 +18,9 @@ class KeyMap {
   // active_csv: e.g. "da,latin" (empty = no letter variants). Also loads the "symbols" layout.
   // Returns the number of layouts found.
   int begin(const char* active_csv, bool sd_ok);
-  // Variants for a physical key (e.g. 'a' -> "å","æ",...). Returns the count.
-  int variants(char key, const char* out[], int max) const;
+  // Variants for a physical key (e.g. 'a' -> "å","æ",...). Returns the count. with_symbols: also the
+  // Alt symbols of a lowercase letter (for keyboards in character mode, where Alt cannot be read).
+  int variants(char key, const char* out[], int max, bool with_symbols = false) const;
   // Alt + letter: the global symbols for a lowercase letter (layout "symbols", all languages).
   int symbols(char letter, const char* out[], int max) const;
   const char* loadedSummary() const { return summary_; }

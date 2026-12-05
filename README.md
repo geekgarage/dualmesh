@@ -139,7 +139,7 @@ created with `--latest=false`) and are listed in `maps/index.txt`.
   the bar with the trackball; English shows no bar. Another language's characters can be added under
   Settings > Keyboard > *Extra characters* (e.g. `de`, `latin`). **Alt + letter** types a symbol in
   any language: Alt+E €, Alt+L £, Alt+Y ¥, Alt+C ©, Alt+R ®, Alt+T ™, Alt+D °, Alt+S §, Alt+M µ,
-  Alt+X ×, Alt+P ±; more in the bar. Layouts are in `keyboards/`.
+  Alt+X ×, Alt+P ±; more in the bar (an older keyboard without Alt shows them in the letter's bar). Layouts are in `keyboards/`.
 - **Map:** offline maps from the SD card (see "SD card" below). The trackball or a finger moves
   the map; clicking the trackball centres on and follows your GPS position. `o` (+) zooms in and
   `i` (-) out, or use the buttons on the right. When the map is not following you, a thin red

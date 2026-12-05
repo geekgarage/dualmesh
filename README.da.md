@@ -134,7 +134,7 @@ Kortpakker ligger i egne udgivelser (`kort-N`, oprettet med `--latest=false`) og
   med trackballen; på engelsk kommer der ingen bjælke. Et andet sprogs tegn kan tilføjes under
   Indst. > Tastatur > *Ekstra tegn* (fx `de`, `latin`). **Alt + bogstav** giver et symbol på alle
   sprog: Alt+E €, Alt+L £, Alt+Y ¥, Alt+C ©, Alt+R ®, Alt+T ™, Alt+D °, Alt+S §, Alt+M µ,
-  Alt+X ×, Alt+P ±; flere i bjælken. Layouts ligger i `keyboards/`.
+  Alt+X ×, Alt+P ±; flere i bjælken (et ældre tastatur uden Alt viser dem i bogstavets bjælke). Layouts ligger i `keyboards/`.
 - **Kort:** offline-kort fra SD-kortet (se "Kort" nedenfor). Kuglen eller fingeren flytter
   kortet; klik på kuglen centrerer og følger din GPS-position. `o` (+) zoomer ind og `i` (-)
   ud, eller brug knapperne til højre. Når kortet ikke følger dig, viser et tyndt rødt sigtekorn
