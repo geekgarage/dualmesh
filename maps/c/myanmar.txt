@@ -1,3 +1,4 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 Myanmar-01.pmtiles 939644378 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Myanmar-01.pmtiles Myanmar 01 (9.4N-17.1N 92.1E-101.2E)
 Myanmar-02.pmtiles 956605505 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Myanmar-02.pmtiles Myanmar 02 (17.1N-20.9N 92.1E-101.2E)
+Myanmar-03.pmtiles 840666341 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Myanmar-03.pmtiles Myanmar 03 (20.9N-24.5N 92.1E-101.2E)
