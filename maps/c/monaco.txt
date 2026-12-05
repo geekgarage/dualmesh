@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Monaco-01.pmtiles 1153162 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Monaco-01.pmtiles Monaco 01 (43.7N-43.8N 7.4E-7.6E)

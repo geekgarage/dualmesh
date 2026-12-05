@@ -44,3 +44,4 @@
 > c/luxembourg.txt Luxembourg
 > c/malta.txt Malta
 > c/moldova.txt Moldova
+> c/monaco.txt Monaco

@@ -137,3 +137,4 @@
 > c/mauritius.txt Mauritius
 > c/mexico.txt Mexico
 > c/moldova.txt Moldova
+> c/monaco.txt Monaco
