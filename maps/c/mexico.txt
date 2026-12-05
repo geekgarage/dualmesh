@@ -5,3 +5,4 @@ Mexico-03.pmtiles 832333705 0-15 https://github.com/geekgarage/dualmesh/releases
 Mexico-04.pmtiles 861078891 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Mexico-04.pmtiles Mexico 04 (17.6N-28.0N 98.3W-86.5W)
 Mexico-05.pmtiles 1157931279 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Mexico-05.pmtiles Mexico 05 (25.4N-32.8N 118.4W-105.8W)
 Mexico-06.pmtiles 1233476336 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Mexico-06.pmtiles Mexico 06 (25.4N-32.8N 105.8W-98.3W)
+Mexico-07.pmtiles 1082796476 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Mexico-07.pmtiles Mexico 07 (28.0N-32.8N 98.3W-93.4W)
