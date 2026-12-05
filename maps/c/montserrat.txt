@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Montserrat-01.pmtiles 1001083 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Montserrat-01.pmtiles Montserrat 01 (16.6N-16.9N 62.3W-62.1W)
