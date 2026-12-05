@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Morocco-01.pmtiles 1715496295 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Morocco-01.pmtiles Morocco 01 (21.3N-36.0N 17.3W-1.0W)
