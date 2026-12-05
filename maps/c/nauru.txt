@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Nauru-01.pmtiles 427529 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Nauru-01.pmtiles Nauru 01 (0.6S-0.4S 166.9E-167.0E)
