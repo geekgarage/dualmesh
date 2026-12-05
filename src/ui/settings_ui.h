@@ -53,6 +53,7 @@ class SettingsUi {
     char value[96];
     uint16_t color;     // gruppens farve
     bool changed, locked, sel;
+    bool raw;           // the value is the user's own text: shown untranslated
   };
   struct View {
     int nrows;

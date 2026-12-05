@@ -50,6 +50,12 @@ void setText(lv_obj_t* l, const char* t) {
   if (!cur || std::strcmp(cur, t) != 0) lv_label_set_text(l, t);
 }
 
+// User content (typed text, names) as it is: never translated (Danish turned a typed "E" into "Ø", east).
+void setRaw(lv_obj_t* l, const char* t) {
+  const char* cur = lv_label_get_text(l);
+  if (!cur || std::strcmp(cur, t) != 0) lv_label_set_text(l, t);
+}
+
 void noStyle(lv_obj_t* o) {
   lv_obj_set_style_radius(o, 0, 0);
   lv_obj_set_style_border_width(o, 0, 0);
@@ -1148,7 +1154,8 @@ void AppUi::lvDrawChat(bool force) {
     char in[96];
     if (kv.input) snprintf(in, sizeof(in), "> %s_", kv.input_text);
     else snprintf(in, sizeof(in), "%s", kv.input_text);
-    setText(c->input, in);
+    if (kv.input) setRaw(c->input, in);  // the typed name/key
+    else setText(c->input, in);
     lv_obj_set_style_text_color(c->input, kv.input ? lv_color_white() : c565(color::Gray), 0);
   }
   if (force) lv_obj_invalidate(c->scr);
@@ -1328,7 +1335,8 @@ void AppUi::lvDrawSettings() {
         break;
     }
     setText(c->slab[r], lab);
-    setText(c->sval[r], w.kind == SettingsUi::ViewRow::Item ? w.value : "");
+    if (w.kind == SettingsUi::ViewRow::Item && w.raw) setRaw(c->sval[r], w.value);  // typed text (a name ...)
+    else setText(c->sval[r], w.kind == SettingsUi::ViewRow::Item ? w.value : "");
     lv_obj_set_style_bg_color(row, c565(bg), 0);
     lv_obj_set_style_bg_opa(row, fill ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
     lv_obj_set_style_radius(row, w.kind == SettingsUi::ViewRow::Header ? 4 : 0, 0);
@@ -1760,6 +1768,8 @@ void AppUi::lvDrawBottom() {
   if (typing_) {
     snprintf(in, sizeof(in), "%s%s: %s_", tgt_ == TgtMcDm ? "DM " : "", tgt_name_, in_);
     lv_obj_set_style_text_color(c->input, lv_color_white(), 0);
+    setRaw(c->input, in);  // the typed text and the conversation's name
+    return;
   } else if (scr_ == ScrContacts) {
     snprintf(in, sizeof(in), "Click/Enter on a contact: write DM");
     lv_obj_set_style_text_color(c->input, c565(color::Gray), 0);

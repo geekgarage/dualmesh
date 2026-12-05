@@ -748,7 +748,7 @@ void SettingsUi::view(View& v, int rows) {
     } else if (df.type == Type::Int && df.zero && std::atoi(val) == 0) {
       val = df.zero;
     } else if (df.type == Type::Text && !*val && !(editing_ && i == sel_)) {
-      val = df.zero ? df.zero : "";
+      val = df.zero ? df.zero : "";  // a placeholder like "(none)": translated
     } else if (df.type == Type::Enum && !*val) {
       val = "(default)";
     }
@@ -772,6 +772,7 @@ void SettingsUi::view(View& v, int rows) {
     w.changed = isChanged(i);
     w.locked = lockedBy(i) != nullptr;
     w.sel = i == sel_;
+    w.raw = df.type == Type::Text && val != df.zero;
   }
   snprintf(v.help, sizeof(v.help), "%s", onItem() ? helpFor(kDefs[sel_].key) : "");
   v.help_dim = onItem() && lockedBy(sel_);

@@ -17,6 +17,8 @@ top. A release is only built when its version has a section here (`tools/release
   characters" (empty by default) for another language's characters, e.g. `de` or `latin`.
 
 ### Fixed
+- Typed text was run through the screen translation: in Danish a single typed "E" showed as "Ø" (east)
+  until the next letter. The input line and typed setting values (names) are now shown as typed.
 - A tab with unread messages (e.g. "Channel*") was shown in English even when the screen language is
   Danish; it switched to "Kanal" only after the messages were read.
 
