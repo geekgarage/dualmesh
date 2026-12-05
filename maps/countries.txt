@@ -142,3 +142,4 @@
 > c/montenegro.txt Montenegro
 > c/montserrat.txt Montserrat
 > c/morocco.txt Morocco
+> c/mozambique.txt Mozambique

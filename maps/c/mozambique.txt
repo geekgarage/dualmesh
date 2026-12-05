@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Mozambique-01.pmtiles 1223406966 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Mozambique-01.pmtiles Mozambique 01 (27.0S-16.6S 30.1E-40.9E)

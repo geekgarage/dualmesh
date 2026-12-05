@@ -33,3 +33,4 @@
 > c/mauritania.txt Mauritania
 > c/mauritius.txt Mauritius
 > c/morocco.txt Morocco
+> c/mozambique.txt Mozambique
