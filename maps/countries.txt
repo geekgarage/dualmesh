@@ -144,3 +144,4 @@
 > c/morocco.txt Morocco
 > c/mozambique.txt Mozambique
 > c/myanmar.txt Myanmar
+> c/namibia.txt Namibia
