@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Mexico-01.pmtiles 895225464 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Mexico-01.pmtiles Mexico 01 (14.3N-17.6N 98.3W-86.5W)

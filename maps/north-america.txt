@@ -19,3 +19,4 @@
 > c/greenland.txt Greenland
 > c/grenada.txt Grenada
 > c/jamaica.txt Jamaica
+> c/mexico.txt Mexico
