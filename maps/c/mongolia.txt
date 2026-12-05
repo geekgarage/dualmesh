@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Mongolia-01.pmtiles 1364454517 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Mongolia-01.pmtiles Mongolia 01 (41.6N-52.2N 87.7E-106.4E)

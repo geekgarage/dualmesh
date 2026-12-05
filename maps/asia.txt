@@ -25,3 +25,4 @@
 > c/lebanon.txt Lebanon
 > c/malaysia.txt Malaysia
 > c/maldives.txt Maldives
+> c/mongolia.txt Mongolia
