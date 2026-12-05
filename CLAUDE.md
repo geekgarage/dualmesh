@@ -587,7 +587,7 @@ Measured on the T-Deck Plus 14 Nov 2026:
   A file that cannot be decrypted is never overwritten (MeshCore then runs with a temporary identity).
   Tried with chip-id 15 Nov 2026 (identity and WiFi password read from encrypted files).
   **efuse mode tried and works** (16 Nov 2026; the log shows the key burned in
-  block 0 and the files encrypted). **Passphrase mode is not tried on hardware.**
+  block 0 and the files encrypted). Passphrase mode tried and approved 5 Dec 2026.
 - **Security review (wish 16 Nov 2026), fixed the same day:** the Bluetooth PIN
   is now encrypted in `/sd/dualmesh/ble.txt` (`blePin`/`bleSavePin`, a secret setting like
   `mqtt_pass`; an old `ble_pin` in settings.ini is moved at boot and settings.bak is overwritten);
@@ -597,8 +597,8 @@ Measured on the T-Deck Plus 14 Nov 2026:
   crypto.txt, export "DMX2"; old "DMX1"/kdf 1 are still read, passphrase mode is upgraded at
   unlocking). Our own PBKDF2 with precomputed HMAC states (1.86 s; mbedtls used 9.9 s
   for 100,000), checked against mbedtls in the `P` self-test. The USB monitor can only do `s`/`p`/`h`
-  until the passphrase is typed (passphrase mode). Not tried: passphrase mode and moving the PIN from an
-  old settings.ini on hardware.
+  until the passphrase is typed (passphrase mode). Passphrase mode tried 5 Dec 2026; moving the PIN from an
+  old settings.ini on hardware is not tried.
 - **RAM:** WiFi uses about 100 KB of internal RAM (DMA buffers; the rest is already in PSRAM via
   `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP`). With WiFi connected about 84 KB of internal RAM is free.
   The ESP32-S3 has no swap/page file on SD: code runs from flash (XIP via cache), large data
@@ -608,8 +608,8 @@ Measured on the T-Deck Plus 14 Nov 2026:
   wifi.txt), then a scan + the strongest saved network. A network is saved only when the connection has
   succeeded (a wrong password is never saved, an old correct password is kept). The failure reason from
   ESP-IDF (`wifi_err_reason_t`) is shown on the WiFi screen and in the log (wrong password, network
-  not found, no IP/DHCP, router full, 802.1X ...). **Not tried:** a wrong password and
-  switching between two saved networks.
+  not found, no IP/DHCP, router full, 802.1X ...). A wrong password and switching between
+  two saved networks tried and approved 5 Dec 2026.
 - **SOS + GPS:** if the GPS is off, it is turned on for SOS (and off again on stop); the first
   broadcast waits for a current fix (at most 3 min, then it is sent without a current position).
 - **Profile export/import (wish 15 Nov 2026, `storage/profile_io.*`, `ui/profile_ui.*`):**
@@ -956,7 +956,7 @@ no server: the user creates the issue with their own GitHub account (also for GD
   in a comment; Dependabot (`.github/dependabot.yml`, monthly, 7-day cooldown) proposes updates.
   `dm::appendf` (`src/util/appendf.h`) is the way to build a string in parts (never `n += snprintf`).
 - **The flash page** `docs/flash/` (https://geekgarage.github.io/dualmesh/flash/): ESP Web Tools 10
-  from unpkg (Apache-2.0), English/Danish; not tried with a T-Deck yet.
+  from unpkg (Apache-2.0), English/Danish; flashing a T-Deck from it tried and works (5 Dec 2026).
 - **`net/dl.*`:** one HTTPS download at a time in its own task (follows redirects itself,
   `buffer_size_tx` 2048 for GitHub's long signed addresses, Range resume to `<path>.part`,
   fsync every MB, free space via `f_getfree` on `sdfw::pdrv()`), to memory (catalog, 64 KB),
@@ -1071,8 +1071,7 @@ no server: the user creates the issue with their own GitHub account (also for GD
    packs (header only, `PmTiles::probe`, objects in PSRAM) and opens at most `kOpen` = 4 at a time
    (`ensureOpen`, LRU), only those whose area covers the tile to be drawn. SD `max_files` = 10
    (with 4 only 2-3 packs were opened). No physical merging of files (FAT32 4 GB, 32-bit
-   fseek 2 GB, the SPI bus). The map is seen to work with one pack; a two-pack test (Malta, test packs on the SD)
-   awaits the user's result – delete the `Test-Malta-*.pmtiles` afterwards.
+   fseek 2 GB, the SPI bus). Two packs as one map tried and approved 5 Dec 2026 (Malta test packs).
    Internal RAM 44 KB free with BLE (before 53). The trackball pans, click/`c` centers and follows the GPS, `+`/`o`
    zoom in and `-`/`i` out (the keys' printing), dragging with a finger pans, the buttons +/-/GPS/menu on the
    right, Backspace = the tab bar; a thin red crosshair shows the point when the map does not follow the
