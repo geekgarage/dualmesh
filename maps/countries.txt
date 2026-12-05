@@ -143,3 +143,4 @@
 > c/montserrat.txt Montserrat
 > c/morocco.txt Morocco
 > c/mozambique.txt Mozambique
+> c/myanmar.txt Myanmar
