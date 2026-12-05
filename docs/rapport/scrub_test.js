@@ -77,7 +77,7 @@
     '00:00:04.344 [LOG] logging to SD: /sd/dualmesh/logs/0000.log (boot: code 12)',
     '[STAT] 600s retunes=12345678 watchdog=0 early-abort=on irq=98765432 state=stable',
     '[TX] transmission done (tag 1234567), total 3, total airtime 2100 ms',
-    '[UI] keyboard layouts: da(built-in) latin(built-in); touch found (GT911)',
+    '[UI] keyboard layouts: da(built-in); touch found (GT911)',
     '[PROFILE] self-test: export OK, read OK, wrong password rejected OK',
     "[MENU] trackball_sensitivity: '5' -> '7'"
   ];

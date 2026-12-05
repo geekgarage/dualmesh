@@ -328,8 +328,12 @@ Measured on the T-Deck Plus 14 Nov 2026:
   they are shown in a bar above the input (e.g. a → å æ á à ä …; the selected character grows enlarged);
   the trackball browses (the character changes at once),
   a tap on the screen selects, the next key/click confirms. Layouts are files in `keyboards/`
-  (`<key>=<variants>`), built in with `tools/gen_keyboards.py` (checks that the font has the characters);
-  active layouts in `keyboard_layouts` (default `da,latin`); installed layouts are in
+  (`<key>=<variants>`), built in with `tools/gen_keyboards.py` (checks that the LVGL fonts have the characters);
+  **the active layout follows the screen language** (`lang::activeId()`: Danish = `da`, English = none) plus
+  `keyboard_extra` ("Extra characters", default empty, e.g. `de,latin`); the old `keyboard_layouts` is ignored
+  (wish 5 Dec 2026: English users were confused by the Danish bar). **Alt + letter** (raw mode only,
+  `Keyboard::kAltFlag`) types the first symbol of the built-in `keyboards/symbols.kbd` (not in the download
+  catalog) and shows the rest in the bar (`AppUi::handleAlt`, `ov_alt_`). Installed layouts are in
   `/sd/dualmesh/keyboards/<id>.kbd` and take precedence over built-in ones. The overlay also works in Settings
   (Name/Long Name, Short Name, test message text) and in the channel name under "+ Add"
   (`SettingsUi::textField`, `ChannelsUi::textField`); technical fields stay ASCII.

@@ -32,6 +32,8 @@ class Keyboard {
   // every kRepeatMs. It is separate from 0x08, so a held key only deletes text and never
   // confirms "delete contact/channel" or goes back.
   static constexpr char kBackspaceRepeat = 0x1F;
+  // Alt + letter (raw mode only) comes as kAltFlag | the lowercase letter.
+  static constexpr uint8_t kAltFlag = 0x80;
   static constexpr uint32_t kRepeatDelayMs = 450, kRepeatMs = 60;
 
  private:

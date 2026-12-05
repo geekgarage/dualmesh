@@ -1,0 +1,16 @@
+# DualMesh symbols for Alt + letter, in every language (the first one is typed, the rest are in the bar).
+# Built in only; not in index.txt (not a language layout).
+id=symbols
+name=Symbols
+version=1
+c=© ¢
+d=°
+e=€ ¢ £ ¥
+l=£
+m=µ
+p=±
+r=®
+s=§
+t=™
+x=× ÷
+y=¥

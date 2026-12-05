@@ -336,6 +336,10 @@ void AppUi::handleKey(char c) {
     tab_focus_ = false;
     if (c == '\r' || c == '\n' || c == 0x08 || c == 0x7F) return;
   }
+  if (uint8_t(c) & Keyboard::kAltFlag) {  // Alt + letter: a symbol, only where text is typed
+    handleAlt(char(uint8_t(c) & 0x7F));
+    return;
+  }
   if (panelOn()) {
     panel_->key(c);
     if (panel_->wantsClose()) openPanel(nullptr);
@@ -561,9 +565,40 @@ bool AppUi::overlayOn() {
 
 void AppUi::showVariants(char key, bool ext) {
   ov_ext_ = ext;
+  ov_alt_ = false;
   ov_key_ = key;
   ov_sel_ = -1;
   ov_n_ = km_ ? km_->variants(key, ov_vars_, kOvMaxCells) : 0;
+}
+
+// Alt + letter (e.g. Alt + e = €): types the first symbol of keyboards/symbols.kbd where text is typed (Chat,
+// or a Settings/Channel text field that allows special characters) and shows the key's symbols in the bar,
+// so the trackball can pick another one. Ignored in subscreens, on the map and in ASCII-only fields.
+void AppUi::handleAlt(char letter) {
+  const char* syms[KeyMap::kMaxSymbols];
+  const int n = km_ ? km_->symbols(letter, syms, KeyMap::kMaxSymbols) : 0;
+  if (n <= 0 || panelOn() || scr_ == ScrMap) return;
+  char* buf = in_;
+  size_t cap = sizeof(in_);
+  const bool ext = scr_ == ScrSettings || scr_ == ScrChannels;
+  if (ext) {
+    if (!extField(buf, cap)) return;
+  } else if (!typing_) {  // as a typed letter: start writing in the open conversation
+    if (scr_ == ScrContacts && contactRows() > 0) openContact(sel_);
+    else if (scr_ != ScrChat) switchTo(ScrChat);
+    startTyping(false);
+  }
+  const size_t len = strlen(buf), sn = strlen(syms[0]);
+  if (len + sn + 1 > cap || (!ext && len + sn > MAX_TEXT_LEN)) return;
+  memcpy(buf + len, syms[0], sn + 1);
+  if (!ext) in_len_ = uint16_t(len + sn);
+  ov_ext_ = ext;
+  ov_alt_ = true;
+  ov_key_ = letter;
+  ov_n_ = 0;
+  for (int i = 0; i < n && i < kOvMaxCells; ++i) ov_vars_[ov_n_++] = syms[i];
+  ov_sel_ = 0;
+  dirty_ = true;
 }
 
 // Replace the last typed character with variant idx (or the base key at -1).
@@ -575,6 +610,7 @@ void AppUi::applyVariant(int idx) {
   if (!ov_n_ || len == 0) return;
   int start = int(len) - 1;
   while (start > 0 && (uint8_t(buf[start]) & 0xC0) == 0x80) --start;
+  if (ov_alt_ && idx < 0) idx = 0;  // Alt symbols have no base key
   char rep[5] = {ov_key_, 0};
   if (idx >= 0 && idx < ov_n_) snprintf(rep, sizeof(rep), "%s", ov_vars_[idx]);
   const size_t n = strlen(rep);
@@ -961,9 +997,10 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
     while (acc_x_ >= pps || acc_x_ <= -pps) {
       const int step = acc_x_ > 0 ? 1 : -1;
       acc_x_ -= step * pps;
+      const int lo = ov_alt_ ? 0 : -1;  // -1 = the base key (not for Alt symbols)
       int s = ov_sel_ + step;
-      if (s < -1) s = ov_n_ - 1;
-      if (s >= ov_n_) s = -1;
+      if (s < lo) s = ov_n_ - 1;
+      if (s >= ov_n_) s = lo;
       applyVariant(s);
       lockAxis(1);
     }

@@ -587,7 +587,7 @@ Touch: mirror horizontally if taps on the left land on the right.	Touch: spejl v
 Touch: mirror vertically if taps at the top land at the bottom.	Touch: spejl lodret, hvis tryk øverst rammer nederst.
 Keyboard light strength on key press, 0-255. Example: 127. 0 = never on.	Tastaturlysets styrke ved tastetryk, 0-255. Eksempel: 127. 0 = aldrig tændt.
 Seconds before the keyboard light turns off after the last press. Example: 10.	Sekunder før tastaturlyset slukker efter sidste tryk. Eksempel: 10.
-Layouts for special characters (e.g. a -> å æ á), separated by commas. Example: da,latin.	Layouts for specialtegn (fx a -> å æ á), adskilt af komma. Eksempel: da,latin.
+Letter variants follow the screen language. Add another language here, e.g. de or latin (all). Alt+letter symbols always work.	Bogstavvarianter følger skærmsproget. Tilføj et andet sprog her, fx de eller latin (alle). Alt+bogstav-symboler virker altid.
 Gets new keyboard layouts from GitHub over WiFi. A downloaded layout is used right away.	Henter nye tastaturlayouts fra GitHub over WiFi. Et hentet layout tages i brug med det samme.
 Gets map packs from GitHub over WiFi (large files: use WiFi, not mobile data). An interrupted download resumes.	Henter kortpakker fra GitHub over WiFi (store filer: brug WiFi, ikke mobildata). En afbrudt hentning genoptages.
 Gets more languages from GitHub over WiFi. Choose them afterwards under Language.	Henter flere sprog fra GitHub over WiFi. Vælg dem bagefter under Sprog.
@@ -678,7 +678,8 @@ Touch flip X	Touch vend X
 Touch flip Y	Touch vend Y
 Keyboard light	Tastaturlysstyrke
 Kbd light, sec	Tastaturlys, sek
-Keyboard layouts	Tastaturlayouts
+Extra characters	Ekstra tegn
+(none)	(ingen)
 Get layouts	Hent layouts
 (from GitHub)	(fra GitHub)
 Raw keyboard	Rå tastatur
@@ -693,7 +694,6 @@ Use WiFi	Brug WiFi
 Time from NTP	Tid fra NTP
 (click to view)	(klik for at se)
 Use MQTT bridge	Brug MQTT-bro
-(none)	(ingen)
 User name	Brugernavn
 (no login)	(intet login)
 (hidden)	(skjult)
@@ -786,6 +786,7 @@ Disconnected	Afbrudt
 Connecting to %.28s	Forbinder til %.28s
 Forgotten: %.32s	Glemt: %.32s
 Test message from DualMesh firmware, is anyone receiving?	Test afsendelse fra DualMesh firmware, er der hul igennem?
+%s,%s	%s,%s
 custom %.3f MHz SF%u	egen %.3f MHz SF%u
 %02lu:%02lu:%02lu.%03lu	%02lu:%02lu:%02lu.%03lu
  %s gap %.0f ms at %s,	 %s-hul %.0f ms kl. %s,

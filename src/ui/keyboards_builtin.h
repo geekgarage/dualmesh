@@ -5,10 +5,10 @@ namespace dm { namespace kbd {
 struct Builtin { const char* id; const char* text; };
 constexpr Builtin kBuiltin[] = {
   {"latin",
-    "# DualMesh tastaturlayout: specialtegn på hver fysisk tast.\n"
-    "# Format: <tast>=<varianter adskilt af mellemrum>. Linjer med # er kommentarer.\n"
+    "# DualMesh keyboard layout: special characters per physical key.\n"
+    "# Format: <key>=<variants separated by spaces>. Lines starting with # are comments.\n"
     "id=latin\n"
-    "name=Latinske tegn (alle)\n"
+    "name=Latin characters (all)\n"
     "version=1\n"
     "a=á à â ä ã å æ ā ă ą\n"
     "A=Á À Â Ä Ã Å Æ Ā Ă Ą\n"
@@ -55,7 +55,7 @@ constexpr Builtin kBuiltin[] = {
     "0=°\n"
     ""},
   {"da",
-    "# DualMesh tastaturlayout\n"
+    "# DualMesh keyboard layout\n"
     "id=da\n"
     "name=Dansk\n"
     "version=1\n"
@@ -68,7 +68,7 @@ constexpr Builtin kBuiltin[] = {
     "$=€\n"
     ""},
   {"no",
-    "# DualMesh tastaturlayout\n"
+    "# DualMesh keyboard layout\n"
     "id=no\n"
     "name=Norsk\n"
     "version=1\n"
@@ -81,7 +81,7 @@ constexpr Builtin kBuiltin[] = {
     "$=€\n"
     ""},
   {"sv",
-    "# DualMesh tastaturlayout\n"
+    "# DualMesh keyboard layout\n"
     "id=sv\n"
     "name=Svenska\n"
     "version=1\n"
@@ -94,7 +94,7 @@ constexpr Builtin kBuiltin[] = {
     "$=€\n"
     ""},
   {"de",
-    "# DualMesh tastaturlayout\n"
+    "# DualMesh keyboard layout\n"
     "id=de\n"
     "name=Deutsch\n"
     "version=1\n"
@@ -109,7 +109,7 @@ constexpr Builtin kBuiltin[] = {
     "\"=« »\n"
     ""},
   {"fr",
-    "# DualMesh tastaturlayout\n"
+    "# DualMesh keyboard layout\n"
     "id=fr\n"
     "name=Français\n"
     "version=1\n"
@@ -131,7 +131,7 @@ constexpr Builtin kBuiltin[] = {
     "$=€\n"
     ""},
   {"es",
-    "# DualMesh tastaturlayout\n"
+    "# DualMesh keyboard layout\n"
     "id=es\n"
     "name=Español\n"
     "version=1\n"
@@ -152,7 +152,7 @@ constexpr Builtin kBuiltin[] = {
     "$=€\n"
     ""},
   {"pl",
-    "# DualMesh tastaturlayout\n"
+    "# DualMesh keyboard layout\n"
     "id=pl\n"
     "name=Polski\n"
     "version=1\n"
@@ -173,6 +173,24 @@ constexpr Builtin kBuiltin[] = {
     "z=ź ż\n"
     "Z=Ź Ż\n"
     "$=€\n"
+    ""},
+  {"symbols",
+    "# DualMesh symbols for Alt + letter, in every language (the first one is typed, the rest are in the bar).\n"
+    "# Built in only; not in index.txt (not a language layout).\n"
+    "id=symbols\n"
+    "name=Symbols\n"
+    "version=1\n"
+    "c=© ¢\n"
+    "d=°\n"
+    "e=€ ¢ £ ¥\n"
+    "l=£\n"
+    "m=µ\n"
+    "p=±\n"
+    "r=®\n"
+    "s=§\n"
+    "t=™\n"
+    "x=× ÷\n"
+    "y=¥\n"
     ""},
 };
 constexpr int kBuiltinCount = sizeof(kBuiltin) / sizeof(kBuiltin[0]);

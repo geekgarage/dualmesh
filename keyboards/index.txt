@@ -1,5 +1,5 @@
-# DualMesh tastaturlayouts. Hver linje: <id> <version> <navn>. Filen er <id>.kbd i samme mappe.
-latin 1 Latinske tegn (alle)
+# DualMesh keyboard layouts. Each line: <id> <version> <name>. The file is <id>.kbd in the same folder.
+latin 1 Latin characters (all)
 da 1 Dansk
 no 1 Norsk
 sv 1 Svenska

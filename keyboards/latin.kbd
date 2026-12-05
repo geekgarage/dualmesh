@@ -1,7 +1,7 @@
-# DualMesh tastaturlayout: specialtegn på hver fysisk tast.
-# Format: <tast>=<varianter adskilt af mellemrum>. Linjer med # er kommentarer.
+# DualMesh keyboard layout: special characters per physical key.
+# Format: <key>=<variants separated by spaces>. Lines starting with # are comments.
 id=latin
-name=Latinske tegn (alle)
+name=Latin characters (all)
 version=1
 a=á à â ä ã å æ ā ă ą
 A=Á À Â Ä Ã Å Æ Ā Ă Ą

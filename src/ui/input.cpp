@@ -59,6 +59,9 @@ char Keyboard::mapKey(int col, int row) const {
   if (col == 0 && row == 6 && !sym) return 0x1E;  // Mic (without Sym): the emoji picker
   char c = sym ? kSymbols[col][row] : kKeys[col][row];
   if (!c && sym) c = kKeys[col][row];  // e.g. space with Sym held down
+  // Alt + letter: a global symbol (Alt + e = €), looked up by the UI in the symbol layout.
+  const bool alt = prev_[0] & (1u << 4);
+  if (alt && !sym && c >= 'a' && c <= 'z') return char(kAltFlag | uint8_t(c));
   if (shift && c >= 'a' && c <= 'z') c = char(c - 32);
   return c;
 }

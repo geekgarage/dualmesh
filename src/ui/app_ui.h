@@ -174,6 +174,7 @@ class AppUi {
   void refreshContacts();
   void handleTap(int x, int y);
   void showVariants(char key, bool ext = false);
+  void handleAlt(char letter);  // Alt + letter: a symbol (keyboards/symbols.kbd), the rest in the bar
   bool extField(char*& buf, size_t& cap);  // text field in Settings/Channel with special characters
   void applyVariant(int idx);  // -1 = grundtegnet
   void activity();  // key/trackball/touch: turn on the keyboard backlight
@@ -371,7 +372,8 @@ class AppUi {
   char ov_key_ = 0;                          // the physical key the variants belong to
   const char* ov_vars_[KeyMap::kMaxVariants] = {};
   bool ov_ext_ = false;                     // the overlay belongs to a field in Settings/Channel
-  int ov_n_ = 0, ov_sel_ = -1;               // -1 = grundtegnet
+  int ov_n_ = 0, ov_sel_ = -1;               // -1 = the base key
+  bool ov_alt_ = false;                      // the bar holds Alt symbols (no base key to go back to)
 
   static constexpr int kMaxContacts = 64;  // shown in the UI (newest first)
   ContactInfo* contacts_ = nullptr;        // PSRAM

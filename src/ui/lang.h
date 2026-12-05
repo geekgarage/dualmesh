@@ -15,6 +15,8 @@ const char* nameAt(int i);       // display name ("English", "Dansk", ...)
 void apply(const char* name_or_id);
 // Is the language built into the firmware (English or lang/<id>.txt at build time)?
 bool hasBuiltin(const char* id);
+// The active language's id ("da", ...); "" for English. Chooses the keyboard's special characters.
+const char* activeId();
 
 }  // namespace lang
 }  // namespace dm

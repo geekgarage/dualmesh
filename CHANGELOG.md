@@ -5,6 +5,16 @@ top. A release is only built when its version has a section here (`tools/release
 
 ## [0.1.10] - unreleased
 
+### Added
+- Alt + letter types a symbol in every language, like AltGr on a PC: Alt+E €, Alt+L £, Alt+Y ¥,
+  Alt+C ©, Alt+R ®, Alt+T ™, Alt+D °, Alt+S §, Alt+M µ, Alt+X ×, Alt+P ±; the bar shows the key's
+  other symbols (e.g. Alt+E: € ¢ £ ¥). Needs a keyboard with raw mode (all current keyboard firmware).
+
+### Changed
+- The special characters on letters now follow the screen language: Danish gives å æ ø, English gives
+  none, so no Danish bar pops up in English. The setting "Keyboard layouts" is replaced by "Extra
+  characters" (empty by default) for another language's characters, e.g. `de` or `latin`.
+
 ### Fixed
 - A tab with unread messages (e.g. "Channel*") was shown in English even when the screen language is
   Danish; it switched to "Kanal" only after the messages were read.

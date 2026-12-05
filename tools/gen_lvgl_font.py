@@ -31,7 +31,7 @@ FONTS = [  # (name, (folder, origin), file, size in px)
     ("dm_mono_13", JB, "JetBrainsMono-Medium.ttf", 13),
     ("dm_emoji_14", NE, "NotoEmoji.ttf", 14),
 ]
-EXTRA = "–—‘’‚“”„•…€°±×÷·«»©"  # © for the map's attribution
+EXTRA = "–—‘’‚“”„•…€°±×÷·«»©£¥¢®™§µ"  # © for the map's attribution; £..µ for Alt + letter
 
 
 def codepoints():

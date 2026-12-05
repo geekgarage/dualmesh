@@ -199,6 +199,14 @@ static const char* setting(const char* key, const char* def) {
   return (v && *v) ? v : def;
 }
 
+// The keyboard's special characters: the screen language's own layout (English has none, so no bar pops up
+// on letters) + "Extra characters" (keyboard_extra). The old keyboard_layouts (default "da,latin") is ignored.
+static void keymapApply() {
+  char ids[96];
+  snprintf(ids, sizeof(ids), "%s,%s", dm::lang::activeId(), setting("keyboard_extra", ""));
+  g_km.begin(ids, g_store.mounted());
+}
+
 static LoRaProfile meshtasticFromSettings() {
   const mt::RegionInfo* r = mt::regionByName(setting("meshtastic_region", "EU_868"));
   if (!r || !r->listed) {
@@ -2333,8 +2341,7 @@ static void onMenuSaved(bool restart) {
   loadTestSettings();
   g_msgs.setLimits(g_store.getInt("msgs_per_channel", 200), g_store.getInt("msgs_per_dm", 200));
   g_msgs.setDayLimits(g_store.getInt("msgs_days_channel", 0), g_store.getInt("msgs_days_dm", 0));
-  const char* layouts = g_store.get("keyboard_layouts");
-  g_km.begin(layouts && *layouts ? layouts : "da,latin", g_store.mounted());
+  keymapApply();
   if (g_touch.present()) g_touch.begin(touchFromStore());
   if (g_mc_started) {
     g_mc_radio.setTxEnabled(g_store.getInt("meshcore_tx", 1) != 0);
@@ -2472,21 +2479,22 @@ static void startNets() {
   // Download from GitHub: after installation/deletion layouts, languages or map packs are reloaded.
   auto dlChanged = [](dm::DownloadsUi::Kind k, const char* id, bool installed) {
     if (k == dm::DownloadsUi::Kind::Keyboards) {
-      if (installed) {  // a new layout is used at once (last in the list)
+      // A downloaded layout is used at once: added to "Extra characters" unless it is the language's own.
+      if (installed && strcmp(id, dm::lang::activeId()) != 0) {
         char cur[96];
-        snprintf(cur, sizeof(cur), "%s", setting("keyboard_layouts", "da,latin"));
+        snprintf(cur, sizeof(cur), "%s", setting("keyboard_extra", ""));
         bool have = false;
         char tmp[96];
         snprintf(tmp, sizeof(tmp), "%s", cur);
         for (char* t = strtok(tmp, ", "); t; t = strtok(nullptr, ", ")) have |= !strcmp(t, id);
         if (!have && strlen(cur) + strlen(id) + 2 < sizeof(cur)) {
-          strcat(cur, ",");
+          if (cur[0]) strcat(cur, ",");
           strcat(cur, id);
-          g_store.set("keyboard_layouts", cur);
+          g_store.set("keyboard_extra", cur);
           g_store.save();
         }
       }
-      g_km.begin(setting("keyboard_layouts", "da,latin"), g_store.mounted());
+      keymapApply();
       dm::DLOG.printf("[DL] keyboard layout %s %s; active: %s\n", id, installed ? "installed" : "deleted",
                       g_km.loadedSummary());
     } else if (k == dm::DownloadsUi::Kind::Languages) {
@@ -2673,7 +2681,7 @@ void setup() {
       defaultSetting("trackball_invert_x", "0");
       defaultSetting("trackball_invert_y", "0");
       defaultSetting("trackball_click_delay_ms", "150");
-      defaultSetting("keyboard_layouts", "da,latin");
+      defaultSetting("keyboard_extra", "");
       defaultSetting("keyboard_raw_mode", "1");
       defaultSetting("keyboard_backlight", "127");
       defaultSetting("keyboard_backlight_timeout_s", "10");
@@ -2784,10 +2792,10 @@ void setup() {
   dm::DLOG.printf("[UI] keyboard %s, trackball ready\n", kb ? "found (I2C 0x55)" : "NOT found yet");
   const AppUi::Settings us = uiSettingsFromStore();
   g_kb.setBacklight(0);  // off until there is activity
-  g_km.begin(setting("keyboard_layouts", "da,latin"), g_store.mounted());
   dm::lang::begin(g_store.mounted());  // the UI language (before anything is drawn)
   dm::tlsgate::setCheck(tlsBusyReason);  // one TLS connection at a time
   dm::lang::apply(setting("language", "English"));
+  keymapApply();  // the special characters follow the language
   const bool touch = g_touch.begin(touchFromStore());
   dm::DLOG.printf("[UI] keyboard layouts: %s; touch %s\n", g_km.loadedSummary(),
                 touch ? "found (GT911)" : "NOT found");

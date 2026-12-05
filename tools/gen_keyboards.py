@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Builds keyboards/*.kbd into the firmware (src/ui/keyboards_builtin.h).
 
-At the same time it checks that every character exists in the screen's font (src/ui/font8x16.h).
+At the same time it checks that every character exists in the screen's fonts (src/ui/font8x16.h's
+character set + EXTRA in tools/gen_lvgl_font.py).
 The same files are in the repo, so they can be downloaded from GitHub.
 Run:  python tools/gen_keyboards.py
 """
@@ -15,16 +16,25 @@ OUT = os.path.join(ROOT, 'src', 'ui', 'keyboards_builtin.h')
 FONT = os.path.join(ROOT, 'src', 'ui', 'font8x16.h')
 
 
+LVGL_GEN = os.path.join(ROOT, 'tools', 'gen_lvgl_font.py')
+# Built in but not listed in index.txt (not downloadable): the Alt + letter symbols.
+BUILTIN_ONLY = ['symbols']
+
+
 def font_codepoints():
+    """The characters the LVGL screen fonts have: font8x16's set + EXTRA in gen_lvgl_font.py."""
     t = open(FONT, encoding='utf-8').read()
     m = re.search(r'kCodepoints\[kCount\]\s*=\s*\{([^}]*)\}', t)
-    return {int(x, 0) for x in m.group(1).replace('\n', ' ').split(',') if x.strip()}
+    cps = {int(x, 0) for x in m.group(1).replace('\n', ' ').split(',') if x.strip()}
+    g = open(LVGL_GEN, encoding='utf-8').read()
+    extra = re.search(r'^EXTRA\s*=\s*"([^"]*)"', g, re.M)
+    return cps | {ord(c) for c in extra.group(1)}
 
 
 def main():
     cps = font_codepoints()
     index = [l.split()[0] for l in open(os.path.join(KBD, 'index.txt'), encoding='utf-8')
-             if l.strip() and not l.startswith('#')]
+             if l.strip() and not l.startswith('#')] + BUILTIN_ONLY
     bad = []
     blobs = []
     for kid in index:

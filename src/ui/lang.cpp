@@ -97,14 +97,19 @@ bool hasBuiltin(const char* id) {
 
 const char* nameAt(int i) { return (i >= 0 && i < g_n) ? g_langs[i].name : "English"; }
 
+static char g_active[12] = "";
+const char* activeId() { return g_active; }
+
 void apply(const char* key) {
   i18n::setActive(nullptr);
+  g_active[0] = 0;
   g_cat.reset();
   if (!key || !*key) return;
   const Lang* l = nullptr;
   for (int i = 0; i < g_n && !l; ++i)
     if (!strcasecmp(g_langs[i].id, key) || !strcasecmp(g_langs[i].name, key)) l = &g_langs[i];
   if (!l || !std::strcmp(l->id, "en")) return;
+  snprintf(g_active, sizeof(g_active), "%s", l->id);
   int n = 0;
   if (l->builtin) {
     n = g_cat.load(l->builtin, std::strlen(l->builtin));

@@ -135,8 +135,11 @@ created with `--latest=false`) and are listed in `maps/index.txt`.
   in a channel to mention the sender (@-mention).
 - **Emojis:** tap 😀 in front of the input field or press the Mic key; pick with the trackball or
   by touch. Colour emojis are also shown in received messages.
-- **Special characters:** type a key that has variants (e.g. `a`) and pick å, æ, á … in the bar
-  with the trackball. Layouts are in `keyboards/`.
+- **Special characters:** they follow the screen language. In Danish, type `a` and pick å or æ in
+  the bar with the trackball; English shows no bar. Another language's characters can be added under
+  Settings > Keyboard > *Extra characters* (e.g. `de`, `latin`). **Alt + letter** types a symbol in
+  any language: Alt+E €, Alt+L £, Alt+Y ¥, Alt+C ©, Alt+R ®, Alt+T ™, Alt+D °, Alt+S §, Alt+M µ,
+  Alt+X ×, Alt+P ±; more in the bar. Layouts are in `keyboards/`.
 - **Map:** offline maps from the SD card (see "SD card" below). The trackball or a finger moves
   the map; clicking the trackball centres on and follows your GPS position. `o` (+) zooms in and
   `i` (-) out, or use the buttons on the right. When the map is not following you, a thin red

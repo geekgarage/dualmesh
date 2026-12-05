@@ -130,8 +130,11 @@ Kortpakker ligger i egne udgivelser (`kort-N`, oprettet med `--latest=false`) og
   besked i en kanal for at nævne afsenderen (@-omtale).
 - **Emojis:** tryk på 😀 foran indtastningen eller på Mic-tasten; vælg med trackball eller
   tryk. Farve-emojis vises også i modtagne beskeder.
-- **Specialtegn:** skriv en tast med varianter (fx `a`), og vælg å, æ, á … i bjælken med
-  trackballen. Layouts ligger i `keyboards/`.
+- **Specialtegn:** de følger skærmsproget. På dansk skriver du `a` og vælger å eller æ i bjælken
+  med trackballen; på engelsk kommer der ingen bjælke. Et andet sprogs tegn kan tilføjes under
+  Indst. > Tastatur > *Ekstra tegn* (fx `de`, `latin`). **Alt + bogstav** giver et symbol på alle
+  sprog: Alt+E €, Alt+L £, Alt+Y ¥, Alt+C ©, Alt+R ®, Alt+T ™, Alt+D °, Alt+S §, Alt+M µ,
+  Alt+X ×, Alt+P ±; flere i bjælken. Layouts ligger i `keyboards/`.
 - **Kort:** offline-kort fra SD-kortet (se "Kort" nedenfor). Kuglen eller fingeren flytter
   kortet; klik på kuglen centrerer og følger din GPS-position. `o` (+) zoomer ind og `i` (-)
   ud, eller brug knapperne til højre. Når kortet ikke følger dig, viser et tyndt rødt sigtekorn
