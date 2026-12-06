@@ -155,3 +155,4 @@
 > c/niue.txt Niue
 > c/north-korea.txt North-Korea
 > c/north-macedonia.txt North-Macedonia
+> c/norway.txt Norway

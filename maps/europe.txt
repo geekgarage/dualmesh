@@ -49,3 +49,4 @@
 > c/netherlands.txt Netherlands
 > c/netherlands-belgium.txt Netherlands-Belgium
 > c/north-macedonia.txt North-Macedonia
+> c/norway.txt Norway
