@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+North-Macedonia-01.pmtiles 307024500 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/North-Macedonia-01.pmtiles North Macedonia 01 (40.8N-42.4N 20.4E-23.1E)
