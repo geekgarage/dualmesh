@@ -21,3 +21,4 @@
 > c/jamaica.txt Jamaica
 > c/mexico.txt Mexico
 > c/montserrat.txt Montserrat
+> c/nicaragua.txt Nicaragua
