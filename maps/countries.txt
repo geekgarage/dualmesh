@@ -152,3 +152,4 @@
 > c/nicaragua.txt Nicaragua
 > c/niger.txt Niger
 > c/nigeria.txt Nigeria
+> c/niue.txt Niue

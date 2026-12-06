@@ -4,3 +4,4 @@
 > c/federated-states-of-micronesia.txt Federated-States-of-Micronesia
 > c/marshall-islands.txt Marshall-Islands
 > c/nauru.txt Nauru
+> c/niue.txt Niue

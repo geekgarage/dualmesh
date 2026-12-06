@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Niue-01.pmtiles 1355820 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Niue-01.pmtiles Niue 01 (19.2S-18.9S 170.0W-169.7W)
