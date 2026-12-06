@@ -1,3 +1,4 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 Nigeria-01.pmtiles 805435627 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Nigeria-01.pmtiles Nigeria 01 (4.0N-8.4N 9.1E-14.8E)
 Nigeria-02.pmtiles 946705761 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Nigeria-02.pmtiles Nigeria 02 (4.0N-9.1N 2.6E-9.1E)
+Nigeria-03.pmtiles 834640674 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Nigeria-03.pmtiles Nigeria 03 (9.1N-13.9N 2.6E-9.1E)
