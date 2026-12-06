@@ -4,3 +4,4 @@ Norway-02.pmtiles 1660023936 0-15 https://github.com/geekgarage/dualmesh/release
 Norway-03.pmtiles 1630643136 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Norway-03.pmtiles Norway 03 (22.0S-9.5S 9.8W-27.1E)
 Norway-04.pmtiles 1025859771 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Norway-04.pmtiles Norway 04 (22.0S-15.8S 27.1E-34.7E)
 Norway-05.pmtiles 1044638502 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Norway-05.pmtiles Norway 05 (15.8S-9.5S 27.1E-34.7E)
+Norway-06.pmtiles 1755791568 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Norway-06.pmtiles Norway 06 (9.5S-1.6S 23.9E-34.7E)
