@@ -9,3 +9,4 @@ Netherlands-07.pmtiles 1053746573 0-15 https://github.com/geekgarage/dualmesh/re
 Netherlands-08.pmtiles 1004495921 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Netherlands-08.pmtiles Netherlands 08 (43.8N-46.0N 1.9W-2.1E)
 Netherlands-09.pmtiles 645125166 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Netherlands-09.pmtiles Netherlands 09 (41.6N-43.8N 2.1E-7.3E)
 Netherlands-10.pmtiles 1584043901 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Netherlands-10.pmtiles Netherlands 10 (43.8N-46.0N 2.1E-7.3E)
+Netherlands-11.pmtiles 1820051930 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Netherlands-11.pmtiles Netherlands 11 (11.7N-46.6N 70.3W-15.6W)
