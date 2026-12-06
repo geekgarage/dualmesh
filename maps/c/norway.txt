@@ -1,2 +1,3 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 Norway-01.pmtiles 1771764716 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Norway-01.pmtiles Norway 01 (54.5S-28.0S 9.8W-34.7E)
+Norway-02.pmtiles 1660023936 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Norway-02.pmtiles Norway 02 (28.0S-22.0S 9.8W-34.7E)
