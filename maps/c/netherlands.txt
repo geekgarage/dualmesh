@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Netherlands-01.pmtiles 1411504571 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Netherlands-01.pmtiles Netherlands 01 (11.7N-32.3N 1.9W-7.3E)
