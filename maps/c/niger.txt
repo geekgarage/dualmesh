@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Niger-01.pmtiles 897267865 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Niger-01.pmtiles Niger 01 (11.6N-23.6N 0.1E-7.2E)

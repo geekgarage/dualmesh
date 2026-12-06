@@ -35,3 +35,4 @@
 > c/morocco.txt Morocco
 > c/mozambique.txt Mozambique
 > c/namibia.txt Namibia
+> c/niger.txt Niger
