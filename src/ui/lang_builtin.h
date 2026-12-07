@@ -542,6 +542,7 @@ Environment data in telemetry: no, yes or only contacts with permission. The T-D
 Allow individual contacts telemetry (T), position (P) and environment (M). Used with the choice "contacts" above.	Giv enkelte kontakter lov til telemetri (T), position (P) og miljø (M). Bruges ved valget "kontakter" ovenfor.
 Send an advert to direct neighbours now so they can see you as a contact. Does not load the network.	Send en advert til direkte naboer nu, så de kan se dig som kontakt. Belaster ikke nettet.
 Send an advert to the whole network now. All repeaters forward it, so use it rarely.	Send en advert til hele nettet nu. Den sendes videre af alle repeatere, så brug den sjældent.
+Bytes per repeater in the path of what we flood: 1-3. auto = the preset's value, otherwise 1. Larger = fewer clashes in big meshes. Example: 2.	Bytes pr. repeater i stien for det, vi flooder: 1-3. auto = presettets værdi, ellers 1. Større = færre sammenfald i store net. Eksempel: 2.
 Transmit power on MeshCore in dBm, 1-22 (never above the region's limit). Example: 22. Lower = shorter range but less power.	Sendeeffekt på MeshCore i dBm, 1-22 (aldrig over regionens grænse). Eksempel: 22. Lavere = kortere rækkevidde, men mindre strøm.
 The test message is turned on with the gear in a DM or private channel. At most 120 chars. Empty = default text.	Testbeskeden slås til med tandhjulet i en DM eller privat kanal. Højst 120 tegn. Tom = standardtekst.
 Minutes between test messages, 2-1440. Example: 15. Never below 10 x the airtime (at most 10 % airtime).	Minutter mellem testbeskeder, 2-1440. Eksempel: 15. Aldrig under 10 x sendetiden (højst 10 % airtime).
@@ -648,6 +649,8 @@ Send local advert	Send lokal advert
 (click: send now)	(klik: send nu)
 Send flood advert	Send flood-advert
 TX power, dBm	Sendeeffekt, dBm
+Path hash size	Path hash, bytes
+auto	auto
 Use Meshtastic	Brug Meshtastic
 Primary channel	Primær kanal
 (preset name)	(presetnavn)

@@ -269,7 +269,7 @@ void McCompanion::handle(size_t len) {
     std::strncpy(reinterpret_cast<char*>(out_ + i), kVersion, 19);
     i += 20;
     out_[i++] = 0;  // repeater: off (the T-Deck is a client)
-    out_[i++] = 0;  // path_hash_mode
+    out_[i++] = node_ ? uint8_t(node_->pathHashSize() - 1) : 0;  // path_hash_mode (= bytes - 1)
     write(out_, i);
     DLOG.printf("[BLE] the app queries the device (protocol v%u)\n", unsigned(app_ver_));
   } else if (c == CMD_APP_START && len >= 8) {
@@ -474,10 +474,12 @@ void McCompanion::handle(size_t len) {
       err(ERR_NOT_FOUND);
     }
   } else if (c == CMD_SET_PATH_HASH_MODE && len >= 3 && cmd_[1] == 0) {
-    // The app's setup sends it from the preset. We use MeshCore's default (1 byte)
-    // for now; the answer is OK, so the setup can complete.
+    // As MeshCore: mode 0-2 = 1-3 bytes per repeater in our floods' paths (the app's setup sends it
+    // from the preset, or the user changes it). Saved, and used at once.
     if (cmd_[2] >= 3) return err(ERR_ILLEGAL_ARG);
-    DLOG.printf("[BLE] the app sets path hash mode %u (not used yet, default 1 byte)\n", unsigned(cmd_[2]));
+    if (h_.set_path_hash) h_.set_path_hash(uint8_t(cmd_[2] + 1));
+    else if (node_) node_->setPathHashSize(uint8_t(cmd_[2] + 1));
+    DLOG.printf("[BLE] the app sets path hash size %u byte(s)\n", unsigned(cmd_[2] + 1));
     ok();
   } else if (c == CMD_SET_FLOOD_SCOPE_KEY || c == CMD_SET_DEFAULT_FLOOD_SCOPE) {
     // Region scope (transport keys) is not supported yet: we send without scope.

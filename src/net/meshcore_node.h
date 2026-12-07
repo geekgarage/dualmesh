@@ -74,6 +74,10 @@ class McNode : public BaseChatMesh {
   void setTelemetryFn(TelemFn f) { telem_fn_ = f; }
   bool sendAdvert();
   bool sendAdvertMode(bool flood);  // flood = as sendAdvert, otherwise only direct neighbors
+  // Path hash size (bytes per repeater in a flood's path, 1-3) for everything we send as flood, as
+  // MeshCore's path_hash_mode + 1. Repeaters add their own hash in the packet's size.
+  void setPathHashSize(uint8_t n) { path_hash_size_ = (n >= 1 && n <= 3) ? n : 1; }
+  uint8_t pathHashSize() const { return path_hash_size_; }
   void setListener(McListener* l) { listener_ = l; }
   const uint8_t* selfPubKey() const { return self_id.pub_key; }
   bool saveChannelsNow() { return saveChannels(); }
@@ -156,6 +160,13 @@ class McNode : public BaseChatMesh {
   uint32_t calcFloodTimeoutMillisFor(uint32_t pkt_airtime_millis) const override;
   uint32_t calcDirectTimeoutMillisFor(uint32_t pkt_airtime_millis, uint8_t path_len) const override;
   void onSendTimeout() override;
+  // All floods from BaseChatMesh (messages, ACKs, paths, requests) with our path hash size.
+  void sendFloodScoped(const ContactInfo& recipient, mesh::Packet* pkt, uint32_t delay_millis = 0) override {
+    sendFlood(pkt, delay_millis, path_hash_size_);
+  }
+  void sendFloodScoped(const mesh::GroupChannel& channel, mesh::Packet* pkt, uint32_t delay_millis = 0) override {
+    sendFlood(pkt, delay_millis, path_hash_size_);
+  }
   void onChannelMessageRecv(const mesh::GroupChannel& channel, mesh::Packet* pkt, uint32_t timestamp,
                             const char* text) override;
   uint8_t onContactRequest(const ContactInfo& c, uint32_t ts, const uint8_t* data, uint8_t len,
@@ -197,6 +208,7 @@ class McNode : public BaseChatMesh {
   mesh::RNG& rng_;
   McNodeStats stats_{};
   char name_[32] = "";
+  uint8_t path_hash_size_ = 1;
   const char* id_note_ = "";
   bool clock_set_ = false;
   PosFn pos_fn_ = nullptr;

@@ -60,6 +60,8 @@ class McCompanion : public McListener {
     void (*radio_stats)(uint32_t& recv, uint32_t& sent, uint32_t& errors, int16_t& noise) = nullptr;
     // Factory reset from the app: delete /dualmesh/ on SD and restart. false = error.
     bool (*factory_reset)() = nullptr;
+    // The app sets the path hash size (1-3 bytes): save as meshcore_path_hash and use it at once.
+    void (*set_path_hash)(uint8_t bytes) = nullptr;
   };
 
   void begin(McNode* node, BleSerial* ble, const Hooks& h);

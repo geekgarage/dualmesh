@@ -571,7 +571,9 @@ Measured on the T-Deck Plus 14 Nov 2026:
   BLE stores pairing keys in the internal NVS (ESP-IDF/Bluedroid) – allowed
   15 Nov 2026. Tried with the app (meshcore-flutter) 15 Nov 2026: pairing, setup and
   name work. The app also uses: radio choice (the same = OK, another = save + restart), path hash
-  mode (61) and flood scope (54/63/64) (accepted, not used yet), export/import of
+  mode (61: saved as `meshcore_path_hash` = mode + 1 and used for all our floods via
+  `McNode::sendFloodScoped`/`setPathHashSize`, 7 Dec 2026; Settings > MeshCore "Path hash size", 0 = auto =
+  the preset's `path_hash_size`, else 1) and flood scope (54/63/64) (accepted, not used yet), export/import of
   the identity key (23/24; import saved encrypted + restart), custom vars (40/41: "gps:0/1"
   = the T-Deck's GPS), auto add (58/59), repeater frequencies (60: none). The version string must
   be a plain "v1.18.0" (the app turns features off with another format). App over WiFi is not supported.

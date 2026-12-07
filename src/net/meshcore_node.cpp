@@ -478,7 +478,7 @@ bool McNode::sendAdvertMode(bool flood) {
   mesh::Packet* p = pos ? createSelfAdvert(name_, lat, lon) : createSelfAdvert(name_);
   dm::DLOG.dbg("[MC] advert %s%s\n", pos ? "WITH position" : "without position", flood ? "" : " (zero hop)");
   if (!p) return false;
-  if (flood) sendFlood(p);
+  if (flood) sendFlood(p, 0, path_hash_size_);
   else sendZeroHop(p);
   return true;
 }

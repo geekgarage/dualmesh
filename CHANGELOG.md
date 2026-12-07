@@ -3,6 +3,20 @@
 What is added, changed and fixed in each DualMesh firmware release. The newest version is at the
 top. A release is only built when its version has a section here (`tools/release.py check`).
 
+## [0.1.11] - unreleased
+
+### Added
+- Settings > MeshCore > "Path hash size" (auto/1/2/3): bytes per repeater in the path of what we send
+  as flood. auto = the MeshCore preset's value, otherwise 1.
+
+### Fixed
+- The path hash size chosen in the MeshCore app (or by its preset) was accepted but ignored: every
+  flood was sent with 1-byte hashes. Now the app's choice is saved, used at once for all floods
+  (messages, adverts, ACKs, requests), and reported back to the app.
+
+### Supporters
+- James Osborn – thank you for the donation and support!
+
 ## [0.1.10] - 2026-12-05
 
 ### Added

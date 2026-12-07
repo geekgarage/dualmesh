@@ -284,6 +284,25 @@ static LoRaProfile meshcoreFromSettings() {
   return mc::makeProfile(*p);
 }
 
+// Path hash size for our MeshCore floods: meshcore_path_hash 1-3, or 0 = auto (the preset's value, otherwise 1).
+static uint8_t mcPathHashSize() {
+  const int v = g_store.getInt("meshcore_path_hash", 0);
+  if (v >= 1 && v <= 3) return uint8_t(v);
+  if (!*setting("meshcore_custom", "")) {
+    const mc::PresetInfo* p = mc::findPreset(setting("meshcore_preset", "EU/UK (Narrow)"));
+    if (p && p->path_hash_size >= 1 && p->path_hash_size <= 3) return p->path_hash_size;
+  }
+  return 1;
+}
+
+static void mcPathHashApply() {
+  if (!g_mc_started) return;
+  const uint8_t n = mcPathHashSize();
+  if (n == g_mc_node.pathHashSize()) return;
+  g_mc_node.setPathHashSize(n);
+  dm::DLOG.printf("[MC] path hash size %u byte(s)\n", unsigned(n));
+}
+
 static void listPresets() {
   dm::DLOG.println("[LIST] Meshtastic regions (meshtastic_region), * = requires a license, - = not on the SX1262:");
   for (size_t i = 0; i < mt::regionCount(); ++i) {
@@ -1350,6 +1369,14 @@ static void bleGpsSet(bool on) {
 
 static void bleSavePin(const char* v);
 static uint32_t blePin();
+static void bleSetPathHash(uint8_t bytes) {  // from the MeshCore app (path hash mode + 1)
+  char v[4];
+  snprintf(v, sizeof(v), "%u", unsigned(bytes));
+  g_store.set("meshcore_path_hash", v);
+  g_store.save();
+  mcPathHashApply();
+}
+
 static void bleSetPin(uint32_t pin) {  // from the MeshCore app
   char v[12];
   snprintf(v, sizeof(v), "%06lu", (unsigned long)pin);
@@ -1385,6 +1412,7 @@ static void startBle() {
   h.position = mcAdvertPosition;
   h.radio = bleRadio;
   h.set_pin = bleSetPin;
+  h.set_path_hash = bleSetPathHash;
   h.set_radio = bleSetRadio;
   h.restart = restartAfterImport;
   h.run_cli = bleCli;
@@ -2347,6 +2375,7 @@ static void onMenuSaved(bool restart) {
     g_mc_radio.setTxEnabled(g_store.getInt("meshcore_tx", 1) != 0);
     char before[32];
     snprintf(before, sizeof(before), "%s", g_mc_node.nodeName());
+    mcPathHashApply();
     const char* nm = g_store.get("meshcore_name");
     g_mc_node.setName(nm ? nm : "");
     if (strcmp(before, g_mc_node.nodeName()) != 0) {
@@ -2429,6 +2458,7 @@ static void startNets() {
   if (g_ready && g_mc_on) {
     g_mc_node.start(g_store.mounted(), setting("meshcore_name", ""));
     g_mc_started = true;
+    mcPathHashApply();
     dm::DLOG.printf("[MC] node \"%s\", identity %s, transmit %s\n", g_mc_node.nodeName(),
                   g_mc_node.identityNote(), g_mc_radio.txEnabled() ? "ON" : "OFF (receive only)");
   }
