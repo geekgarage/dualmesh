@@ -112,7 +112,9 @@ still apply on the PC; here:
   by itself: stop it and run again.
 - **The T-Deck stays on the PC** and is reached through `tools/dev/tdeck_bridge.py` (RFC 2217):
   `rfc2217://<pc-ip>:2217?ign_set_control` works as the port for `fetch_logs.py`, `pio device monitor`,
-  `serial_bridge.py` and self-tests (the T-Deck does not restart when a client connects). Fetching logs
+  `serial_bridge.py` and self-tests. **Each client connection can restart the T-Deck** (seen 7 Dec 2026:
+  the bridge opens the COM port per client); keep one connection open for a sequence of commands, wait for the
+  boot banner, and send `=` then `key=value` only after the `[MENU]` prompt. Fetching logs
   over it runs at ~16 KB/s. **Flashing through the bridge does not work:** flash on the PC or install
   from the SD card via the launcher.
 - **The Heltec test peer is on this machine's USB** (`/dev/ttyACM0`; the stable name is
