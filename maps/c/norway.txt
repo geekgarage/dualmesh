@@ -72,3 +72,4 @@ Norway-71.pmtiles 1353014308 0-15 https://github.com/geekgarage/dualmesh/release
 Norway-72.pmtiles 1779073156 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Norway-72.pmtiles Norway 72 (55.9N-59.4N 9.8W-10.6E)
 Norway-73.pmtiles 1700563175 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Norway-73.pmtiles Norway 73 (59.4N-62.2N 9.8W-10.6E)
 Norway-74.pmtiles 1554645802 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Norway-74.pmtiles Norway 74 (59.2N-62.2N 10.6E-16.4E)
+Norway-75.pmtiles 1720507310 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Norway-75.pmtiles Norway 75 (59.3N-62.2N 16.4E-25.8E)
