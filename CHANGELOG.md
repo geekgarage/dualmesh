@@ -3,7 +3,7 @@
 What is added, changed and fixed in each DualMesh firmware release. The newest version is at the
 top. A release is only built when its version has a section here (`tools/release.py check`).
 
-## [0.1.11] - unreleased
+## [0.1.11] - 2026-12-07
 
 ### Added
 - Settings > MeshCore > "Path hash size" (auto/1/2/3): bytes per repeater in the path of what we send
