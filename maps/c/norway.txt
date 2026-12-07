@@ -42,3 +42,4 @@ Norway-41.pmtiles 1791878714 0-15 https://github.com/geekgarage/dualmesh/release
 Norway-42.pmtiles 1691704248 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Norway-42.pmtiles Norway 42 (43.8N-47.9N 25.1E-34.7E)
 Norway-43.pmtiles 1071389901 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Norway-43.pmtiles Norway 43 (47.9N-49.8N 14.2E-18.1E)
 Norway-44.pmtiles 1019921545 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Norway-44.pmtiles Norway 44 (47.9N-49.8N 18.1E-22.1E)
+Norway-45.pmtiles 1185277110 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Norway-45.pmtiles Norway 45 (47.9N-49.6N 5.7E-9.9E)
