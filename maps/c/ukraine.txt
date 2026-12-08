@@ -5,3 +5,4 @@ Ukraine-03.pmtiles 1086793496 0-15 https://github.com/geekgarage/dualmesh/releas
 Ukraine-04.pmtiles 1171305474 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Ukraine-04.pmtiles Ukraine 04 (44.2N-48.9N 35.0E-40.3E)
 Ukraine-05.pmtiles 1264078001 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Ukraine-05.pmtiles Ukraine 05 (48.9N-52.4N 22.1E-26.0E)
 Ukraine-06.pmtiles 1137528780 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Ukraine-06.pmtiles Ukraine 06 (48.9N-52.4N 26.0E-31.1E)
+Ukraine-07.pmtiles 1049581882 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Ukraine-07.pmtiles Ukraine 07 (48.9N-52.4N 31.1E-35.9E)
