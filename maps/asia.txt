@@ -46,3 +46,4 @@
 > c/united-arab-emirates.txt United-Arab-Emirates
 > c/uzbekistan.txt Uzbekistan
 > c/vietnam.txt Vietnam
+> c/yemen.txt Yemen
