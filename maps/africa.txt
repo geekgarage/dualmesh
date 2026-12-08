@@ -46,3 +46,4 @@
 > c/so-tom-and-prncipe.txt So-Tom-and-Prncipe
 > c/somalia.txt Somalia
 > c/south-africa.txt South-Africa
+> c/south-sudan.txt South-Sudan
