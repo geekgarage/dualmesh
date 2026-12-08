@@ -36,3 +36,4 @@
 > c/saudi-arabia.txt Saudi-Arabia
 > c/singapore.txt Singapore
 > c/south-korea.txt South-Korea
+> c/sri-lanka.txt Sri-Lanka
