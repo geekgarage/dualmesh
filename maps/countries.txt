@@ -204,3 +204,4 @@
 > c/tanzania.txt Tanzania
 > c/thailand.txt Thailand
 > c/the-gambia.txt The-Gambia
+> c/togo.txt Togo

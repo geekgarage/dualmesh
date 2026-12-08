@@ -50,3 +50,4 @@
 > c/sudan.txt Sudan
 > c/tanzania.txt Tanzania
 > c/the-gambia.txt The-Gambia
+> c/togo.txt Togo

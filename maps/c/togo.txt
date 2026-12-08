@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Togo-01.pmtiles 290399904 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Togo-01.pmtiles Togo 01 (5.9N-11.2N 0.2W-1.8E)
