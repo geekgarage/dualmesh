@@ -218,3 +218,4 @@
 > c/united-kingdom.txt United-Kingdom
 > c/uruguay.txt Uruguay
 > c/uzbekistan.txt Uzbekistan
+> c/vanuatu.txt Vanuatu

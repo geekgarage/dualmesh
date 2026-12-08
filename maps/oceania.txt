@@ -12,3 +12,4 @@
 > c/solomon-islands.txt Solomon-Islands
 > c/tokelau.txt Tokelau
 > c/tonga.txt Tonga
+> c/vanuatu.txt Vanuatu

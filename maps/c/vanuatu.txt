@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Vanuatu-01.pmtiles 28297810 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Vanuatu-01.pmtiles Vanuatu 01 (20.5S-13.1S 166.4E-170.2E)
