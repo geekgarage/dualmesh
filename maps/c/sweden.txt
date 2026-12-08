@@ -1,3 +1,4 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 Sweden-01.pmtiles 1520920687 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Sweden-01.pmtiles Sweden 01 (55.1N-57.4N 10.5E-24.3E)
 Sweden-02.pmtiles 1541696050 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Sweden-02.pmtiles Sweden 02 (57.4N-59.5N 10.5E-24.3E)
+Sweden-03.pmtiles 1528462621 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Sweden-03.pmtiles Sweden 03 (59.5N-60.9N 10.5E-24.3E)
