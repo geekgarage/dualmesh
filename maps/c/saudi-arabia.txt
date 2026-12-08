@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Saudi-Arabia-01.pmtiles 1625778869 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Saudi-Arabia-01.pmtiles Saudi Arabia 01 (16.2N-32.2N 34.5E-44.4E)
