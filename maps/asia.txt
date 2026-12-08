@@ -32,3 +32,4 @@
 > c/oman.txt Oman
 > c/pakistan.txt Pakistan
 > c/philippines.txt Philippines
+> c/qatar.txt Qatar

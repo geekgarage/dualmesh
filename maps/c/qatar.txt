@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Qatar-01.pmtiles 74314260 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Qatar-01.pmtiles Qatar 01 (24.4N-26.5N 50.5E-52.6E)
