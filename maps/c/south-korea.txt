@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+South-Korea-01.pmtiles 1555820609 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/South-Korea-01.pmtiles South Korea 01 (32.8N-38.7N 124.5E-132.2E)
