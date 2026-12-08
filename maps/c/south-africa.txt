@@ -1,2 +1,3 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 South-Africa-01.pmtiles 1771723953 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/South-Africa-01.pmtiles South Africa 01 (47.0S-28.0S 16.3E-38.1E)
+South-Africa-02.pmtiles 1628570722 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/South-Africa-02.pmtiles South Africa 02 (28.0S-22.1S 16.3E-38.1E)
