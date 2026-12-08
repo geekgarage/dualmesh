@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Zimbabwe-01.pmtiles 1012171583 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Zimbabwe-01.pmtiles Zimbabwe 01 (22.4S-15.5S 25.2E-33.1E)

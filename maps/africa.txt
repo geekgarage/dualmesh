@@ -54,3 +54,4 @@
 > c/tunisia.txt Tunisia
 > c/uganda.txt Uganda
 > c/zambia.txt Zambia
+> c/zimbabwe.txt Zimbabwe
