@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Vietnam-01.pmtiles 909272607 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Vietnam-01.pmtiles Vietnam 01 (7.9N-18.1N 102.1E-105.5E)

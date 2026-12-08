@@ -221,3 +221,4 @@
 > c/vanuatu.txt Vanuatu
 > c/vatican-city.txt Vatican-City
 > c/venezuela.txt Venezuela
+> c/vietnam.txt Vietnam
