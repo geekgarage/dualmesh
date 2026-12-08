@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Senegal-01.pmtiles 667089210 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Senegal-01.pmtiles Senegal 01 (12.2N-16.7N 17.6W-11.3W)
