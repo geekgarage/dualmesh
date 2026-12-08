@@ -219,3 +219,4 @@
 > c/uruguay.txt Uruguay
 > c/uzbekistan.txt Uzbekistan
 > c/vanuatu.txt Vanuatu
+> c/vatican-city.txt Vatican-City
