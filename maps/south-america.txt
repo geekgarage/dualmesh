@@ -12,3 +12,4 @@
 > c/peru.txt Peru
 > c/south-georgia-and-the-south-sandwich-islands.txt South-Georgia-and-the-South-Sandwich-Islands
 > c/suriname.txt Suriname
+> c/uruguay.txt Uruguay

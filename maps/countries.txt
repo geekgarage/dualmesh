@@ -216,3 +216,4 @@
 > c/ukraine.txt Ukraine
 > c/united-arab-emirates.txt United-Arab-Emirates
 > c/united-kingdom.txt United-Kingdom
+> c/uruguay.txt Uruguay

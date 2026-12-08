@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Uruguay-01.pmtiles 667556837 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Uruguay-01.pmtiles Uruguay 01 (35.8S-30.1S 58.5W-53.0W)
