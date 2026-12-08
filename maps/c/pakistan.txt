@@ -2,3 +2,4 @@
 Pakistan-01.pmtiles 1101914782 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Pakistan-01.pmtiles Pakistan 01 (23.4N-30.7N 60.8E-73.1E)
 Pakistan-02.pmtiles 1108722958 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Pakistan-02.pmtiles Pakistan 02 (23.4N-30.7N 73.1E-77.2E)
 Pakistan-03.pmtiles 1220633144 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Pakistan-03.pmtiles Pakistan 03 (30.7N-37.2N 60.8E-72.2E)
+Pakistan-04.pmtiles 1217048529 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Pakistan-04.pmtiles Pakistan 04 (30.7N-37.2N 72.2E-77.2E)
