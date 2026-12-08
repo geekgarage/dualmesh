@@ -43,3 +43,4 @@
 > c/thailand.txt Thailand
 > c/turkey.txt Turkey
 > c/turkmenistan.txt Turkmenistan
+> c/united-arab-emirates.txt United-Arab-Emirates

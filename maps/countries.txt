@@ -214,3 +214,4 @@
 > c/turks-and-caicos-islands.txt Turks-and-Caicos-Islands
 > c/uganda.txt Uganda
 > c/ukraine.txt Ukraine
+> c/united-arab-emirates.txt United-Arab-Emirates

@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+United-Arab-Emirates-01.pmtiles 243201829 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/United-Arab-Emirates-01.pmtiles United Arab Emirates 01 (23N-26N 51E-57E)
