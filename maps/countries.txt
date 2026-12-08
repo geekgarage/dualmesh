@@ -213,3 +213,4 @@
 > c/turkmenistan.txt Turkmenistan
 > c/turks-and-caicos-islands.txt Turks-and-Caicos-Islands
 > c/uganda.txt Uganda
+> c/ukraine.txt Ukraine
