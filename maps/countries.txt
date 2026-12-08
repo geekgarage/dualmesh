@@ -186,3 +186,4 @@
 > c/slovakia.txt Slovakia
 > c/slovenia.txt Slovenia
 > c/so-tom-and-prncipe.txt So-Tom-and-Prncipe
+> c/solomon-islands.txt Solomon-Islands

@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Solomon-Islands-01.pmtiles 81071658 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Solomon-Islands-01.pmtiles Solomon Islands 01 (13.3S-4.7S 155.3E-170.2E)
