@@ -10,3 +10,4 @@
 > c/france-suriname-border.txt France-Suriname-border
 > c/paraguay.txt Paraguay
 > c/peru.txt Peru
+> c/south-georgia-and-the-south-sandwich-islands.txt South-Georgia-and-the-South-Sandwich-Islands

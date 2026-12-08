@@ -189,3 +189,4 @@
 > c/solomon-islands.txt Solomon-Islands
 > c/somalia.txt Somalia
 > c/south-africa.txt South-Africa
+> c/south-georgia-and-the-south-sandwich-islands.txt South-Georgia-and-the-South-Sandwich-Islands
