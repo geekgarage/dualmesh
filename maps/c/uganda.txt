@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Uganda-01.pmtiles 1338144183 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Uganda-01.pmtiles Uganda 01 (1.5S-4.3N 29.5E-35.1E)

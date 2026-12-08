@@ -212,3 +212,4 @@
 > c/turkey.txt Turkey
 > c/turkmenistan.txt Turkmenistan
 > c/turks-and-caicos-islands.txt Turks-and-Caicos-Islands
+> c/uganda.txt Uganda
