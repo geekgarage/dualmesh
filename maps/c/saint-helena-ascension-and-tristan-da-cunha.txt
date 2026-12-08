@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Saint-Helena-Ascension-and-Tristan-da-Cunha-01.pmtiles 2928764 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Saint-Helena-Ascension-and-Tristan-da-Cunha-01.pmtiles Saint Helena Ascension and Tristan da Cunha 01

@@ -171,3 +171,4 @@
 > c/romania.txt Romania
 > c/rwanda.txt Rwanda
 > c/sahrawi-arab-democratic-republic.txt Sahrawi-Arab-Democratic-Republic
+> c/saint-helena-ascension-and-tristan-da-cunha.txt Saint-Helena-Ascension-and-Tristan-da-Cunha
