@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Suriname-01.pmtiles 149911083 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Suriname-01.pmtiles Suriname 01 (1.8N-6.2N 58.1W-53.8W)

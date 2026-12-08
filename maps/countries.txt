@@ -195,3 +195,4 @@
 > c/spain.txt Spain
 > c/sri-lanka.txt Sri-Lanka
 > c/sudan.txt Sudan
+> c/suriname.txt Suriname
