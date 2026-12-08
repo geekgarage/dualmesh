@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Tonga-01.pmtiles 9972538 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Tonga-01.pmtiles Tonga 01 (22.4S-15.5S 179.5W-173.7W)

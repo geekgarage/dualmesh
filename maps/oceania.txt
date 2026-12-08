@@ -11,3 +11,4 @@
 > c/samoa.txt Samoa
 > c/solomon-islands.txt Solomon-Islands
 > c/tokelau.txt Tokelau
+> c/tonga.txt Tonga

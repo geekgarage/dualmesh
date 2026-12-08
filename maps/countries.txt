@@ -206,3 +206,4 @@
 > c/the-gambia.txt The-Gambia
 > c/togo.txt Togo
 > c/tokelau.txt Tokelau
+> c/tonga.txt Tonga
