@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Saint-Lucia-01.pmtiles 6039409 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Saint-Lucia-01.pmtiles Saint Lucia 01 (13.7N-14.2N 61.2W-60.8W)

@@ -173,3 +173,4 @@
 > c/sahrawi-arab-democratic-republic.txt Sahrawi-Arab-Democratic-Republic
 > c/saint-helena-ascension-and-tristan-da-cunha.txt Saint-Helena-Ascension-and-Tristan-da-Cunha
 > c/saint-kitts-and-nevis.txt Saint-Kitts-and-Nevis
+> c/saint-lucia.txt Saint-Lucia
