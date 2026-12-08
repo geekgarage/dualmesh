@@ -200,3 +200,4 @@
 > c/switzerland.txt Switzerland
 > c/syria.txt Syria
 > c/taiwan.txt Taiwan
+> c/tajikistan.txt Tajikistan
