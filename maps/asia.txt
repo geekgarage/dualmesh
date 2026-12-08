@@ -29,3 +29,4 @@
 > c/myanmar.txt Myanmar
 > c/nepal.txt Nepal
 > c/north-korea.txt North-Korea
+> c/oman.txt Oman
