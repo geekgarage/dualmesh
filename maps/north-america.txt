@@ -23,3 +23,4 @@
 > c/montserrat.txt Montserrat
 > c/nicaragua.txt Nicaragua
 > c/panama.txt Panama
+> c/saint-kitts-and-nevis.txt Saint-Kitts-and-Nevis

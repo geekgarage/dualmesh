@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Saint-Kitts-and-Nevis-01.pmtiles 3251931 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Saint-Kitts-and-Nevis-01.pmtiles Saint Kitts and Nevis 01 (17N-18N 63W-62W)
