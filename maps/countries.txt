@@ -202,3 +202,4 @@
 > c/taiwan.txt Taiwan
 > c/tajikistan.txt Tajikistan
 > c/tanzania.txt Tanzania
+> c/thailand.txt Thailand

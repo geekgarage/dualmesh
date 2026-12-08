@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Thailand-01.pmtiles 1451471990 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Thailand-01.pmtiles Thailand 01 (5.5N-15.4N 97.3E-105.6E)
