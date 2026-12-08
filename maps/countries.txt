@@ -182,3 +182,4 @@
 > c/serbia.txt Serbia
 > c/seychelles.txt Seychelles
 > c/sierra-leone.txt Sierra-Leone
+> c/singapore.txt Singapore
