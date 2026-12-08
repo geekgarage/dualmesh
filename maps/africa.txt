@@ -43,3 +43,4 @@
 > c/senegal.txt Senegal
 > c/seychelles.txt Seychelles
 > c/sierra-leone.txt Sierra-Leone
+> c/so-tom-and-prncipe.txt So-Tom-and-Prncipe

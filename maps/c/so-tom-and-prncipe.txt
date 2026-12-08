@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+So-Tom-and-Prncipe-01.pmtiles 5010774 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/So-Tom-and-Prncipe-01.pmtiles So Tom and Prncipe 01 (0.1S-1.8N 6.4E-7.5E)
