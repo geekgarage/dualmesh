@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+San-Marino-01.pmtiles 5362138 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/San-Marino-01.pmtiles San Marino 01 (43.8N-44.0N 12.4E-12.6E)

@@ -176,3 +176,4 @@
 > c/saint-lucia.txt Saint-Lucia
 > c/saint-vincent-and-the-grenadines.txt Saint-Vincent-and-the-Grenadines
 > c/samoa.txt Samoa
+> c/san-marino.txt San-Marino

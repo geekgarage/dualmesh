@@ -53,3 +53,4 @@
 > c/poland.txt Poland
 > c/portugal.txt Portugal
 > c/romania.txt Romania
+> c/san-marino.txt San-Marino
