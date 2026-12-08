@@ -194,3 +194,4 @@
 > c/south-sudan.txt South-Sudan
 > c/spain.txt Spain
 > c/sri-lanka.txt Sri-Lanka
+> c/sudan.txt Sudan

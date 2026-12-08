@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Sudan-01.pmtiles 1020355916 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Sudan-01.pmtiles Sudan 01 (8.7N-22.0N 21.8E-31.6E)
