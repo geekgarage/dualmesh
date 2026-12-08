@@ -174,3 +174,4 @@
 > c/saint-helena-ascension-and-tristan-da-cunha.txt Saint-Helena-Ascension-and-Tristan-da-Cunha
 > c/saint-kitts-and-nevis.txt Saint-Kitts-and-Nevis
 > c/saint-lucia.txt Saint-Lucia
+> c/saint-vincent-and-the-grenadines.txt Saint-Vincent-and-the-Grenadines

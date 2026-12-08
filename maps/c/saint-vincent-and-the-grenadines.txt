@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Saint-Vincent-and-the-Grenadines-01.pmtiles 4405068 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Saint-Vincent-and-the-Grenadines-01.pmtiles Saint Vincent and the Grenadines 01
