@@ -4,3 +4,4 @@ Sweden-02.pmtiles 1541696050 0-15 https://github.com/geekgarage/dualmesh/release
 Sweden-03.pmtiles 1528462621 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Sweden-03.pmtiles Sweden 03 (59.5N-60.9N 10.5E-24.3E)
 Sweden-04.pmtiles 1555499912 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Sweden-04.pmtiles Sweden 04 (60.9N-62.7N 10.5E-24.3E)
 Sweden-05.pmtiles 1443102017 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Sweden-05.pmtiles Sweden 05 (62.7N-64.1N 10.5E-24.3E)
+Sweden-06.pmtiles 1382680708 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Sweden-06.pmtiles Sweden 06 (64.1N-65.5N 10.5E-24.3E)
