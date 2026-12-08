@@ -49,3 +49,4 @@
 > c/south-sudan.txt South-Sudan
 > c/sudan.txt Sudan
 > c/tanzania.txt Tanzania
+> c/the-gambia.txt The-Gambia
