@@ -159,3 +159,4 @@
 > c/oman.txt Oman
 > c/pakistan.txt Pakistan
 > c/palau.txt Palau
+> c/panama.txt Panama
