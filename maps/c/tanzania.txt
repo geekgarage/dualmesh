@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Tanzania-01.pmtiles 1463565819 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Tanzania-01.pmtiles Tanzania 01 (11.8S-1.0S 29.3E-34.3E)
