@@ -56,3 +56,4 @@
 > c/san-marino.txt San-Marino
 > c/serbia.txt Serbia
 > c/slovakia.txt Slovakia
+> c/slovenia.txt Slovenia

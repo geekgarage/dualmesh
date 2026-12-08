@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Slovenia-01.pmtiles 763370700 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Slovenia-01.pmtiles Slovenia 01 (45.4N-46.9N 13.4E-16.6E)
