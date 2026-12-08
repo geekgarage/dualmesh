@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Somalia-01.pmtiles 1446265780 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Somalia-01.pmtiles Somalia 01 (1.8S-12.2N 41.0E-51.4E)
