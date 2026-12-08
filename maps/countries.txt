@@ -161,3 +161,4 @@
 > c/palau.txt Palau
 > c/panama.txt Panama
 > c/papua-new-guinea.txt Papua-New-Guinea
+> c/paraguay.txt Paraguay

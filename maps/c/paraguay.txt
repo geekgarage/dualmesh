@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Paraguay-01.pmtiles 1147063087 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Paraguay-01.pmtiles Paraguay 01 (27.7S-19.2S 62.7W-54.2W)
