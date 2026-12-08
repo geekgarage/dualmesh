@@ -2,3 +2,4 @@
 Turkey-01.pmtiles 1145534685 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Turkey-01.pmtiles Turkey 01 (35.7N-38.7N 35.8E-44.8E)
 Turkey-02.pmtiles 1171036368 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Turkey-02.pmtiles Turkey 02 (35.7N-39.4N 25.5E-35.8E)
 Turkey-03.pmtiles 1234485691 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Turkey-03.pmtiles Turkey 03 (39.4N-42.4N 25.5E-35.8E)
+Turkey-04.pmtiles 1179150359 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Turkey-04.pmtiles Turkey 04 (38.7N-42.4N 35.8E-44.8E)
