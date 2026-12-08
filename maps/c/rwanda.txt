@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Rwanda-01.pmtiles 305545763 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Rwanda-01.pmtiles Rwanda 01 (2.9S-1.0S 28.8E-30.9E)

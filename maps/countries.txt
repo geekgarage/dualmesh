@@ -169,3 +169,4 @@
 > c/portugal.txt Portugal
 > c/qatar.txt Qatar
 > c/romania.txt Romania
+> c/rwanda.txt Rwanda

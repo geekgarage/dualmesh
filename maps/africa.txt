@@ -37,3 +37,4 @@
 > c/namibia.txt Namibia
 > c/niger.txt Niger
 > c/nigeria.txt Nigeria
+> c/rwanda.txt Rwanda
