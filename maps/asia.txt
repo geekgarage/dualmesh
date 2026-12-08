@@ -38,3 +38,4 @@
 > c/south-korea.txt South-Korea
 > c/sri-lanka.txt Sri-Lanka
 > c/syria.txt Syria
+> c/taiwan.txt Taiwan

@@ -199,3 +199,4 @@
 > c/sweden.txt Sweden
 > c/switzerland.txt Switzerland
 > c/syria.txt Syria
+> c/taiwan.txt Taiwan

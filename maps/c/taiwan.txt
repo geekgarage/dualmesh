@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Taiwan-01.pmtiles 1540259802 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Taiwan-01.pmtiles Taiwan 01 (10.3N-26.5N 114.3E-122.3E)
