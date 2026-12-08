@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Seychelles-01.pmtiles 4223554 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Seychelles-01.pmtiles Seychelles 01 (10.2S-3.7S 46.1E-56.3E)
