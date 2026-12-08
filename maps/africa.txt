@@ -38,3 +38,4 @@
 > c/niger.txt Niger
 > c/nigeria.txt Nigeria
 > c/rwanda.txt Rwanda
+> c/sahrawi-arab-democratic-republic.txt Sahrawi-Arab-Democratic-Republic

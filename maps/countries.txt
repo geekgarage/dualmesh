@@ -170,3 +170,4 @@
 > c/qatar.txt Qatar
 > c/romania.txt Romania
 > c/rwanda.txt Rwanda
+> c/sahrawi-arab-democratic-republic.txt Sahrawi-Arab-Democratic-Republic

@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Sahrawi-Arab-Democratic-Republic-01.pmtiles 156132431 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Sahrawi-Arab-Democratic-Republic-01.pmtiles Sahrawi Arab Democratic Republic 01
