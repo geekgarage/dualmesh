@@ -45,3 +45,4 @@
 > c/sierra-leone.txt Sierra-Leone
 > c/so-tom-and-prncipe.txt So-Tom-and-Prncipe
 > c/somalia.txt Somalia
+> c/south-africa.txt South-Africa
