@@ -179,3 +179,4 @@
 > c/san-marino.txt San-Marino
 > c/saudi-arabia.txt Saudi-Arabia
 > c/senegal.txt Senegal
+> c/serbia.txt Serbia
