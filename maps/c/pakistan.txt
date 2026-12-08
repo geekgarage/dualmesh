@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Pakistan-01.pmtiles 1101914782 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Pakistan-01.pmtiles Pakistan 01 (23.4N-30.7N 60.8E-73.1E)
