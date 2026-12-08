@@ -6,3 +6,4 @@
 > c/nauru.txt Nauru
 > c/niue.txt Niue
 > c/palau.txt Palau
+> c/papua-new-guinea.txt Papua-New-Guinea

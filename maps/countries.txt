@@ -160,3 +160,4 @@
 > c/pakistan.txt Pakistan
 > c/palau.txt Palau
 > c/panama.txt Panama
+> c/papua-new-guinea.txt Papua-New-Guinea
