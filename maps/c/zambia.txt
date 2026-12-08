@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Zambia-01.pmtiles 1084204408 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Zambia-01.pmtiles Zambia 01 (18.1S-13.2S 22.0E-33.8E)

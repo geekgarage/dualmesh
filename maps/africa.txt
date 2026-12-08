@@ -53,3 +53,4 @@
 > c/togo.txt Togo
 > c/tunisia.txt Tunisia
 > c/uganda.txt Uganda
+> c/zambia.txt Zambia

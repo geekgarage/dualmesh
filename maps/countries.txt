@@ -223,3 +223,4 @@
 > c/venezuela.txt Venezuela
 > c/vietnam.txt Vietnam
 > c/yemen.txt Yemen
+> c/zambia.txt Zambia
