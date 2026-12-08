@@ -166,3 +166,4 @@
 > c/philippines.txt Philippines
 > c/pitcairn-islands.txt Pitcairn-Islands
 > c/poland.txt Poland
+> c/portugal.txt Portugal

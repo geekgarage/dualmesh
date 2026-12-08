@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Portugal-01.pmtiles 32294572 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Portugal-01.pmtiles Portugal 01 (29.8N-42.2N 31.3W-18.7W)

@@ -51,3 +51,4 @@
 > c/north-macedonia.txt North-Macedonia
 > c/norway.txt Norway
 > c/poland.txt Poland
+> c/portugal.txt Portugal
