@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Pitcairn-Islands-01.pmtiles 257568 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Pitcairn-Islands-01.pmtiles Pitcairn Islands 01 (25.1S-23.9S 130.8W-124.7W)

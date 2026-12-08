@@ -7,3 +7,4 @@
 > c/niue.txt Niue
 > c/palau.txt Palau
 > c/papua-new-guinea.txt Papua-New-Guinea
+> c/pitcairn-islands.txt Pitcairn-Islands
