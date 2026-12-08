@@ -210,3 +210,4 @@
 > c/trinidad-and-tobago.txt Trinidad-and-Tobago
 > c/tunisia.txt Tunisia
 > c/turkey.txt Turkey
+> c/turkmenistan.txt Turkmenistan

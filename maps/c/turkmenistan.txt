@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Turkmenistan-01.pmtiles 1016655217 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Turkmenistan-01.pmtiles Turkmenistan 01 (35.1N-42.8N 52.2E-66.7E)
