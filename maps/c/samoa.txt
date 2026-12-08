@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Samoa-01.pmtiles 9411870 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Samoa-01.pmtiles Samoa 01 (14.1S-13.4S 172.9W-171.4W)
