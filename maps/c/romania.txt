@@ -1,2 +1,3 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 Romania-01.pmtiles 1507081927 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Romania-01.pmtiles Romania 01 (43.6N-48.3N 20.2E-24.7E)
+Romania-02.pmtiles 1440275070 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Romania-02.pmtiles Romania 02 (43.6N-48.3N 24.7E-30.1E)
