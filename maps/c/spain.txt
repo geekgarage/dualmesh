@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Spain-01.pmtiles 1168013685 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Spain-01.pmtiles Spain 01 (27.4N-35.5N 18.2W-4.5W)
