@@ -158,3 +158,4 @@
 > c/norway.txt Norway
 > c/oman.txt Oman
 > c/pakistan.txt Pakistan
+> c/palau.txt Palau

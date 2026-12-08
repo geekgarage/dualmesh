@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Palau-01.pmtiles 3481407 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Palau-01.pmtiles Palau 01 (2.7N-8.2N 131.0E-134.7E)

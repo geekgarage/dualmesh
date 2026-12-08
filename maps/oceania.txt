@@ -5,3 +5,4 @@
 > c/marshall-islands.txt Marshall-Islands
 > c/nauru.txt Nauru
 > c/niue.txt Niue
+> c/palau.txt Palau
