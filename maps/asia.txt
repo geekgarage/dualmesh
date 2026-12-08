@@ -41,3 +41,4 @@
 > c/taiwan.txt Taiwan
 > c/tajikistan.txt Tajikistan
 > c/thailand.txt Thailand
+> c/turkey.txt Turkey

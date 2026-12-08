@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Turkey-01.pmtiles 1145534685 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Turkey-01.pmtiles Turkey 01 (35.7N-38.7N 35.8E-44.8E)
