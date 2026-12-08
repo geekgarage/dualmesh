@@ -3,3 +3,4 @@ Poland-01.pmtiles 1027179857 0-15 https://github.com/geekgarage/dualmesh/release
 Poland-02.pmtiles 867629436 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Poland-02.pmtiles Poland 02 (50.3N-51.7N 14.1E-19.1E)
 Poland-03.pmtiles 1849288964 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Poland-03.pmtiles Poland 03 (49.0N-51.7N 19.1E-24.2E)
 Poland-04.pmtiles 1702202118 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Poland-04.pmtiles Poland 04 (51.7N-55.1N 14.1E-20.0E)
+Poland-05.pmtiles 1554091572 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Poland-05.pmtiles Poland 05 (51.7N-55.1N 20.0E-24.2E)
