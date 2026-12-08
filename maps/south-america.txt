@@ -9,3 +9,4 @@
 > c/falkland-islands.txt Falkland-Islands
 > c/france-suriname-border.txt France-Suriname-border
 > c/paraguay.txt Paraguay
+> c/peru.txt Peru
