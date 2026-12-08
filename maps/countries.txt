@@ -220,3 +220,4 @@
 > c/uzbekistan.txt Uzbekistan
 > c/vanuatu.txt Vanuatu
 > c/vatican-city.txt Vatican-City
+> c/venezuela.txt Venezuela
