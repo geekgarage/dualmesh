@@ -31,3 +31,4 @@
 > c/north-korea.txt North-Korea
 > c/oman.txt Oman
 > c/pakistan.txt Pakistan
+> c/philippines.txt Philippines

@@ -163,3 +163,4 @@
 > c/papua-new-guinea.txt Papua-New-Guinea
 > c/paraguay.txt Paraguay
 > c/peru.txt Peru
+> c/philippines.txt Philippines
