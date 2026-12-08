@@ -183,3 +183,4 @@
 > c/seychelles.txt Seychelles
 > c/sierra-leone.txt Sierra-Leone
 > c/singapore.txt Singapore
+> c/slovakia.txt Slovakia
