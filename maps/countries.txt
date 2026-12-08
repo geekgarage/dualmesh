@@ -207,3 +207,4 @@
 > c/togo.txt Togo
 > c/tokelau.txt Tokelau
 > c/tonga.txt Tonga
+> c/trinidad-and-tobago.txt Trinidad-and-Tobago

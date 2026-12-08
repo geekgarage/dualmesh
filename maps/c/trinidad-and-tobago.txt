@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Trinidad-and-Tobago-01.pmtiles 27955085 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Trinidad-and-Tobago-01.pmtiles Trinidad and Tobago 01 (9.8N-11.4N 62.1W-60.5W)
