@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Turks-and-Caicos-Islands-01.pmtiles 4514814 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Turks-and-Caicos-Islands-01.pmtiles Turks and Caicos Islands 01 (21N-22N 73W-71W)
