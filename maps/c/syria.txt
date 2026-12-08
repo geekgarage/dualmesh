@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Syria-01.pmtiles 931815534 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Syria-01.pmtiles Syria 01 (32.2N-37.4N 35.4E-42.5E)
