@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Tokelau-01.pmtiles 525260 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Tokelau-01.pmtiles Tokelau 01 (9.4S-8.5S 172.5W-171.1W)

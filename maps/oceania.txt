@@ -10,3 +10,4 @@
 > c/pitcairn-islands.txt Pitcairn-Islands
 > c/samoa.txt Samoa
 > c/solomon-islands.txt Solomon-Islands
+> c/tokelau.txt Tokelau

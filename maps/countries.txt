@@ -205,3 +205,4 @@
 > c/thailand.txt Thailand
 > c/the-gambia.txt The-Gambia
 > c/togo.txt Togo
+> c/tokelau.txt Tokelau
