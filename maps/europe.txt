@@ -58,3 +58,4 @@
 > c/slovakia.txt Slovakia
 > c/slovenia.txt Slovenia
 > c/spain.txt Spain
+> c/sweden.txt Sweden
