@@ -6,3 +6,4 @@ Spain-04.pmtiles 1107440507 0-15 https://github.com/geekgarage/dualmesh/releases
 Spain-05.pmtiles 1236141003 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Spain-05.pmtiles Spain 05 (40.0N-44.0N 18.2W-5.9W)
 Spain-06.pmtiles 1105526471 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Spain-06.pmtiles Spain 06 (40.0N-44.0N 5.9W-2.7W)
 Spain-07.pmtiles 1152931497 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Spain-07.pmtiles Spain 07 (40.0N-44.0N 2.7W-0.3E)
+Spain-08.pmtiles 1266670284 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Spain-08.pmtiles Spain 08 (40.0N-44.0N 0.3E-4.7E)
