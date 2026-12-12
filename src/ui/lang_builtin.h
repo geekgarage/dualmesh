@@ -99,11 +99,15 @@ December	december
 Unknown date	Ukendt dato
 Today, %d %s	I dag, %d. %s
 Yesterday, %d %s	I går, %d. %s
+On my way	På vej
+Where?	Hvor?
+» %s	» %s
 Mention @%.30s	Nævn @%.30s
 Write DM	Skriv DM
 Request position	Bed om position
 Request telemetry	Bed om telemetri
 Request NodeInfo (name, key)	Bed om NodeInfo (navn, nøgle)
+Send advert (so they can add you)	Send advert (så de kan tilføje dig)
 Share my position	Del min position
 Test message: turn off	Testbesked: slå fra
 Test message: turn on	Testbesked: slå til
@@ -131,6 +135,8 @@ Tracks need an SD card	Spor kræver SD-kort
 Track saved (see Saved tracks)	Spor gemt (se Gemte spor)
 Waypoint sent: %.30s	Waypoint sendt: %.30s
 Waypoint not sent	Waypoint ikke sendt
+Advert sent	Advert sendt
+Advert not sent	Advert ikke sendt
 Saved on map (%.24s)	Gemt på kortet (%.24s)
 No contacts yet.\nWaiting for adverts from other nodes.	Ingen kontakter endnu.\nVenter på adverts fra andre noder.
 Save	Gem
@@ -142,6 +148,7 @@ No messages in this conversation yet	Ingen beskeder endnu i denne samtale
   delivered	  leveret
   FAILED	  FEJL
   sent	  sendt
+  sent to mesh	  sendt til nettet
 %.*s	%.*s
 !%s	!%s
 Me	Mig
@@ -150,9 +157,8 @@ Contacts (%d MeshCore, %d Meshtastic)	Kontakter (%d MeshCore, %d Meshtastic)
 Contacts (%d)	Kontakter (%d)
 No conversation selected	Ingen samtale valgt
 > %s_	> %s_
-MC %s  flood  %s	MC %s  flood  %s
-MC %s  %u hop  %s	MC %s  %u hop  %s
-MT %s  %u hop  %s	MT %s  %u hop  %s
+%s  flood  %s	%s  flood  %s
+%s  %u hop  %s	%s  %u hop  %s
 > %s	> %s
 -> %s  %d m %s (%.0f°)	-> %s  %d m %s (%.0f°)
 -> %s  %.1f km %s (%.0f°)	-> %s  %.1f km %s (%.0f°)
@@ -524,6 +530,7 @@ Cancelled (not RESET)	Fortrudt (ikke NULSTIL)
 Reset - restarting	Nulstillet - genstarter
 Reset partly failed	Nulstilling fejlede delvist
 no	nej
+Starts or stops SOS, as holding the trackball click for 5 s: asks first, only Enter confirms. Not a replacement for 112.	Starter eller stopper SOS, som at holde trackball-klik i 5 s: spørger først, kun Enter bekræfter. Ikke en erstatning for 112.
 Shows radio, networks, time, WiFi, GPS, battery and received packets. Click to open; click again to go back.	Viser radio, net, tid, WiFi, GPS, batteri og modtagne pakker. Klik for at åbne; klik igen for at gå tilbage.
 Your name on the network: MeshCore's name and Meshtastic's long name. Example: DualMesh_Anna. Empty = DualMesh-XXXX.	Dit navn på nettet: MeshCores navn og Meshtastics lange navn. Eksempel: DualMesh_Anna. Tom = DualMesh-XXXX.
 Meshtastic's short name, at most 4 chars, shown in lists and on maps. Example: GEEK. Empty = automatic.	Meshtastics korte navn, højst 4 tegn, vises i lister og på kort. Eksempel: GEEK. Tom = automatisk.
@@ -562,6 +569,7 @@ Channel for position and telemetry (name, e.g. DMtest). Empty = primary. If it d
 How many messages per channel are kept on SD and shown in Chat, 10-1000. Example: 200.	Hvor mange beskeder pr. kanal der gemmes på SD og vises i Chat, 10-1000. Eksempel: 200.
 How many messages per DM are kept on SD and shown in Chat, 10-1000. Example: 200.	Hvor mange beskeder pr. DM der gemmes på SD og vises i Chat, 10-1000. Eksempel: 200.
 Only show channel messages from the last N days. Example: 7. 0 = all. Count or days: whichever comes first.	Vis kun kanalbeskeder fra de sidste N dage. Eksempel: 7. 0 = alle. Antal eller dage: det, der rammer først.
+A reply sent at once from the top of the chat's gear menu. Empty = the default text, - = not shown. Example: On my way	Et svar, der sendes straks fra toppen af chattens tandhjulsmenu. Tom = standardteksten, - = vises ikke. Eksempel: På vej
 Only show DMs from the last N days. Example: 30. 0 = all. Count or days: whichever comes first.	Vis kun DM'er fra de sidste N dage. Eksempel: 30. 0 = alle. Antal eller dage: det, der rammer først.
 Choose a color for each contact in Chat. The color follows the contact's key, so a new identity gets a new color.	Vælg farve for hver kontakt i Chat. Farven følger kontaktens nøgle, så en ny identitet får en ny farve.
 Firmware version, who is behind it, licenses and a QR code to the project on GitHub.	Firmwareversion, hvem der står bag, licenser og en QR-kode til projektet på GitHub.
@@ -629,6 +637,7 @@ Messages	Beskeder
 Screen	Skærm
 Keyboard and trackball	Tastatur og trackball
 (radio, nets, power)	(radio, net, strøm)
+(asks first)	(spørger først)
 Name/Long Name	Navn/Langt Navn
 Short Name	Kort Navn
 (to file on SD)	(til fil på SD)
@@ -666,6 +675,11 @@ Count per channel	Antal pr. kanal
 Count per DM	Antal pr. DM
 Days per channel	Dage pr. kanal
 Days per DM	Dage pr. DM
+Quick reply 1	Hurtigsvar 1
+Quick reply 2	Hurtigsvar 2
+(On my way)	(På vej)
+Quick reply 3	Hurtigsvar 3
+(Where?)	(Hvor?)
 Test message text	Testbesked tekst
 (default text)	(standardtekst)
 Test message, min	Testbesked, min
@@ -830,7 +844,7 @@ SOS! Need help. %s at %s	SOS! Har brug for hjælp. %s kl %s
 SOS: waiting for GPS fix (%lu:%02lu)	SOS: venter på GPS-fix (%lu:%02lu)
 SOS ACTIVE: %lu rounds, next in %ld:%02ld	SOS AKTIV: %lu runder, næste om %ld:%02ld
 SPI ERROR	SPI-FEJL
-Up %lu:%02lu:%02lu   %s   %.2f V %s	Oppe %lu:%02lu:%02lu   %s   %.2f V %s
+Up %lu:%02lu:%02lu   %s   %s	Oppe %lu:%02lu:%02lu   %s   %s
 Radio: %s	Radio: %s
 ERROR at start	FEJL ved start
 not responding	svarer ikke
@@ -883,7 +897,7 @@ Fetching caches from Opencaching ...	Henter caches fra Opencaching ...
 No SD card: no log to clear	Intet SD-kort: ingen log at rydde
 Log cleared: %d files deleted	Log ryddet: %d filer slettet
 Unknown action	Ukendt handling
-"name":"%s","batt_v":%.2f,"usb":%s,"gps_fix":%s,"meshcore":%s,"meshtastic":%s	"name":"%s","batt_v":%.2f,"usb":%s,"gps_fix":%s,"meshcore":%s,"meshtastic":%s
+"name":"%s","batt_v":%.2f,"batt_pct":%d,"usb":%s,"gps_fix":%s,"meshcore":%s,"meshtastic":%s	"name":"%s","batt_v":%.2f,"batt_pct":%d,"usb":%s,"gps_fix":%s,"meshcore":%s,"meshtastic":%s
 ,"lat":%.5f,"lon":%.5f	,"lat":%.5f,"lon":%.5f
 MeshCore: sending is off	MeshCore: Må sende er fra
 could not be queued	kunne ikke sættes i kø
@@ -1019,6 +1033,7 @@ Type a name after #	Skriv et navn efter #
 Too many channels	For mange kanaler
 Could not add the channel	Kunne ikke tilføje kanalen
 %s: %s	%s: %s
+No receipt. They may not have you as a contact (or have an old key): send an advert from the gear menu, then try again.	Ingen kvittering. De har måske ikke dig som kontakt (eller har en gammel nøgle): send en advert fra tandhjulsmenuen, og prøv igen.
 oem='%.8s' %s, %u B/sector, %u KB clusters, %lu clusters	oem='%.8s' %s, %u B/sektor, %u KB klynger, %lu klynger
 FAT32 with too few clusters (mkdosfs)	FAT32 med for få klynger (mkdosfs)
 FAT, but cannot be mounted	FAT, men kan ikke monteres

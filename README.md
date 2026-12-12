@@ -133,6 +133,11 @@ created with `--latest=false`) and are listed in `maps/index.txt`.
   a draft for that conversation. Your messages are on the right in green, others on the left
   with the sender in the contact's colour. DMs are shown as bubbles. Tap someone else's message
   in a channel to mention the sender (@-mention).
+- **Quick replies and delivery:** the chat's gear menu starts with three quick replies (OK, On my
+  way, Where?; your own under Settings > Messages), sent at once. DMs show *sent*, *delivered* or
+  *FAILED*; a Meshtastic DM that another node was heard relaying, but whose receipt never came,
+  shows *sent to mesh*. A MeshCore DM without a receipt adds a hint, and the gear menu has
+  *Send advert* so the other node can add you.
 - **Emojis:** tap 😀 in front of the input field or press the Mic key; pick with the trackball or
   by touch. Colour emojis are also shown in received messages.
 - **Special characters:** they follow the screen language. In Danish, type `a` and pick å or æ in
@@ -160,7 +165,7 @@ created with `--latest=false`) and are listed in `maps/index.txt`.
   shows the nearest caches with distance and bearing; details, hint, "Navigate here" (dashed
   line and distance on the map), found/not found and "Delete from list". `e` writes field notes
   (`geocache_visits.txt`) for upload.
-- **SOS:** hold the trackball click for 5 s and confirm with Enter. Sends your position on both
+- **SOS:** hold the trackball click for 5 s (or Settings > Status > SOS) and confirm with Enter. Sends your position on both
   networks until it is stopped again. Not a replacement for emergency services (112/911).
 - **Settings:** everything is under Settings, grouped by subject (WiFi, Bluetooth, GPS, Map,
   MeshCore, Meshtastic, MQTT, Screen …). Changes take effect after **Save**.
@@ -235,7 +240,7 @@ Turned on under Settings > MQTT. `<root>` is the Topic root (default `dualmesh/<
 | `<root>/tx/<net>/chan/<channel>` | in | Send text on the channel (only with "Send from MQTT"; plain text or `{"text":"..."}`) |
 | `<root>/tx/<net>/dm/<recipient>` | in | Send a DM (name, key prefix in hex or `!nodeid`) |
 | `<root>/result` | out | Answer to each tx: sent or rejected with a reason |
-| `<root>/status` | out | Status (retained); `{"online":false}` when the T-Deck disappears |
+| `<root>/status` | out | Status (retained, incl. `batt_v` and `batt_pct`, 101 = external power); `{"online":false}` when the T-Deck disappears |
 
 Messages received before the bridge is connected (e.g. just after start-up) are kept (up to 16)
 and published when the connection is up. Sending from MQTT is limited to one message per 10 s,

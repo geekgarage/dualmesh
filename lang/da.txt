@@ -108,12 +108,17 @@ December	december
 Unknown date	Ukendt dato
 Today, %d %s	I dag, %d. %s
 Yesterday, %d %s	I går, %d. %s
+OK	
+On my way	På vej
+Where?	Hvor?
+» %s	
 Mention @%.30s	Nævn @%.30s
 Write DM	Skriv DM
 Traceroute	
 Request position	Bed om position
 Request telemetry	Bed om telemetri
 Request NodeInfo (name, key)	Bed om NodeInfo (navn, nøgle)
+Send advert (so they can add you)	Send advert (så de kan tilføje dig)
 Share my position	Del min position
 Test message: turn off	Testbesked: slå fra
 Test message: turn on	Testbesked: slå til
@@ -143,6 +148,8 @@ Tracks need an SD card	Spor kræver SD-kort
 Track saved (see Saved tracks)	Spor gemt (se Gemte spor)
 Waypoint sent: %.30s	Waypoint sendt: %.30s
 Waypoint not sent	Waypoint ikke sendt
+Advert sent	Advert sendt
+Advert not sent	Advert ikke sendt
 Saved on map (%.24s)	Gemt på kortet (%.24s)
 # --- src/ui/app_ui_lv.cpp
 No contacts yet.\nWaiting for adverts from other nodes.	Ingen kontakter endnu.\nVenter på adverts fra andre noder.
@@ -155,6 +162,7 @@ No messages in this conversation yet	Ingen beskeder endnu i denne samtale
   delivered	  leveret
   FAILED	  FEJL
   sent	  sendt
+  sent to mesh	  sendt til nettet
 %.*s	
 !%s	
 Me	Mig
@@ -163,9 +171,10 @@ Contacts (%d MeshCore, %d Meshtastic)	Kontakter (%d MeshCore, %d Meshtastic)
 Contacts (%d)	Kontakter (%d)
 No conversation selected	Ingen samtale valgt
 > %s_	
-MC %s  flood  %s	
-MC %s  %u hop  %s	
-MT %s  %u hop  %s	
+%s  flood  %s	
+%s  %u hop  %s	
+MC	
+MT	
 > %s	
 -> %s  %d m %s (%.0f°)	
 -> %s  %.1f km %s (%.0f°)	
@@ -232,8 +241,6 @@ All	Alle
 Only %s (%s is turned off)	Kun %s (%s er slået fra)
 Show: < %s >	Vis: < %s >
 Show: %s  (Enter for filter)	Vis: %s  (Enter for filter)
-MC	
-MT	
  (primary)	 (primær)
 + Add %s channel	+ Tilføj %s-kanal
 MC channel: #name (hashtag) or name	MC-kanal: #navn (hashtag) eller navn
@@ -595,6 +602,8 @@ no	nej
 contacts	
 exact	
 own channels	
+>sos	
+Starts or stops SOS, as holding the trackball click for 5 s: asks first, only Enter confirms. Not a replacement for 112.	Starter eller stopper SOS, som at holde trackball-klik i 5 s: spørger først, kun Enter bekræfter. Ikke en erstatning for 112.
 >status	
 Shows radio, networks, time, WiFi, GPS, battery and received packets. Click to open; click again to go back.	Viser radio, net, tid, WiFi, GPS, batteri og modtagne pakker. Klik for at åbne; klik igen for at gå tilbage.
 Your name on the network: MeshCore's name and Meshtastic's long name. Example: DualMesh_Anna. Empty = DualMesh-XXXX.	Dit navn på nettet: MeshCores navn og Meshtastics lange navn. Eksempel: DualMesh_Anna. Tom = DualMesh-XXXX.
@@ -639,6 +648,7 @@ Channel for position and telemetry (name, e.g. DMtest). Empty = primary. If it d
 How many messages per channel are kept on SD and shown in Chat, 10-1000. Example: 200.	Hvor mange beskeder pr. kanal der gemmes på SD og vises i Chat, 10-1000. Eksempel: 200.
 How many messages per DM are kept on SD and shown in Chat, 10-1000. Example: 200.	Hvor mange beskeder pr. DM der gemmes på SD og vises i Chat, 10-1000. Eksempel: 200.
 Only show channel messages from the last N days. Example: 7. 0 = all. Count or days: whichever comes first.	Vis kun kanalbeskeder fra de sidste N dage. Eksempel: 7. 0 = alle. Antal eller dage: det, der rammer først.
+A reply sent at once from the top of the chat's gear menu. Empty = the default text, - = not shown. Example: On my way	Et svar, der sendes straks fra toppen af chattens tandhjulsmenu. Tom = standardteksten, - = vises ikke. Eksempel: På vej
 Only show DMs from the last N days. Example: 30. 0 = all. Count or days: whichever comes first.	Vis kun DM'er fra de sidste N dage. Eksempel: 30. 0 = alle. Antal eller dage: det, der rammer først.
 >colors	
 Choose a color for each contact in Chat. The color follows the contact's key, so a new identity gets a new color.	Vælg farve for hver kontakt i Chat. Farven følger kontaktens nøgle, så en ny identitet får en ny farve.
@@ -728,6 +738,7 @@ Screen	Skærm
 Keyboard and trackball	Tastatur og trackball
 System	
 (radio, nets, power)	(radio, net, strøm)
+(asks first)	(spørger først)
 Name/Long Name	Navn/Langt Navn
 (DualMesh-XXXX)	
 Short Name	Kort Navn
@@ -770,6 +781,12 @@ Count per channel	Antal pr. kanal
 Count per DM	Antal pr. DM
 Days per channel	Dage pr. kanal
 Days per DM	Dage pr. DM
+Quick reply 1	Hurtigsvar 1
+(OK)	
+Quick reply 2	Hurtigsvar 2
+(On my way)	(På vej)
+Quick reply 3	Hurtigsvar 3
+(Where?)	(Hvor?)
 Test message text	Testbesked tekst
 (default text)	(standardtekst)
 Test message, min	Testbesked, min
@@ -977,14 +994,13 @@ SOS! Need help. %s at %s	SOS! Har brug for hjælp. %s kl %s
 SOS: waiting for GPS fix (%lu:%02lu)	SOS: venter på GPS-fix (%lu:%02lu)
 SOS ACTIVE: %lu rounds, next in %ld:%02ld	SOS AKTIV: %lu runder, næste om %ld:%02ld
 SPI ERROR	SPI-FEJL
-Up %lu:%02lu:%02lu   %s   %.2f V %s	Oppe %lu:%02lu:%02lu   %s   %.2f V %s
+Up %lu:%02lu:%02lu   %s   %s	Oppe %lu:%02lu:%02lu   %s   %s
 Radio: %s	
 ERROR at start	FEJL ved start
 not responding	svarer ikke
 starting ...	starter ...
 Radio %s   sync %s   switch %lu us   %d dBm	Radio %s   sync %s   skift %lu us   %d dBm
 ERROR	FEJL
-OK	
 SOS: waiting for GPS fix, then sending	SOS: venter på GPS-fix, sender derefter
 SOS ACTIVE: hold trackball 5 s to stop	SOS AKTIV: hold trackball 5 s for stop
 running	kører
@@ -1039,7 +1055,7 @@ No SD card: no log to clear	Intet SD-kort: ingen log at rydde
 Log cleared: %d files deleted	Log ryddet: %d filer slettet
 Unknown action	Ukendt handling
 \\r\n	
-"name":"%s","batt_v":%.2f,"usb":%s,"gps_fix":%s,"meshcore":%s,"meshtastic":%s	
+"name":"%s","batt_v":%.2f,"batt_pct":%d,"usb":%s,"gps_fix":%s,"meshcore":%s,"meshtastic":%s	
 true	
 false	
 ,"lat":%.5f,"lon":%.5f	
@@ -1265,6 +1281,7 @@ Type a name after #	Skriv et navn efter #
 Too many channels	For mange kanaler
 Could not add the channel	Kunne ikke tilføje kanalen
 %s: %s	
+No receipt. They may not have you as a contact (or have an old key): send an advert from the gear menu, then try again.	Ingen kvittering. De har måske ikke dig som kontakt (eller har en gammel nøgle): send en advert fra tandhjulsmenuen, og prøv igen.
 # --- src/storage/sd_store.cpp
 EXFAT   	
 exFAT	

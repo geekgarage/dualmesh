@@ -3,6 +3,34 @@
 What is added, changed and fixed in each DualMesh firmware release. The newest version is at the
 top. A release is only built when its version has a section here (`tools/release.py check`).
 
+## [0.1.12] - unreleased
+
+### Added
+- Quick replies: the chat's gear menu starts with three replies (default "OK", "On my way", "Where?"
+  in the screen language), sent at once; your own under Settings > Messages > Quick reply 1-3
+  (`-` hides one). Text you have typed stays in the input.
+- Settings > Status > SOS: start or stop SOS from the menu, with the same confirmation as holding the
+  trackball (only Enter confirms).
+- Battery in percent (a LiPo curve) on the status screen and in the MQTT status (`batt_pct`, 101 =
+  external power); Meshtastic telemetry uses the same curve.
+- MeshCore DM without a receipt: a line in the conversation explains why it usually happens (the
+  other node does not have you as a contact, or has an old key), and the DM's gear menu has
+  "Send advert".
+- A build check for pull requests (firmware, size, host tests) on GitHub's servers.
+
+### Changed
+- The MC/MT tags in the contact and channel lists are shown in the network's color (MeshCore light
+  blue, Meshtastic green, as in Settings).
+- The chat's gear stays visible while a short message (e.g. "sent") is shown.
+
+### Fixed
+- Meshtastic DMs: a DM that another node was heard relaying, but whose receipt (ACK) never came back,
+  now shows "sent to mesh" instead of "FAILED", as the Meshtastic app does.
+
+### Credits
+- The ideas for these changes came from @lburrowes's fork
+  ([dualmeshui](https://github.com/lburrowes/dualmeshui)) – thank you! (The code is written here.)
+
 ## [0.1.11] - 2026-12-07
 
 ### Added

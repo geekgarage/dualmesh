@@ -128,6 +128,11 @@ Kortpakker ligger i egne udgivelser (`kort-N`, oprettet med `--latest=false`) og
   som kladde til samtalen. Dine beskeder står til højre i grønt, andres
   til venstre med afsenderen i kontaktens farve. DM'er vises som bobler. Tryk på en andens
   besked i en kanal for at nævne afsenderen (@-omtale).
+- **Hurtigsvar og levering:** chattens tandhjulsmenu starter med tre hurtigsvar (OK, På vej,
+  Hvor?; dine egne under Indst. > Beskeder), som sendes straks. DM'er viser *sendt*, *leveret*
+  eller *FEJL*; en Meshtastic-DM, som en anden node blev hørt videresende, men uden kvittering,
+  viser *sendt til nettet*. En MeshCore-DM uden kvittering får et hint, og tandhjulsmenuen har
+  *Send advert*, så den anden node kan tilføje dig.
 - **Emojis:** tryk på 😀 foran indtastningen eller på Mic-tasten; vælg med trackball eller
   tryk. Farve-emojis vises også i modtagne beskeder.
 - **Specialtegn:** de følger skærmsproget. På dansk skriver du `a` og vælger å eller æ i bjælken
@@ -154,7 +159,7 @@ Kortpakker ligger i egne udgivelser (`kort-N`, oprettet med `--latest=false`) og
   de nærmeste med afstand og retning; detaljer, hint, "Navigér hertil" (stiplet linje og afstand
   på kortet), fundet/ikke fundet og "Slet fra listen". `e` laver field notes
   (`geocache_visits.txt`) til upload.
-- **SOS:** hold trackball-klik i 5 s og bekræft med Enter. Sender position på begge net, til
+- **SOS:** hold trackball-klik i 5 s (eller Indst. > Status > SOS) og bekræft med Enter. Sender position på begge net, til
   den stoppes igen. Ikke en erstatning for 112.
 - **Indstillinger:** alt i Indst., grupperet pr. ting (WiFi, Bluetooth, GPS, Kort, MeshCore,
   Meshtastic, MQTT, Skærm …). Ændringer gælder efter **Gem**.
@@ -228,7 +233,7 @@ Slås til under Indst. > MQTT. `<rod>` er Emne-rod (standard `dualmesh/<3 byte a
 | `<rod>/tx/<net>/chan/<kanal>` | ind | Send tekst på kanalen (kun med "Må sende fra MQTT"; ren tekst eller `{"text":"..."}`) |
 | `<rod>/tx/<net>/dm/<modtager>` | ind | Send DM (navn, nøglepræfiks i hex eller `!nodeid`) |
 | `<rod>/result` | ud | Svar på hver tx: sendt eller afvist med årsag |
-| `<rod>/status` | ud | Status (retained); `{"online":false}`, når T-Deck'en forsvinder |
+| `<rod>/status` | ud | Status (retained, med `batt_v` og `batt_pct`, 101 = ekstern strøm); `{"online":false}`, når T-Deck'en forsvinder |
 
 Beskeder, der modtages, før broen er forbundet (fx lige efter opstart), gemmes (højst 16) og
 sendes, når forbindelsen er oppe. Afsendelse fra MQTT er højst én besked pr. 10 s, og radioens
