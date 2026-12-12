@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: MIT
+# Build check for pull requests: builds the firmware, checks that it fits the Launcher's app partition,
+# and runs the host tests and the scheduler simulation. GitHub-hosted only (never the self-hosted
+# runner), read-only, no secrets; fork pull requests need the maintainer's approval to run.
+name: Build check
+
+on:
+  pull_request: {}
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+      - name: Install PlatformIO and Ninja
+        run: |
+          pip install platformio==6.2.0
+          sudo apt-get install -y ninja-build
+      - name: Build the firmware
+        run: pio run -e tdeck_plus
+      - name: Check the size (the Launcher's dualme partition is 3,735,552 bytes)
+        run: |
+          size=$(stat -c %s .pio/build/tdeck_plus/firmware.bin)
+          echo "firmware.bin: $size bytes"
+          test "$size" -le 3735552
+      - name: Host tests and the simulation
+        run: |
+          cmake -S host -B build -G Ninja -DCMAKE_CXX_COMPILER=g++
+          cmake --build build
+          ./build/test_phy && ./build/test_report && ./build/test_presets && ./build/test_i18n
+          ./build/sim > build/sim_ny.txt
+          diff host/sim_results.txt build/sim_ny.txt
