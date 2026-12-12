@@ -17,6 +17,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "net/msg_store.h"
 #include "net/mt_tx.h"
 
 namespace dm {
@@ -253,7 +254,8 @@ class MtNode {
   };
   PendingDm dms_[4] = {};
   MtPhoneSink* phone_ = nullptr;
-  void dmFinal(PendingDm& p, bool delivered, const char* why);
+  // st: Delivered (ACK), Mesh (heard relayed, no ACK) or Failed.
+  void dmFinal(PendingDm& p, Msg::Status st, const char* why);
   void ccPhone(uint32_t to, uint32_t id, int chan, bool pki, const char* text, size_t tl, bool want_ack);
   // A request from the gear menu that is waiting for an answer.
   static constexpr uint32_t kReqWindowMs = 60000;

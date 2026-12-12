@@ -668,11 +668,11 @@ void MtNode::handleRouting(uint32_t from, uint32_t request_id, const uint8_t* p,
   }
   for (PendingDm& p : dms_)
     if (p.id && p.id == request_id) {
-      if (!err && from == p.to) dmFinal(p, true, "ACK from the recipient");
+      if (!err && from == p.to) dmFinal(p, Msg::Delivered, "ACK from the recipient");
       else if (err) {
         char why[40];
         snprintf(why, sizeof(why), "NAK %lu from !%08lx", (unsigned long)err, (unsigned long)from);
-        dmFinal(p, false, why);
+        dmFinal(p, Msg::Failed, why);
       }
     }
 }
@@ -1437,11 +1437,12 @@ int MtNode::sendDm(uint32_t to, const char* text) {
   return ok ? 1 : 0;
 }
 
-void MtNode::dmFinal(PendingDm& p, bool delivered, const char* why) {
-  if (store_ && p.seq) store_->setStatus(p.seq, delivered ? Msg::Delivered : Msg::Failed, true);
-  if (!delivered && phone_) phone_->onSendFailed(p.id, 5);  // MAX_RETRANSMIT
+void MtNode::dmFinal(PendingDm& p, Msg::Status st, const char* why) {
+  if (store_ && p.seq) store_->setStatus(p.seq, st, true);
+  if (phone_ && st == Msg::Failed) phone_->onSendFailed(p.id, 5);  // MAX_RETRANSMIT
+  if (phone_ && st == Msg::Mesh) phone_->onImplicitAck(p.id);      // delivered to the network (as Meshtastic)
   DLOG.printf("[MT] DM %08lx to !%08lx: %s (%s)\n", (unsigned long)p.id, (unsigned long)p.to,
-              delivered ? "DELIVERED" : "FAILED", why);
+              st == Msg::Delivered ? "DELIVERED" : st == Msg::Mesh ? "SENT TO MESH" : "FAILED", why);
   p = PendingDm{};
 }
 
@@ -1699,7 +1700,7 @@ void MtNode::tick(uint32_t now_ms) {
   for (PendingDm& p : dms_) {
     if (!p.id || int32_t(now_ms - p.next_ms) < 0) continue;
     if (p.relayed || p.tries >= 3) {
-      dmFinal(p, false, p.relayed ? "relayed, but no ACK" : "no ACK after 3 attempts");
+      dmFinal(p, p.relayed ? Msg::Mesh : Msg::Failed, p.relayed ? "relayed, but no ACK" : "no ACK after 3 attempts");
       continue;
     }
     ++p.tries;
