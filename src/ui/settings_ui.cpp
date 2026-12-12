@@ -60,6 +60,7 @@ struct HelpText {
   const char* text;
 };
 const HelpText kHelp[] = {
+    {">sos", "Starts or stops SOS, as holding the trackball click for 5 s: asks first, only Enter confirms. Not a replacement for 112."},
     {">status", "Shows radio, networks, time, WiFi, GPS, battery and received packets. Click to open; click again to go back."},
     {"meshcore_name", "Your name on the network: MeshCore's name and Meshtastic's long name. Example: DualMesh_Anna. Empty = DualMesh-XXXX."},
     {"meshtastic_short_name", "Meshtastic's short name, at most 4 chars, shown in lists and on maps. Example: GEEK. Empty = automatic."},
@@ -200,6 +201,7 @@ const SettingsUi::Def SettingsUi::kDefs[] = {
     // Profile: shared by both networks. Name = MeshCore's name and Meshtastic's long name
     // (the key is called meshcore_name for the sake of existing settings.ini files).
     {">status", "Status", Type::Action, 0, 0, 0, 0, false, "(radio, nets, power)", GStatus},
+    {">sos", "SOS", Type::Action, 0, 0, 0, 0, false, "(asks first)", GStatus},
     {"meshcore_name", "Name/Long Name", Type::Text, 0, 31, 0, 0, false, "(DualMesh-XXXX)", GProfile},
     {"meshtastic_short_name", "Short Name", Type::Text, 0, 4, 0, 0, false, "(auto)", GProfile},
     {">profile_export", "Export profile", Type::Action, 0, 0, 0, 0, false, "(to file on SD)", GProfile},

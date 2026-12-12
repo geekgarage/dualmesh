@@ -1214,6 +1214,16 @@ void AppUi::sosHold(bool down) {
   }
 }
 
+void AppUi::sosAsk() {
+  if (!sos_set_) return;
+  typing_ = false;
+  ov_n_ = 0;
+  sos_confirm_ = true;
+  sos_confirm_ms_ = millis();
+  dirty_ = true;
+  DLOG.println("[SOS] SOS chosen in Settings: waiting for confirmation (Enter)");
+}
+
 // The SOS confirmation in the same model as the subscreens (red bar, explanation, 112 warning).
 void AppUi::showUpdateNotice(const char* ver, UpdateOpenFn open) {
   if (!ver || !ver[0] || !std::strcmp(ver, upd_ver_)) return;  // same version: only once

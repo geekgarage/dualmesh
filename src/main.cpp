@@ -2047,6 +2047,10 @@ static const char* onMenuAction(const char* key) {
     g_ui.openStatus();
     return nullptr;
   }
+  if (strcmp(key, ">sos") == 0) {
+    g_ui.sosAsk();
+    return nullptr;
+  }
   if (strcmp(key, ">wifi") == 0) {
     g_ui.openPanel(&g_wifi_ui);
     return nullptr;

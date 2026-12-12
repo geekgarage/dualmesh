@@ -40,6 +40,9 @@ lv_color_t c565(uint16_t v) {
                        uint8_t((v & 0x1F) * 255 / 31));
 }
 
+// MeshCore / Meshtastic tag color: the same as their groups in Settings.
+uint16_t netColor(bool meshcore) { return meshcore ? color::LightBlue : color::Green; }
+
 // Set the text only if it has changed (otherwise LVGL redraws the object).
 // The UI texts are translated here when drawn (English = the key, see lib/dualmesh/src/i18n.h).
 // User content (message text, sender names) is set directly with lv_label_set_text and not translated.
@@ -103,6 +106,7 @@ struct AppUi::LvChat {
   lv_obj_t* cbadge[kCRows] = {};
   lv_obj_t* cname[kCRows] = {};
   lv_obj_t* cinfo[kCRows] = {};
+  lv_obj_t* ctag[kCRows] = {};  // MC / MT in the network's color
   lv_obj_t* cempty = nullptr;
   int ctop = 0;
   // The Channel tab (the filter is in the title line).
@@ -243,6 +247,9 @@ void AppUi::lvBuildChat() {
     c->cname[r] = lv_label_create(row);
     lv_obj_set_flex_grow(c->cname[r], 1);
     lv_label_set_long_mode(c->cname[r], LV_LABEL_LONG_DOT);
+    c->ctag[r] = lv_label_create(row);
+    lv_obj_set_style_text_font(c->ctag[r], &dm_font_12, 0);
+    lv_obj_set_style_pad_right(c->ctag[r], 4, 0);
     c->cinfo[r] = lv_label_create(row);
     lv_obj_set_style_text_font(c->cinfo[r], &dm_font_12, 0);
     lv_obj_set_style_text_align(c->cinfo[r], LV_TEXT_ALIGN_RIGHT, 0);
@@ -1235,9 +1242,9 @@ void AppUi::lvDrawContacts() {
       const ContactInfo& ct = contacts_[i];
       contactAge(a, sizeof(a), now > ct.lastmod ? now - ct.lastmod : 0);
       if (ct.out_path_len == OUT_PATH_UNKNOWN)
-        snprintf(info, sizeof(info), "MC %s  flood  %s", contactTypeName(ct.type), a);
+        snprintf(info, sizeof(info), "%s  flood  %s", contactTypeName(ct.type), a);
       else
-        snprintf(info, sizeof(info), "MC %s  %u hop  %s", contactTypeName(ct.type),
+        snprintf(info, sizeof(info), "%s  %u hop  %s", contactTypeName(ct.type),
                  unsigned(ct.out_path_len & 63), a);
       McNode::dmConvId(ct.id.pub_key, conv, sizeof(conv));
       snprintf(name, sizeof(name), "%s", ct.name);
@@ -1248,7 +1255,7 @@ void AppUi::lvDrawContacts() {
                             : e.last_ms                  ? (millis() - e.last_ms) / 1000
                                                          : 0;
       contactAge(a, sizeof(a), secs);
-      snprintf(info, sizeof(info), "MT %s  %u hop  %s", e.short_name[0] ? e.short_name : "-", e.hops, a);
+      snprintf(info, sizeof(info), "%s  %u hop  %s", e.short_name[0] ? e.short_name : "-", e.hops, a);
       MtNode::dmConvId(e.num, conv, sizeof(conv));
       mt_->nameOf(e.num, name, sizeof(name));
       uint8_t k6[6];  // color from the node number (as MeshCore from the key)
@@ -1260,6 +1267,11 @@ void AppUi::lvDrawContacts() {
     setText(c->cbadge[r], un);
     setText(c->cname[r], name);
     setText(c->cinfo[r], info);
+    // The network tag in the network's color everywhere (the Settings group colors: MeshCore light blue,
+    // Meshtastic green); idea from a contributor's fork, 12 Dec 2026.
+    const bool mc = i < n_contacts_;
+    setRaw(c->ctag[r], mc ? "MC" : "MT");
+    lv_obj_set_style_text_color(c->ctag[r], sel ? lv_color_black() : c565(netColor(mc)), 0);
     lv_obj_set_style_bg_opa(c->crow[r], sel ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
     lv_obj_set_style_text_color(c->cname[r], sel ? lv_color_black() : c565(ncol), 0);
     lv_obj_set_style_text_color(c->cinfo[r], sel ? lv_color_black() : c565(color::Gray), 0);
@@ -1288,7 +1300,8 @@ void AppUi::lvDrawChannels(const ChannelsUi::View& v) {
     lv_obj_set_style_bg_color(c->krow[r], c565(bg), 0);
     lv_obj_set_style_bg_opa(c->krow[r], sel ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
     lv_obj_set_style_pad_left(c->krow[r], w.add ? 29 : 5, 0);
-    lv_obj_set_style_text_color(c->knet[r], sel ? lv_color_black() : c565(color::Gray), 0);
+    lv_obj_set_style_text_color(c->knet[r], sel ? lv_color_black()
+                                                : c565(w.net[0] ? netColor(w.net[1] == 'C') : color::Gray), 0);
     lv_obj_set_style_text_color(c->kname[r], sel ? lv_color_black() : c565(w.fg), 0);
     lv_obj_set_style_text_color(c->kunread[r], sel ? lv_color_black() : c565(color::Yellow), 0);
     lv_obj_set_style_text_color(c->kinfo[r], sel ? lv_color_black() : c565(color::Gray), 0);

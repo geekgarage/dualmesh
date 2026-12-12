@@ -109,6 +109,8 @@ class AppUi {
   // Open a subscreen (from Settings); nullptr closes it.
   void openPanel(Panel* p);
   void openStatus() { openPanel(&status_panel_); }
+  // SOS from a menu (Settings > Status): the same confirmation as holding the trackball; only Enter confirms.
+  void sosAsk();
   // New firmware found (checked on WiFi connect): popup over everything with "Update now" (calls
   // open, e.g. open Update firmware) and "Later". Shown once per version per boot.
   using UpdateOpenFn = void (*)();
