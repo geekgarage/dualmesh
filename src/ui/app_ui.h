@@ -79,6 +79,8 @@ class AppUi {
   void setTracksPanel(Panel* p) { tracks_panel_ = p; }
   // Called when the screen turns on (true) or off (false); main.cpp changes the CPU speed.
   void setPowerFn(void (*f)(bool screen_on)) { power_fn_ = f; }
+  // Battery level for the icon in the tab bar: 0-100 %, 101 = external power (USB), -1 = unknown.
+  void setBatteryFn(int (*f)()) { battery_fn_ = f; }
   bool screenIsOff() const { return screen_off_; }
   // Short message (as after sending), e.g. when a background download is done.
   void notify(const char* msg);
@@ -245,7 +247,10 @@ class AppUi {
   }
   void lvDrawMenu();
   bool lvMenuTap(int x, int y);
-  bool gearAllowed() const;  // gear in front of the title (a conversation is open in Chat)
+  bool gearAllowed() const;
+  int (*battery_fn_)() = nullptr;
+  int batt_pct_ = -1;        // cached (the ADC is read at most every 20 s)
+  uint32_t batt_ms_ = 0;  // gear in front of the title (a conversation is open in Chat)
   int lvPanelTop() const;  // y where the subscreen's content starts (below the tab bar)
   void lvDrawPanel();
   int lvPanelRowAt(int y) const;  // list row under y (-1 = none)

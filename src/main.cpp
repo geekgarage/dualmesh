@@ -2570,6 +2570,7 @@ static void startNets() {
                  });
   // Power save: the CPU runs at 80 MHz while the screen is off (radio, SPI and WiFi cope fine
   // with that; APB is 80 MHz regardless), and 240 MHz when the UI draws.
+  g_ui.setBatteryFn(batteryPercent);  // the battery icon in the tab bar
   g_ui.setPowerFn([](bool screen_on) {
     if (!g_store.getInt("cpu_eco", 1)) return;
     const uint32_t mhz = (screen_on || g_sos) ? 240 : 80;  // SOS: always full speed

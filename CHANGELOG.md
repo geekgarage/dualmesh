@@ -11,6 +11,8 @@ top. A release is only built when its version has a section here (`tools/release
   (`-` hides one). Text you have typed stays in the input.
 - Settings > Status > SOS: start or stop SOS from the menu, with the same confirmation as holding the
   trackball (only Enter confirms).
+- A battery icon at the right end of the tab bar with the level in % inside ("USB" on external
+  power, red at 15 % or less); a tap opens the status screen.
 - Battery in percent (a LiPo curve) on the status screen and in the MQTT status (`batt_pct`, 101 =
   external power); Meshtastic telemetry uses the same curve.
 - MeshCore DM without a receipt: a line in the conversation explains why it usually happens (the

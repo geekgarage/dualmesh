@@ -28,6 +28,7 @@ namespace {
 
 constexpr int kW = 320;
 constexpr int kTabH = 22;
+constexpr int kBattW = 40;  // the battery icon at the right end of the tab bar
 constexpr int kScrollStepPx = 20;  // one trackball "line" in the chat
 constexpr int kMaxMsgs = 60;       // messages built as objects (the rest: older)
 constexpr int kCRows = 8, kCRowH = 20;  // visible contact rows (reused on scroll)
@@ -106,6 +107,8 @@ struct AppUi::LvChat {
   lv_obj_t* cbadge[kCRows] = {};
   lv_obj_t* cname[kCRows] = {};
   lv_obj_t* cinfo[kCRows] = {};
+  lv_obj_t* batt = nullptr;   // the battery icon in the tab bar (body with the % inside)
+  lv_obj_t* battl = nullptr;
   lv_obj_t* ctag[kCRows] = {};  // MC / MT in the network's color
   lv_obj_t* cempty = nullptr;
   int ctop = 0;
@@ -198,6 +201,29 @@ void AppUi::lvBuildChat() {
     lv_obj_set_style_border_width(t, 3, 0);  // all tabs: the same text position
     c->tab[i] = t;
   }
+  // The battery at the right end (wish 12 Dec 2026): an outline with the level in % inside and a nub.
+  c->batt = lv_obj_create(c->tabs);
+  noStyle(c->batt);
+  lv_obj_set_size(c->batt, kBattW, kTabH);
+  lv_obj_set_style_bg_opa(c->batt, LV_OPA_TRANSP, 0);
+  c->battl = lv_label_create(c->batt);
+  lv_obj_set_size(c->battl, 32, 15);
+  lv_obj_align(c->battl, LV_ALIGN_LEFT_MID, 2, 0);
+  lv_obj_set_style_text_font(c->battl, &dm_font_12, 0);
+  lv_obj_set_style_text_align(c->battl, LV_TEXT_ALIGN_CENTER, 0);
+  lv_obj_set_style_text_color(c->battl, lv_color_black(), 0);
+  lv_obj_set_style_border_width(c->battl, 1, 0);
+  lv_obj_set_style_border_color(c->battl, lv_color_black(), 0);
+  lv_obj_set_style_radius(c->battl, 3, 0);
+  lv_obj_set_style_bg_color(c->battl, c565(color::Red), 0);
+  lv_obj_set_style_bg_opa(c->battl, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_pad_top(c->battl, 0, 0);
+  lv_obj_t* nub = lv_obj_create(c->batt);
+  noStyle(nub);
+  lv_obj_set_size(nub, 3, 7);
+  lv_obj_align(nub, LV_ALIGN_LEFT_MID, 34, 0);
+  lv_obj_set_style_bg_color(nub, lv_color_black(), 0);
+  lv_obj_set_style_bg_opa(nub, LV_OPA_COVER, 0);
 
   // The conversation's name (or a short message such as "sent").
   c->title = lv_label_create(c->scr);
@@ -1082,6 +1108,23 @@ void AppUi::lvDrawChat(bool force) {
   const uint16_t bar = sos ? color::Red : color::Cyan;
   lv_obj_set_style_bg_color(c->tabs, c565(bar), 0);
   const Screen tab_scr = scr_ == ScrChat ? chat_parent_ : scr_;
+  // The battery icon: % inside the outline, "USB" on external power, red when 15 % or less.
+  if (battery_fn_ && (!batt_ms_ || millis() - batt_ms_ > 20000)) {
+    batt_pct_ = battery_fn_();
+    batt_ms_ = millis() | 1;
+  }
+  if (batt_pct_ < 0) {
+    lv_obj_add_flag(c->batt, LV_OBJ_FLAG_HIDDEN);
+  } else {
+    lv_obj_clear_flag(c->batt, LV_OBJ_FLAG_HIDDEN);
+    char bt[8];
+    if (batt_pct_ > 100) snprintf(bt, sizeof(bt), "USB");
+    else snprintf(bt, sizeof(bt), "%d%%", batt_pct_);
+    setRaw(c->battl, bt);
+    const bool low = batt_pct_ <= 15;
+    lv_obj_set_style_bg_opa(c->battl, low ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+    lv_obj_set_style_text_color(c->battl, low ? lv_color_white() : lv_color_black(), 0);
+  }
   for (int i = 0; i < kTabs; ++i) {
     // Translate the name alone: "Channel*" is not a key, so the unread mark must be added afterwards.
     char tn[32];
@@ -1809,8 +1852,13 @@ bool AppUi::lvTap(int x, int y) {
     if (y >= kTabH) return lvMenuTap(x, y);
     menuClose();
   }
+  if (y < kTabH && x >= kW - kBattW) {  // the battery icon: the status screen (voltage, power source)
+    tab_focus_ = false;
+    openStatus();
+    return true;
+  }
   if (y < kTabH) {  // the tabs: equally wide fields; tap = into the tab's list
-    const int i = x * kTabs / kW;
+    const int i = x * kTabs / (kW - kBattW);
     const Screen s = Screen(kFirstTab + (i < 0 ? 0 : i >= kTabs ? kTabs - 1 : i));
     tab_focus_ = false;
     if (s != scr_) switchTo(s);  // also from the chat: back to the list (the draft is saved)
