@@ -14,6 +14,7 @@
 #include "storage/sd_crypt.h"
 #include "util/b64.h"
 #include "util/wall_clock.h"
+#include "i18n.h"
 
 namespace dm {
 
@@ -502,6 +503,21 @@ bool McNode::sendChannel(int idx, const char* text, bool record) {
   return ok;
 }
 
+// A status line in a DM (as MtNode::noteInDm), stored in the UI language.
+void McNode::noteInDm(const uint8_t* pub, const char* text) {
+  if (!store_) return;
+  Msg m;
+  m.rx_ms = millis();
+  m.ts = nowTs();
+  m.kind = Msg::DirectIn;
+  dmConvId(pub, m.conv, sizeof(m.conv));
+  const ContactInfo* c = lookupContactByPubKey(pub, PUB_KEY_SIZE);
+  snprintf(m.peer, sizeof(m.peer), "%s", c ? c->name : "?");
+  const char* out = dm::i18n::tr(text, m.text, sizeof(m.text));
+  if (out != m.text) snprintf(m.text, sizeof(m.text), "%s", out);
+  store_->push(m);
+}
+
 bool McNode::sendDirect(const ContactInfo& to, const char* text) {
   if (!text || !*text) return false;
   uint32_t ack = 0, timeout = 0;
@@ -543,6 +559,10 @@ void McNode::onSendTimeout() {
   if (pending_seq_) {
     if (store_) store_->setStatus(pending_seq_, Msg::Failed, true);
     dm::DLOG.println("[MC] DM: no acknowledgment (timeout)");
+    // Why it usually happens, in the conversation (idea from a contributor's fork, 12 Dec 2026): the other
+    // node cannot read the DM when it does not have us as a contact or has an old key, and stays silent.
+    noteInDm(pending_pub_, "No receipt. They may not have you as a contact (or have an old key): "
+                           "send an advert from the gear menu, then try again.");
   }
   pending_seq_ = 0;
   pending_ack_ = 0;

@@ -107,6 +107,7 @@ class McNode : public BaseChatMesh {
   void compactChannels();
   static void channelConvId(const mesh::GroupChannel& ch, char* out, size_t n);
   static void dmConvId(const uint8_t* pub, char* out, size_t n);
+  void noteInDm(const uint8_t* pub, const char* text);  // a status line in the DM (UI language)
   // The key as base64 (16 bytes, or 32 if it is that long), for sharing.
   static void channelKeyB64(const mesh::GroupChannel& ch, char* out, size_t n);
   // DM to a contact; followed until acknowledged (Msg::Delivered/Failed in the store).

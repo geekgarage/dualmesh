@@ -211,7 +211,7 @@ class AppUi {
     MaDm, MaMention, MaTrace, MaReqPos, MaReqTelem, MaReqNode, MaTest, MaKey, MaClear, MaClearYes,
     MaLocShare, MaLocShareSave, MaLocSave, MaLocRemove, MaLocView, MaLocKeep, MaLocMyPos,
     MaLocClearAll, MaLocClearAllYes, MaTrackStart, MaTrackStop, MaTrackHide, MaTrackList, MaCaches, MaMaps, MaWaypoint,
-    MaQuick1, MaQuick2, MaQuick3
+    MaQuick1, MaQuick2, MaQuick3, MaAdvert
   };
   struct MenuItem {
     char label[48];

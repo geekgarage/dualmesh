@@ -1423,6 +1423,7 @@ void AppUi::openUserMenu(const char* name, bool in_channel) {
   }
   if (!in_channel) {
     menuAddQuick();
+    if (menu_net_ == 1) menuAdd("Send advert (so they can add you)", MaAdvert);
     menuAdd("Share my position", MaLocMyPos);
     if (test_.toggle && test_.priv && test_.priv(conv))
       menuAdd(test_.on && test_.on(conv) ? "Test message: turn off" : "Test message: turn on", MaTest);
@@ -1607,6 +1608,12 @@ void AppUi::menuRun() {
       snprintf(note_, sizeof(note_), ok ? "Waypoint sent: %.30s" : "Waypoint not sent", name);
       return;
     }
+    case MaAdvert:  // MeshCore DM: a flood advert, so the other node can add us / learn our new key
+      menuClose();
+      snprintf(note_, sizeof(note_), node_ && radio_ && radio_->txEnabled() && node_->sendAdvert()
+                                         ? "Advert sent"
+                                         : "Advert not sent");
+      return;
     case MaQuick1:
     case MaQuick2:
     case MaQuick3: {
