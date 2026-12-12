@@ -52,6 +52,9 @@ class AppUi {
     uint8_t screen_brightness = 16;       // 1..16
     bool screen_timeout_on_usb = false;   // also when USB is connected to a PC
     bool (*usb_connected)() = nullptr;    // nullptr = counts as battery
+    // Quick replies in the chat's gear menu: "" = the default text (OK / On my way / Where? in the UI
+    // language), "-" = not shown, otherwise the user's own text.
+    char quick[3][41] = {};
   };
 
   void begin(StatusDisplay* d, McNode* node, McRadio* radio, MsgStore* store, Keyboard* kb,
@@ -205,11 +208,13 @@ class AppUi {
   enum MenuAct : uint8_t {
     MaDm, MaMention, MaTrace, MaReqPos, MaReqTelem, MaReqNode, MaTest, MaKey, MaClear, MaClearYes,
     MaLocShare, MaLocShareSave, MaLocSave, MaLocRemove, MaLocView, MaLocKeep, MaLocMyPos,
-    MaLocClearAll, MaLocClearAllYes, MaTrackStart, MaTrackStop, MaTrackHide, MaTrackList, MaCaches, MaMaps, MaWaypoint
+    MaLocClearAll, MaLocClearAllYes, MaTrackStart, MaTrackStop, MaTrackHide, MaTrackList, MaCaches, MaMaps, MaWaypoint,
+    MaQuick1, MaQuick2, MaQuick3
   };
   struct MenuItem {
-    char label[40];
+    char label[48];
     MenuAct act;
+    bool raw;  // the label is user text (a quick reply): drawn untranslated
   };
   static constexpr int kMenuMax = 12;
   bool menu_open_ = false;
@@ -227,7 +232,10 @@ class AppUi {
   void openUserMenu(const char* name, bool in_channel);
   void openChanMenu();
   void openTitleMenu();  // the gear in the title: the channel's menu or the DM partner's
-  void menuAdd(const char* label, MenuAct a);
+  void menuAdd(const char* label, MenuAct a, bool raw = false);
+  bool quickText(int i, char* out, size_t n) const;  // quick reply i (0-2): false = not shown
+  void menuAddQuick();                                // the quick replies at the top of the chat's menu
+  void sendQuick(const char* text);                   // sends it at once; typed text stays in the input
   void menuRun();
   void menuClose() {
     menu_open_ = false;

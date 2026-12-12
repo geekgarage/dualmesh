@@ -474,6 +474,7 @@ static float batteryVolts();
 static const char* usbText(int src);
 static int usbSource();
 static bool usbConnected();
+static int batteryPercent();
 
 // Uptime as in the log file's timestamp (HH:MM:SS.mmm), so events can be matched.
 static const char* upTime(uint32_t ms, char* out, size_t n) {
@@ -1072,6 +1073,24 @@ static int usbSource() {
   return src;
 }
 static bool usbConnected() { return usbSource() != 0; }
+
+// Battery level in %: 101 = external power (USB to a PC or a charger: the voltage is then the charging
+// voltage), -1 = no measurement, otherwise 0-100 from a typical LiPo discharge curve (resting voltage;
+// the ADC is not calibrated, so it is an estimate). Used by the status screen, MQTT and Meshtastic.
+static int batteryPercent() {
+  if (usbConnected()) return 101;
+  const float v = batteryVolts();
+  if (v < 2.5f) return -1;
+  static const float kCurve[][2] = {{4.20f, 100}, {4.10f, 90}, {4.00f, 79}, {3.90f, 62}, {3.80f, 42},
+                                    {3.70f, 20}, {3.60f, 8},  {3.50f, 3},  {3.30f, 0}};
+  if (v >= kCurve[0][0]) return 100;
+  for (size_t i = 1; i < sizeof(kCurve) / sizeof(kCurve[0]); ++i)
+    if (v >= kCurve[i][0]) {
+      const float f = (v - kCurve[i][0]) / (kCurve[i - 1][0] - kCurve[i][0]);
+      return int(kCurve[i][1] + f * (kCurve[i - 1][1] - kCurve[i][1]) + 0.5f);
+    }
+  return 0;
+}
 
 // ------------------------------------------------------------ WiFi, GPS, SOS
 // Degrees x 1e7 -> "55.67612" (5 decimals, about 1 m).
@@ -1676,8 +1695,12 @@ static void statusView(dm::PanelView& v) {
   if (dm::DLOG.active()) snprintf(logtxt, sizeof(logtxt), "log %04d", dm::DLOG.fileNo());
   else snprintf(logtxt, sizeof(logtxt), "SD %.8s", g_spi_ok ? g_store.status() : "SPI ERROR");
   const float bat = batteryVolts();
-  snprintf(v.status, sizeof(v.status), "Up %lu:%02lu:%02lu   %s   %.2f V %s", (unsigned long)(up / 3600),
-           (unsigned long)(up / 60 % 60), (unsigned long)(up % 60), logtxt, bat, usbText(usbSource()));
+  const int pct = batteryPercent();
+  char battxt[24];
+  if (pct >= 0 && pct <= 100) snprintf(battxt, sizeof(battxt), "%.2f V %d %%", bat, pct);
+  else snprintf(battxt, sizeof(battxt), "%.2f V %s", bat, usbText(usbSource()));
+  snprintf(v.status, sizeof(v.status), "Up %lu:%02lu:%02lu   %s   %s", (unsigned long)(up / 3600),
+           (unsigned long)(up / 60 % 60), (unsigned long)(up % 60), logtxt, battxt);
   v.status_fg = (g_spi_ok && dm::DLOG.active() && bat >= 3.5f) ? color::White : color::Yellow;
   char hm[8];
   wallclock::formatHm(wallclock::now(), hm, sizeof(hm));
@@ -1794,7 +1817,7 @@ static bool settingIsPrivate(const char* k) {
   auto ends = [&](const char* s) { const size_t m = strlen(s); return n >= m && !strcmp(k + n - m, s); };
   // Anything that looks like a secret or personal data by its name (also future settings).
   return ends("_pass") || ends("_pin") || ends("_key") || ends("_user") || ends("_token") || strstr(k, "name") ||
-         strstr(k, "ssid") || strstr(k, "password");
+         strstr(k, "ssid") || strstr(k, "password") || !strncmp(k, "quick_reply_", 12);
 }
 
 static void logSettings(const char* why) {
@@ -1846,6 +1869,8 @@ static AppUi::Settings uiSettingsFromStore() {
   us.screen_timeout_on_usb = g_store.getInt("screen_timeout_usb", 0) != 0;
   us.screen_brightness = uint8_t(g_store.getInt("screen_brightness", 16));
   us.usb_connected = usbConnected;
+  static const char* const kQuickKeys[3] = {"quick_reply_1", "quick_reply_2", "quick_reply_3"};
+  for (int i = 0; i < 3; ++i) snprintf(us.quick[i], sizeof(us.quick[i]), "%s", setting(kQuickKeys[i], ""));
   return us;
 }
 
@@ -2214,9 +2239,9 @@ static void mqttStatus(char* out, size_t n) {
   dm::MqttBridge::jsonEscape(g_mc_started ? g_mc_node.nodeName() : setting("meshcore_name", ""), name,
                              sizeof(name));
   int k = snprintf(out, n,
-                   "\"name\":\"%s\",\"batt_v\":%.2f,\"usb\":%s,\"gps_fix\":%s,\"meshcore\":%s,"
-                   "\"meshtastic\":%s",
-                   name, batteryVolts(), usbConnected() ? "true" : "false",
+                   "\"name\":\"%s\",\"batt_v\":%.2f,\"batt_pct\":%d,\"usb\":%s,\"gps_fix\":%s,"
+                   "\"meshcore\":%s,\"meshtastic\":%s",
+                   name, batteryVolts(), batteryPercent(), usbConnected() ? "true" : "false",
                    g_gps.state() == Gps::State::Fix ? "true" : "false", g_mc_on ? "true" : "false",
                    g_mt_on ? "true" : "false");
   double lat, lon;
@@ -2312,15 +2337,11 @@ static bool mtPosition(int32_t& la, int32_t& lo, int32_t& alt, uint32_t& prec) {
   return true;
 }
 
-// Meshtastic telemetry: 101 = power supply; otherwise a simple LiPo curve 3.3-4.2 V.
+// Meshtastic telemetry: battery_level as batteryPercent() (101 = power supply, as Meshtastic).
 static bool mtBattery(uint8_t& level, float& volts) {
   volts = batteryVolts();
-  if (usbConnected()) {
-    level = 101;
-  } else {
-    const float p = (volts - 3.3f) / (4.2f - 3.3f) * 100.0f;
-    level = uint8_t(p < 0 ? 0 : p > 100 ? 100 : p);
-  }
+  const int p = batteryPercent();
+  level = uint8_t(p < 0 ? 0 : p);
   return volts > 1.0f;
 }
 

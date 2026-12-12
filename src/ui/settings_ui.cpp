@@ -98,6 +98,9 @@ const HelpText kHelp[] = {
     {"msgs_per_channel", "How many messages per channel are kept on SD and shown in Chat, 10-1000. Example: 200."},
     {"msgs_per_dm", "How many messages per DM are kept on SD and shown in Chat, 10-1000. Example: 200."},
     {"msgs_days_channel", "Only show channel messages from the last N days. Example: 7. 0 = all. Count or days: whichever comes first."},
+    {"quick_reply_1", "A reply sent at once from the top of the chat's gear menu. Empty = the default text, - = not shown. Example: On my way"},
+    {"quick_reply_2", "A reply sent at once from the top of the chat's gear menu. Empty = the default text, - = not shown. Example: On my way"},
+    {"quick_reply_3", "A reply sent at once from the top of the chat's gear menu. Empty = the default text, - = not shown. Example: On my way"},
     {"msgs_days_dm", "Only show DMs from the last N days. Example: 30. 0 = all. Count or days: whichever comes first."},
     {">colors", "Choose a color for each contact in Chat. The color follows the contact's key, so a new identity gets a new color."},
     {">about", "Firmware version, who is behind it, licenses and a QR code to the project on GitHub."},
@@ -233,6 +236,9 @@ const SettingsUi::Def SettingsUi::kDefs[] = {
     {"msgs_per_dm", "Count per DM", Type::Int, 10, 1000, 10, 0, false, nullptr, GMessages},
     {"msgs_days_channel", "Days per channel", Type::Int, 0, 365, 1, 0, false, "all", GMessages},
     {"msgs_days_dm", "Days per DM", Type::Int, 0, 365, 1, 0, false, "all", GMessages},
+    {"quick_reply_1", "Quick reply 1", Type::Text, 0, 40, 0, 0, false, "(OK)", GMessages},
+    {"quick_reply_2", "Quick reply 2", Type::Text, 0, 40, 0, 0, false, "(On my way)", GMessages},
+    {"quick_reply_3", "Quick reply 3", Type::Text, 0, 40, 0, 0, false, "(Where?)", GMessages},
     {">colors", "Contact colors", Type::Action, 0, 0, 0, 0, false, "(click to choose)", GMessages},
     {"meshcore_test_text", "Test message text", Type::Text, 0, 120, 0, 0, false, "(default text)", GMessages},
     {"meshcore_test_interval_min", "Test message, min", Type::Int, 2, 1440, 1, 0, false, nullptr, GMessages},
@@ -545,7 +551,7 @@ void SettingsUi::cancel() {
 // (frequencies, server, time zone, PIN, layouts, Meshtastic channel name) are kept ASCII.
 static bool allowsSpecial(const char* key) {
   return !std::strcmp(key, "meshcore_name") || !std::strcmp(key, "meshtastic_short_name") ||
-         !std::strcmp(key, "meshcore_test_text");
+         !std::strcmp(key, "meshcore_test_text") || !std::strncmp(key, "quick_reply_", 12);
 }
 
 bool SettingsUi::textField(char*& buf, size_t& cap) {

@@ -3,6 +3,7 @@
 
 #include "storage/sd_log.h"
 #include "geo_text.h"
+#include "i18n.h"
 #include "net/channel_scan.h"
 #include "ui/contact_colors.h"
 #include "version.h"
@@ -1310,14 +1311,55 @@ void chatDayText(uint32_t ts, uint32_t now_ts, char* out, size_t n) {
 // ---- Tandhjulsmenuer ------------------------------------------------------------------
 
 bool AppUi::gearAllowed() const {
-  return scr_ == ScrChat && !note_[0] && tgt_ != TgtNone && store_ && store_->openId()[0];
+  // A short message (e.g. "sent") no longer hides it: the gear stays in front of the message.
+  return scr_ == ScrChat && tgt_ != TgtNone && store_ && store_->openId()[0];
 }
 
-void AppUi::menuAdd(const char* label, MenuAct a) {
+void AppUi::menuAdd(const char* label, MenuAct a, bool raw) {
   if (menu_n_ >= kMenuMax) return;
   snprintf(menu_items_[menu_n_].label, sizeof(menu_items_[0].label), "%s", label);
   menu_items_[menu_n_].act = a;
+  menu_items_[menu_n_].raw = raw;
   ++menu_n_;
+}
+
+// Quick replies (taken from a contributor's idea, 12 Dec 2026): three texts under Settings > Messages,
+// sent at once from the top of the chat's gear menu (trackball, keys and touch alike).
+bool AppUi::quickText(int i, char* out, size_t n) const {
+  static const char* const kDefault[3] = {"OK", "On my way", "Where?"};
+  if (i < 0 || i > 2) return false;
+  const char* t = set_.quick[i];
+  if (!std::strcmp(t, "-")) return false;
+  if (!*t) {  // the default, in the UI language
+    char buf[64];
+    snprintf(out, n, "%s", i18n::tr(kDefault[i], buf, sizeof(buf)));
+  } else {
+    snprintf(out, n, "%s", t);
+  }
+  return out[0] != 0;
+}
+
+void AppUi::menuAddQuick() {
+  for (int i = 0; i < 3; ++i) {
+    char t[44], l[48];
+    if (!quickText(i, t, sizeof(t))) continue;
+    snprintf(l, sizeof(l), "\xC2\xBB %s", t);  // "» OK"
+    menuAdd(l, MenuAct(MaQuick1 + i), true);
+  }
+}
+
+void AppUi::sendQuick(const char* text) {
+  char keep[sizeof(in_)];
+  std::memcpy(keep, in_, sizeof(keep));
+  const uint16_t keep_len = in_len_;
+  const bool keep_typing = typing_;
+  snprintf(in_, sizeof(in_), "%s", text);
+  in_len_ = uint16_t(std::strlen(in_));
+  typing_ = true;
+  send();
+  std::memcpy(in_, keep, sizeof(in_));  // what was typed stays in the input
+  in_len_ = keep_len;
+  typing_ = keep_typing;
 }
 
 // The sender's menu. in_channel: the name comes from a bubble in a channel; otherwise it is the DM's peer.
@@ -1370,6 +1412,7 @@ void AppUi::openUserMenu(const char* name, bool in_channel) {
     menuAdd("Request NodeInfo (name, key)", MaReqNode);
   }
   if (!in_channel) {
+    menuAddQuick();
     menuAdd("Share my position", MaLocMyPos);
     if (test_.toggle && test_.priv && test_.priv(conv))
       menuAdd(test_.on && test_.on(conv) ? "Test message: turn off" : "Test message: turn on", MaTest);
@@ -1388,6 +1431,7 @@ void AppUi::openChanMenu() {
   menu_net_ = tgt_ == TgtMtChannel ? 2 : 1;
   snprintf(menu_title_, sizeof(menu_title_), LV_SYMBOL_SETTINGS " %.30s", tgt_name_);
   const char* conv = store_ ? store_->openId() : "";
+  menuAddQuick();
   menuAdd("Show key (to share the channel)", MaKey);
   menuAdd("Share my position", MaLocMyPos);
   if (test_.toggle && test_.priv && test_.priv(conv))
@@ -1551,6 +1595,14 @@ void AppUi::menuRun() {
       const bool ok = mt_->sendWaypoint(mt_->dataChannelIndex(), share_lat_, share_lon_, name, "", id);
       if (ok && points_) points_->upsertWaypoint(id, share_lat_, share_lon_, name);
       snprintf(note_, sizeof(note_), ok ? "Waypoint sent: %.30s" : "Waypoint not sent", name);
+      return;
+    }
+    case MaQuick1:
+    case MaQuick2:
+    case MaQuick3: {
+      menuClose();
+      char t[44];
+      if (quickText(a - MaQuick1, t, sizeof(t))) sendQuick(t);
       return;
     }
     case MaLocMyPos: {  // the chat's menu: own GPS position in the input

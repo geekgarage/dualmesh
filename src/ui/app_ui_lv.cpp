@@ -725,7 +725,8 @@ void AppUi::lvDrawMenu() {
       continue;
     }
     lv_obj_clear_flag(l, LV_OBJ_FLAG_HIDDEN);
-    setText(l, menu_items_[i].label);
+    if (menu_items_[i].raw) setRaw(l, menu_items_[i].label);
+    else setText(l, menu_items_[i].label);
     const bool sel = i == menu_sel_;  // the selection bar is light blue (as everywhere)
     lv_obj_set_style_bg_color(l, c565(color::Select), 0);
     lv_obj_set_style_bg_opa(l, sel ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
@@ -1103,7 +1104,14 @@ void AppUi::lvDrawChat(bool force) {
     setText(c->title, kv.filter);
     lv_obj_set_style_text_color(c->title, kv.filter_sel && !tab_focus_ ? lv_color_black() : lv_color_white(), 0);
   } else if (note_[0]) {
-    setText(c->title, note_);
+    if (gearAllowed()) {  // the conversation's menu stays reachable while a short message shows
+      char tn[sizeof(note_) + 8];
+      char tb[sizeof(note_) + 64];
+      snprintf(tn, sizeof(tn), LV_SYMBOL_SETTINGS "  %s", i18n::tr(note_, tb, sizeof(tb)));
+      setRaw(c->title, tn);
+    } else {
+      setText(c->title, note_);
+    }
     lv_obj_set_style_text_color(c->title, c565(color::Yellow), 0);
   } else if (contacts) {
     char t[40];
