@@ -3,7 +3,7 @@
 What is added, changed and fixed in each DualMesh firmware release. The newest version is at the
 top. A release is only built when its version has a section here (`tools/release.py check`).
 
-## [0.1.12] - unreleased
+## [0.1.12] - 2026-12-12
 
 ### Added
 - Quick replies: the chat's gear menu starts with three replies (default "OK", "On my way", "Where?"
