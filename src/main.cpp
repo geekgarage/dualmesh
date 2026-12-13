@@ -1069,6 +1069,7 @@ static int usbSource() {
   if (src != logged) {  // changes are logged (also shown on the status screen)
     if (logged >= 0) dm::DLOG.printf("[POWER] power source now: %s\n", usbText(src));
     logged = src;
+    g_ui.batteryChanged();  // the battery icon follows at once (not only every 20 s)
   }
   return src;
 }

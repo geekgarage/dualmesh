@@ -9,6 +9,8 @@ top. A release is only built when its version has a section here (`tools/release
 - Touch: dragging a finger now scrolls the Channel and Contact lists, Settings, the subscreens and the
   gear menu (before, only the chat scrolled). The list moves with the finger; a drag never changes a
   setting's value.
+- The battery icon in the tab bar changes at once when USB is plugged in or out (before: up to
+  20 s later).
 
 ## [0.1.12] - 2026-12-12
 

@@ -81,6 +81,11 @@ class AppUi {
   void setPowerFn(void (*f)(bool screen_on)) { power_fn_ = f; }
   // Battery level for the icon in the tab bar: 0-100 %, 101 = external power (USB), -1 = unknown.
   void setBatteryFn(int (*f)()) { battery_fn_ = f; }
+  // The power source changed (USB plugged in/out): read the level again at the next draw.
+  void batteryChanged() {
+    batt_ms_ = 0;
+    dirty_ = true;
+  }
   bool screenIsOff() const { return screen_off_; }
   // Short message (as after sending), e.g. when a background download is done.
   void notify(const char* msg);
