@@ -1,2 +1,3 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 United-States-01.pmtiles 1134883676 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/United-States-01.pmtiles United States 01 (24.4N-30.4N 100.4W-89.8W)
+United-States-02.pmtiles 1081665424 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/United-States-02.pmtiles United States 02 (24.4N-32.4N 89.8W-82.4W)
