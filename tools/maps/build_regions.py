@@ -49,6 +49,13 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     bbox = [float(v) for v in a.bbox.split(",")]
+    # A bbox must be west < east and south < north. One that crosses the antimeridian (e.g. the USA from Guam to
+    # Maine) or is inverted by overseas territories (France) gave an empty plan and "0 packs", which the queue
+    # took as done (Dec 2026): split such an area into separate jobs instead.
+    if len(bbox) != 4 or not (-180 <= bbox[0] < bbox[2] <= 180 and -90 <= bbox[1] < bbox[3] <= 90):
+        log(a.out, f"ERROR: invalid bbox {a.bbox} (west < east and south < north; split areas across the "
+                   f"antimeridian) - stopping with an error")
+        sys.exit(1)
 
     # 1. The whole area at zoom 12 and the split.
     z12 = os.path.join(a.out, a.prefix + "-z12.pmtiles")
@@ -119,6 +126,9 @@ def main():
             f.write(f"{fn} {size} {b[0]:.4f},{b[1]:.4f},{b[2]:.4f},{b[3]:.4f}\n")
     if failed:
         log(a.out, f"ERROR: {failed} parts could not be made ({len(done)} packs ready) - stopping with an error")
+        sys.exit(1)
+    if not done:  # nothing made is never a success (the queue would mark the country as done)
+        log(a.out, "ERROR: 0 packs made - stopping with an error")
         sys.exit(1)
     log(a.out, f"DONE: {len(done)} packs, {sum(s for _, s, _ in done) / 1e9:.1f} GB")
 
