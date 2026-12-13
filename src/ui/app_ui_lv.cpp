@@ -1323,6 +1323,19 @@ void AppUi::lvDrawContacts() {
   }
 }
 
+// A finger drag in the contact list: the window moves one row; the selection follows only at the edge.
+void AppUi::lvScrollContacts(int dir) {
+  if (!lvc_) return;
+  const int rows = contactRows();
+  int t = lvc_->ctop + dir;
+  const int max_top = rows > kCRows ? rows - kCRows : 0;
+  if (t < 0) t = 0;
+  if (t > max_top) t = max_top;
+  lvc_->ctop = t;
+  if (sel_ < t) sel_ = t;
+  if (sel_ >= t + kCRows) sel_ = t + kCRows - 1;
+}
+
 // The channel list from ChannelsUi's data model.
 void AppUi::lvDrawChannels(const ChannelsUi::View& v) {
   LvChat* c = lvc_;

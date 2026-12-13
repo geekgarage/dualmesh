@@ -593,6 +593,29 @@ void SettingsUi::key(char c) {
   }
 }
 
+void SettingsUi::scrollY(int dir) {
+  if (editing_ || n_rows_ <= view_rows_) return;  // never changes a value
+  int t = top_ + dir;
+  const int max_top = n_rows_ - view_rows_;
+  if (t < 0) t = 0;
+  if (t > max_top) t = max_top;
+  if (t == top_) return;
+  top_ = t;
+  if (sel_ >= kCount) return;  // Save/Cancel stay selected
+  const int r = selRow();
+  if (r >= top_ && r < top_ + view_rows_) return;
+  // The selection left the window: the nearest selectable row inside it.
+  auto selectable = [&](int k) { return rows_[k].kind == Row::Item || rows_[k].kind == Row::Header; };
+  auto selOf = [&](int k) { return rows_[k].kind == Row::Header ? -1 - int(rows_[k].group) : int(rows_[k].def); };
+  if (r < top_) {
+    for (int k = top_; k < top_ + view_rows_ && k < n_rows_; ++k)
+      if (selectable(k)) return void(sel_ = selOf(k));
+  } else {
+    for (int k = top_ + view_rows_ - 1; k >= top_; --k)
+      if (k < n_rows_ && selectable(k)) return void(sel_ = selOf(k));
+  }
+}
+
 void SettingsUi::stepY(int dir) {
   if (editing_ && onItem() && kDefs[sel_].type != Type::Text) {
     change(sel_, -dir);  // up = larger

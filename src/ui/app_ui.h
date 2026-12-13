@@ -358,7 +358,9 @@ class AppUi {
   int chat_scroll_ = 0;        // lines up from the bottom
   // Touch: start, last point, whether it is a drag, collected pixels and whether the touch woke
   // the screen. A "step" in the chat is 20 px (same as the trackball, kScrollStepPx in app_ui_lv).
-  static constexpr int kDragStartPx = 10, kChatStepPx = 20;
+  static constexpr int kDragStartPx = 10, kChatStepPx = 20, kListStepPx = 20;
+  void dragScroll(int dir);         // a finger drag in a list/menu/subscreen: dir +1 = later rows
+  void lvScrollContacts(int dir);   // the contact list's window (app_ui_lv.cpp)
   int td_x_ = 0, td_y_ = 0, td_last_y_ = 0, td_last_x_ = 0, td_acc_ = 0;
   bool td_drag_ = false, td_wake_ = false;
   int sel_ = 0;                // valgt kontakt

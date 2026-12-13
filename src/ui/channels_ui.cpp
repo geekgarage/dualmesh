@@ -63,6 +63,22 @@ bool ChannelsUi::needsRedraw() const {
          (store_ && store_->version() != drawn_store_);
 }
 
+void ChannelsUi::scrollY(int dir) {
+  if (input_step_ || view_rows_ <= 0) return;
+  static Item items[kMaxItems];
+  const int n = scan_ ? collect(items, kMaxItems) : 0;
+  int t = top_ + dir;
+  const int max_top = n > view_rows_ ? n - view_rows_ : 0;
+  if (t < 0) t = 0;
+  if (t > max_top) t = max_top;
+  if (t == top_) return;
+  top_ = t;
+  if (sel_ < top_) sel_ = top_;
+  if (sel_ >= top_ + view_rows_) sel_ = top_ + view_rows_ - 1;
+  confirm_ = -1;  // a pending delete question does not follow a scroll
+  dirty_ = true;
+}
+
 void ChannelsUi::view(View& v, int rows) {
   if (rows > kViewRows) rows = kViewRows;
   view_rows_ = rows;

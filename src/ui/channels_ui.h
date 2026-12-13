@@ -78,6 +78,7 @@ class ChannelsUi {
     return true;
   }
   void stepY(int dir);
+  void scrollY(int dir);  // finger drag: the window moves one row; the selection follows only at the edge
   // Navigation (22 Nov 2026): up from the filter goes to the tab bar; inputLen > 0 = a held
   // Backspace may delete in the name/key field.
   bool atTop() const { return sel_ < 0 && !filter_edit_ && !input_step_; }

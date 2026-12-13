@@ -159,7 +159,18 @@ void AppUi::tick() {
       if (!td_drag_ && (dy > kDragStartPx || dy < -kDragStartPx || x - td_x_ > kDragStartPx ||
                         td_x_ - x > kDragStartPx))
         td_drag_ = true;
-      if (td_drag_ && scr_ == ScrChat) {
+      const bool list = menu_open_ || panelOn() || scr_ == ScrSettings || scr_ == ScrChannels ||
+                        scr_ == ScrContacts;
+      if (td_drag_ && list && td_y_ >= 22) {
+        // The lists, menus and subscreens follow the finger too (user's report 13 Dec 2026: only Chat
+        // scrolled). Finger up = later rows come into view.
+        td_acc_ += y - td_last_y_;
+        while (td_acc_ >= kListStepPx || td_acc_ <= -kListStepPx) {
+          const int step = td_acc_ > 0 ? 1 : -1;
+          td_acc_ -= step * kListStepPx;
+          dragScroll(-step);
+        }
+      } else if (td_drag_ && scr_ == ScrChat) {
         // Finger down = older messages come into view (as on a phone).
         td_acc_ += y - td_last_y_;
         while (td_acc_ >= kChatStepPx || td_acc_ <= -kChatStepPx) {
@@ -170,7 +181,7 @@ void AppUi::tick() {
           dirty_ = true;
         }
       }
-      if (td_drag_ && scr_ == ScrMap && map_ && !menu_open_ && td_y_ >= 22) {  // not from the tab bar
+      if (td_drag_ && scr_ == ScrMap && map_ && !menu_open_ && !panelOn() && td_y_ >= 22) {  // not from the tab bar
         // The map follows the finger (as on a phone).
         const int mx = td_last_x_ - x, my = td_last_y_ - y;
         if (mx || my) {
@@ -1147,6 +1158,24 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
       chat_scroll_ = 0;
     }
     dirty_ = true;
+  }
+}
+
+void AppUi::dragScroll(int dir) {
+  dirty_ = true;
+  tab_focus_ = false;
+  if (menu_open_) {
+    menu_sel_ += dir;
+    if (menu_sel_ < 0) menu_sel_ = 0;
+    if (menu_sel_ >= menu_n_) menu_sel_ = menu_n_ > 0 ? menu_n_ - 1 : 0;
+  } else if (panelOn()) {
+    panel_->stepY(dir);
+  } else if (scr_ == ScrSettings && menu_) {
+    menu_->scrollY(dir);
+  } else if (scr_ == ScrChannels && chan_) {
+    chan_->scrollY(dir);
+  } else if (scr_ == ScrContacts) {
+    lvScrollContacts(dir);
   }
 }
 

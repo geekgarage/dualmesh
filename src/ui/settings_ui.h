@@ -73,6 +73,7 @@ class SettingsUi {
   // The text field being edited now, if it may have special characters (æøå ...); otherwise false.
   bool textField(char*& buf, size_t& cap);
   void stepY(int dir);    // trackball up/down
+  void scrollY(int dir);  // finger drag: the window moves one row; the selection follows only at the edge
   bool atTop() const;     // top row and nothing being edited: up goes to the tab bar
   void collapse();        // trackball left: fold the open group (the cursor on the header)
   size_t textLen() const; // the length of the text field being edited (0 = none)

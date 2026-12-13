@@ -3,6 +3,13 @@
 What is added, changed and fixed in each DualMesh firmware release. The newest version is at the
 top. A release is only built when its version has a section here (`tools/release.py check`).
 
+## [0.1.13] - unreleased
+
+### Fixed
+- Touch: dragging a finger now scrolls the Channel and Contact lists, Settings, the subscreens and the
+  gear menu (before, only the chat scrolled). The list moves with the finger; a drag never changes a
+  setting's value.
+
 ## [0.1.12] - 2026-12-12
 
 ### Added
