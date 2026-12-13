@@ -7,3 +7,4 @@ Japan-05.pmtiles 27392963 0-15 https://github.com/geekgarage/dualmesh/releases/d
 Japan-06.pmtiles 1221169191 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Japan-06.pmtiles Japan 06 (33.5N-37.9N 133.1E-138.3E)
 Japan-07.pmtiles 926815569 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Japan-07.pmtiles Japan 07 (33.5N-37.9N 138.3E-143.6E)
 Japan-08.pmtiles 60445 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Japan-08.pmtiles Japan 08 (29.2N-37.9N 143.6E-154.1E)
+Japan-10.pmtiles 1768330487 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Japan-10.pmtiles Japan 10 (37.9N-45.8N 129.0E-154.1E)
