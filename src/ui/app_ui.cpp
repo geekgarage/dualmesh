@@ -1164,12 +1164,14 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
 void AppUi::dragScroll(int dir) {
   dirty_ = true;
   tab_focus_ = false;
+  // The gear menu and the subscreens move their selection bar: it follows the finger (finger down =
+  // the bar down), the opposite of the lists below, whose content follows the finger.
   if (menu_open_) {
-    menu_sel_ += dir;
+    menu_sel_ -= dir;
     if (menu_sel_ < 0) menu_sel_ = 0;
     if (menu_sel_ >= menu_n_) menu_sel_ = menu_n_ > 0 ? menu_n_ - 1 : 0;
   } else if (panelOn()) {
-    panel_->stepY(dir);
+    panel_->stepY(-dir);
   } else if (scr_ == ScrSettings && menu_) {
     menu_->scrollY(dir);
   } else if (scr_ == ScrChannels && chan_) {
