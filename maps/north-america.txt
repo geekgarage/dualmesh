@@ -28,3 +28,4 @@
 > c/saint-vincent-and-the-grenadines.txt Saint-Vincent-and-the-Grenadines
 > c/trinidad-and-tobago.txt Trinidad-and-Tobago
 > c/turks-and-caicos-islands.txt Turks-and-Caicos-Islands
+> c/united-states.txt United-States
