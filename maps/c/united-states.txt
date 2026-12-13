@@ -21,3 +21,4 @@ United-States-19.pmtiles 1240212030 0-15 https://github.com/geekgarage/dualmesh/
 United-States-20.pmtiles 1305892808 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/United-States-20.pmtiles United States 20 (38.8N-44.1N 105.6W-95.6W)
 United-States-21.pmtiles 1248955470 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/United-States-21.pmtiles United States 21 (38.8N-44.1N 95.6W-89.8W)
 United-States-22.pmtiles 1009200603 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/United-States-22.pmtiles United States 22 (38.8N-41.8N 125.1W-115.5W)
+United-States-23.pmtiles 980347314 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/United-States-23.pmtiles United States 23 (41.8N-44.9N 125.1W-115.5W)
