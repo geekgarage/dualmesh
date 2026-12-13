@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+Ireland-01.pmtiles 1139223149 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Ireland-01.pmtiles Ireland 01 (51.3N-55.7N 10.7W-5.6W)
