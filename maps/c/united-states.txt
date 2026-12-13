@@ -14,3 +14,4 @@ United-States-12.pmtiles 1533887138 0-15 https://github.com/geekgarage/dualmesh/
 United-States-13.pmtiles 1270947303 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/United-States-13.pmtiles United States 13 (32.9N-38.8N 100.4W-94.1W)
 United-States-14.pmtiles 1099494477 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/United-States-14.pmtiles United States 14 (32.9N-38.8N 94.1W-89.8W)
 United-States-15.pmtiles 1262674507 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/United-States-15.pmtiles United States 15 (37.6N-40.4N 89.8W-82.4W)
+United-States-16.pmtiles 1230645997 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/United-States-16.pmtiles United States 16 (36.7N-40.4N 82.4W-78.5W)
