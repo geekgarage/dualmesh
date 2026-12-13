@@ -1,0 +1,2 @@
+# DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
+France-part-2-01.pmtiles 101660450 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/France-part-2-01.pmtiles France part 2 01 (2.0N-5.9N 54.7W-51.6W)

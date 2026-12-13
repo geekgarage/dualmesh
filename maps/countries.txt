@@ -227,3 +227,4 @@
 > c/zimbabwe.txt Zimbabwe
 > c/germany.txt Germany
 > c/ireland.txt Ireland
+> c/france.txt France

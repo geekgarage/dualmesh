@@ -65,3 +65,4 @@
 > c/vatican-city.txt Vatican-City
 > c/germany.txt Germany
 > c/ireland.txt Ireland
+> c/france.txt France
