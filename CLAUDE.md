@@ -73,7 +73,7 @@ pio device monitor -e tdeck_plus      # serial log, 115200; runs until stopped
 
 - The monitor is interactive and does not stop by itself: run it as a background task and read the output,
   or read the saved logs (`platformio-device-monitor-*.log` in the root; older logs are in `logs/`).
-- Keys in the monitor: `s` = statistics now, `p` = plan, `h` = help (all keys), `k`/`K` = channels/self-test,
+- Keys in the monitor: `s` = statistics now, `p` = plan, `h` = help (all keys), `k` = channels,
   `M` = message store self-test, `P` = profile self-test, `I` = report header (version, boot, crash),
   `d` = send the 3 newest SD logs (the bug report page), `=` + `key=value` + Enter = set a setting (saved and
   applied like Save in the menu; `mqtt_pass` goes to the encrypted file). **Radio settings (e.g. `*_tx_power`)
@@ -229,7 +229,7 @@ rweather/Crypto and densaugeo/base64. The adapter reports `isReceiving()` = busy
 listens on the other network, so MeshCore's Dispatcher waits instead of timing out (it gives up
 after 1.5 × airtime). Identity: `/sd/dualmesh/meshcore/identity.txt` (secret, MeshCore's
 binary format as hex). Name: `meshcore_name` in settings.ini (empty = `DualMesh-XXXX`).
-Contacts (350) are in internal RAM (+73 KB); move them to PSRAM if RAM gets scarce.
+Contacts (350, about 80 KB) live in `McNode`, which `main.cpp` allocates in PSRAM.
 
 The core in `lib/dualmesh` must not depend on Arduino/ESP-IDF, so it can be built and tested on a PC.
 Changes in the scheduler must run through the simulator and be compared with `host/sim_results.txt`.
@@ -342,7 +342,7 @@ Measured on the T-Deck Plus 14 Nov 2026:
   `/sd/dualmesh/keyboards/<id>.kbd` and take precedence over built-in ones. The overlay also works in Settings
   (Name/Long Name, Short Name, test message text) and in the channel name under "+ Add"
   (`SettingsUi::textField`, `ChannelsUi::textField`); technical fields stay ASCII.
-  Layouts can be downloaded in Settings > Keyboard > "Download layouts" (catalog `keyboards/index.txt`).
+  Layouts can be downloaded in Settings > Keyboard > "Get layouts" (catalog `keyboards/index.txt`).
 - Touch (GT911) found; orientation per LilyGo (swap XY, mirrored Y), can be fixed with
   `touch_swap_xy/invert_x/invert_y`. Tapping the tabs changes the screen. Not calibrated against reality.
 - **Keyboard (tried 16 Nov 2026):** raw mode (5x7 matrix, LilyGo command 0x03);
@@ -948,13 +948,7 @@ no server: the user creates the issue with their own GitHub account (also for GD
   `version.txt` with size+sha256, `manifest.json`, `notes.md`, `dualmesh-licenses.zip`) and makes the release;
   then `pages.yml` on main is started (the Pages environment only allows main), which puts `docs/` + the latest
   release on GitHub Pages (build_type = workflow). No combined image from 0x0: it would overwrite NVS.
-  Releases: v0.1.0 (273b5df) … v0.1.3 (BLE bootloop fixed, licenses zip), v0.1.4 (map pack names from the file
-  name), v0.1.5 (layered map catalog, delete partial packs, popup for new firmware; first with notes from
-  CHANGELOG.md), v0.1.6 (Restart now under a Launcher starts the Launcher via deep sleep), v0.1.7 (4258c82,
-  28 Nov 2026: keyboard without raw mode, issues #1/#3 closed by the workflow, Language setting), v0.1.8
-  (29 Nov 2026: packs as one map, English source language, debug log setting, unused LVGL widgets off),
-  v0.1.9 (30 Nov 2026: app description "DualMesh" + version, Semgrep hardening; the first release built on
-  the self-hosted runner).
+  The release history is in `CHANGELOG.md`; 0.1.9 was the first release built on the self-hosted runner.
 - **Self-hosted release builds (30 Nov 2026, the user's choice):** `release.yml` takes `runs-on` from the
   repo variable `BUILD_RUNNER` (now `["self-hosted","dm-build"]`, the user's build server; `gh variable
   delete BUILD_RUNNER` = back to `ubuntu-latest`). ONLY the release workflow may use it: the repo is
@@ -973,8 +967,9 @@ no server: the user creates the issue with their own GitHub account (also for GD
   fsync every MB, free space via `f_getfree` on `sdfw::pdrv()`), to memory (catalog, 64 KB),
   SD or OTA (`OTA_WITH_SEQUENTIAL_WRITES`, SHA-256 must match before `esp_ota_set_boot_partition`).
 - **`ui/downloads_ui.h`:** catalogs in the repo (`keyboards/index.txt`, `lang/index.txt` from
-  `gen_lang.py`, `maps/catalog.txt`), Settings > Keyboard "Download layouts", System "Download languages",
-  Map "Download map packs"; `installed.txt` per folder; downloaded layouts are added to `keyboard_layouts`.
+  `gen_lang.py`, `maps/catalog.txt`), Settings > Keyboard "Get layouts", System "Get languages",
+  Map "Get map packs"; `installed.txt` per folder; a downloaded layout is added to `keyboard_extra`
+  ("Extra characters") unless it is the screen language's own.
 - **`ui/ota_ui.h`:** System > "Update firmware" (`releases/latest/download/version.txt`); under
   a launcher (`nvstool::launcher().found`) the .bin is saved in `/dualmesh/firmware/` instead. `[OTA]
   running from <partition>` at boot. **Update check (wish 24 Nov 2026, `updateCheckTick`
@@ -1000,8 +995,8 @@ no server: the user creates the issue with their own GitHub account (also for GD
   `tools/maps/` (copy the file there after a change). The catalog is layered
   (firmware 0.1.5+, `DownloadsUi`): `maps/catalog.txt` ("> europe.txt Europe") > `maps/<continent>.txt`
   ("> c/germany.txt Germany") > `maps/c/<country>.txt` (pack lines `<file> <bytes> <zoom> <url> <name>`); the server
-  writes them in one commit per pack (Git Data API). `maps/index.txt` is the old catalog for firmware before 0.1.5
-  and is not extended. Partially downloaded packs can be deleted (click in Download map packs,
+  writes them in one commit per pack (Git Data API). The old flat catalog `maps/index.txt` (firmware before 0.1.5)
+  was deleted on 26 Nov 2026. Partially downloaded packs can be deleted (click in Get map packs,
   and `.part` files are at the bottom of Map packs on the map); tried and approved 23 Nov 2026.
   **Launcher (bmorcelli):** installation from SD always makes a new app partition as long as there is
   room (`dualme`, `dualm1` …); only when the flash is full is an existing one offered. That is the Launcher's
