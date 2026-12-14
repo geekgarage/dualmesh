@@ -1143,13 +1143,8 @@ click delay 150 ms, invert axes; saved and take effect at once. See the spec.
 
 ## Open decisions (ask the user, do not guess)
 
-- ~~Bluetooth: both apps or one first?~~ Decided 15 Nov 2026: the MeshCore app first; the Meshtastic
-  app after phase 3 (done 17 Nov 2026).
-- ~~Map source?~~ Decided 16 Nov 2026: use the sources that are available; map packs made by us from
-  OSM data and published as GitHub releases.
-- ~~Relaying?~~ Decided 16 Nov 2026: the repeater function must be possible to turn on (default off).
-- ~~Keyboard layouts?~~ Decided 16 Nov 2026: in the project's repo on GitHub; the firmware downloads
-  them over WiFi (the repo is public).
+None open. (Decided earlier and described above: the MeshCore app before the Meshtastic app, map packs made
+by us from OSM data, relaying that can be turned on (default off), keyboard layouts in the repo.)
 
 ## Workflow
 
