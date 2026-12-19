@@ -1,2 +1,3 @@
 # DualMesh map packs. Map data © OpenStreetMap contributors (ODbL).
 Russia-part-2-01.pmtiles 503055751 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Russia-part-2-01.pmtiles Russia part 2 01 (64.2N-71.6N 180.0W-168.9W)
+Russia-01.pmtiles 1571624992 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Russia-01.pmtiles Russia 01 (41.0N-45.5N 38.2E-47.5E)
