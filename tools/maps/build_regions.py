@@ -24,9 +24,15 @@ def log(out, *a):
         f.write(line + "\n")
 
 
+# --max-ram-gb, forwarded to make_map.py (its worker count follows it); None = the container's limit.
+MAX_RAM_GB = None
+
+
 def make(bbox, zoom, name, path, cache, out):
     cmd = [PY, os.path.join(HERE, "make_map.py"), "--bbox=" + ",".join(f"{v:.4f}" for v in bbox),
            "--zoom", zoom, "--name", name, "--out", path, "--cache", cache]
+    if MAX_RAM_GB:
+        cmd += ["--max-ram-gb", str(MAX_RAM_GB)]
     t0 = time.time()
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0 or not os.path.exists(path):
@@ -46,7 +52,11 @@ def main():
     ap.add_argument("--max-mb", type=float, default=1850)
     ap.add_argument("--factor", type=float, default=30.0)
     ap.add_argument("--max-tiles", type=float, default=8e6, help="at most this many tiles per pack (RAM)")
+    ap.add_argument("--max-ram-gb", type=float, default=None,
+                    help="memory cap for make_map.py's workers (e.g. 40 where zoom 12 hit the OOM killer)")
     a = ap.parse_args()
+    global MAX_RAM_GB
+    MAX_RAM_GB = a.max_ram_gb
     os.makedirs(a.out, exist_ok=True)
     bbox = [float(v) for v in a.bbox.split(",")]
     # A bbox must be west < east and south < north. One that crosses the antimeridian (e.g. the USA from Guam to
