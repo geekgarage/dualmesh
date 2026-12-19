@@ -281,7 +281,11 @@ def lonlat_to_tile(lon, lat, z):
 def tile_range(bbox, z):
     x0, y1 = lonlat_to_tile(bbox[0], bbox[1], z)
     x1, y0 = lonlat_to_tile(bbox[2], bbox[3], z)
-    return int(x0), int(y0), int(x1), int(y1)
+    # An edge on lon 180 (or the southern lat limit) gives 2^z, one past the last tile ("tile x/y outside zoom
+    # level bounds": Russia and the western Aleutians, Dec 2026): clamp to the valid tiles 0..2^z-1.
+    last = 2 ** z - 1
+    clamp = lambda v: min(max(int(v), 0), last)
+    return clamp(x0), clamp(y0), clamp(x1), clamp(y1)
 
 
 def width_at(w14, z):
