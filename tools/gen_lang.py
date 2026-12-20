@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANG = os.path.join(ROOT, "lang")
 OUT = os.path.join(ROOT, "src", "ui", "lang_builtin.h")
 # Files with text shown on the screen.
-SOURCES = ["src/ui", "src/main.cpp", "src/net/wifi_mgr.cpp", "src/storage/profile_io.cpp",
+SOURCES = ["src/ui", "src/main.cpp", "src/net/family_link.cpp", "src/net/wifi_mgr.cpp", "src/storage/profile_io.cpp",
            "src/storage/sd_crypt.cpp", "src/storage/nvs_tool.cpp", "src/storage/usb_disk.cpp",
            "src/map/caches.cpp", "src/net/okapi.cpp", "src/hal/gps.cpp", "src/net/dl.cpp",
            "src/storage/usb_disk.cpp", "src/net/channel_scan.cpp", "src/net/meshcore_node.cpp",

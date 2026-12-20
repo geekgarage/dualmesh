@@ -543,6 +543,22 @@ the field log and trip results) are in `docs/status_history.md`; read it when a 
   `esp_restart` keeps the PHY choice and the T-Deck came back without USB. "Eject" right after copying can fail
   while Windows is still writing: try again.
 
+### Family (follow me, child, parent; Dec 2026)
+
+- `lib/dualmesh/src/family.*` (host test `test_family`): the MeshCore payload (GRP_DATA, `kMcDataType` = 0xFFFF
+  = MeshCore's developer namespace, magic "DMF1", 26 bytes + name), distance/bearing and the parent's `Watch`
+  (an "away" alarm after two reports beyond the radius plus both GPS accuracies, cleared below 90 %; "lost"
+  after N min unheard; an acknowledged alarm repeats every 2 min; reports within 5 s of the last are the copy
+  from the other network). A device's id is its Meshtastic node number (also carried in the MeshCore payload).
+- `net/family_link.*`: sends on the family channel on both networks (Meshtastic Position, signed; MeshCore
+  GRP_DATA), the interval stretched for 10 % airtime; the channel must be private (MC: not Public or #hashtag;
+  MT: own key). `ui/family_ui.h` = Settings > Family > "Family status" (children, heard devices, click =
+  child). `hal/speaker.*` = the I2S speaker (MAX98357A, WS 5 / BCK 7 / DOUT 6, task on core 0, low
+  priority). The alarm is `AppUi::showAlert` (over everything, Enter/click/tap acknowledges, the screen stays on).
+- Child mode with a PIN (`family_pin`, encrypted in `/dualmesh/family.txt`) locks the Family settings, GPS,
+  networks and Reset through `SettingsUi::setLockFn`; "Unlock (PIN)" unlocks until the next restart.
+- Not tried on hardware yet; the MeshCore side needs two DualMesh devices.
+
 ### Logging
 
 - **Log on SD (wish 15 Nov 2026):** everything logged with `dm::DLOG.printf/println` (`src/storage/sd_log.*`;

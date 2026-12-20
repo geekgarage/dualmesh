@@ -25,6 +25,7 @@
 #include "net/mt_node.h"
 #include "net/mt_tx.h"
 #include "net/family_link.h"
+#include "hal/speaker.h"
 #include "net/mqtt_bridge.h"
 #include "net/wifi_mgr.h"
 #include "presets_meshcore.h"
@@ -45,6 +46,7 @@
 #include "ui/contact_colors.h"
 #include "ui/nvs_ui.h"
 #include "ui/perms_ui.h"
+#include "ui/family_ui.h"
 #include "ui/reset_ui.h"
 #include "ui/profile_ui.h"
 #include "ui/gps_ui.h"
@@ -119,6 +121,7 @@ static ColorsUi g_colors_ui;      // kontaktfarver
 static NvsUi g_nvs_ui;
 static ResetUi g_reset_ui;
 static PermsUi g_perms_ui;        // telemetry permissions per contact
+static dm::FamilyUi g_family_ui;  // Family status: the children and the devices heard
 static CryptoUi g_crypto_ui;      // SD encryption / unlocking
 static WifiMgr g_wifi;
 static dm::MqttBridge g_mqtt;
@@ -730,6 +733,8 @@ static void mqttSecret(const char* key, const char* value);
 static void familySavePin(const char* value);
 static void familyUnlock(const char* value);
 static void familyAlarm(int i);
+static void familyTestAlarm();
+static bool familyOwnPos(int32_t& la, int32_t& lo, int32_t& alt, uint16_t& acc);
 static void menuReload();
 static void mtConfigure();
 static Confirm g_confirm = Confirm::None;
@@ -2053,6 +2058,10 @@ static const char* onMenuAction(const char* key) {
     g_ui.openStatus();
     return nullptr;
   }
+  if (strcmp(key, ">family_test") == 0) {
+    familyTestAlarm();
+    return nullptr;
+  }
   if (strcmp(key, ">sos") == 0) {
     g_ui.sosAsk();
     return nullptr;
@@ -2073,6 +2082,10 @@ static const char* onMenuAction(const char* key) {
   }
   if (strcmp(key, ">telem_contacts") == 0) {
     g_ui.openPanel(&g_perms_ui);
+    return nullptr;
+  }
+  if (strcmp(key, ">family_status") == 0) {
+    g_ui.openPanel(&g_family_ui);
     return nullptr;
   }
   if (strcmp(key, ">reset") == 0) {
@@ -2239,21 +2252,75 @@ static void mqttSecret(const char* key, const char* value) {
 }
 
 
-// A child's alarm (parent mode): wake the screen and show who and why. (The full-screen alarm with sound
-// follows in the next step.)
+// A child's alarm (parent mode): a full-screen alarm over everything with the speaker's alarm tone until it is
+// acknowledged (Enter, click or tap); it sounds again after 2 min while the child is still away or unheard.
+static bool g_family_test_alarm = false;
+
+static void familyAlertView(dm::PanelView& v) {
+  using dm::PanelRow;
+  using St = dm::family::Watch::State;
+  v.clear();
+  snprintf(v.title, sizeof(v.title), "%s", g_family_test_alarm ? "Test alarm" : "Family alarm");
+  if (g_family_test_alarm) {
+    v.add(PanelRow::Header, color::Red, "This is how an alarm looks and sounds");
+    v.add(PanelRow::Info, color::White, "Settings > Family > Alarm volume");
+  } else {
+    dm::family::Watch& w = g_family.watch();
+    const uint32_t now = millis();
+    for (int i = 0; i < w.count(); ++i) {
+      const dm::family::Watch::Child& c = w.at(i);
+      if (c.state == St::Ok) continue;
+      char who[24];
+      if (c.name[0]) snprintf(who, sizeof(who), "%s", c.name);
+      else g_mt_node.nameOf(c.node, who, sizeof(who));
+      PanelRow* r = v.add(PanelRow::Header, color::Red, who);
+      if (r) snprintf(r->value, sizeof(r->value), "%s", c.state == St::Lost ? "NOT HEARD" : "TOO FAR AWAY");
+      char line[64];
+      const uint32_t age = (now - c.heard_ms) / 1000;
+      if (c.heard && c.dist_m >= 0) {
+        int32_t la, lo, alt;
+        uint16_t acc;
+        const char* dir = "";
+        if (familyOwnPos(la, lo, alt, acc)) dir = dm::family::compass8(dm::family::bearingDeg(la, lo, c.lat_e7, c.lon_e7));
+        snprintf(line, sizeof(line), "%.0f m %s, last heard %lu:%02lu ago", c.dist_m, dir, (unsigned long)(age / 60),
+                 (unsigned long)(age % 60));
+      } else {
+        snprintf(line, sizeof(line), "Last heard %lu:%02lu ago", (unsigned long)(age / 60), (unsigned long)(age % 60));
+      }
+      v.add(PanelRow::Info, color::White, line);
+    }
+    if (!w.ownOk()) v.add(PanelRow::Info, color::Yellow, "No own GPS position: distance unknown");
+  }
+  snprintf(v.hint, sizeof(v.hint), "Enter / click / tap = acknowledge");
+  snprintf(v.note, sizeof(v.note), "A help, not a replacement for supervision");
+  v.note_fg = color::Salmon;
+}
+
+static void familyAlertAck() {
+  dm::speaker::alarm(false);
+  if (g_family_test_alarm) {
+    g_family_test_alarm = false;
+    return;
+  }
+  g_family.watch().ackAll();
+  dm::DLOG.println("[FAMILY] alarm acknowledged");
+}
+
 static void familyAlarm(int i) {
   const dm::family::Watch::Child& c = g_family.watch().at(i);
-  char who[24];
-  if (c.name[0]) snprintf(who, sizeof(who), "%s", c.name);
-  else g_mt_node.nameOf(c.node, who, sizeof(who));
-  char t[64];
-  if (c.state == dm::family::Watch::State::Lost)
-    snprintf(t, sizeof(t), "%.20s not heard for %lu min", who, (unsigned long)(g_family.config().lost_min));
-  else
-    snprintf(t, sizeof(t), "%.20s is %.0f m away", who, c.dist_m);
   dm::DLOG.printf("[FAMILY] ALARM: !%08lx %s\n", (unsigned long)c.node,
                   c.state == dm::family::Watch::State::Lost ? "not heard" : "too far away");
-  g_ui.notify(t);
+  g_family_test_alarm = false;
+  dm::speaker::setVolume(uint8_t(g_store.getInt("family_volume", 7)));
+  dm::speaker::alarm(true);
+  g_ui.showAlert(familyAlertView, familyAlertAck);
+}
+
+static void familyTestAlarm() {
+  g_family_test_alarm = true;
+  dm::speaker::setVolume(uint8_t(g_store.getInt("family_volume", 7)));
+  dm::speaker::alarm(true);
+  g_ui.showAlert(familyAlertView, familyAlertAck);
 }
 
 // ---------- Family: follow me, child and parent mode (net/family_link.*, lib family.*) ----------
@@ -3067,6 +3134,18 @@ void setup() {
   g_colors_ui.begin(&g_mc_node);
   g_reset_ui.begin(&g_store, resetFromMenu, restartAfterImport);
   g_perms_ui.begin(&g_mc_node);
+  g_family_ui.begin(
+      &g_family, [](uint32_t node, char* out, size_t n) { g_mt_node.nameOf(node, out, n); },
+      [](const uint32_t* nodes, int n) {
+        char csv[96] = "";
+        size_t len = 0;
+        for (int i = 0; i < n; ++i)
+          len = dm::appendf(csv, sizeof(csv), len, "%s!%08lx", i ? "," : "", (unsigned long)nodes[i]);
+        g_store.set("family_children", csv);
+        g_store.save();
+        menuReload();
+        familyApply();
+      });
   g_report_ui.begin("T-Deck Plus", resetReasonText());
   dm::ccolor::load(g_store.mounted());
   g_profile_ui.begin(&g_store, restartAfterImport);
@@ -3372,7 +3451,21 @@ void loop() {
   g_wifi.tick();
   g_mqtt.tick(g_wifi.state() == WifiMgr::State::Connected);
   g_mt_node.tick(millis());
-  if (g_nets_started) g_family.tick(millis());
+  if (g_nets_started) {
+    g_family.tick(millis());
+    // All children back (or Family turned off) while the alarm shows: it goes away by itself.
+    if (g_ui.alertOn() && !g_family_test_alarm) {
+      bool any = false;
+      for (int i = 0; i < g_family.watch().count(); ++i)
+        any |= g_family.watch().at(i).state != dm::family::Watch::State::Ok;
+      if (!any) {
+        g_ui.hideAlert();
+        dm::speaker::alarm(false);
+        g_ui.notify("All children OK");
+        dm::DLOG.println("[FAMILY] alarm over: all children OK");
+      }
+    }
+  }
   if (g_mt_app) {
     g_mt_phone.loop();
     g_mt_ble.loop();

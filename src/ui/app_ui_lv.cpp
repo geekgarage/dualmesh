@@ -1441,7 +1441,7 @@ void AppUi::lvDrawPanel() {
   LvChat* c = lvc_;
   const PanelView& v = pview_;
   // Which panel is drawn: the SOS confirmation has none, Status is AppUi's own.
-  const Panel* p = (sos_confirm_ || upd_notice_) ? nullptr : scr_ == ScrStatus ? &status_panel_ : panel_;
+  const Panel* p = (sos_confirm_ || alert_on_ || upd_notice_) ? nullptr : scr_ == ScrStatus ? &status_panel_ : panel_;
   const char* q = p ? p->qrText() : nullptr;
   const int qs = q ? p->qrSize() : 0;
   const bool big = q && qs > 104;

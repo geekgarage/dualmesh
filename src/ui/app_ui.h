@@ -122,6 +122,13 @@ class AppUi {
   // open, e.g. open Update firmware) and "Later". Shown once per version per boot.
   using UpdateOpenFn = void (*)();
   void showUpdateNotice(const char* ver, UpdateOpenFn open);
+  // An alarm over everything (family mode): view fills the panel on every draw (live values), ack is
+  // called when it is acknowledged (Enter, a click or a tap). It wakes the screen.
+  using AlertViewFn = void (*)(PanelView& v);
+  using AlertAckFn = void (*)();
+  void showAlert(AlertViewFn view, AlertAckFn ack);
+  void hideAlert();
+  bool alertOn() const { return alert_on_; }
   // SOS: called with the trackball click's raw state (held down); see sos_*.
   using SosFn = bool (*)();          // is SOS active?
   using SosSetFn = void (*)(bool on);
@@ -325,6 +332,10 @@ class AppUi {
   bool sos_confirm_ = false;
   uint32_t sos_confirm_ms_ = 0;
   bool upd_notice_ = false;      // popup: new firmware
+  bool alert_on_ = false;        // popup: an alarm (family)
+  AlertViewFn alert_view_ = nullptr;
+  AlertAckFn alert_ack_ = nullptr;
+  void alertAck();
   int upd_sel_ = 0;              // 0 = Update now, 1 = Later
   char upd_ver_[24] = "";
   UpdateOpenFn upd_open_ = nullptr;

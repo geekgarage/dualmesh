@@ -165,6 +165,12 @@ created with `--latest=false`) and are listed in `maps/index.txt`.
   shows the nearest caches with distance and bearing; details, hint, "Navigate here" (dashed
   line and distance on the map), found/not found and "Delete from list". `e` writes field notes
   (`geocache_visits.txt`) for upload.
+- **Family** (Settings > Family), over a private channel that exists on both networks with the same
+  name: *Follow me* shares your position every 15-300 s for a set time; *Child* sends it all the time
+  (with a child PIN, the Family settings, GPS, networks and Reset are locked); *Parent* watches the
+  children (chosen in *Family status*) and sounds an alarm on the screen and the speaker when one is
+  further away than the set distance or has not been heard for a few minutes. *Test alarm* plays it.
+  A help, not a replacement for supervision: radio range and GPS indoors can fail.
 - **SOS:** hold the trackball click for 5 s (or Settings > Status > SOS) and confirm with Enter. Sends your position on both
   networks until it is stopped again. Not a replacement for emergency services (112/911).
 - **Settings:** everything is under Settings, grouped by subject (WiFi, Bluetooth, GPS, Map,

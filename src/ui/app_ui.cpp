@@ -240,7 +240,7 @@ void AppUi::tick() {
   // Screen off: only on battery (unless screen_timeout_on_usb). If USB is plugged
   // in, the screen turns on again.
   const bool usb = set_.usb_connected && set_.usb_connected();
-  const bool may_sleep = set_.screen_timeout_s > 0 && (!usb || set_.screen_timeout_on_usb);
+  const bool may_sleep = set_.screen_timeout_s > 0 && (!usb || set_.screen_timeout_on_usb) && !alert_on_;
   // USB unplugged (or timeout turned on): the countdown starts now, not from the last
   // input (otherwise the screen turned off at once, because the time had run out on USB).
   if (may_sleep && !may_sleep_) last_wake_ms_ = t;
@@ -323,6 +323,10 @@ void AppUi::handleKey(char c) {
       snprintf(note_, sizeof(note_), "SOS cancelled");
     }
     note_ms_ = millis();
+    return;
+  }
+  if (alert_on_) {  // an alarm: Enter acknowledges; other keys do nothing (it must not be missed)
+    if (c == '\r' || c == '\n') alertAck();
     return;
   }
   if (upd_notice_) {  // popup about new firmware: Enter selects, Backspace/Esc = Later
@@ -641,6 +645,10 @@ void AppUi::handleTap(int x, int y) {
   tab_focus_ = false;  // touch selects directly; the cursor in the tab bar is for the trackball
   if (lv_panel_ && y >= lvPanelTop()) {
     const int r = lvPanelRowAt(y);
+    if (alert_on_ && !sos_confirm_) {  // an alarm: a tap anywhere below the title acknowledges
+      alertAck();
+      return;
+    }
     if (upd_notice_ && !sos_confirm_) {  // popup: row 0 = Update now, 1 = Later
       if (r == 0 || r == 1) updNoticeChoose(r);
       return;
@@ -960,6 +968,11 @@ void AppUi::handleTrackball(const TrackballEvent& e) {
   }
   acc_x_ += dx;
   acc_y_ += dy;
+  if (alert_on_ && !sos_confirm_) {  // an alarm: a click acknowledges
+    acc_x_ = acc_y_ = 0;
+    if (e.click) alertAck();
+    return;
+  }
   if (upd_notice_ && !sos_confirm_) {  // popup about new firmware: up/down selects, click runs
     while (acc_y_ >= pps || acc_y_ <= -pps) {
       const int step = acc_y_ > 0 ? 1 : -1;
@@ -1202,8 +1215,9 @@ void AppUi::draw(bool force) {
   last_draw_ms_ = millis();
   dirty_ = false;
   // Subscreen, Status or SOS confirmation: the data model is drawn by lvDrawPanel.
-  lv_panel_ = sos_confirm_ || upd_notice_ || scr_ == ScrStatus || panelOn();
+  lv_panel_ = sos_confirm_ || alert_on_ || upd_notice_ || scr_ == ScrStatus || panelOn();
   if (sos_confirm_) sosConfirmView(pview_);
+  else if (alert_on_ && alert_view_) alert_view_(pview_);
   else if (upd_notice_) updNoticeView(pview_);
   else if (panelOn()) panel_->view(pview_, kPanelRows);  // also a panel over the map
   else if (scr_ == ScrStatus) status_panel_.view(pview_, kPanelRows);
@@ -1263,6 +1277,28 @@ void AppUi::showUpdateNotice(const char* ver, UpdateOpenFn open) {
   upd_sel_ = 0;
   upd_notice_ = true;
   dirty_ = true;
+}
+
+void AppUi::showAlert(AlertViewFn view, AlertAckFn ack) {
+  alert_view_ = view;
+  alert_ack_ = ack;
+  alert_on_ = true;
+  typing_ = false;
+  ov_n_ = 0;
+  menu_open_ = false;
+  screenWake("alarm");
+  dirty_ = true;
+}
+
+void AppUi::hideAlert() {
+  alert_on_ = false;
+  dirty_ = true;
+}
+
+void AppUi::alertAck() {
+  alert_on_ = false;
+  dirty_ = true;
+  if (alert_ack_) alert_ack_();
 }
 
 void AppUi::updNoticeChoose(int sel) {

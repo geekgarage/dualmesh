@@ -159,6 +159,12 @@ Kortpakker ligger i egne udgivelser (`kort-N`, oprettet med `--latest=false`) og
   de nærmeste med afstand og retning; detaljer, hint, "Navigér hertil" (stiplet linje og afstand
   på kortet), fundet/ikke fundet og "Slet fra listen". `e` laver field notes
   (`geocache_visits.txt`) til upload.
+- **Familie** (Indst. > Familie), over en privat kanal, der findes på begge net med samme navn:
+  *Følg mig* deler din position hvert 15.-300. sekund i en fastsat tid; *Barn* sender den hele tiden
+  (med en barne-PIN er Familie-indstillingerne, GPS, nettene og Nulstil låst); *Forælder* holder øje
+  med børnene (valgt i *Familiestatus*) og giver alarm på skærmen og i højttaleren, når et er længere
+  væk end den valgte afstand eller ikke er hørt i nogle minutter. *Test alarm* afspiller den. En
+  hjælp, ikke en erstatning for opsyn: radiorækkevidde og GPS indendørs kan svigte.
 - **SOS:** hold trackball-klik i 5 s (eller Indst. > Status > SOS) og bekræft med Enter. Sender position på begge net, til
   den stoppes igen. Ikke en erstatning for 112.
 - **Indstillinger:** alt i Indst., grupperet pr. ting (WiFi, Bluetooth, GPS, Kort, MeshCore,

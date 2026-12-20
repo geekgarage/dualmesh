@@ -12,6 +12,11 @@ top. A release is only built when its version has a section here (`tools/release
     networks and Reset are locked until the PIN is typed under "Unlock (PIN)".
   - **Parent**: watches the children (Meshtastic node ids) and alarms when one is further away than
     the set distance (two reports in a row, GPS accuracy included) or has not been heard for N minutes.
+  - **Alarm**: a full-screen alarm over everything with an alarm tone in the speaker (new I2S speaker
+    driver; "Alarm volume" 0-10), until Enter, a click or a tap; it sounds again after 2 min while it
+    lasts and goes away when all children are back. "Test alarm" plays it.
+  - **Family status**: the mode, the children (distance, last heard) and the devices heard on the
+    channel; a click makes one a child.
   On Meshtastic the position is a normal Position on the channel (the Meshtastic app shows it too); on
   MeshCore a channel datagram that other apps do not show. The interval is stretched to stay under 10 %
   airtime. Not a replacement for supervision: radio range and GPS indoors can fail.

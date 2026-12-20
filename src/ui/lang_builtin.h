@@ -340,6 +340,22 @@ available	kan hentes
 Could not start the fetch	Kunne ikke starte hentningen
 %.40s is deleted	%.40s er slettet
 %s.tmp	%s.tmp
+Family status	Familiestatus
+off	fra
+follow me	følg mig
+child	barn
+parent	forælder
+Mode: %s	Tilstand: %s
+Sending every %lu s, %lu min left	Sender hvert %lu s, %lu min tilbage
+Sending every %lu s (%lu sent)	Sender hvert %lu s (%lu sendt)
+Max %lu m, alarm after %lu min unheard	Maks. %lu m, alarm efter %lu min uden signal
+No own GPS fix	Intet eget GPS-fix
+No devices heard on the family channel yet	Ingen enheder hørt på familiekanalen endnu
+child (parent mode off)	barn (forældretilstand fra)
+not heard yet	ikke hørt endnu
+%.0f m  %lus	%.0f m  %lus
+%lus ago	%lus siden
+Click: child yes/no   Backspace: back	Klik: barn ja/nej   Backspace: tilbage
 GPS: %s	GPS: %s
 Module: %lu baud, %lu sentences	Modul: %lu baud, %lu sætninger
 Module: searching for baud and pins ...	Modul: leder efter baud og pinde ...
@@ -361,7 +377,6 @@ First fix: 30 s to several minutes	Første fix: 30 s til flere minutter
 under open sky.	under åben himmel.
 SOS: hold trackball click for 5 s	SOS: hold trackball-klik i 5 s
 Click: GPS %s   Backspace: back	Klik: GPS %s   Backspace: tilbage
-off	fra
 on	til
 %s%s(%s)	%s%s(%s)
 MISSING	MANGLER
@@ -530,9 +545,6 @@ Cancelled (not RESET)	Fortrudt (ikke NULSTIL)
 Reset - restarting	Nulstillet - genstarter
 Reset partly failed	Nulstilling fejlede delvist
 no	nej
-follow me	følg mig
-child	barn
-parent	forælder
 Starts or stops SOS, as holding the trackball click for 5 s: asks first, only Enter confirms. Not a replacement for 112.	Starter eller stopper SOS, som at holde trackball-klik i 5 s: spørger først, kun Enter bekræfter. Ikke en erstatning for 112.
 Shows radio, networks, time, WiFi, GPS, battery and received packets. Click to open; click again to go back.	Viser radio, net, tid, WiFi, GPS, batteri og modtagne pakker. Klik for at åbne; klik igen for at gå tilbage.
 Your name on the network: MeshCore's name and Meshtastic's long name. Example: DualMesh_Anna. Empty = DualMesh-XXXX.	Dit navn på nettet: MeshCores navn og Meshtastics lange navn. Eksempel: DualMesh_Anna. Tom = DualMesh-XXXX.
@@ -587,6 +599,7 @@ Address of the Opencaching site. Example: www.opencaching.de (also .pl, .nl, .ro
 Your free API key (consumer key) from the site's /okapi/signup.html. Each Opencaching site has its own key.	Din gratis API-nøgle (consumer key) fra sidens /okapi/signup.html. Hver Opencaching-side har sin egen nøgle.
 Caches within this many km of your position (or the map centre) are fetched. Example: 10. At most 500 caches.	Caches inden for så mange km fra din position (eller kortets midte) hentes. Eksempel: 10. Højst 500 caches.
 Fetches caches from Opencaching over WiFi and saves them on SD (opencaching.gpx), so they also work offline.	Henter caches fra Opencaching over WiFi og gemmer dem på SD (opencaching.gpx), så de også virker uden net.
+Shows the mode and the devices heard on the family channel; a click makes one a child (parent mode) or not.	Viser tilstanden og enhederne hørt på familiekanalen; et klik gør en til barn (forældretilstand) eller ej.
 Follow me: share your position on the family channel for a while. Child: send it all the time (PIN-locked). Parent: watch the children.	Følg mig: del din position på familiekanalen en tid. Barn: send den hele tiden (PIN-låst). Forælder: hold øje med børnene.
 Private channel for family positions; must exist on both networks (same name). Example: Family	Privat kanal til familiens positioner; skal findes på begge net (samme navn). Eksempel: Familie
 How often a position is sent (s). Shorter = more live, more airtime. Example: 30	Hvor ofte positionen sendes (s). Kortere = mere live, mere sendetid. Eksempel: 30
@@ -594,6 +607,7 @@ Follow me turns itself off after this many minutes. Example: 60	Følg mig slår 
 Parent: alarm when a child is further away than this (metres). Example: 100	Forælder: alarm, når et barn er længere væk end dette (meter). Eksempel: 100
 Parent: alarm when a child has not been heard for this many minutes. Example: 3	Forælder: alarm, når et barn ikke er hørt i så mange minutter. Eksempel: 3
 Parent: the children to watch, as Meshtastic node ids. Example: !1a2b3c4d,!5e6f7a8b	Forælder: børnene, der holdes øje med, som Meshtastic-node-id'er. Eksempel: !1a2b3c4d,!5e6f7a8b
+Shows the alarm screen and plays the alarm sound at the saved volume. Enter, click or tap stops it.	Viser alarmskærmen og spiller alarmlyden med den gemte styrke. Enter, klik eller tryk stopper den.
 Alarm sound volume: 0 = silent, 10 = loudest. Example: 7	Alarmens lydstyrke: 0 = lydløs, 10 = højest. Eksempel: 7
 Child mode: a PIN is needed to change Family settings, GPS or the networks. - = no PIN. Example: 2468	Barnetilstand: en PIN kræves for at ændre Familie, GPS eller nettene. - = ingen PIN. Eksempel: 2468
 Type the Family PIN and Save to unlock the locked settings until the next restart.	Skriv familie-PIN'en og Gem for at låse de låste indstillinger op til næste genstart.
@@ -735,6 +749,7 @@ Bluetooth for app	Bluetooth til app
 Use GPS	Brug GPS
 Time from GPS	Tid fra GPS
 GPS power save	GPS-strømspar
+(children, heard)	(børn, hørte)
 Mode	Tilstand
 Family channel	Familiekanal
 (not set)	(ikke sat)
@@ -744,6 +759,8 @@ Max distance, m	Maks. afstand, m
 Not heard, min	Ikke hørt, min
 Children	Børn
 Alarm volume	Alarmstyrke
+Test alarm	Test alarm
+(sound + screen)	(lyd + skærm)
 Child PIN	Barne-PIN
 Unlock (PIN)	Lås op (PIN)
 Map sensitivity	Kortfølsomhed
@@ -922,8 +939,16 @@ Fetching caches from Opencaching ...	Henter caches fra Opencaching ...
 No SD card: no log to clear	Intet SD-kort: ingen log at rydde
 Log cleared: %d files deleted	Log ryddet: %d filer slettet
 Unknown action	Ukendt handling
-%.20s not heard for %lu min	%.20s ikke hørt i %lu min
-%.20s is %.0f m away	%.20s er %.0f m væk
+Family alarm	Familiealarm
+This is how an alarm looks and sounds	Sådan ser og lyder en alarm
+Settings > Family > Alarm volume	Indst. > Familie > Alarmstyrke
+NOT HEARD	IKKE HØRT
+TOO FAR AWAY	FOR LANGT VÆK
+%.0f m %s, last heard %lu:%02lu ago	%.0f m %s, sidst hørt for %lu:%02lu siden
+Last heard %lu:%02lu ago	Sidst hørt for %lu:%02lu siden
+No own GPS position: distance unknown	Ingen egen GPS-position: afstand ukendt
+Enter / click / tap = acknowledge	Enter / klik / tryk = kvittér
+A help, not a replacement for supervision	En hjælp, ikke en erstatning for opsyn
 Locked by the child PIN	Låst af barne-PIN'en
 Family settings unlocked	Familieindstillinger låst op
 Wrong PIN	Forkert PIN
@@ -942,10 +967,14 @@ family	familie
 deleted	slettet
 found (GT911)	fundet (GT911)
 NOT found	IKKE fundet
+%s!%08lx	%s!%08lx
 none	ingen
 test from the monitor	test fra monitoren
 %skeyboards/index.txt	%skeyboards/index.txt
 wrong-password	forkert-kode
+All children OK	Alle børn OK
+No family channel set	Ingen familiekanal valgt
+The family channel is not a private channel on either network	Familiekanalen er ikke en privat kanal på nogen af nettene
 Wrong password (authentication failed)	Forkert kode (godkendelse fejlede)
 The network was not found	Netværket blev ikke fundet
 The router refused association	Routeren afviste tilknytning
