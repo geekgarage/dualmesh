@@ -72,7 +72,8 @@ class Watch {
   int count() const { return n_; }
   const Child& at(int i) const { return c_[i]; }
   bool isChild(uint32_t node) const { return find(node) >= 0; }
-  // A report from a child (from either network). Returns false if it is not a child or a duplicate.
+  // A report from a child (from either network). Returns false if it is not a child or a duplicate (the same
+  // seq, or any report within 5 s of the last one: the copy from the other network).
   bool report(const Report& r, uint32_t now_ms);
   // The parent's own position (call with ok = false when there is no fix).
   void setOwn(bool ok, int32_t lat_e7, int32_t lon_e7, uint16_t acc_m) {

@@ -98,6 +98,12 @@ class McNode : public BaseChatMesh {
   // "name<TAB>key-base64"). Name "#name" = hashtag channel (key = SHA-256("#name")[0:16]).
   int channelCount();
   bool channelAt(int idx, ChannelDetails& out) { return getChannel(idx, out); }
+  int channelIndexByName(const char* name);  // -1 = not found
+  // A group datagram (GRP_DATA) on channel idx, as flood; nothing is recorded in the conversation.
+  bool sendChannelData(int idx, uint16_t data_type, const uint8_t* data, int len);
+  // Group datagrams received on our channels (besides the app listener), e.g. family positions.
+  using ChannelDataFn = void (*)(int idx, uint16_t data_type, const uint8_t* data, size_t len);
+  void setChannelDataFn(ChannelDataFn f) { chan_data_fn_ = f; }
   // Add: psk_b64 empty = hashtag (for "#name") or a new random key. Returns the
   // index (also if the channel already exists) or -1; *note = short explanation.
   int addUserChannel(const char* name, const char* psk_b64, const char** note);
@@ -198,7 +204,9 @@ class McNode : public BaseChatMesh {
   }
   void onChannelDataRecv(const mesh::GroupChannel& ch, mesh::Packet* p, uint16_t type, const uint8_t* data,
                          size_t len) override {
-    if (listener_) listener_->onChannelData(findChannelIdx(ch), p, type, data, len);
+    const int idx = findChannelIdx(ch);
+    if (listener_) listener_->onChannelData(idx, p, type, data, len);
+    if (chan_data_fn_) chan_data_fn_(idx, type, data, len);
   }
 
  private:
@@ -209,6 +217,7 @@ class McNode : public BaseChatMesh {
   mesh::RNG& rng_;
   McNodeStats stats_{};
   char name_[32] = "";
+  ChannelDataFn chan_data_fn_ = nullptr;
   uint8_t path_hash_size_ = 1;
   const char* id_note_ = "";
   bool clock_set_ = false;

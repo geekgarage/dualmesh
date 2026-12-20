@@ -33,7 +33,7 @@ Task watchdog got triggered The following tasks did not reset the in time Reboot
 ELF file SHA256 Brownout detector'''.split()
 
 # Names that are examples in the source code but must never get through.
-DENY = {'geekgarage', 'dualmesh_anna', 'geek', 'dmtest'}
+DENY = {'geekgarage', 'dualmesh_anna', 'geek', 'dmtest', 'family', 'familie'}
 # Long literals are help and screen texts (with examples such as names); log words come from
 # the DLOG formats and short status values ("queued", "ON", "PKI" ...).
 MAX_LIT = 40

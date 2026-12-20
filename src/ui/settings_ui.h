@@ -38,6 +38,9 @@ class SettingsUi {
   // (encrypted file); the field is empty afterwards. Set after begin().
   using SecretFn = void (*)(const char* key, const char* value);
   void setSecretFn(SecretFn f) { on_secret_ = f; }
+  // An extra lock on a setting (e.g. child mode's PIN): returns the reason, or nullptr = not locked.
+  using LockFn = const char* (*)(const char* key);
+  void setLockFn(LockFn f) { on_lock_ = f; }
 
   void begin(SdStore* store, SavedFn on_saved, ActionFn on_action = nullptr,
              CheckFn on_check = nullptr);
@@ -85,7 +88,7 @@ class SettingsUi {
  private:
   enum class Type : uint8_t { Bool, Int, Enum, Text, Action };
   enum Group : uint8_t {
-    GStatus, GWifi, GBluetooth, GGps, GMap, GProfile, GMessages, GMeshCore, GMeshtastic, GMqtt, GScreen, GInput,
+    GStatus, GWifi, GBluetooth, GGps, GFamily, GMap, GProfile, GMessages, GMeshCore, GMeshtastic, GMqtt, GScreen, GInput,
     GSystem,
     GCount
   };
@@ -130,6 +133,7 @@ class SettingsUi {
   ActionFn on_action_ = nullptr;
   CheckFn on_check_ = nullptr;
   SecretFn on_secret_ = nullptr;
+  LockFn on_lock_ = nullptr;
   int armed_ = -1;          // action waiting for a second click
   uint32_t armed_ms_ = 0;
   char (*val_)[kVal] = nullptr;   // PSRAM: edited values

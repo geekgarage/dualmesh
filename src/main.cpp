@@ -24,6 +24,7 @@
 #include "net/mt_phone.h"
 #include "net/mt_node.h"
 #include "net/mt_tx.h"
+#include "net/family_link.h"
 #include "net/mqtt_bridge.h"
 #include "net/wifi_mgr.h"
 #include "presets_meshcore.h"
@@ -103,6 +104,7 @@ static Touch g_touch;
 static SettingsUi g_menu;  // the "Settings" tab
 static ChannelScan g_chan_scan;  // our Meshtastic channels
 static dm::MtNode g_mt_node;     // Meshtastic: decoding and node database (phase 3)
+static dm::FamilyLink g_family;  // follow me / child / parent over a private channel on both networks
 static ChannelsUi g_chan_ui;     // the "Channel" tab
 static uint32_t g_restart_at = 0;  // restart after Save of radio settings
 static bool g_restart_launcher = false;  // the restart must end in the launcher (deep sleep)
@@ -725,6 +727,9 @@ static void enterUsbDisk(const char* from) {
 }
 static void onMenuSaved(bool restart);
 static void mqttSecret(const char* key, const char* value);
+static void familySavePin(const char* value);
+static void familyUnlock(const char* value);
+static void familyAlarm(int i);
 static void menuReload();
 static void mtConfigure();
 static Confirm g_confirm = Confirm::None;
@@ -2211,6 +2216,14 @@ static void mqttSecret(const char* key, const char* value) {
     bleSavePin(value);
     return;
   }
+  if (!strcmp(key, "family_pin")) {
+    familySavePin(value);
+    return;
+  }
+  if (!strcmp(key, "family_unlock")) {
+    familyUnlock(value);
+    return;
+  }
   if (strcmp(key, "mqtt_pass") != 0) return;
   if (!g_store.mounted()) {
     dm::DLOG.println("[MQTT] no SD card: the password cannot be saved");
@@ -2223,6 +2236,157 @@ static void mqttSecret(const char* key, const char* value) {
   if (!del) fprintf(f, "pass=%s\n", value);
   const bool ok = dm::sdcrypt::commit(f, kMqttFile);
   dm::DLOG.printf("[MQTT] password %s (%s)\n", del ? "deleted" : "saved encrypted", ok ? "OK" : "ERROR");
+}
+
+
+// A child's alarm (parent mode): wake the screen and show who and why. (The full-screen alarm with sound
+// follows in the next step.)
+static void familyAlarm(int i) {
+  const dm::family::Watch::Child& c = g_family.watch().at(i);
+  char who[24];
+  if (c.name[0]) snprintf(who, sizeof(who), "%s", c.name);
+  else g_mt_node.nameOf(c.node, who, sizeof(who));
+  char t[64];
+  if (c.state == dm::family::Watch::State::Lost)
+    snprintf(t, sizeof(t), "%.20s not heard for %lu min", who, (unsigned long)(g_family.config().lost_min));
+  else
+    snprintf(t, sizeof(t), "%.20s is %.0f m away", who, c.dist_m);
+  dm::DLOG.printf("[FAMILY] ALARM: !%08lx %s\n", (unsigned long)c.node,
+                  c.state == dm::family::Watch::State::Lost ? "not heard" : "too far away");
+  g_ui.notify(t);
+}
+
+// ---------- Family: follow me, child and parent mode (net/family_link.*, lib family.*) ----------
+static constexpr const char* kFamilyFile = "/sd/dualmesh/family.txt";  // SECRET: the child-mode PIN
+static bool g_family_unlocked = false;  // the PIN was typed in Settings since this boot
+
+static void familyLoadPin(char* out, size_t n) {
+  out[0] = 0;
+  FILE* f = dm::sdcrypt::openRead(kFamilyFile);
+  if (!f) return;
+  char line[64];
+  while (fgets(line, sizeof(line), f)) {
+    line[strcspn(line, "\r\n")] = 0;
+    if (!strncmp(line, "pin=", 4)) snprintf(out, n, "%s", line + 4);
+  }
+  dm::sdcrypt::closeRead(f);
+}
+
+static void familySavePin(const char* value) {
+  if (!g_store.mounted()) return;
+  const bool del = !strcmp(value, "-");
+  FILE* f = dm::sdcrypt::openWrite();
+  if (!f) return;
+  fprintf(f, "; DualMesh family (SECRET)\n");
+  if (!del && *value) fprintf(f, "pin=%s\n", value);
+  const bool ok = dm::sdcrypt::commit(f, kFamilyFile);
+  dm::DLOG.printf("[FAMILY] PIN %s (%s)\n", del ? "deleted" : "saved encrypted", ok ? "OK" : "ERROR");
+}
+
+static dm::family::Mode familyModeSetting() {
+  const char* m = setting("family_mode", "off");
+  if (!strcmp(m, "follow me")) return dm::family::Mode::Follow;
+  if (!strcmp(m, "child")) return dm::family::Mode::Child;
+  if (!strcmp(m, "parent")) return dm::family::Mode::Parent;
+  return dm::family::Mode::Off;
+}
+
+// Child mode with a PIN locks the Family settings, the GPS, the networks and Reset until the PIN is typed.
+static const char* familyLock(const char* key) {
+  if (g_family_unlocked || familyModeSetting() != dm::family::Mode::Child) return nullptr;
+  if (!strcmp(key, "family_unlock")) return nullptr;
+  const bool locked = !strncmp(key, "family_", 7) || !strcmp(key, "gps_enabled") ||
+                      !strcmp(key, "meshcore_enabled") || !strcmp(key, "meshtastic_enabled") ||
+                      !strcmp(key, "meshcore_tx") || !strcmp(key, "meshtastic_tx") || !strcmp(key, ">reset");
+  if (!locked) return nullptr;
+  char pin[16];
+  familyLoadPin(pin, sizeof(pin));
+  return pin[0] ? "Locked by the child PIN" : nullptr;
+}
+
+static void familyUnlock(const char* value) {
+  char pin[16];
+  familyLoadPin(pin, sizeof(pin));
+  g_family_unlocked = pin[0] && !strcmp(pin, value);
+  dm::DLOG.printf("[FAMILY] unlock %s\n", g_family_unlocked ? "OK" : "FAILED (wrong PIN)");
+  g_ui.notify(g_family_unlocked ? "Family settings unlocked" : "Wrong PIN");
+}
+
+static bool familyOwnPos(int32_t& la, int32_t& lo, int32_t& alt, uint16_t& acc) {
+  uint32_t age;
+  if (!g_gps.lastPosition(la, lo, alt, age) || age > 60) return false;
+  const dm::GpsFix& fx = g_gps.fix();
+  acc = uint16_t(fx.hdop_x10 ? fx.hdop_x10 / 2 : 10);  // about 5 m x HDOP
+  return true;
+}
+
+static uint32_t familyMcAirtime() {
+  if (!g_mc_started) return 0;
+  const LoRaProfile p = meshcoreFromSettings();
+  return (phy::airtimeUs(p, 2 + 1 + 2 + 48) + 999) / 1000;  // header, path, hash, MAC, 48 encrypted bytes
+}
+
+static uint32_t familyMtAirtime() {
+  if (!g_mt_on) return 0;
+  const LoRaProfile p = meshtasticFromSettings();
+  return (phy::airtimeUs(p, 16 + 4 + 70 + 64) + 999) / 1000;  // header, MIC, Position, signature
+}
+
+static void familyApply() {
+  dm::FamilyLink::Config c;
+  c.mode = familyModeSetting();
+  snprintf(c.channel, sizeof(c.channel), "%s", setting("family_channel", ""));
+  c.interval_s = uint32_t(g_store.getInt("family_interval_s", 30));
+  c.follow_min = uint32_t(g_store.getInt("family_follow_min", 60));
+  c.radius_m = uint32_t(g_store.getInt("family_radius_m", 100));
+  c.lost_min = uint32_t(g_store.getInt("family_lost_min", 3));
+  c.n_children = dm::family::parseNodes(setting("family_children", ""), c.children, dm::family::kMaxChildren);
+  g_family.configure(c);
+}
+
+static void familyBegin() {
+  dm::FamilyLink::Hooks h;
+  h.own_pos = familyOwnPos;
+  h.battery = batteryPercent;
+  h.mc_channel = [](const char* name) -> int {
+    if (!g_mc_started || name[0] == '#') return -1;  // hashtag channels are public
+    const int i = g_mc_node.channelIndexByName(name);
+    return i > 0 ? i : -1;  // never Public (0)
+  };
+  h.mt_channel = [](const char* name) -> int {
+    if (!g_mt_on) return -1;
+    const int i = g_mt_node.channelIndexByName(name);
+    if (i < 0) return -1;
+    const MtChannel& ch = g_chan_scan.mtChannel(i);
+    return ch.klen > 0 && strlen(ch.psk_b64) > 4 ? i : -1;  // only a channel with its own key
+  };
+  h.mc_send = [](int idx, const uint8_t* d, int n) {
+    return g_mc_radio.txEnabled() && g_mc_node.sendChannelData(idx, dm::family::kMcDataType, d, n);
+  };
+  h.mt_send = [](int idx, int32_t la, int32_t lo, int32_t alt) { return g_mt_node.sendPositionAt(la, lo, alt, idx); };
+  h.mc_airtime_ms = familyMcAirtime;
+  h.mt_airtime_ms = familyMtAirtime;
+  h.name = [](char* out, size_t n) {
+    const char* s = setting("meshtastic_short_name", "");
+    snprintf(out, n, "%.12s", *s ? s : (g_mc_started ? g_mc_node.nodeName() : "DualMesh"));
+  };
+  h.own_node = []() -> uint32_t { return mt_tx::nodeNum(); };
+  h.follow_ended = []() {
+    g_store.set("family_mode", "off");
+    g_store.save();
+    menuReload();
+    familyApply();
+    g_ui.notify("Follow me ended");
+  };
+  h.alarm = [](int i) { familyAlarm(i); };
+  g_family.begin(h);
+  g_mc_node.setChannelDataFn([](int idx, uint16_t type, const uint8_t* d, size_t n) { g_family.onMcData(idx, type, d, n); });
+  g_mt_node.setPositionFn([](uint32_t from, int chan, int32_t la, int32_t lo) {
+    char name[24];
+    g_mt_node.nameOf(from, name, sizeof(name));
+    g_family.onMtPosition(from, chan, la, lo, name);
+  });
+  familyApply();
 }
 
 static void mqttApply() {
@@ -2376,6 +2540,7 @@ static void menuReload() { g_menu.load(); }
 
 static void onMenuSaved(bool restart) {
   mtConfigure();
+  familyApply();
   g_ui.applySettings(uiSettingsFromStore());
   g_msgs.setDayLimits(g_store.getInt("msgs_days_channel", 0), g_store.getInt("msgs_days_dm", 0));
   g_track.setFilter(int(g_store.getInt("track_interval_s", 5)), int(g_store.getInt("track_min_m", 10)));
@@ -2474,6 +2639,19 @@ static int mapMarkers(dm::MapMarker* out, int max) {
     snprintf(out[n].label, sizeof(out[n].label), "%.19s", nm);
     ++n;
   }
+  // Family reports heard only on MeshCore (a Meshtastic Position is already a node dot above).
+  for (int i = 0; i < g_family.heardCount() && n < max; ++i) {
+    const dm::FamilyLink::Heard& h = g_family.heardAt(i);
+    const dm::MtNodeEntry* e = g_mt_node.find(h.node);
+    if (e && e->has_pos) continue;
+    out[n] = dm::MapMarker{};
+    out[n].lat = h.lat_e7 / 1e7;
+    out[n].lon = h.lon_e7 / 1e7;
+    out[n].kind = 2;
+    out[n].color = h.role == dm::family::Role::Child ? 0xFFE0 : 0xAFE5;  // child yellow, follow me lime
+    snprintf(out[n].label, sizeof(out[n].label), "%.19s", h.name[0] ? h.name : "family");
+    ++n;
+  }
   return n;
 }
 
@@ -2514,6 +2692,7 @@ static void startNets() {
     if (w.expire && now && w.expire < now) g_map_points.removeWaypoint(w.id);
     else g_map_points.upsertWaypoint(w.id, w.lat, w.lon, w.name);
   });
+  familyBegin();  // follow me / child / parent (needs both networks' channels)
   // Tracks: a recording that was running before the restart continues (the name is in track_rec).
   g_track.setFilter(int(g_store.getInt("track_interval_s", 5)), int(g_store.getInt("track_min_m", 10)));
   g_track.begin(g_store.mounted(), setting("track_rec", ""), [](const char* name) {
@@ -2773,6 +2952,12 @@ void setup() {
       defaultSetting("cpu_eco", "1");
       defaultSetting("debug_log", "0");  // release: minimal log (Settings > System > Debug log)
       defaultSetting("gps_eco", "1");
+      defaultSetting("family_mode", "off");
+      defaultSetting("family_interval_s", "30");
+      defaultSetting("family_follow_min", "60");
+      defaultSetting("family_radius_m", "100");
+      defaultSetting("family_lost_min", "3");
+      defaultSetting("family_volume", "7");
       defaultSetting("track_min_m", "10");
       defaultSetting("ble_enabled", "0");
       defaultSetting("sd_crypto", "chip-id");
@@ -2864,6 +3049,7 @@ void setup() {
   if (g_splash_ms) g_ui.holdSplashUntil(g_splash_ms + 5000);
   g_menu.begin(&g_store, onMenuSaved, onMenuAction, onMenuCheck);
   g_menu.setSecretFn(mqttSecret);
+  g_menu.setLockFn(familyLock);
   g_ui.setSettingsUi(&g_menu);
   g_gps.begin(g_store.getInt("gps_enabled", 1) != 0, g_store.getInt("gps_time", 1) != 0);
   g_gps_ui.begin(&g_gps, &g_store, sosStatusText);
@@ -3009,6 +3195,7 @@ void loop() {
       auto shared = [](const char* k) { return strcmp(setting(k, "off"), "off") != 0; };
       const bool wanted = g_sos || !g_store.getInt("gps_eco", 1) || !g_ui.screenIsOff() || g_track.recording() ||
                           shared("meshcore_share_position") || shared("meshtastic_share_position") ||
+                          (g_nets_started && g_family.config().mode != dm::family::Mode::Off) ||
                           shared("mqtt_share_position") || (g_store.getInt("gps_time", 1) && !dm::wallclock::valid());
       if (wanted) {
         unused_since = 0;
@@ -3185,6 +3372,7 @@ void loop() {
   g_wifi.tick();
   g_mqtt.tick(g_wifi.state() == WifiMgr::State::Connected);
   g_mt_node.tick(millis());
+  if (g_nets_started) g_family.tick(millis());
   if (g_mt_app) {
     g_mt_phone.loop();
     g_mt_ble.loop();

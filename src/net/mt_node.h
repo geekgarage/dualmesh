@@ -93,6 +93,9 @@ class MtNode {
   // goes back on the channel it came from (as Meshtastic).
   bool sendNodeInfo(uint32_t to = 0xFFFFFFFFu, uint32_t request_id = 0, bool want_response = false, int chan = 0);
   bool sendPosition(uint32_t to = 0xFFFFFFFFu, uint32_t request_id = 0, int chan = 0);
+  // A position given by the caller (family mode: exact, on its private channel), broadcast and signed.
+  bool sendPositionAt(int32_t lat_e7, int32_t lon_e7, int32_t alt_m, int chan);
+  int channelIndexByName(const char* name) const;  // -1 = not one of ours
   bool sendTelemetry(uint32_t to = 0xFFFFFFFFu, uint32_t request_id = 0, int chan = 0);
   // Telemetry payload (time + DeviceMetrics) in pl (at least 64 bytes); also used locally for the app.
   size_t telemetryPayload(uint8_t* pl, uint8_t& level, float& volts);
@@ -126,6 +129,9 @@ class MtNode {
   };
   using WaypointFn = void (*)(const Waypoint& w);
   void setWaypointFn(WaypointFn f) { waypoint_fn_ = f; }
+  // A Position received on one of our channels (chan = our channel index, -1 = PKI).
+  using PositionFn = void (*)(uint32_t from, int chan, int32_t lat_e7, int32_t lon_e7);
+  void setPositionFn(PositionFn f) { position_fn_ = f; }
   // The channel for regular broadcasts ("Data channel"; 0 = primary, -1 = does not exist).
   int dataChannelIndex() const { return dataChannel(); }
 
@@ -243,6 +249,8 @@ class MtNode {
   int chanOr0(int c) const;
   int dataChannel() const;  // index for cfg_.data_channel, 0 = primary, -1 = does not exist
   WaypointFn waypoint_fn_ = nullptr;
+  PositionFn position_fn_ = nullptr;
+  bool sendPos(int32_t la, int32_t lo, int32_t alt, uint32_t prec, uint32_t to, uint32_t request_id, int chan);
   void handleWaypoint(uint32_t from, int chan, const uint8_t* p, size_t n);
   bool signOwn(uint32_t port, const mt_tx::Opts& o, const uint8_t* payload, size_t n, uint8_t sig[64]);
   static constexpr uint32_t kDmRetryMs = 20000;

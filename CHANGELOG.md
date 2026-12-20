@@ -3,6 +3,19 @@
 What is added, changed and fixed in each DualMesh firmware release. The newest version is at the
 top. A release is only built when its version has a section here (`tools/release.py check`).
 
+## [0.1.14] - unreleased
+
+### Added
+- Family (Settings > Family), over a private channel on both networks:
+  - **Follow me**: shares your position every 15-300 s (default 30) for a set time, then turns off.
+  - **Child**: sends the position all the time; with a child PIN the Family settings, the GPS, the
+    networks and Reset are locked until the PIN is typed under "Unlock (PIN)".
+  - **Parent**: watches the children (Meshtastic node ids) and alarms when one is further away than
+    the set distance (two reports in a row, GPS accuracy included) or has not been heard for N minutes.
+  On Meshtastic the position is a normal Position on the channel (the Meshtastic app shows it too); on
+  MeshCore a channel datagram that other apps do not show. The interval is stretched to stay under 10 %
+  airtime. Not a replacement for supervision: radio range and GPS indoors can fail.
+
 ## [0.1.13] - 2026-12-13
 
 ### Fixed

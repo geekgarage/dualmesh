@@ -518,6 +518,22 @@ void McNode::noteInDm(const uint8_t* pub, const char* text) {
   store_->push(m);
 }
 
+int McNode::channelIndexByName(const char* name) {
+  if (!name || !*name) return -1;
+  const int n = channelCount();
+  for (int i = 0; i < n; ++i) {
+    ChannelDetails d;
+    if (getChannel(i, d) && !std::strcmp(d.name, name)) return i;
+  }
+  return -1;
+}
+
+bool McNode::sendChannelData(int idx, uint16_t data_type, const uint8_t* data, int len) {
+  ChannelDetails d;
+  if (idx < 0 || !getChannel(idx, d)) return false;
+  return sendGroupData(d.channel, nullptr, OUT_PATH_UNKNOWN, data_type, data, len);
+}
+
 bool McNode::sendDirect(const ContactInfo& to, const char* text) {
   if (!text || !*text) return false;
   uint32_t ack = 0, timeout = 0;

@@ -20,10 +20,13 @@
 namespace dm {
 
 // Secret settings: saved encrypted via on_secret_ (never in settings.ini/the log).
-static bool isSecretKey(const char* k) { return !std::strcmp(k, "mqtt_pass") || !std::strcmp(k, "ble_pin"); }
+static bool isSecretKey(const char* k) {
+  return !std::strcmp(k, "mqtt_pass") || !std::strcmp(k, "ble_pin") || !std::strcmp(k, "family_pin") ||
+         !std::strcmp(k, "family_unlock");
+}
 
 namespace {
-enum : uint8_t { kOptMtRegion, kOptMtPreset, kOptMcPreset, kOptPosShare, kOptTelemReq, kOptTelemData, kOptMtRelay, kOptBleApp, kOptLang };
+enum : uint8_t { kOptMtRegion, kOptMtPreset, kOptMcPreset, kOptPosShare, kOptTelemReq, kOptTelemData, kOptMtRelay, kOptBleApp, kOptLang, kOptFamily };
 // Telemetry (as the MeshCore app): answer to no/all/contacts with permission; position and
 // environment in the answer: no/yes/contacts with permission.
 const char* const kTelemReq[] = {"no", "all", "contacts"};
@@ -32,6 +35,7 @@ const char* const kTelemData[] = {"no", "yes", "contacts"};
 const char* const kPosShare[] = {"off", "exact", "approx."};
 const char* const kMtRelay[] = {"off", "own channels", "all"};
 const char* const kBleApp[] = {"MeshCore", "Meshtastic"};
+const char* const kFamilyMode[] = {"off", "follow me", "child", "parent"};
 
 // Copies at most `cols` characters (UTF-8 characters, not bytes) and pads with spaces.
 void padCols(char* out, size_t cap, const char* s, int cols) {
@@ -116,6 +120,16 @@ const HelpText kHelp[] = {
     {"okapi_key", "Your free API key (consumer key) from the site's /okapi/signup.html. Each Opencaching site has its own key."},
     {"okapi_radius_km", "Caches within this many km of your position (or the map centre) are fetched. Example: 10. At most 500 caches."},
     {"!okapi_fetch", "Fetches caches from Opencaching over WiFi and saves them on SD (opencaching.gpx), so they also work offline."},
+    {"family_mode", "Follow me: share your position on the family channel for a while. Child: send it all the time (PIN-locked). Parent: watch the children."},
+    {"family_channel", "Private channel for family positions; must exist on both networks (same name). Example: Family"},
+    {"family_interval_s", "How often a position is sent (s). Shorter = more live, more airtime. Example: 30"},
+    {"family_follow_min", "Follow me turns itself off after this many minutes. Example: 60"},
+    {"family_radius_m", "Parent: alarm when a child is further away than this (metres). Example: 100"},
+    {"family_lost_min", "Parent: alarm when a child has not been heard for this many minutes. Example: 3"},
+    {"family_children", "Parent: the children to watch, as Meshtastic node ids. Example: !1a2b3c4d,!5e6f7a8b"},
+    {"family_volume", "Alarm sound volume: 0 = silent, 10 = loudest. Example: 7"},
+    {"family_pin", "Child mode: a PIN is needed to change Family settings, GPS or the networks. - = no PIN. Example: 2468"},
+    {"family_unlock", "Type the Family PIN and Save to unlock the locked settings until the next restart."},
     {"gps_eco", "The GPS sleeps when nothing has used it for 1 min (screen off, no track, no sharing or SOS). New fix within seconds."},
     {"cpu_eco", "The CPU runs slower (80 MHz) while the screen is off. Saves power; radio and networks work as before."},
     {"debug_log", "Detailed log for troubleshooting: statistics every 10 s, every packet, message texts and positions. Off: events and errors only."},
@@ -183,6 +197,7 @@ const GroupInfo kGroups[] = {  // same order as Group (MeshCore before Meshtasti
     {"WiFi", color::Salmon},  // (Cyan is reserved for the tab and selection bars)
     {"Bluetooth", color::Violet},
     {"GPS", color::Lime},
+    {"Family", color::Salmon},
     {"Map", color::Peach},
     {"Profile", color::Yellow},
     {"Messages", color::White},
@@ -284,6 +299,16 @@ const SettingsUi::Def SettingsUi::kDefs[] = {
     {"gps_enabled", "Use GPS", Type::Bool, 0, 1, 1, 0, false, nullptr, GGps},
     {"gps_time", "Time from GPS", Type::Bool, 0, 1, 1, 0, false, nullptr, GGps},
     {"gps_eco", "GPS power save", Type::Bool, 0, 1, 1, 0, false, nullptr, GGps},
+    {"family_mode", "Mode", Type::Enum, 0, 0, 0, kOptFamily, false, nullptr, GFamily},
+    {"family_channel", "Family channel", Type::Text, 0, 11, 0, 0, false, "(not set)", GFamily},
+    {"family_interval_s", "Send every, s", Type::Int, 15, 300, 15, 0, false, nullptr, GFamily},
+    {"family_follow_min", "Follow me, min", Type::Int, 10, 240, 10, 0, false, nullptr, GFamily},
+    {"family_radius_m", "Max distance, m", Type::Int, 20, 2000, 10, 0, false, nullptr, GFamily},
+    {"family_lost_min", "Not heard, min", Type::Int, 1, 30, 1, 0, false, nullptr, GFamily},
+    {"family_children", "Children", Type::Text, 0, 80, 0, 0, false, "(none)", GFamily},
+    {"family_volume", "Alarm volume", Type::Int, 0, 10, 1, 0, false, nullptr, GFamily},
+    {"family_pin", "Child PIN", Type::Text, 0, 12, 0, 0, false, "(none)", GFamily},
+    {"family_unlock", "Unlock (PIN)", Type::Text, 0, 12, 0, 0, false, "", GFamily},
     {"map_sensitivity", "Map sensitivity", Type::Int, 1, 10, 1, 0, false, nullptr, GMap},
     {"track_interval_s", "Track interval, s", Type::Int, 1, 60, 1, 0, false, nullptr, GMap},
     {"track_min_m", "Track distance, m", Type::Int, 1, 100, 1, 0, false, nullptr, GMap},
@@ -391,6 +416,8 @@ const char* SettingsUi::edited(const char* key) const {
 // Decided by the edited value, so they lock/unlock as soon as the network is turned on/off.
 const char* SettingsUi::lockedBy(int i) const {
   const Def& d = kDefs[i];
+  if (on_lock_)
+    if (const char* why = on_lock_(d.key)) return why;
   const char* dep = nullptr;
   if (d.group == GMeshCore && std::strcmp(d.key, "meshcore_enabled") != 0) dep = "meshcore_enabled";
   else if (d.group == GMeshtastic && std::strcmp(d.key, "meshtastic_enabled") != 0) dep = "meshtastic_enabled";
@@ -425,6 +452,8 @@ int SettingsUi::optCount(uint8_t list) const {
     n = 3;
   } else if (list == kOptBleApp) {
     n = 2;
+  } else if (list == kOptFamily) {
+    n = 4;
   } else if (list == kOptLang) {
     n = lang::count();
   } else {
@@ -451,6 +480,8 @@ const char* SettingsUi::opt(uint8_t list, int idx) const {
     if (idx >= 0 && idx < 3) return kMtRelay[idx];
   } else if (list == kOptBleApp) {
     if (idx >= 0 && idx < 2) return kBleApp[idx];
+  } else if (list == kOptFamily) {
+    if (idx >= 0 && idx < 4) return kFamilyMode[idx];
   } else if (list == kOptLang) {
     return lang::nameAt(idx);
   } else if (idx >= 0 && idx < int(mc::presetCount())) {

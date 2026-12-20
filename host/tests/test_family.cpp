@@ -110,17 +110,17 @@ int main() {
   CHECK(w.at(0).state == Watch::State::Away);
   k.lat_e7 = north(la, 60);
   k.seq = 7;
-  w.report(k, 183000);
-  w.tick(183000);
+  w.report(k, 212000);
+  w.tick(212000);
   CHECK(w.at(0).state == Watch::State::Ok && !w.anyAlarm());
 
   // Not heard for more than 3 min: "lost".
-  CHECK(w.tick(183000 + 3 * 60000 + 1) >= 0);
+  CHECK(w.tick(212000 + 3 * 60000 + 1) >= 0);
   CHECK(w.at(1).state == Watch::State::Lost || w.at(0).state == Watch::State::Lost);
 
   // Changing the list keeps what is known about children that stay.
   const uint32_t one[] = {0x1a2b3c4d};
-  w.setChildren(one, 1, 400000);
+  w.setChildren(one, 1, 500000);
   CHECK(w.count() == 1 && w.at(0).heard && w.at(0).seq == 7);
 
   if (fails) {

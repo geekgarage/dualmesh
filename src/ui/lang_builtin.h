@@ -530,6 +530,9 @@ Cancelled (not RESET)	Fortrudt (ikke NULSTIL)
 Reset - restarting	Nulstillet - genstarter
 Reset partly failed	Nulstilling fejlede delvist
 no	nej
+follow me	følg mig
+child	barn
+parent	forælder
 Starts or stops SOS, as holding the trackball click for 5 s: asks first, only Enter confirms. Not a replacement for 112.	Starter eller stopper SOS, som at holde trackball-klik i 5 s: spørger først, kun Enter bekræfter. Ikke en erstatning for 112.
 Shows radio, networks, time, WiFi, GPS, battery and received packets. Click to open; click again to go back.	Viser radio, net, tid, WiFi, GPS, batteri og modtagne pakker. Klik for at åbne; klik igen for at gå tilbage.
 Your name on the network: MeshCore's name and Meshtastic's long name. Example: DualMesh_Anna. Empty = DualMesh-XXXX.	Dit navn på nettet: MeshCores navn og Meshtastics lange navn. Eksempel: DualMesh_Anna. Tom = DualMesh-XXXX.
@@ -584,6 +587,16 @@ Address of the Opencaching site. Example: www.opencaching.de (also .pl, .nl, .ro
 Your free API key (consumer key) from the site's /okapi/signup.html. Each Opencaching site has its own key.	Din gratis API-nøgle (consumer key) fra sidens /okapi/signup.html. Hver Opencaching-side har sin egen nøgle.
 Caches within this many km of your position (or the map centre) are fetched. Example: 10. At most 500 caches.	Caches inden for så mange km fra din position (eller kortets midte) hentes. Eksempel: 10. Højst 500 caches.
 Fetches caches from Opencaching over WiFi and saves them on SD (opencaching.gpx), so they also work offline.	Henter caches fra Opencaching over WiFi og gemmer dem på SD (opencaching.gpx), så de også virker uden net.
+Follow me: share your position on the family channel for a while. Child: send it all the time (PIN-locked). Parent: watch the children.	Følg mig: del din position på familiekanalen en tid. Barn: send den hele tiden (PIN-låst). Forælder: hold øje med børnene.
+Private channel for family positions; must exist on both networks (same name). Example: Family	Privat kanal til familiens positioner; skal findes på begge net (samme navn). Eksempel: Familie
+How often a position is sent (s). Shorter = more live, more airtime. Example: 30	Hvor ofte positionen sendes (s). Kortere = mere live, mere sendetid. Eksempel: 30
+Follow me turns itself off after this many minutes. Example: 60	Følg mig slår sig selv fra efter så mange minutter. Eksempel: 60
+Parent: alarm when a child is further away than this (metres). Example: 100	Forælder: alarm, når et barn er længere væk end dette (meter). Eksempel: 100
+Parent: alarm when a child has not been heard for this many minutes. Example: 3	Forælder: alarm, når et barn ikke er hørt i så mange minutter. Eksempel: 3
+Parent: the children to watch, as Meshtastic node ids. Example: !1a2b3c4d,!5e6f7a8b	Forælder: børnene, der holdes øje med, som Meshtastic-node-id'er. Eksempel: !1a2b3c4d,!5e6f7a8b
+Alarm sound volume: 0 = silent, 10 = loudest. Example: 7	Alarmens lydstyrke: 0 = lydløs, 10 = højest. Eksempel: 7
+Child mode: a PIN is needed to change Family settings, GPS or the networks. - = no PIN. Example: 2468	Barnetilstand: en PIN kræves for at ændre Familie, GPS eller nettene. - = ingen PIN. Eksempel: 2468
+Type the Family PIN and Save to unlock the locked settings until the next restart.	Skriv familie-PIN'en og Gem for at låse de låste indstillinger op til næste genstart.
 The GPS sleeps when nothing has used it for 1 min (screen off, no track, no sharing or SOS). New fix within seconds.	GPS'en går i dvale, når intet har brugt den i 1 min (skærm slukket, intet spor, ingen deling eller SOS). Nyt fix på få sekunder.
 The CPU runs slower (80 MHz) while the screen is off. Saves power; radio and networks work as before.	CPU'en kører langsommere (80 MHz), mens skærmen er slukket. Sparer strøm; radioen og net virker som før.
 Detailed log for troubleshooting: statistics every 10 s, every packet, message texts and positions. Off: events and errors only.	Detaljeret log til fejlsøgning: statistik hvert 10. s, hver pakke, beskedtekster og positioner. Fra: kun hændelser og fejl.
@@ -632,6 +645,7 @@ Encryption of passwords and keys on SD: off, chip ID, password at start or eFuse
 Deletes all DualMesh data on SD. Exported profiles and map packs are kept; you can export first.	Sletter alle DualMesh-data på SD. Eksporterede profiler og kortpakker bevares; du kan eksportere først.
 Deletes all log files on the SD card and starts a new log. Click twice.	Sletter alle logfiler på SD-kortet og starter en ny log. Klik 2 gange.
 Restarts so the SD card shows up as a drive on the PC (the radio is off meanwhile). Eject the drive to return.	Genstarter, så SD-kortet vises som et drev på PC'en (radioen er slukket imens). Skub drevet ud for at vende tilbage.
+Family	Familie
 Profile	Profil
 Messages	Beskeder
 Screen	Skærm
@@ -721,6 +735,17 @@ Bluetooth for app	Bluetooth til app
 Use GPS	Brug GPS
 Time from GPS	Tid fra GPS
 GPS power save	GPS-strømspar
+Mode	Tilstand
+Family channel	Familiekanal
+(not set)	(ikke sat)
+Send every, s	Send hvert, s
+Follow me, min	Følg mig, min
+Max distance, m	Maks. afstand, m
+Not heard, min	Ikke hørt, min
+Children	Børn
+Alarm volume	Alarmstyrke
+Child PIN	Barne-PIN
+Unlock (PIN)	Lås op (PIN)
 Map sensitivity	Kortfølsomhed
 Track interval, s	Spor-interval, s
 Track distance, m	Spor-afstand, m
@@ -897,6 +922,12 @@ Fetching caches from Opencaching ...	Henter caches fra Opencaching ...
 No SD card: no log to clear	Intet SD-kort: ingen log at rydde
 Log cleared: %d files deleted	Log ryddet: %d filer slettet
 Unknown action	Ukendt handling
+%.20s not heard for %lu min	%.20s ikke hørt i %lu min
+%.20s is %.0f m away	%.20s er %.0f m væk
+Locked by the child PIN	Låst af barne-PIN'en
+Family settings unlocked	Familieindstillinger låst op
+Wrong PIN	Forkert PIN
+Follow me ended	Følg mig er slut
 "name":"%s","batt_v":%.2f,"batt_pct":%d,"usb":%s,"gps_fix":%s,"meshcore":%s,"meshtastic":%s	"name":"%s","batt_v":%.2f,"batt_pct":%d,"usb":%s,"gps_fix":%s,"meshcore":%s,"meshtastic":%s
 ,"lat":%.5f,"lon":%.5f	,"lat":%.5f,"lon":%.5f
 MeshCore: sending is off	MeshCore: Må sende er fra
@@ -907,6 +938,7 @@ unknown Meshtastic node	ukendt Meshtastic-node
 the node's key is not known yet (NodeInfo requested)	nodens noegle kendes ikke endnu (har bedt om NodeInfo)
 could not be queued (or sending is off)	kunne ikke sættes i kø (eller Må sende er fra)
 unknown Meshtastic channel	ukendt Meshtastic-kanal
+family	familie
 deleted	slettet
 found (GT911)	fundet (GT911)
 NOT found	IKKE fundet

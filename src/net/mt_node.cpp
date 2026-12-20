@@ -448,6 +448,7 @@ void MtNode::dispatch(const DataMsg& d, uint32_t from, uint32_t to, uint32_t id,
     case kPortPosition:
       ++st_.position;
       if (e && d.payload) handlePosition(e, d.payload, d.plen);
+      if (e && e->has_pos && position_fn_ && from != self) position_fn_(from, chan, e->lat_e7, e->lon_e7);
       break;
     case kPortNodeInfo:
       ++st_.nodeinfo;
@@ -937,6 +938,22 @@ bool MtNode::sendPosition(uint32_t to, uint32_t request_id, int chan) {
   int32_t la = 0, lo = 0, alt = 0;
   uint32_t prec = 32;
   if (!scan_ || scan_->mtChannelCount() == 0 || !cfg_.position || !cfg_.position(la, lo, alt, prec)) return false;
+  return sendPos(la, lo, alt, prec, to, request_id, chan);
+}
+
+bool MtNode::sendPositionAt(int32_t lat_e7, int32_t lon_e7, int32_t alt_m, int chan) {
+  if (!scan_ || chan < 0 || chan >= scan_->mtChannelCount()) return false;
+  return sendPos(lat_e7, lon_e7, alt_m, 32, kBroadcast, 0, chan);
+}
+
+int MtNode::channelIndexByName(const char* name) const {
+  if (!scan_ || !name || !*name) return -1;
+  for (int i = 0; i < scan_->mtChannelCount(); ++i)
+    if (!std::strcmp(scan_->mtChannel(i).name, name)) return i;
+  return -1;
+}
+
+bool MtNode::sendPos(int32_t la, int32_t lo, int32_t alt, uint32_t prec, uint32_t to, uint32_t request_id, int chan) {
   if (prec < 32) {  // approx.: the lowest bits are cleared and the middle of the cell is used
     const uint32_t mask = ~((1u << (32 - prec)) - 1);
     la = int32_t((uint32_t(la) & mask) + (1u << (31 - prec)));

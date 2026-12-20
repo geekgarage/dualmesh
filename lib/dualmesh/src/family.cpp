@@ -116,7 +116,9 @@ bool Watch::report(const Report& r, uint32_t now_ms) {
   const int i = find(r.node);
   if (i < 0) return false;
   Child& c = c_[i];
-  // The same report arrives on both networks: keep the first (a seq of 0 = a Meshtastic Position, always new).
+  // The same report arrives on both networks within seconds (reports are >= 15 s apart): keep the first, so
+  // one report never counts twice towards "two in a row".
+  if (c.heard && now_ms - c.heard_ms < 5000) return false;
   if (c.heard && r.seq && r.seq == c.seq && now_ms - c.heard_ms < 60000) return false;
   c.heard = true;
   c.lat_e7 = r.lat_e7;
