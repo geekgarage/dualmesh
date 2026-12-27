@@ -37,3 +37,4 @@ Russia-34.pmtiles 1398261167 0-15 https://github.com/geekgarage/dualmesh/release
 Russia-35.pmtiles 1312003923 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Russia-35.pmtiles Russia 35 (56.0N-58.4N 57.7E-74.4E)
 Russia-36.pmtiles 1322726422 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Russia-36.pmtiles Russia 36 (56.0N-58.4N 33.2E-40.7E)
 Russia-37.pmtiles 1344033464 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Russia-37.pmtiles Russia 37 (56.0N-58.4N 40.7E-49.7E)
+Russia-38.pmtiles 1421593391 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/Russia-38.pmtiles Russia 38 (57.4N-60.0N 19.3E-33.2E)
