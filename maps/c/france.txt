@@ -9,3 +9,4 @@ France-02.pmtiles 330528769 0-15 https://github.com/geekgarage/dualmesh/releases
 France-03.pmtiles 1593147815 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/France-03.pmtiles France 03 (43.2N-45.1N 2.2E-9.7E)
 France-04.pmtiles 1761815386 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/France-04.pmtiles France 04 (43.4N-46.9N 5.4W-2.2E)
 France-05.pmtiles 1005055324 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/France-05.pmtiles France 05 (45.1N-46.9N 2.2E-5.9E)
+France-06.pmtiles 961830083 0-15 https://github.com/geekgarage/dualmesh/releases/download/kort-3/France-06.pmtiles France 06 (45.1N-46.9N 5.9E-9.7E)
