@@ -57,6 +57,14 @@ man ét, bærer rundt på to radioer eller flasher enheden om for at skifte. Dua
 - Nogle funktioner mangler stadig at blive afprøvet i felten (fx Meshtastic-videresendelse med tre
   eller flere noder); se statustabellen nedenfor.
 
+## Skærmbilleder
+
+Gengivet fra firmwarens brugerflade med eksempeldata i T-Deckens skærmopløsning på 320 × 240 pixel.
+
+![Kanaler](assets/screenshots/channels.png) ![Kanalchat](assets/screenshots/chat.png)
+
+![Kontakter](assets/screenshots/contacts.png) ![Indstillinger](assets/screenshots/settings.png)
+
 ## Status
 
 | Område | Status |

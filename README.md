@@ -61,6 +61,14 @@ choice.
 The project is developed in Danish: code comments, log lines and the design documents
 (`docs/spec.md`, `CLAUDE.md`) are in Danish, while the user interface defaults to English.
 
+## Screenshots
+
+Rendered from the firmware UI with sample data at the T-Deck’s native resolution of 320 × 240 pixels.
+
+![Channels](assets/screenshots/channels.png) ![Channel chat](assets/screenshots/chat.png)
+
+![Contacts](assets/screenshots/contacts.png) ![Settings](assets/screenshots/settings.png)
+
 ## Status
 
 | Area | Status |
