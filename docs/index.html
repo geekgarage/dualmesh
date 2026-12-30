@@ -36,6 +36,12 @@
   .btn.primary { background: var(--green); color: #062b16; border-color: var(--green); }
   .btn:hover { border-color: var(--green); }
   .btn:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  #screenshots { margin: 0 0 34px; }
+  #screenshots h2 { margin: 0; font-size: 22px; }
+  #screenshots p { margin: 0 0 14px; color: var(--dim); }
+  .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 320px)); gap: 16px; justify-content: center; }
+  .gallery img { display: block; width: 100%; height: auto; outline: 1px solid var(--line); }
+  @media (max-width: 680px) { .gallery { grid-template-columns: minmax(0, 320px); } }
   ul.feat { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
   ul.feat li { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
   ul.feat b { display: block; margin-bottom: 2px; }
@@ -69,6 +75,16 @@
     <a class="btn" id="a-report" href="rapport/" data-t="report"></a>
     <a class="btn" href="https://www.amazon.de/registries/gl/guest-view/3R5NJ3G9ZLPTL" target="_blank" rel="noopener" data-t="helpbtn"></a>
   </div>
+  <section id="screenshots">
+    <h2 data-t="screens"></h2>
+    <p data-t="sample"></p>
+    <div class="gallery">
+      <img src="https://raw.githubusercontent.com/geekgarage/dualmesh/main/assets/screenshots/channels.png" width="320" height="240" data-alt="channels" alt="Channels">
+      <img src="https://raw.githubusercontent.com/geekgarage/dualmesh/main/assets/screenshots/chat.png" width="320" height="240" data-alt="chat" alt="Chat">
+      <img src="https://raw.githubusercontent.com/geekgarage/dualmesh/main/assets/screenshots/contacts.png" width="320" height="240" data-alt="contacts" alt="Contacts">
+      <img src="https://raw.githubusercontent.com/geekgarage/dualmesh/main/assets/screenshots/settings.png" width="320" height="240" data-alt="settings" alt="Settings">
+    </div>
+  </section>
   <ul class="feat">
     <li><b data-t="f1"></b><span data-t="f1d"></span></li>
     <li><b data-t="f2"></b><span data-t="f2d"></span></li>
@@ -85,6 +101,9 @@
 'use strict';
 var TEXT = {
   en: {
+    screens: "Screenshots", sample: "The T-Deck interface with sample data.",
+    channels: "MeshCore and Meshtastic channels with unread counts", chat: "A conversation in the Trail channel",
+    contacts: "Contacts on both networks with hop counts", settings: "Settings with MeshCore selected",
     h1: 'One handheld.<br><span>Both mesh networks.</span>',
     lead: 'DualMesh turns a LilyGo T-Deck Plus into a stand-alone off-grid communicator that talks ' +
           '<span class="mc">MeshCore</span> and <span class="mt">Meshtastic</span> at the same time on one radio – ' +
@@ -103,6 +122,9 @@ var TEXT = {
     foot: 'Open source, MIT. Compatible with MeshCore and Meshtastic, not affiliated with either project.'
   },
   da: {
+    screens: "Skærmbilleder", sample: "T-Deckens brugerflade med eksempeldata.",
+    channels: "MeshCore- og Meshtastic-kanaler med antal ulæste beskeder", chat: "En samtale i kanalen Trail",
+    contacts: "Kontakter på begge netværk med antal hop", settings: "Indstillinger med MeshCore valgt",
     h1: 'Én håndholdt.<br><span>Begge mesh-net.</span>',
     lead: 'DualMesh gør en LilyGo T-Deck Plus til en selvstændig off-grid-kommunikator, der taler ' +
           '<span class="mc">MeshCore</span> og <span class="mt">Meshtastic</span> på samme tid med én radio – ' +
@@ -125,6 +147,7 @@ function setLang(l) {
   var L = TEXT[l] ? l : 'en';
   try { localStorage.setItem('dm-lang', L); } catch (e) {}
   document.documentElement.lang = L;
+  document.querySelectorAll("[data-alt]").forEach(function (el) { el.alt = TEXT[L][el.dataset.alt]; });
   document.querySelectorAll('[data-t]').forEach(function (el) { el.innerHTML = TEXT[L][el.getAttribute('data-t')]; });
   document.querySelectorAll('[data-lang]').forEach(function (b) {
     b.setAttribute('aria-pressed', b.getAttribute('data-lang') === L ? 'true' : 'false');
