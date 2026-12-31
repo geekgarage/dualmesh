@@ -2,8 +2,8 @@
 # DualMesh - prepares a new Windows PC for development (the same setup as the old PC).
 #
 # Run in PowerShell (not as administrator; winget asks for permission itself where needed):
-#   powershell -ExecutionPolicy Bypass -File setup_pc.ps1            # repo in Documents\Claude, tools in C:\Claude\tools
-#   powershell -ExecutionPolicy Bypass -File setup_pc.ps1 -Root D:\Claude -Tools D:\Claude\tools
+#   powershell -ExecutionPolicy Bypass -File setup_pc.ps1            # repo in Documents\Codex, tools in C:\Codex\tools
+#   powershell -ExecutionPolicy Bypass -File setup_pc.ps1 -Root D:\Codex -Tools D:\Codex\tools
 #
 # Installs: Git, Python 3.11, CMake, Ninja, WinLibs GCC (latest, 16.2 in Nov 2026; with clang/gdb), Node.js LTS
 # (the bug report page's test), GitHub CLI, PlatformIO 6.2.0 in <Tools>\platformio, Python venvs for
@@ -11,11 +11,11 @@
 # <Tools>\mqtt. Clones the repo to <Root>\dualmesh if it does not exist, builds the firmware
 # (fetches the ESP32 toolchain) and runs the host tests. Can be run again without harm.
 param(
-  [string]$Root = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Claude'),
+  [string]$Root = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Codex'),
   # The tools are kept separately: a short path outside OneDrive (22 Nov 2026). With Arduino-ESP32
   # 2.0.14 GCC gets several hundred -I paths with the PlatformIO folder in front; a long path breaks
   # Windows' limit of 32 767 characters ("CreateProcess: No such file or directory").
-  [string]$Tools = 'C:\Claude\tools',
+  [string]$Tools = 'C:\Codex\tools',
   [string]$Repo = 'https://github.com/geekgarage/dualmesh.git'
 )
 $ErrorActionPreference = 'Stop'
@@ -129,4 +129,4 @@ Pop-Location
 Step 'Done'
 Write-Host "Projekt: $Proj"
 Write-Host "PlatformIO: $pio  (PLATFORMIO_CORE_DIR=$pioCore)"
-Write-Host 'Open a NEW terminal (so PATH and PLATFORMIO_CORE_DIR are updated), and start Claude Code in the project folder.'
+Write-Host 'Open a NEW terminal (so PATH and PLATFORMIO_CORE_DIR are updated), and start Codex in the project folder.'

@@ -6,7 +6,7 @@ Usage: python tools/fetch_logs.py [port] [folder]
 The files are saved as <folder>/NNNN.log (the same name as on the card). A file that has
 already been fetched is only overwritten if it has grown on the card.
 Note: opening the port restarts the T-Deck; it then starts a new log file.
-Requires pyserial (available in PlatformIO's Python: C:/Claude/tools/platformio/penv).
+Requires pyserial (available in PlatformIO's Python: C:/Codex/tools/platformio/penv).
 """
 import os
 import re

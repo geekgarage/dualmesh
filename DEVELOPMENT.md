@@ -24,7 +24,7 @@ and the report page still read them (see "Language" and "Bug report").
   copied comments or their structure, and our code is written from that document in our
   own style. **When the Meshtastic part is finished, our code must be compared with Meshtastic's**
   to make sure the GPL license is not broken (review; requirement). Reference checkouts:
-  `C:\Claude\tools\gplref\fw` (firmware) and `gplref\pb` (protobufs); `tools/gpl_compare.py`.
+  `C:\Codex\tools\gplref\fw` (firmware) and `gplref\pb` (protobufs); `tools/gpl_compare.py`.
 - The MeshCore library (MIT) and RadioLib (MIT) may be used; keep their copyright notice.
 - "Meshtastic" may only be used to describe compatibility, not as a product name.
 - Basis for the choice (measured in meshtastic/protobufs, Nov 2025 → Nov 2026, v2.7.14 → v2.8.2): the
@@ -51,15 +51,15 @@ trackball, microSD, u-blox MIA-M10Q GPS on the Grove pins.
 PlatformIO, env `tdeck_plus` (Arduino framework, but the SX1262 driver uses ESP-IDF's
 `spi_master` directly). The platform is pinned to `espressif32@6.5.0` (Arduino-ESP32 2.0.14 / IDF
 4.4.6); unpinned, a new PC fetches 8.x (Arduino 3), which does not build.
-The repo is in Documents (OneDrive), the tools in **`C:\Claude\tools`** (outside OneDrive):
-`PLATFORMIO_CORE_DIR=C:\Claude\tools\platformio` (user environment variable); if `pio` is not on PATH, use
-`C:/Claude/tools/platformio/penv/Scripts/pio.exe`. Old logs are in `logs/` (ignored by git),
-Heltec firmware (Meshtastic) in `C:\Claude\tools\mtfw_*`.
+On Windows, new installations default to Documents\Codex for the workspace and **`C:\Codex\tools`** for tools:
+`PLATFORMIO_CORE_DIR=C:\Codex\tools\platformio` (user environment variable); if `pio` is not on PATH, use
+`C:/Codex/tools/platformio/penv/Scripts/pio.exe`. Old logs are in `logs/` (ignored by git),
+Heltec firmware (Meshtastic) in `C:\Codex\tools\mtfw_*`.
 **The tools path must be short:** with Arduino 2.0.14 GCC gets several hundred `-I` paths with the
 PlatformIO folder in front; with PlatformIO in OneDrive (72 characters) the command line went over Windows'
 32,767 characters ("xtensa-esp32s3-elf-g++: error: CreateProcess: No such file or directory").
 `python` must be on PATH during the build (`tools/git_rev.py`; otherwise "exited 9009").
-`tools/dev/setup_pc.ps1` (default `-Root` = Documents\Claude, `-Tools` = C:\Claude\tools) prepares a
+`tools/dev/setup_pc.ps1` (default `-Root` = Documents\Codex, `-Tools` = C:\Codex\tools) prepares a
 Windows PC (Git, GitHub CLI, Python 3.11, CMake, Ninja, WinLibs GCC,
 Node.js, PlatformIO 6.2.0, venvs `mqtt-venv`/`mtvenv`/`fontvenv` with pinned versions, MQTT scripts
 from `tools/dev/mqtt/` to `<Tools>\mqtt`), builds and runs the host tests.
@@ -79,14 +79,14 @@ pio device monitor -e tdeck_plus      # serial log, 115200; runs until stopped
   applied like Save in the menu; `mqtt_pass` goes to the encrypted file). **Radio settings (e.g. `*_tx_power`)
   do NOT restart by themselves** via `=`: restart afterwards (an RTS pulse on the port as esptool does, or open
   the port again).
-- Opening the COM port restarts the T-Deck. For longer tests: `C:\Claude\tools\mqtt\serial_bridge.py`
+- Opening the COM port restarts the T-Deck. For longer tests: `C:\Codex\tools\mqtt\serial_bridge.py`
   keeps the port open, logs to `serial.log` and sends lines from `cmd.txt`.
 - Upload fails: ask the user to hold the trackball down, press reset and release (boot mode).
 - Under bmorcelli's Launcher a build larger than the running app partition (`dualme`, 3,735,552 bytes at
   0x1a0000 on 29 Nov 2026) cannot be flashed with esptool to that partition; install it via the Launcher from
   the SD card. Never write in the Launcher's partitions (the user's rule).
 - Host simulator and tests (CMake + Ninja + GCC from WinLibs (14 on the old PC, 16.2 on the new one; same
-  simulation result), installed via winget in `C:\Claude\tools\winlibs`; the same package
+  simulation result), installed via winget in `C:\Codex\tools\winlibs`; the same package
   has clang, clang-tidy, clang-format and gdb). Visual Studio has no C++ part, so always give
   `-G Ninja`. If the tools are not on PATH in an old shell, read PATH again from the registry.
   The simulation runs in about 1 s and is deterministic; diff against `host/sim_results.txt`:
@@ -164,7 +164,7 @@ still apply on the PC; here:
 | `src/net/mqtt_bridge.*`, `src/ui/mqtt_ui.h` | MQTT bridge (esp-mqtt): rx/tx/status/result topics, Settings > MQTT |
 | `src/ui/panel.h` | Subscreens opened from Settings and their shared data model (`PanelView`) |
 | `src/ui/lv/lv_port.*`, `src/ui/app_ui_lv.cpp` | LVGL (phase 4): screen driver over the shared SPI and all drawing (tabs, Chat, lists, subscreens) |
-| `src/ui/lv/fonts/`, `fonts/montserrat/` | GENERATED Montserrat (OFL) with æøå by `tools/gen_lvgl_font.py` (FreeType, `C:\Claude\tools\fontvenv`) |
+| `src/ui/lv/fonts/`, `fonts/montserrat/` | GENERATED Montserrat (OFL) with æøå by `tools/gen_lvgl_font.py` (FreeType, `C:\Codex\tools\fontvenv`) |
 | `src/ui/lang.*`, `lang/`, `src/ui/lang_builtin.h` | UI languages: English is the source, `lang/da.txt` the Danish translation (built in by `tools/gen_lang.py`) |
 | `src/map/` | Map packs (PMTiles), PNG decoder, map view, points, tracks, geocaches |
 | `src/net/dl.*`, `src/ui/downloads_ui.h`, `src/ui/ota_ui.h` | HTTPS downloads (catalogs, layouts, languages, map packs) and OTA |

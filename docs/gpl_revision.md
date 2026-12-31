@@ -138,4 +138,4 @@ not, in our assessment, break Meshtastic's GPL-3.0 license.
   the implementation were separated via `docs/meshtastic_protokol.md`, but not by two different
   people.
 - If the project is to be used commercially, or the license is disputed, a lawyer should look at it.
-- The name "Meshtastic" is only used to describe compatibility (see `CLAUDE.md`).
+- The name "Meshtastic" is only used to describe compatibility (see `DEVELOPMENT.md`).

@@ -3,7 +3,7 @@
 # Replaces lv_font_conv (requires Node.js). The character set is the same as our 8x16 font
 # (src/ui/font8x16.h: æøå, European accents) + a few typographic characters.
 #
-# Usage (FreeType via freetype-py, e.g. in C:\Claude\tools\fontvenv):
+# Usage (FreeType via freetype-py, e.g. in C:\Codex\tools\fontvenv):
 #   python tools/gen_lvgl_font.py            -> all fonts in src/ui/lv/fonts/
 # The fonts are Montserrat and JetBrains Mono (both SIL Open Font License 1.1, see OFL.txt in
 # fonts/montserrat/ and fonts/jetbrainsmono/). JetBrains Mono (monospace) was used for

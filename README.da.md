@@ -79,7 +79,7 @@ man ét, bærer rundt på to radioer eller flasher enheden om for at skifte. Dua
 | Kort (offline), spor, delte lokationer, geocaching | Virker; kortpakker kan hentes over WiFi |
 | Firmwareopdatering (OTA), layouts og sprog fra GitHub | Udgivelser bygges af GitHub Actions |
 
-Den fulde kravspecifikation står i `docs/spec.md`, og den detaljerede status i `CLAUDE.md`.
+Den fulde kravspecifikation står i `docs/spec.md`, og den detaljerede status i `DEVELOPMENT.md`.
 
 ## Hardware
 

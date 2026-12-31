@@ -3,8 +3,8 @@
 # plan_regions.py, and each part is drawn at zoom 0-15. If a pack is over the limit anyway, it is split
 # in two (along the longest axis) and drawn again. Everything runs locally; status in <out>/build.log.
 #
-#   python tools/maps/build_regions.py --bbox=4,54.9,31.7,71.3 --prefix Nordics --out C:\Claude\tools\maps\nordics
-#     --cache C:\Claude\tools\maps\src_nordics [--max-mb 1850]
+#   python tools/maps/build_regions.py --bbox=4,54.9,31.7,71.3 --prefix Nordics --out C:\Codex\tools\maps\nordics
+#     --cache C:\Codex\tools\maps\src_nordics [--max-mb 1850]
 # Each pack is called <prefix>-NN.pmtiles; summary.txt gets one line per pack (file, bytes, bbox).
 import argparse
 import json

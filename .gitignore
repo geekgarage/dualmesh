@@ -2,8 +2,8 @@
 .vscode/
 build/
 
-# Claude Code: personlige indstillinger
-.claude/settings.local.json
+# Local Codex configuration
+.codex/
 
 # Logfiler (indeholder bl.a. GPS-positioner og beskeder) committes aldrig
 logs/

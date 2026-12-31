@@ -1,9 +1,9 @@
 # DualMesh status history
 
-The dated test reports, measurements and lessons moved out of `CLAUDE.md` on 14 Dec 2026, word for word.
-`CLAUDE.md` keeps the current rules and state (section "Current state"); this file is the history behind them.
+The dated test reports, measurements and lessons moved out of `DEVELOPMENT.md` on 14 Dec 2026, word for word.
+`DEVELOPMENT.md` keeps the current rules and state (section "Current state"); this file is the history behind them.
 Read it when a topic's history, a measurement or an earlier test matters. New entries go in `CHANGELOG.md`
-(user-visible changes) or in `CLAUDE.md` (rules); this file is not extended.
+(user-visible changes) or in `DEVELOPMENT.md` (rules); this file is not extended.
 
 ## Status (phase 1: radio on hardware)
 
@@ -417,7 +417,7 @@ Measured on the T-Deck Plus 14 Nov 2026:
   `<root>/status` (retained, LWT `{"online":false}`). All new incoming messages come via
   `MsgStore::setPushHook` (JSON with `rssi`/`snr`); messages before the bridge is connected are kept and sent
   when it connects. mqtt.txt is part of the SD encryption and the profile export.
-  **Tried 16 Nov 2026** against a local broker on the PC (amqtt in `C:\Claude\tools\mqtt`:
+  **Tried 16 Nov 2026** against a local broker on the PC (amqtt in `C:\Codex\tools\mqtt`:
   `broker.py` on 0.0.0.0:1883 without login, `watch.py` logs `dualmesh/#` to `watch.log`,
   `pub.py <topic> <text>`): connection, status every
   minute, LWT/offline at restart, rejection (tx off, unknown channel/contact/network,
@@ -435,7 +435,7 @@ Measured on the T-Deck Plus 14 Nov 2026:
   the certificate must also have the IP as `DNS:`; (2) use EC keys (P-256), RSA-2048 did not get RAM;
   (3) Arduino's mbedtls only allocates in internal RAM, so `MqttBridge::start` redirects with
   `mbedtls_platform_set_calloc_free` (blocks ≥ 2 KB in PSRAM; before `ssl_setup -0x7F00`). Internal RAM
-  40 KB free during TLS. Test broker: `C:\Claude\tools\mqtt\broker_tls.py` + certificates in `tls\`.
+  40 KB free during TLS. Test broker: `C:\Codex\tools\mqtt\broker_tls.py` + certificates in `tls\`.
 - **The SD card as a USB drive (22 Nov 2026, `storage/usb_disk.*`):** Settings > System > "SD as
   USB drive" (two clicks) or monitor `U` + `STORAGE`: an RTC_NOINIT flag + restart; `setup()` then runs
   only the screen and SD (no FatFs mount) and shows the card via TinyUSB MSC (`USB.begin()`
@@ -538,7 +538,7 @@ key and PKI DMs with ACK, step 4 relaying (CLIENT, can be turned on; default CLI
   Meshtastic's default COMPATIBLE does not sign), telemetry request (PKI) answered. Found and fixed:
   the RX timeout after CAD lacked the header's 8 symbols (short packets were lost with time sharing).
 - **MeshCore tried against a real node (17 Nov 2026):** Heltec Wireless Tracker with MeshCore
-  companion v1.18.0 (USB, `meshcore-cli` in `C:\Claude\tools\mtvenv`), EU/UK Narrow. Works:
+  companion v1.18.0 (USB, `meshcore-cli` in `C:\Codex\tools\mtvenv`), EU/UK Narrow. Works:
   adverts both ways (contacts created), DM both ways with acknowledgment (delivered / "Msg acked"),
   #Public both ways. The Heltec at 22 dBm a few cm away gave RSSI -11 dBm and CRC errors (overload); at
   2 dBm error-free. Fixed: an MQTT DM to a contact by name did not find the last 8 contacts

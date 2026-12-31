@@ -4,7 +4,7 @@ This document describes **facts** about Meshtastic's radio protocol that DualMes
 be able to talk to Meshtastic nodes: byte formats, constants, field numbers and the steps of the
 algorithms. It is written in our own words from the public documentation and an analysis of the
 Meshtastic firmware (v2.8.2, GPL-3.0) after the clean room decision of 17 Nov 2026 (see
-`CLAUDE.md`). The document contains no code, comments or structure from Meshtastic.
+`DEVELOPMENT.md`). The document contains no code, comments or structure from Meshtastic.
 DualMesh's code is written from this document. When the Meshtastic part is finished, our
 code is compared with Meshtastic's to make sure the GPL license is not broken.
 

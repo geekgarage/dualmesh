@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // DualMesh – Meshtastic node (phase 3). Written from the public
 // protocol description with a handwritten protobuf reader; no .proto files or generated
-// code (the license rules in CLAUDE.md).
+// code (the license rules in DEVELOPMENT.md).
 //
 // Every received Meshtastic packet (16 byte header + encrypted Data) is decrypted with our
 // channels (AES-CTR, the channel's PSK), and Data is decoded:

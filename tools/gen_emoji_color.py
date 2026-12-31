@@ -5,7 +5,7 @@
 # Source: Noto Color Emoji (CBDT bitmaps, SIL Open Font License 1.1,
 # fonts/notocoloremoji/OFL.txt). The PNGs are extracted with fontTools and scaled with Pillow.
 #
-# Usage (fontTools + Pillow, e.g. in C:\Claude\tools\fontvenv):
+# Usage (fontTools + Pillow, e.g. in C:\Codex\tools\fontvenv):
 #   python tools/gen_emoji_color.py   -> src/ui/lv/fonts/dm_emoji_color.c
 import io
 import os

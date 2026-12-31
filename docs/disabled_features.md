@@ -49,7 +49,7 @@ Also off: the grid layout (`LV_USE_GRID`) and the basic and mono themes (`LV_USE
 `LV_USE_THEME_MONO`; never linked, off for clarity).
 
 **To turn one on:** set it to `1` in `include/lv_conf.h` (also what it requires), build, and check the
-size against the Launcher's app partition (see CLAUDE.md). Note the default theme then styles it too.
+size against the Launcher's app partition (see DEVELOPMENT.md). Note the default theme then styles it too.
 
 ## Generated fonts (29 Nov 2026)
 

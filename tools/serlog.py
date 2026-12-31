@@ -5,7 +5,7 @@ Usage: python tools/serlog.py <logfile> <seconds> [port] [start-keys] [end-keys]
        start-keys are sent ~20 s after the start (after calibration), end-keys 5 s
        before the end (default = start-keys for long logs), e.g. "a" and "m".
        Note: opening the port can restart the T-Deck.
-Requires pyserial (available in PlatformIO's Python: C:/Claude/tools/platformio/penv).
+Requires pyserial (available in PlatformIO's Python: C:/Codex/tools/platformio/penv).
 """
 import datetime
 import sys

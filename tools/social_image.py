@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Makes the images for social media posts (LinkedIn, Facebook): 1200x630 (1.91:1, link
 # posts) in English and Danish, plus 1280x640 for GitHub's "Social preview" (Settings > General).
-# Requires Pillow (e.g. C:\Claude\tools\mapvenv). Usage: python tools/social_image.py
+# Requires Pillow (e.g. C:\Codex\tools\mapvenv). Usage: python tools/social_image.py
 # Fonts: Montserrat and JetBrains Mono (OFL, fonts/). Logo: assets/logo/png.
 import math
 import os

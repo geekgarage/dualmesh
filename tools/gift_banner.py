@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Makes the banner for the project's Amazon gift list (hardware for developing the firmware), in the style of the boot logo (black background,
 # the logo, "DualMesh" and "MeshCore + Meshtastic" in their colors): 3000x750 (Amazon list cover: at least 1500x300, crop box 4:1), 1500x500 (3:1) and
-# 1000x1000 (square). Requires Pillow (e.g. C:\Claude\tools\mapvenv). Usage: python tools/gift_banner.py
+# 1000x1000 (square). Requires Pillow (e.g. C:\Codex\tools\mapvenv). Usage: python tools/gift_banner.py
 # Fonts: Montserrat (OFL, fonts/montserrat). Logo: assets/logo/png.
 import os
 

@@ -66,8 +66,7 @@ choice.
 - Some features still wait for field testing (for example Meshtastic relaying with three or more
   nodes); see the status table below.
 
-The project is developed in Danish: code comments, log lines and the design documents
-(`docs/spec.md`, `CLAUDE.md`) are in Danish, while the user interface defaults to English.
+The project uses English for code and documentation. The interface defaults to English and supports Danish.
 
 ## Status
 
@@ -83,7 +82,7 @@ The project is developed in Danish: code comments, log lines and the design docu
 | Offline maps, tracks, shared locations, geocaching | Works; map packs can be downloaded over WiFi |
 | Firmware updates (OTA), layouts and languages from GitHub | Releases are built by GitHub Actions |
 
-The full requirements are in `docs/spec.md` and the detailed status in `CLAUDE.md` (Danish).
+The full requirements are in `docs/spec.md` and the detailed status in `DEVELOPMENT.md`.
 
 ## Hardware
 
